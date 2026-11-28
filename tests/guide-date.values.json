@@ -36,6 +36,7 @@
     "nenmatsu/index.html": "lib/tax2026.js#CHECKED",
     "shienkin/guide.html": "lib/shienkin-values.js#CHECKED",
     "shobyo/guide.html": "lib/shobyo.js#CHECKED",
+    "taishoku/guide.html": "lib/taishoku-values.js#CHECKED",
     "yobosesshu/guide.html": "lib/yobosesshu-values.js#CHECKED"
   }
 }
