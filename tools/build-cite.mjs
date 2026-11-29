@@ -6,15 +6,17 @@
 // ほかのページの枠の中に出すことは禁止。広告なしのページ（D118）だけ埋め込みの 1 行を出す）。
 // guide.html の <!-- cite --> と <!-- /cite --> の間だけを置き換える
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
+const require = createRequire(import.meta.url);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // 対象の計算機（ROADMAP 7.10.3 d: 年末調整・住民税・高額療養費・年金）
 export const TARGETS = ['nenmatsu', 'juminzei', 'kogaku-ryoyohi', 'nenkin-kuriage'];
 
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const { esc } = require(join(root, 'lib/kaitei.js'));
 
 export function pageInfo(dir) {
   const html = readFileSync(join(root, dir, 'index.html'), 'utf8');
