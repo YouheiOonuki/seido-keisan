@@ -79,7 +79,7 @@ export function buildJson(generated = today()) {
 
 // 公開する .ics の頭: カレンダーの説明（CC0・確認日・出典の URL。ROADMAP 7.14 の 1、ACCEPTANCE 7.10.3 e）と
 // 購読したカレンダーが取りに来る間隔（1 週間。ROADMAP 7.14 の 2、K129）
-export function icsHead(items, generated = today()) {
+function icsHead(items, generated = today()) {
   const desc = K.calDesc(items).replace('\nページ: ', '\n生成日: ' + generated + '（このファイルの中身が変わった日）\nページ: ');
   return ['X-WR-CALDESC:' + K.icsText(desc), 'REFRESH-INTERVAL;VALUE=DURATION:P1W', 'X-PUBLISHED-TTL:P1W'];
 }
