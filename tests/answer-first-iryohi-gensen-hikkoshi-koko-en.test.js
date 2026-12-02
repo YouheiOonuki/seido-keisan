@@ -1,16 +1,9 @@
 'use strict';
-// 型 A（yorozu-plans D900・Q-1142）: <main> の最初の段落は答えの文。今の最初の段落（断り・使う道具へのリンク）は字を変えずにその後ろ。
-// title・description・h1 は変えない（このテストは見ない。字は行のまま）
-const test = require('node:test');
+// 型 A: <main> の最初の段落は答えの文、前の最初の段落はその後ろ（下ごしらえは同じフォルダの answer-first.js。正本は youheioonuki.github.io の tools/common/answer-first.js）。
+// 足した回: yorozu-plans D900・Q-1142
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-
-const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-const firstP = html => {
-  const main = html.slice(html.indexOf('<main'));
-  return { main, text: main.match(/<p\b[^>]*>([\s\S]*?)<\/p>/)[1] };
-};
+const test = require('node:test');
+const { answerFirst, read } = require('./answer-first.js');
 
 const PAGES = [
   ['iryohi/meisai/index.html',
@@ -33,13 +26,7 @@ const PAGES = [
     '<p class="badge" id="asof">2026 tax rules and premiums from April 2026, checked'],
 ];
 
-for (const [file, answer, before] of PAGES) {
-  test(`型 A: ${file} の最初の段落は答えの文、前の最初の段落はその後ろ`, () => {
-    const { main, text } = firstP(read(file));
-    assert.equal(text, answer);
-    assert.ok(main.indexOf(before) > main.indexOf(answer));
-  });
-}
+answerFirst(PAGES, { after: '前の最初の段落' });
 
 test('型 A: 明細書の答えの文は印刷に出さない（A4 は国税庁の様式のまま）', () => {
   assert.match(read('iryohi/meisai/index.html'), /<p class="no-print">医療を受けた方/);
