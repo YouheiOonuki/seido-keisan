@@ -12,5 +12,5 @@ test('トップに、入力を外に送らないと言い切る字が無い', ()
   const html = read('index.html');
   assert.match(html, /href="\.\/iryohi\/"/);
   assert.doesNotMatch(html, /ブラウザの外に送信しません|入力は外部に送信しない|端末の外に出ません/);
-  assert.match(html, /<meta name="description" content="[^"]*出典と確認日つき。登録不要・無料。">/);
+  assert.match(html, /<meta name="description" content="[^"]*出典と確認日つき。">/);
 });
