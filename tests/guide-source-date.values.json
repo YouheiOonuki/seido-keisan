@@ -1,0 +1,23 @@
+{
+  "scan": ["lib"],
+  "rows": {
+    "juminzei/guide.html": {
+      "values": ["lib/juminzei-values.js"],
+      "under": {
+        "https://www.soumu.go.jp/main_content/001087189.png": "https://www.soumu.go.jp/main_sosiki/jichi_zeisei/czaisei/czaisei_seido/149767_03.html"
+      }
+    },
+    "koko-mushoka/guide.html": { "values": ["lib/koko-values.js"], "drawn": "sources" },
+    "lifeplan/guide.html": { "values": ["lib/kuriage-values.js", "lib/lifeplan-values.js"], "drawn": "sources" },
+    "nenkin-kuriage/guide.html": { "values": ["lib/kuriage-values.js"] }
+  },
+  "screens": {
+    "hikkoshi/index.html": ["lib/hikkoshi-values.js", "lib/moving-checklist-values.js"],
+    "juminzei/index.html": ["lib/juminzei-values.js"],
+    "koko-mushoka/index.html": ["lib/koko-values.js"]
+  },
+  "skip": {
+    "en/residence-tax/guide.html": "英語の頁。出典の行の確認日は日本語の使い方の頁だけに出した（yorozu-plans Q-1979 の範囲）",
+    "en/take-home-pay/guide.html": "英語の頁。kyuyo-bunpu の checked はファイルの CHECKED と同じ値で、頁の Checked の日付は guide-date.values.json が見る（yorozu-plans Q-1979 の範囲）"
+  }
+}
