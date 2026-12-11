@@ -199,15 +199,21 @@
   <script src="../lib/koko-values.js"></script>
   <script>
     // 出典の一覧は lib/koko-values.js の SOURCES から描く（値と出典を 1 か所に保つ）
-    // 自分の checked を持つ出典の行だけ、その日付を「確認日」で出す（yorozu-plans D1633。tests/guide-source-date.test.js が見張る）
+    // 頁の日付（最終確認日 ＝ CHECKED）より新しい日に確かめた行だけ、その日付を「確認日」で出す。行の日付は、値の木の中でその URL を持つ物の
+    // checked（持たない物は頁の日付）のいちばん古い日（yorozu-plans D1634・D1635。tests/guide-source-date.test.js が見張る）
     (function () {
-      var ul = document.getElementById('sources');
-      window.KokoValues.SOURCES.forEach(function (s) {
+      var K = window.KokoValues, ul = document.getElementById('sources'), checkedOf = {};
+      (function walk(o) {
+        if (!o || typeof o !== 'object') return;
+        if (typeof o.url === 'string') { var d = typeof o.checked === 'string' ? o.checked : K.CHECKED; if (!(checkedOf[o.url] <= d)) checkedOf[o.url] = d; }
+        Object.keys(o).forEach(function (k) { walk(o[k]); });
+      })(K);
+      K.SOURCES.forEach(function (s) {
         var li = document.createElement('li');
         var a = document.createElement('a'); a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = s.label;
         li.appendChild(a); li.appendChild(document.createTextNode('（' + s.where));
-        if (s.checked) {
-          var t = document.createElement('time'); t.dateTime = s.checked; t.textContent = s.checked;
+        if (checkedOf[s.url] > K.CHECKED) {
+          var t = document.createElement('time'); t.dateTime = checkedOf[s.url]; t.textContent = checkedOf[s.url];
           li.appendChild(document.createTextNode('。確認日 ')); li.appendChild(t);
         }
         li.appendChild(document.createTextNode('）'));

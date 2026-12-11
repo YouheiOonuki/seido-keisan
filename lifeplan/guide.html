@@ -175,12 +175,12 @@
       var lc = document.getElementById('teikibin-checked');
       if (lc && window.LifeplanValues) { lc.dateTime = window.LifeplanValues.CHECKED; lc.textContent = window.LifeplanValues.CHECKED; }
       // 同じ URL の行は 1 行にまとめ、名前は先に出た行のもの、where は「／」で並べる（Q-213）
-      // 自分の checked を持つ出典（値の木の中で url と checked を持つもの。SOURCES の外も）の行だけ、その日付を「確認日」で出す。
-      // 同じ URL に日付が 2 つあれば古いほう（yorozu-plans D1633。tests/guide-source-date.test.js が見張る）
-      var checkedOf = {};
+      // 頁の日付（いちばん上の「最終確認日」＝ kuriage-values.js の CHECKED）より新しい日に確かめた行だけ、その日付を「確認日」で出す。
+      // 行の日付は、値の木の中でその URL を持つ物の checked（持たない物は頁の日付）のいちばん古い日（yorozu-plans D1634・D1635。tests/guide-source-date.test.js が見張る）
+      var pageDate = window.KuriageValues.CHECKED, checkedOf = {};
       (function walk(o) {
         if (!o || typeof o !== 'object') return;
-        if (typeof o.url === 'string' && typeof o.checked === 'string' && !(checkedOf[o.url] <= o.checked)) checkedOf[o.url] = o.checked;
+        if (typeof o.url === 'string') { var d = typeof o.checked === 'string' ? o.checked : pageDate; if (!(checkedOf[o.url] <= d)) checkedOf[o.url] = d; }
         Object.keys(o).forEach(function (k) { walk(o[k]); });
       })([window.KuriageValues, window.LifeplanValues]);
       var ul = document.getElementById('sources');
@@ -193,7 +193,7 @@
         var li = document.createElement('li');
         var a = document.createElement('a'); a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = s.label;
         li.appendChild(a); li.appendChild(document.createTextNode('（' + s.where.join('／')));
-        if (checkedOf[s.url]) {
+        if (checkedOf[s.url] > pageDate) {
           var t = document.createElement('time'); t.dateTime = checkedOf[s.url]; t.textContent = checkedOf[s.url];
           li.appendChild(document.createTextNode('。確認日 ')); li.appendChild(t);
         }
