@@ -2,7 +2,7 @@
 // (1) 例の数と FAQ の数が、lib/taishoku.js の結果と同じ（字を直さずに lib の数を確かめる）
 // (2) FAQ の JSON-LD と本文の #faq が同じ字
 // (3) 控除・率・端数の字が、値の表（lib/taishoku-values.js）と同じ
-// (4) sitemap に使い方ページを足し、画面 /seido-keisan/taishoku/ は足さない（D854・D855。AdSense の結果の後までマージしない）
+// (4) sitemap に画面と使い方ページを足し、入口に画面への行を足す（D1676）
 // (5) 入口（root の index.html）に退職金の画面・使い方ページを足していない（D855）
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -73,12 +73,12 @@ test('出典の URL は値の表の SOURCES と同じ（No.2260 を足して 4 �
   assert.ok(guide.includes('href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm"'));
 });
 
-test('sitemap は使い方ページだけを足す。画面と入口は足さない（D854・D855）', () => {
+test('sitemap に画面と使い方ページ、入口に画面への行が 1 つ（D1676）', () => {
   const sm = read('sitemap.xml');
   const B = 'https://yorozu-craft.com/seido-keisan/taishoku/';
   assert.ok(sm.includes('<loc>' + B + 'guide.html</loc>'));
-  assert.ok(!sm.includes('<loc>' + B + '</loc>'));
-  assert.doesNotMatch(read('index.html'), /taishoku/);
+  assert.ok(sm.includes('<loc>' + B + '</loc>'));
+  assert.equal((read('index.html').match(/href="\.\/taishoku\/"/g) || []).length, 1);
 });
 
 test('使い方ページから画面へ行ける。広告の script は他の使い方ページと同じ型', () => {

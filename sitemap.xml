@@ -242,6 +242,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://yorozu-craft.com/seido-keisan/taishoku/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://yorozu-craft.com/seido-keisan/taishoku/guide.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
