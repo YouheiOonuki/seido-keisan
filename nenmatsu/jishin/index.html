@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>地震保険料控除の計算（令和8年分）所得税は上限5万円｜yorozu-craft</title>
+  <meta name="description" content="地震保険料の年額から、令和8年分の所得税の地震保険料控除（上限5万円）と、令和9年度の住民税の控除額（上限2万5千円）を出します。旧長期損害保険料があるときの計算も。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://yorozu-craft.com/seido-keisan/nenmatsu/jishin/">
+
+  <meta property="og:title" content="地震保険料控除の計算（令和8年分）所得税は上限5万円｜yorozu-craft">
+  <meta property="og:description" content="地震保険料の年額から、令和8年分の所得税の地震保険料控除（上限5万円）と、令和9年度の住民税の控除額（上限2万5千円）を出します。旧長期損害保険料があるときの計算も。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yorozu-craft.com/seido-keisan/nenmatsu/jishin/">
+  <meta property="og:site_name" content="yorozu-craft">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:image" content="https://yorozu-craft.com/seido-keisan/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "地震保険料控除の計算（令和8年分）",
+    "description": "地震保険料の年額から、令和8年分の所得税の地震保険料控除（上限5万円）と、令和9年度の住民税の控除額（上限2万5千円）を出します。旧長期損害保険料があるときの計算も。",
+    "url": "https://yorozu-craft.com/seido-keisan/nenmatsu/jishin/",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "All",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+    "inLanguage": "ja"
+  }
+  </script>
+
+  <!-- Google AdSense: サイト所有確認の meta だけ（保険料控除の計算と同じ） -->
+  <meta name="google-adsense-account" content="ca-pub-5375267956079717">
+
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+
+  <header class="app-header">
+    <h1>地震保険料控除の計算（令和8年分）</h1>
+    <p class="subtitle">地震保険料の年額から、所得税と住民税の地震保険料控除の額を出します。</p>
+  </header>
+
+  <main class="app-main layout-2col">
+
+    <p class="badge" id="asof">令和8年分の年末調整・確定申告と令和9年度の住民税・確認日 <span id="asof-date">2026年11月2日</span></p>
+
+    <form id="form" autocomplete="off" onsubmit="return false">
+      <fieldset class="card req">
+        <legend>地震保険料</legend>
+        <div class="field">
+          <label for="jishin">地震保険料（年額）</label>
+          <div class="money"><input type="number" id="jishin" inputmode="numeric" min="0" step="1" value="42000"><span class="unit">円</span><span class="yomi" id="jishin-yomi" aria-hidden="true"></span></div>
+        </div>
+      </fieldset>
+
+      <section class="card result-card" aria-labelledby="h-result" id="result-card">
+        <h2 id="h-result">地震保険料控除</h2>
+        <div class="result-main" aria-live="polite">
+          <p class="lead" id="r-lead">所得税（令和8年分）</p>
+          <p class="big" id="r-big">—</p>
+          <p class="detail" id="r-detail"></p>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="所得税と住民税の控除額">
+          <table class="cmp sum">
+            <tbody>
+              <tr><th scope="row" id="h-shotoku">所得税（令和8年分）</th><td id="s-jishin">—</td></tr>
+              <tr><th scope="row" id="h-jumin">住民税（令和9年度）</th><td id="j-jishin">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small">この計算は目安です。実際の額は、勤務先の年末調整または税務署（所得税）と、お住まいの市区町村（住民税）が決めます。</p>
+      </section>
+
+      <details class="card opt" id="d-kyucho">
+        <summary>旧長期損害保険料: <span class="opt-state" id="st-kyucho">なし</span></summary>
+        <div class="field">
+          <label for="kyucho">旧長期損害保険料（年額）</label>
+          <div class="money"><input type="number" id="kyucho" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span><span class="yomi" id="kyucho-yomi" aria-hidden="true"></span></div>
+        </div>
+      </details>
+    </form>
+
+    <!-- about-tool: 道具の説明（WRITING 1 章）。値は lib/tax2026.js・lib/juminzei-values.js の jishin（出典は国税庁 107.pdf 26 ページ・地方税法 314条の2）にある事だけ -->
+    <details class="about-tool card opt no-print" id="about-tool">
+      <summary>この道具について（使い方・計算のしくみ・注意）</summary>
+      <h3>地震保険料控除の計算でわかること</h3>
+      <p>1年間に払う地震保険料から、所得税（令和8年分）と住民税（令和9年度）の地震保険料控除の額を出します。年末調整の保険料控除申告書に書く前の検算に使います。</p>
+      <h3>使い方の要点</h3>
+      <ul>
+        <li>控除証明書に書かれた、その年に払う地震保険料の額を入れます。</li>
+        <li>旧長期損害保険料があるときは、「旧長期損害保険料」を開いて、その額を入れます。</li>
+        <li>生命保険料・介護医療保険料・個人年金保険料もまとめて計算するときは、保険料控除の計算を使います。</li>
+      </ul>
+      <h3>計算のしくみ</h3>
+      <p>所得税は、地震保険料の全額を5万円まで控除します。旧長期損害保険料は、1万円以下は全額、2万円以下は ×1/2＋5千円、2万円を超えると1万5千円で、地震保険料と合わせて5万円までです。住民税は、地震保険料の1/2を2万5千円まで、旧長期損害保険料を1万円まで控除し、合わせて2万5千円までです。1円未満の端数は切り上げます。</p>
+      <h3>注意</h3>
+      <p>どの保険が地震保険料と旧長期損害保険料のどちらに当たるかは判定しません。控除額は税金そのものではなく、所得から引く額です。</p>
+      <p class="link-row"><a href="./guide.html">使い方・申告書の書き方・よくある質問</a></p>
+    </details>
+    <!-- /about-tool -->
+
+    <p class="guide-link"><a href="./guide.html">使い方・申告書の書き方・よくある質問</a></p>
+
+  </main>
+
+  <footer class="app-footer">
+    <nav class="footer-nav" aria-label="フッターナビゲーション">
+      <ul>
+        <li><a href="../../../">yorozu-craft トップ</a></li>
+        <li><a href="../../">制度の計算機</a></li>
+        <li><a href="../">年末調整の計算</a></li>
+        <li><a href="../hoken/">保険料控除の計算（生命・介護医療・個人年金）</a></li>
+        <li><a href="./" aria-current="page">地震保険料控除の計算</a></li>
+        <li><a href="../../juminzei/">住民税の計算</a></li>
+        <li><a href="./guide.html">使い方・よくある質問</a></li>
+        <li><a href="../../../about.html">運営者情報</a></li>
+        <li><a href="../../../privacy-policy.html">プライバシーポリシー</a></li>
+      </ul>
+    </nav>
+    <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
+  </footer>
+
+  <script src="../../used.js"></script>
+  <script src="../../lib/tax2026.js"></script>
+  <script src="../../lib/nenmatsu.js"></script>
+  <script src="../../lib/juminzei-values.js"></script>
+  <script src="../../lib/juminzei.js"></script>
+  <script src="../../lib/hoken.js"></script>
+  <script src="./app.js"></script>
+  <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
