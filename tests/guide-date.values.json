@@ -33,6 +33,7 @@
     "nenkin-kuriage/guide.html": "lib/kuriage-values.js#CHECKED",
     "nenmatsu/guide.html": "lib/tax2026.js#CHECKED",
     "nenmatsu/hoken/guide.html": "lib/hoken.js#CHECKED",
+    "nenmatsu/jishin/guide.html": "lib/hoken.js#CHECKED",
     "nenmatsu/index.html": "lib/tax2026.js#CHECKED",
     "shienkin/guide.html": "lib/shienkin-values.js#CHECKED",
     "shobyo/guide.html": "lib/shobyo.js#CHECKED",

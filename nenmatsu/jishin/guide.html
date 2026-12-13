@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>地震保険料控除の書き方と計算（令和8年分 年末調整）｜yorozu-craft</title>
+  <meta name="description" content="令和8年分の地震保険料控除は所得税が上限5万円、令和9年度の住民税が上限2万5千円。年末調整の保険料控除申告書の Ⓑ・Ⓒ・地震保険料控除額の欄の書き方と、旧長期損害保険料の計算。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://yorozu-craft.com/seido-keisan/nenmatsu/jishin/guide.html">
+
+  <meta property="og:title" content="地震保険料控除の書き方と計算（令和8年分 年末調整）｜yorozu-craft">
+  <meta property="og:description" content="令和8年分の地震保険料控除は所得税が上限5万円、令和9年度の住民税が上限2万5千円。年末調整の保険料控除申告書の Ⓑ・Ⓒ・地震保険料控除額の欄の書き方と、旧長期損害保険料の計算。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://yorozu-craft.com/seido-keisan/nenmatsu/jishin/guide.html">
+  <meta property="og:site_name" content="yorozu-craft">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:image" content="https://yorozu-craft.com/seido-keisan/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- よくある質問（下の #faq と内容をそろえる） -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "地震保険料控除の上限はいくらですか？",
+        "acceptedAnswer": { "@type": "Answer", "text": "所得税は5万円、令和9年度の住民税は2万5千円です。旧長期損害保険料と合わせても、この額までです。" }
+      },
+      {
+        "@type": "Question",
+        "name": "地震保険料控除で税金はいくら減りますか？",
+        "acceptedAnswer": { "@type": "Answer", "text": "所得税はおおよそ「控除額 × 所得税率 × 102.1%」、住民税は「住民税の控除額 × 10%」です。所得税率10%で地震保険料が年42,000円なら、所得税は約4,288円、住民税は約2,100円減ります。" }
+      },
+      {
+        "@type": "Question",
+        "name": "年末調整に出し忘れたらどうなりますか？",
+        "acceptedAnswer": { "@type": "Answer", "text": "確定申告で受けられます。還付を受けるための申告は、翌年1月1日から5年間提出できます。" }
+      }
+    ]
+  }
+  </script>
+
+  <!-- Google AdSense（サイト所有確認 + 広告配信スクリプト） -->
+  <meta name="google-adsense-account" content="ca-pub-5375267956079717">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5375267956079717"
+     crossorigin="anonymous"></script>
+
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+
+  <header class="app-header">
+    <h1>地震保険料控除の書き方と計算（令和8年分）</h1>
+    <p class="subtitle">使い方・申告書の書き方・計算の前提・根拠と確認日・よくある質問・ご利用上の注意</p>
+  </header>
+
+  <main class="app-main">
+
+    <p class="card">令和8年分の地震保険料控除の上限は、所得税が5万円、令和9年度の住民税が2万5千円です。</p>
+
+    <p class="card" style="text-align:center"><a href="./">▶ 地震保険料控除の計算（令和8年分）を使う</a></p>
+
+    <article class="card content" id="howto">
+      <h2>使い方</h2>
+      <ol>
+        <li>控除証明書の、その年に払う地震保険料の額を入れます。</li>
+        <li>旧長期損害保険料があるときは、折りたたみを開いて入れます。</li>
+      </ol>
+      <p>例: 地震保険料を年42,000円払ったなら、所得税の控除額は42,000円、住民税の控除額は21,000円です。</p>
+    </article>
+
+    <article class="card content" id="kakikata">
+      <h2>保険料控除申告書の書き方</h2>
+      <p>年末調整では、「給与所得者の保険料控除申告書」の Ⓑ・Ⓒ と「地震保険料控除額」の欄に書きます。</p>
+      <div class="table-wrap" tabindex="0">
+        <table class="tbl">
+          <thead><tr><th scope="col">欄</th><th scope="col">書く数</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Ⓑ</th><td>地震保険料の合計</td></tr>
+            <tr><th scope="row">Ⓒ</th><td>旧長期損害保険料の合計</td></tr>
+            <tr><th scope="row">地震保険料控除額</th><td>Ⓑ（最高5万円）と、Ⓒ を式に当てはめた額（最高1万5千円）の合計。最高5万円</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>生命保険料・介護医療保険料・個人年金保険料の欄も書くときは、<a href="../hoken/">保険料控除の計算</a>が申告書の欄の記号のまま出します。</p>
+    </article>
+
+    <article class="card content" id="premise">
+      <h2>計算の前提</h2>
+      <ul>
+        <li>所得税は、地震保険料の全額を控除し、最高5万円です。</li>
+        <li>所得税の旧長期損害保険料は、1万円以下は全額、2万円以下は ×1/2＋5千円、2万円を超えると1万5千円です。</li>
+        <li>住民税は、地震保険料の1/2を控除し、最高2万5千円です。</li>
+        <li>住民税の旧長期損害保険料は、最高1万円です。</li>
+        <li>地震保険料と旧長期損害保険料を合わせた上限は、所得税が5万円、住民税が2万5千円です。</li>
+      </ul>
+      <p>1円未満の端数は切り上げます。</p>
+    </article>
+
+    <article class="card content" id="basis">
+      <h2>根拠と確認日</h2>
+      <p>根拠: 所得税法77条、地方税法314条の2、国税庁「令和8年分 年末調整のしかた」と保険料控除申告書の記載例。最終確認日 <time datetime="2026-11-02">2026-11-02</time>。所得税は令和8年分（2026年1〜12月の支払い）、住民税は令和9年度の値です。</p>
+      <details class="rels">
+        <summary>原文と条文</summary>
+        <ul>
+          <li><a href="https://laws.e-gov.go.jp/law/340AC0000000033" target="_blank" rel="noopener noreferrer">所得税法</a>（77条 地震保険料控除）</li>
+          <li><a href="https://laws.e-gov.go.jp/law/325AC0000000226" target="_blank" rel="noopener noreferrer">地方税法</a>（34条・314条の2第1項5号の3 住民税の地震保険料控除）</li>
+          <li>国税庁「<a href="https://www.nta.go.jp/publication/pamph/gensen/nencho2026/pdf/107.pdf" target="_blank" rel="noopener noreferrer">令和8年分 年末調整のしかた</a>」26ページ（地震保険料控除）</li>
+          <li>国税庁「<a href="https://www.nta.go.jp/publication/pamph/gensen/nencho2026/pdf/307.pdf" target="_blank" rel="noopener noreferrer">令和8年分 給与所得者の保険料控除申告書の記載例</a>」（地震保険料 42,000円・旧長期損害保険料 14,800円で地震保険料控除 50,000円の例を、このツールのテストで1円まで再現しています）</li>
+        </ul>
+      </details>
+    </article>
+
+    <article class="card content" id="faq">
+      <h2>よくある質問</h2>
+      <dl class="faq">
+        <dt>地震保険料控除の上限はいくらですか？</dt>
+        <dd>所得税は5万円、令和9年度の住民税は2万5千円です。旧長期損害保険料と合わせても、この額までです。</dd>
+        <dt>地震保険料控除で税金はいくら減りますか？</dt>
+        <dd>所得税はおおよそ「控除額 × 所得税率 × 102.1%」、住民税は「住民税の控除額 × 10%」です。所得税率10%で地震保険料が年42,000円なら、所得税は約4,288円、住民税は約2,100円減ります。</dd>
+        <dt>年末調整に出し忘れたらどうなりますか？</dt>
+        <dd>確定申告で受けられます。還付を受けるための申告は、翌年1月1日から5年間提出できます。</dd>
+      </dl>
+    </article>
+
+    <article class="card content" id="notes">
+      <h2>ご利用上の注意</h2>
+      <ul>
+        <li>この計算は目安です。実際の額は、勤務先の年末調整または税務署（所得税）と、お住まいの市区町村（住民税）が決めます。</li>
+        <li>どの保険が地震保険料と旧長期損害保険料のどちらに当たるかは判定しません。区分は控除証明書に書かれているとおりです。</li>
+        <li>税の助言ではありません。</li>
+      </ul>
+      <p><a href="/post/?from=/seido-keisan/nenmatsu/jishin/guide.html">ご要望・不具合の報告</a>：いただいた内容をもとに直します。お返事はしていません。</p>
+      <p>サイト全体の運営者情報・免責事項は<a href="../../../about.html">こちら</a>、プライバシーポリシーは<a href="../../../privacy-policy.html">こちら</a>です（すべてのツールで共通）。</p>
+    </article>
+
+    <article class="card content" id="changelog">
+      <h2>更新履歴</h2>
+      <ul>
+        <li><time datetime="2026-12-14">2026年12月14日</time> 公開（令和8年分。所得税法・地方税法と国税庁の資料で確認）</li>
+      </ul>
+    </article>
+
+  </main>
+
+  <footer class="app-footer">
+    <nav class="footer-nav" aria-label="フッターナビゲーション">
+      <ul>
+        <li><a href="../../../">yorozu-craft トップ</a></li>
+        <li><a href="../../">制度の計算機</a></li>
+        <li><a href="../">年末調整の計算</a></li>
+        <li><a href="../hoken/">保険料控除の計算（生命・介護医療・個人年金）</a></li>
+        <li><a href="./">地震保険料控除の計算</a></li>
+        <li><a href="./guide.html" aria-current="page">使い方・よくある質問</a></li>
+        <li><a href="../../../about.html">運営者情報</a></li>
+        <li><a href="../../../privacy-policy.html">プライバシーポリシー</a></li>
+      </ul>
+    </nav>
+    <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
+  </footer>
+
+  <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
