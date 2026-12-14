@@ -86,3 +86,12 @@ test('使い方ページから画面へ行ける。広告の script は他の使
   assert.ok(guide.includes('<link rel="canonical" href="https://yorozu-craft.com/seido-keisan/taishoku/guide.html">'));
   assert.doesNotMatch(guide, /localStorage|fetch\(|XMLHttpRequest|sendBeacon/);
 });
+
+test('申告書の語の説明は「申告書と確定申告」の最初の文に 1 回だけ。FAQ には足さない（Q-2059）', () => {
+  const NOTE = '退職所得の受給に関する申告書（退職の時に勤め先へ出す紙）';
+  const shinkoku = guide.slice(guide.indexOf('id="shinkoku"'), guide.indexOf('id="basis"'));
+  const faq = guide.slice(guide.indexOf('id="faq"'));
+  assert.ok(text(shinkoku).includes(NOTE));
+  assert.equal(guide.split('（退職の時に勤め先へ出す紙）').length - 1, 1);
+  assert.ok(!faq.includes('（退職の時に勤め先へ出す紙）'));
+});
