@@ -279,3 +279,17 @@ test('新しい項目の既定値と、読み込みでの正規化', () => {
   assert.equal(K.normalizeInput({ saitamaKubun: 'x' }).saitamaKubun, 'none');
   assert.deepEqual(Object.keys(V.PREF_KEY).sort(), ['大阪府', '兵庫県', '埼玉県', '愛知県', '東京都', '神奈川県'].sort());
 });
+
+test('上乗せの値を持たない県の 1 行（Q-2113）: 新制度は所得制限なしと書き、対象外は前の字のまま', () => {
+  const shin = K.normalizeInput({ pref: '滋賀県' });
+  assert.equal(V.PREF_KEY[shin.pref], undefined);
+  const m = K.otherPrefMsg(shin);
+  assert.equal(m, '滋賀県に住んでいても、国の就学支援金は同じ額で、所得制限はありません。滋賀県の上乗せは計算に入れていません。窓口は文部科学省の問合せ先の一覧（下の「このツールで計算しないこと」）から。');
+  assert.doesNotMatch(m, /[0-9０-９]/);
+  // 国の額は県によらない（結果の欄はもう国の額を出している）
+  const kShiga = K.calc({ pref: '滋賀県', fee: 600000 }).first.kuni.amount;
+  assert.ok(kShiga > 0);
+  assert.equal(kShiga, K.calc({ pref: '', fee: 600000 }).first.kuni.amount);
+  const gai = K.normalizeInput({ pref: '滋賀県', status: 'gai' });
+  assert.equal(K.otherPrefMsg(gai), '滋賀県の上乗せは、このツールでは計算しません。都道府県の窓口は文部科学省の問合せ先の一覧（下の「このツールで計算しないこと」）から。');
+});
