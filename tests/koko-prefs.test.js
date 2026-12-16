@@ -8,7 +8,7 @@ const path = require('node:path');
 const V = require('../lib/koko-values.js');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'koko-mushoka', 'guide.html'), 'utf8');
-const start = html.indexOf('<h3 id="prefs">');
+const start = html.indexOf('<h3 id="prefs"');
 const table = html.slice(start, html.indexOf('</table>', start));
 const strip = (s) => s.replace(/<[^>]+>/g, '').trim();
 const rows = [...table.matchAll(/<tr><th scope="row">([^<]+)<\/th><td>([^<]*)<\/td><td>([^<]*)<\/td><td>([\s\S]*?)<\/td><\/tr>/g)]
