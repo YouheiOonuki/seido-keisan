@@ -187,3 +187,13 @@ test('欄の横の読みは計算に渡す値（整数にし、上限で止め�
     assert.equal(p.$('kyu-yomi').textContent, want, v);
   }
 });
+
+test('住民税で新旧どちらもある時は「足した額（最高2万8千円）と旧契約の額の、大きいほう」と書く（検収の差し戻し）', () => {
+  for (const f of ['index.html', 'guide.html']) {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'nenmatsu', 'kojin-nenkin', f), 'utf8');
+    assert.ok(!html.includes('新旧を足した額は最高2万8千円です'), f);
+    assert.ok(html.includes('新旧を足した額（最高2万8千円）と旧契約の額の、大きいほう'), f);
+  }
+  // 字のとおり: 新 10,000・旧 100,000 は住民税 35,000（旧契約の額のほうが大きい）
+  assert.equal(H.calc({ d: 10000, e: 100000 }).jumin.nenkin, 35000);
+});
