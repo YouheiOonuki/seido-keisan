@@ -1,6 +1,7 @@
 {
   "scan": ["lib"],
   "rows": {
+    "invoice/guide.html": { "values": ["lib/invoice-values.js"] },
     "juminzei/guide.html": {
       "values": ["lib/juminzei-values.js"],
       "under": {
