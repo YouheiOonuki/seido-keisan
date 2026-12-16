@@ -13,8 +13,8 @@
 
   function yen(n) { return n.toLocaleString('ja-JP') + '円'; }
   function setText(id, t) { var e = $(id); if (e.textContent !== t) e.textContent = t; }
-  function yomi(v) {
-    var n = Number(v);
+  // 欄の横の読みは、計算に渡した値（lib/hoken.js の normalizeInput で整数にし、上限で止めた後の r.input）から作る（Q-2057）
+  function yomi(n) {
     if (!(n >= 10000)) return '';
     var m = Math.floor(n / 10000), r = n % 10000;
     return m.toLocaleString('ja-JP') + '万' + (r ? r.toLocaleString('ja-JP') : '') + '円';
@@ -23,8 +23,8 @@
   function render() {
     var raw = { jishin: $('jishin').value, kyucho: $('kyucho').value };
     var r = H.calc(raw);
-    setText('jishin-yomi', yomi(raw.jishin));
-    setText('kyucho-yomi', yomi(raw.kyucho));
+    setText('jishin-yomi', yomi(r.input.jishin));
+    setText('kyucho-yomi', yomi(r.input.kyucho));
     setText('st-kyucho', r.input.kyucho ? yen(r.input.kyucho) : 'なし');
     setText('r-lead', '所得税（' + r.year + '）');
     setText('h-shotoku', '所得税（' + r.year + '）');

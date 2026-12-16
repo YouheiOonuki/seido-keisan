@@ -153,3 +153,23 @@ test('sitemap に画面と使い方の頁、入口に画面への行が 1 つ', 
   assert.equal(sm.split('<loc>' + B + 'guide.html</loc>').length, 2);
   assert.equal((read('index.html').match(/href="\.\/nenmatsu\/jishin\/"/g) || []).length, 1);
 });
+
+test('欄の横の読みは計算に渡す値（整数にし、上限で止めた後）から作る: 小数・0・上限を超える数（Q-2057）', () => {
+  const p = openPage();
+  assert.equal(p.$('jishin-yomi').textContent, '4万2,000円');
+  const cases = [
+    ['42000.5', '4万2,000円'],
+    ['10000.9', '1万円'],
+    ['9999.9', ''],
+    ['0', ''],
+    ['1e12', '100,000万円'],
+    ['99999999999', '100,000万円'],
+  ];
+  for (const [v, want] of cases) {
+    p.set({ jishin: v, kyucho: v });
+    const r = H.calc({ jishin: v, kyucho: v });
+    assert.equal(p.$('jishin-yomi').textContent, want, v);
+    assert.equal(p.$('kyucho-yomi').textContent, want, v);
+    if (want) assert.equal(Number(want.replace(/[,円]/g, '').replace(/^(\d+)万(\d*)$/, (_, m, r2) => String(Number(m) * 10000 + Number(r2 || 0)))), r.input.jishin, v);
+  }
+});
