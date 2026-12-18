@@ -178,3 +178,15 @@ test('画面: 読む script が全部あり、どこにも送信しない。自�
   assert.match(read('sitemap.xml'), /seido-keisan\/hikkoshi\/<\/loc>/);
   assert.match(read('sitemap.xml'), /seido-keisan\/hikkoshi\/guide\.html<\/loc>/);
 });
+
+// 使い方の「転出届はいつから・いつまで」（yorozu-plans QUEUE Q-2134、D1783）: 今在る値（24条の「あらかじめ」と 22条の 14日）だけで、オンラインの期間の字は無い
+test('使い方: 転出届はいつから・いつまでの段は、24条のあらかじめと転入届の14日だけ', () => {
+  const g = read('hikkoshi/guide.html');
+  const m = g.match(/<article class="card content" id="tenshutsu">([\s\S]*?)<\/article>/);
+  assert.ok(m, '段が無い');
+  assert.match(m[1], /<h2>転出届はいつから・いつまで<\/h2>/);
+  assert.match(m[1], /「あらかじめ」/);
+  assert.match(m[1], /24条/);
+  assert.ok(m[1].includes(MV.DAYS.notice + '日以内'), '転入届の日数が値のファイルと違う');
+  assert.doesNotMatch(m[1], /マイナポータル|日前から/);
+});
