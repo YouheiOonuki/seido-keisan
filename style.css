@@ -190,6 +190,7 @@ h3.sub { margin: var(--sp-4) 0 var(--sp-2); }
 @media print { .table-wrap { margin: var(--sp-1) 0; } }
 .cmp th:first-child { text-align: left; white-space: normal; }
 .cmp thead th, .tbl thead th { color: var(--muted); font-weight: 700; }
+.tbl.prefs th[scope="row"] { white-space: nowrap; }   /* 47 都道府県の表: 390px で県名を縦に折らない（Q-2116） */
 details.rels { margin-top: var(--sp-2); }
 details.rels ul { padding-left: 1.2rem; margin-top: var(--sp-2); overflow-wrap: anywhere; }   /* 字のまま載せた長い URL を折り返す（Q-585） */
 /* 使い方ページの「リンク・引用・埋め込みのしかた」（tools/build-cite.mjs）。長い URL でも横にはみ出さない */
