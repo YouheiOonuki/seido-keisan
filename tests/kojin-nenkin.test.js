@@ -167,8 +167,16 @@ test('使い方の頁の上限・段の字が、値の表と同じ。出典と�
   assert.doesNotMatch(guide, /地震保険料控除|旧長期/);
 });
 
-test('保険料控除の 2 枚と入口は変えない（この頁への道は無い）', () => {
-  for (const f of ['nenmatsu/hoken/index.html', 'nenmatsu/hoken/guide.html', 'index.html']) assert.ok(!read(f).includes('kojin-nenkin'), f);
+test('この頁への道は、地震の頁と同じ 3 か所に 1 つずつ（Q-2131・D1783）', () => {
+  const cases = [['index.html', 'href="./nenmatsu/kojin-nenkin/"', 'href="./nenmatsu/jishin/"'],
+    ['nenmatsu/hoken/index.html', 'href="../kojin-nenkin/"', 'href="../jishin/"'],
+    ['nenmatsu/hoken/guide.html', 'href="../kojin-nenkin/"', 'href="../jishin/"']];
+  for (const [f, link, jishin] of cases) {
+    const s = read(f);
+    assert.equal(s.split(link).length, 2, f);
+    assert.ok(s.indexOf(jishin) >= 0, f);
+  }
+  assert.ok(read('index.html').includes('<span class="name">個人年金保険料控除の計算（令和8年分）</span>'));
 });
 
 test('sitemap に画面と使い方の頁が 1 つずつ', () => {
