@@ -188,5 +188,16 @@ test('使い方: 転出届はいつから・いつまでの段は、24条のあ�
   assert.match(m[1], /「あらかじめ」/);
   assert.match(m[1], /24条/);
   assert.ok(m[1].includes(MV.DAYS.notice + '日以内'), '転入届の日数が値のファイルと違う');
-  assert.doesNotMatch(m[1], /マイナポータル|日前から/);
+  assert.doesNotMatch(m[1], /日前から/);
+});
+
+// 同じ段の取消の期限と署名用電子証明書の失効（yorozu-plans QUEUE Q-2143、D1807）: デジタル庁 FAQ Q16・Q17 の字から外れない
+test('使い方: 転出届の段に、取消は転出予定日の前日までと、予定日に署名用電子証明書が失効の 2 つ', () => {
+  const g = read('hikkoshi/guide.html');
+  const m = g.match(/<article class="card content" id="tenshutsu">([\s\S]*?)<\/article>/);
+  assert.ok(m, '段が無い');
+  assert.match(m[1], /転出予定日の前日まで、マイナポータルから取り消せます/);
+  assert.match(m[1], /転出予定日にマイナンバーカードの署名用電子証明書が失効します/);
+  assert.equal((m[1].match(/<h[23]>/g) || []).length, 1, '見出しを足さない');
+  assert.match(g, /href="https:\/\/www\.digital\.go\.jp\/policies\/moving_onestop_service\/faq-01"/);
 });
