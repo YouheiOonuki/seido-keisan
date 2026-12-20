@@ -25,6 +25,11 @@
   var state = K.normalizeInput(store.get(DRAFT, {}));
   var yen = K.yen;
 
+  // --- 開いた時の例（yorozu-plans Q-2185）: 入力が何も無い（保存した入力も無い）間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
+  var EXAMPLE = { setchi: 'shiritsu', type: 'zen', fee: 600000 };
+  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
+  function exampleOn() { return !touched && !hasInput(); }
+
   function yomi(n) {
     n = Number(n) || 0;
     if (n < 10000) return n ? n.toLocaleString('ja-JP') + '円' : '';
@@ -132,8 +137,11 @@
   };
 
   function render() {
-    var r = K.calc(state);
+    var ex = exampleOn();
+    var r = K.calc(ex ? EXAMPLE : state);
     var d = r.input;
+    $('r-example').hidden = !ex;
+    $('r-example').textContent = ex ? '例: ' + K.SETCHI_LABEL[EXAMPLE.setchi] + 'の' + K.TYPE_LABEL[EXAMPLE.type] + '・授業料 ' + EXAMPLE.fee / 10000 + ' 万円の場合' : '';
     document.querySelectorAll('[data-need]').forEach(function (el) {
       el.classList.toggle('is-missing', r.missing.indexOf(el.dataset.need) >= 0);
     });
@@ -186,8 +194,9 @@
     if (d.status === 'gai') note.push('新制度の対象外の生徒は、旧制度と同じ水準の支援（年収の目安で判定）で計算しています。');
     if (f.selfFee > 0) note.push('授業料が支援の上限を超える分が自己負担です。');
     $('r-note').textContent = note.join(' ');
-    setBar('自己負担（1年） ' + yen(f.selfFee));
-    window.yzUsed?.();
+    // 例の答えは固定バーに出さない
+    setBar(ex ? '' : '自己負担（1年） ' + yen(f.selfFee));
+    if (!ex) window.yzUsed?.();
   }
 
   var saveTimer = null, lastSig = '';
@@ -195,6 +204,7 @@
     var sig = JSON.stringify(K.normalizeInput(state));
     if (sig === lastSig) return;
     lastSig = sig;
+    touched = true;
     render();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () { store.set(DRAFT, K.normalizeInput(state)); }, 300);

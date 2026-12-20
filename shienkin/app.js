@@ -33,6 +33,11 @@
   var state = C.normalizeInput(store.get(DRAFT, {}));
   var setBar = S.fixbar();
 
+  // --- 開いた時の例（yorozu-plans Q-2185）: 入力が何も無い（保存した入力も無い）間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
+  var EXAMPLE = { amount: 300000 };
+  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
+  function exampleOn() { return !touched && !hasInput(); }
+
   function yen(n) { return Math.round(n).toLocaleString('ja-JP') + '円'; }
   function yomi(n) {
     n = Number(n) || 0;
@@ -81,7 +86,10 @@
 
   // --- 結果の表示 ---
   function render() {
-    var r = C.calc(state);
+    var ex = exampleOn();
+    var r = C.calc(ex ? EXAMPLE : state);
+    $('r-example').hidden = !ex;
+    $('r-example').textContent = ex ? '例: 月給 ' + EXAMPLE.amount / 10000 + ' 万円の場合' : '';
     setRef('');
     var d = r.input;
     var msgs = $('r-msgs');
@@ -165,10 +173,11 @@
     row('2026年分 ＝ 毎月 × ' + r.months2026 + (r.bonusStd ? ' ＋ 賞与分' : ''), y1(r.y2026Sen));
     t.appendChild(tb2); box.appendChild(t);
 
-    if (!ninkei) setRef('この率なら、あなたの毎月は ' + y1(r.ref2028Sen) + 'です（決まった率ではありません）。');
+    if (!ninkei && !ex) setRef('この率なら、あなたの毎月は ' + y1(r.ref2028Sen) + 'です（決まった率ではありません）。');
 
-    setBar('毎月 ' + y1(r.selfSen));
-    window.yzUsed?.();
+    // 例の答えは固定バーに出さない
+    setBar(ex ? '' : '毎月 ' + y1(r.selfSen));
+    if (!ex) window.yzUsed?.();
   }
 
   // 2027年度からの見込みの表（値だけ。入力に関係なく出す）
@@ -190,6 +199,7 @@
     var sig = JSON.stringify(C.normalizeInput(state));
     if (sig === lastSig) return;
     lastSig = sig;
+    touched = true;
     render();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () { store.set(DRAFT, C.normalizeInput(state)); }, 300);

@@ -36,6 +36,16 @@
   var state = store.get(DRAFT, {});
   if (!state || typeof state !== 'object') state = {};
 
+  // --- 開いた時の例（yorozu-plans Q-2185。日本語の頁だけ）: 入力が何も無い（保存した入力も無い）間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
+  // 最終月は開いた日の前の月（固定の日付にしない）
+  var EXAMPLE = LANG === 'ja' ? (function () {
+    var t = new Date(), y = t.getFullYear(), m = t.getMonth();   // m は 0 始まりなので、そのまま前の月の番号
+    if (m === 0) { y -= 1; m = 12; }
+    return { ep: { months: 36, salary: 200000, last: y + '-' + (m < 10 ? '0' : '') + m } };
+  })() : null;
+  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
+  function exampleOn() { return !!EXAMPLE && !touched && !hasInput(); }
+
   function getPath(obj, path) { return path.split('.').reduce(function (o, k) { return o ? o[k] : undefined; }, obj); }
   function setPath(obj, path, v) {
     var ks = path.split('.'), o = obj;
@@ -90,8 +100,13 @@
   }
 
   function render() {
-    var r = P.calc(state);
+    var ex = exampleOn();
+    var r = P.calc(ex ? EXAMPLE : state);
     var d = r.input;
+    if (EXAMPLE) {
+      $('r-example').hidden = !ex;
+      $('r-example').textContent = ex ? '例: 厚生年金 ' + EXAMPLE.ep.months + ' か月・月給 ' + EXAMPLE.ep.salary / 10000 + ' 万円の場合' : '';
+    }
     // 必須が空の欄を薄く強調（エラー文は出さない）
     page.querySelectorAll('[data-need]').forEach(function (el) {
       var need = el.dataset.need.split(' ');
@@ -171,8 +186,9 @@
     }
     $('steps-box').hidden = !tb.rows.length;
 
-    setBar(showNums ? T.bar(r.total) : '');
-    window.yzUsed?.();
+    // 例の答えは固定バーに出さない
+    setBar(showNums && !ex ? T.bar(r.total) : '');
+    if (!ex) window.yzUsed?.();
   }
 
   // 中身が同じなら描き直さない。保存は 300ms まとめる
@@ -189,10 +205,12 @@
 
   page.addEventListener('input', function (e) {
     if (!e.target.dataset || !e.target.dataset.k) return;
+    touched = true;
     readField(e.target); updateUi(); update();
   });
   page.addEventListener('change', function (e) {
     if (!e.target.dataset || !e.target.dataset.k) return;
+    touched = true;
     readField(e.target); updateUi(); update();
   });
 
@@ -227,6 +245,7 @@
       if (!res.ok) { fileMsg(T[res.code]); return; }
       if (hasInput() && !window.confirm(T.confirmReplace)) { fileMsg(T.cancelled); return; }
       state = res.data;
+      touched = true;
       fillForm();
       update();
       fileMsg(T.loaded(f.name));
