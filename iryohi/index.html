@@ -73,12 +73,6 @@
 
     <form id="form" autocomplete="off" onsubmit="return false">
 
-      <!-- 声で入力（yorozu-plans ROADMAP 7.37.1 K148）。対応しないブラウザでは出さない（lib/voice-input.js） -->
-      <div class="voice-box" data-voice-form="iryohi" hidden>
-        <button type="button" class="btn voice-btn">🎤 声で入れる</button>
-        <p class="hint">例：「医療費は1年で25万円、保険で5万円戻る、給料は年450万円」。声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。</p>
-        <p class="voice-status" aria-live="polite"></p>
-      </div>
       <fieldset class="card req">
         <legend>令和8年（1〜12月）の医療費と所得</legend>
         <div class="field" data-need="hiyo">
@@ -125,6 +119,12 @@
           <select id="honnin" data-k="honnin"><option value="none">どれにも当たらない</option><option value="shogai">本人が障害者（特別・その他）</option><option value="minor">未成年者</option><option value="kafu">寡婦</option><option value="hitorioya">ひとり親</option></select>
         </div>
       </fieldset>
+      <!-- 声で入力（yorozu-plans ROADMAP 7.37.1 K148）。最初の入力を 375 幅の 1 画面目に入れるため、必須の欄の後ろに置く（Q-2187）。対応しないブラウザでは出さない（lib/voice-input.js） -->
+      <div class="voice-box" data-voice-form="iryohi" hidden>
+        <button type="button" class="btn voice-btn">🎤 声で入れる</button>
+        <p class="hint">例：「医療費は1年で25万円、保険で5万円戻る、給料は年450万円」。声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。</p>
+        <p class="voice-status" aria-live="polite"></p>
+      </div>
     </form>
 
     <section class="card result-card" id="result" aria-labelledby="h-result">

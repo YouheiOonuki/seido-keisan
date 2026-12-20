@@ -364,3 +364,12 @@ test('Q-2214: 本人の区分は知らない値・無い時は「当たらない
   assert.equal(I.normalizeInput({ honnin: 'x' }).honnin, 'none');
   assert.equal(I.calc({ income: 1200000, kojo: 950000, hiyo: 300000 }).jumin, 1500);
 });
+
+// 375 幅で最初の入力欄が 1 画面目の下の端（y 748／812）にあった（yorozu-plans Q-2187）。声の箱（ボタンと 4 行の例・断り）を必須の欄の後ろへ
+test('画面: 最初の入力（医療費）は声の箱より前、声の箱は結果より前（フォームの中）', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'iryohi', 'index.html'), 'utf8');
+  const at = s => { const i = html.indexOf(s); assert.ok(i >= 0, s); return i; };
+  assert.ok(at('id="hiyo"') < at('<div class="voice-box"'));
+  assert.ok(at('<div class="voice-box"') < at('</form>'));
+  assert.ok(at('</form>') < at('<section class="card result-card" id="result"'));
+});
