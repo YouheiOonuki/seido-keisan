@@ -48,9 +48,10 @@ function makeDoc() {
 }
 
 // 開いた時の画面を作る。saved は localStorage に入っている保存（キー → 値）
-function openPage(libs, appFile, saved, lang) {
+function openPage(libs, appFile, saved, opt) {
   const doc = makeDoc();
-  if (lang) doc.documentElement.lang = lang;
+  if (typeof opt === 'function') opt(doc);
+  else if (opt) doc.documentElement.lang = opt;
   const store = {};
   Object.keys(saved || {}).forEach(k => { store['seido-keisan_' + k] = JSON.stringify(saved[k]); });
   const bar = { text: null };
@@ -177,6 +178,64 @@ test('3 枚とも、入力欄の placeholder の例は今のまま、例の 1 �
     ph[f].forEach(s => assert.ok(html.includes(`placeholder="${s}"`), f + ' ' + s));
     assert.match(html, /<div class="result-head"><h2 id="h-result">[^<]+<\/h2><p class="example-line" id="r-example" hidden><\/p><\/div>/, f);
   });
+});
+
+// --- 住民税: 級地を選んでいない間は、均等割の非課税の境目を級地ごとに 3 通り並べる（yorozu-plans Q-2186） ---
+const kyuchiOptions = doc => {
+  const html = read('juminzei/index.html');
+  const sel = html.match(/<select id="city-kyuchi"[^>]*>([\s\S]*?)<\/select>/)[1];
+  doc.getElementById('city-kyuchi').options = [...sel.matchAll(/<option value="([^"]*)">([^<]*)<\/option>/g)].map(m => ({ value: m[1], textContent: m[2] }));
+};
+const byK = income => [1, 2, 3].map(k => {
+  const J = require('../lib/juminzei.js'), JV = require('../lib/juminzei-values.js');
+  return J.calc(J.normalizeInput({ income, city: { kyuchi: k } }), JV.CURRENT);
+});
+
+test('住民税: 級地ごとの均等割の非課税限度額は、値のファイル（基本額 × 級地の率 ＋ 加算）から 45 万・41.5 万・38 万', () => {
+  const JV = require('../lib/juminzei-values.js');
+  const h = JV.nendo[JV.CURRENT].hikazei;
+  assert.deepEqual([1, 2, 3].map(k => Math.round(h.kintowari.base * h.kyuchi[k]) + h.kintowari.add), [450000, 415000, 380000]);
+  const rs = byK(1150000);
+  assert.deepEqual(rs.map(r => r.kintoLimit), [450000, 415000, 380000]);
+  assert.deepEqual(rs.map(r => r.kintoLine), [1190000, 1155000, 1120000]);
+  assert.deepEqual(rs.map(r => r.total), [0, 0, 5000]);
+});
+
+test('住民税: 級地の欄の先頭は「選んでいない」で、その後に 1〜3 級地', () => {
+  const html = read('juminzei/index.html');
+  const sel = html.match(/<select id="city-kyuchi"[^>]*>([\s\S]*?)<\/select>/)[1];
+  assert.deepEqual([...sel.matchAll(/<option value="([^"]*)">/g)].map(m => m[1]), ['', '1', '2', '3']);
+  assert.match(sel, /<option value="">選んでいない<\/option>/);
+  assert.match(html, /<table class="cmp kyuchi-split" id="kyuchi-split" hidden>/);
+});
+
+test('住民税: 給与 115 万・級地を選んでいない時、答えは級地ごとの幅（0円〜5,000円）で、3 通りの表が出る（均等割の「級地による」と欄の表示は撮りで見る）', () => {
+  const p = openPage(JUMIN, 'juminzei/app.js', { juminzei_draft: { income: 1150000, shakai: 0, city: { kyuchi: '' } } }, kyuchiOptions);
+  const rs = byK(1150000);
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('kyuchi-split').hidden, false);
+  assert.equal(p.$('r-big').textContent, yen(Math.min(...rs.map(r => r.total))) + '〜' + yen(Math.max(...rs.map(r => r.total))));
+  assert.equal(p.$('r-big').textContent, '0円〜5,000円');
+  assert.equal(p.bar.text, '住民税（年額） 0円〜5,000円');
+});
+
+test('住民税: 級地を選んだ後は今のまま（3 級地は 5,000 円・表は出さない）。「選んでいない」に戻すと 3 通りに戻る', () => {
+  const p = openPage(JUMIN, 'juminzei/app.js', { juminzei_draft: { income: 1150000, shakai: 0, city: { kyuchi: '' } } }, kyuchiOptions);
+  p.$('form').fire('change', { target: { dataset: { k: 'city.kyuchi' }, type: 'select-one', value: '3', id: 'city-kyuchi' } });
+  assert.equal(p.$('kyuchi-split').hidden, true);
+  assert.equal(p.$('r-big').textContent, yen(byK(1150000)[2].total));
+  p.$('form').fire('change', { target: { dataset: { k: 'city.kyuchi' }, type: 'select-one', value: '1', id: 'city-kyuchi' } });
+  assert.equal(p.$('kyuchi-split').hidden, true);
+  assert.equal(p.$('r-big').textContent, '非課税（0円）');
+  p.$('form').fire('change', { target: { dataset: { k: 'city.kyuchi' }, type: 'select-one', value: '', id: 'city-kyuchi' } });
+  assert.equal(p.$('kyuchi-split').hidden, false);
+  assert.equal(p.$('r-big').textContent, '0円〜5,000円');
+});
+
+test('住民税: 前からの保存（級地が数）は選んだものとして今のまま', () => {
+  const p = openPage(JUMIN, 'juminzei/app.js', { juminzei_draft: { income: 1150000, shakai: 0, city: { kyuchi: 3 } } }, kyuchiOptions);
+  assert.equal(p.$('kyuchi-split').hidden, true);
+  assert.equal(p.$('r-big').textContent, '5,000円');
 });
 
 // --- 原点 第 1 回の 6 枚（Q-2185）: 例の答えは、同じ値を lib に渡した答えと同じ。保存した入力がある時は例を出さない ---
