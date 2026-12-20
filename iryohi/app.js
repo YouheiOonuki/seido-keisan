@@ -32,6 +32,12 @@
   var page = document.querySelector('main');
   var state = I.normalizeInput(store.get(DRAFT, {}));
 
+  // --- 開いた時の例（yorozu-plans Q-2185）: 入力が何も無い（保存した入力も無い）間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
+  var EXAMPLE = { hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 };
+  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
+  function exampleOn() { return !touched && !hasInput(); }
+  function man(n) { return n / 10000 + ' 万円'; }
+
   function yen(n) { return Math.round(n).toLocaleString('ja-JP') + '円'; }
   function yomi(n) {
     n = Number(n) || 0;
@@ -88,8 +94,11 @@
   // --- 結果の表示 ---
   var shown = false;
   function render() {
-    var r = I.calc(state);
+    var ex = exampleOn();
+    var r = I.calc(ex ? EXAMPLE : state);
     var d = r.input;
+    $('r-example').hidden = !ex;
+    $('r-example').textContent = ex ? '例: 医療費 ' + man(EXAMPLE.hiyo) + '・補てん ' + man(EXAMPLE.hoten) + '・給与 ' + man(EXAMPLE.income) + '・所得控除の合計 ' + man(EXAMPLE.kojo) + 'の場合' : '';
     // 必須が空の欄を薄く強調（エラー文は出さない）
     document.querySelectorAll('[data-need]').forEach(function (el) {
       el.classList.toggle('is-missing', r.missing.indexOf(el.dataset.need) >= 0);
@@ -136,10 +145,11 @@
       var td = document.createElement('td'); td.textContent = yen(s.amount);
       tr.appendChild(th); tr.appendChild(td); tb.appendChild(tr);
     });
-    $('topbar-num').textContent = r.ready ? yen(r.total) : '—';
-    if (r.ready) shown = true;
+    // 例の答えは固定バーに出さない
+    $('topbar-num').textContent = r.ready && !ex ? yen(r.total) : '—';
+    if (r.ready && !ex) shown = true;
     updateTopbar();
-    window.yzUsed?.();
+    if (!ex) window.yzUsed?.();
   }
 
   // --- 固定バー: 結果が一度出たあと、結果が画面の外にあるときだけ（SCREEN 3 章） ---
@@ -158,6 +168,7 @@
     var sig = JSON.stringify(I.normalizeInput(state));
     if (sig === lastSig) return;
     lastSig = sig;
+    touched = true;
     render();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () { store.set(DRAFT, I.normalizeInput(state)); }, 300);
