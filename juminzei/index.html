@@ -91,6 +91,7 @@
         <div class="field">
           <label for="city-kyuchi">生活保護の級地（均等割の非課税の基準）</label>
           <select id="city-kyuchi" data-k="city.kyuchi">
+            <option value="">選んでいない</option>
             <option value="1">1級地（東京23区・指定都市など）</option>
             <option value="2">2級地（県庁所在市・一部の市など）</option>
             <option value="3">3級地（一般の市・町村）</option>
@@ -106,6 +107,10 @@
           <p class="lead" id="r-lead">令和9年度の住民税（年額）</p>
           <p class="big" id="r-big">—</p>
           <p class="detail" id="r-detail"></p>
+          <table class="cmp kyuchi-split" id="kyuchi-split" hidden>
+            <thead><tr><th scope="col">級地</th><th scope="col">均等割が非課税（給与の収入）</th><th scope="col">住民税（年額）</th></tr></thead>
+            <tbody></tbody>
+          </table>
         </div>
         <div class="zu-box" id="jzu-box" hidden>
           <div class="jzu" id="jzu"><button type="button" class="jzu-mark" id="jzu-mark"><span class="jzu-mark-dot" aria-hidden="true"></span></button></div>
