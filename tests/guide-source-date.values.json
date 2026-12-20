@@ -9,7 +9,6 @@
       }
     },
     "koko-mushoka/guide.html": { "values": ["lib/koko-values.js"], "drawn": "sources" },
-    "lifeplan/guide.html": { "values": ["lib/kuriage-values.js", "lib/lifeplan-values.js"], "drawn": "sources" },
     "nenkin-kuriage/guide.html": { "values": ["lib/kuriage-values.js"] },
     "taishoku/guide.html": { "values": ["lib/taishoku-values.js"] }
   },

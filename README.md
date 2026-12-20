@@ -28,8 +28,6 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 | 医療費控除の明細書の書き方（使い方） | https://yorozu-craft.com/seido-keisan/iryohi/meisai/guide.html |
 | 高校無償化の計算（2026年度） | https://yorozu-craft.com/seido-keisan/koko-mushoka/ |
 | 高校無償化の計算の使い方 | https://yorozu-craft.com/seido-keisan/koko-mushoka/guide.html |
-| 人生の数字を1枚に（住宅ローンと年金の時間軸。yorozu-plans 企画書 102） | https://yorozu-craft.com/seido-keisan/lifeplan/ |
-| 人生の数字を1枚にの使い方 | https://yorozu-craft.com/seido-keisan/lifeplan/guide.html |
 | 制度の改定カレンダー（施行日の一覧と .ics。データは `lib/kaitei-values.js`、一覧は `node tools/build-kaitei.mjs` で書き出す。企画書 24） | https://yorozu-craft.com/seido-keisan/kaitei/ |
 | 脱退一時金の計算 | https://yorozu-craft.com/seido-keisan/dattai-ichiji/ |
 | 脱退一時金の計算の使い方 | https://yorozu-craft.com/seido-keisan/dattai-ichiji/guide.html |
@@ -298,8 +296,6 @@ node --test tests/*.test.js
 | `lib/pension-refund.js` | 脱退一時金・還付の目安・期限の計算（純粋関数）と、入力の正規化・ファイル形式 |
 | `lib/pension-refund-text.js` | 結果に合わせて変わる文言（`en`・`ja`。キーは同じ） |
 | `koko-mushoka/index.html` / `koko-mushoka/app.js` / `koko-mushoka/koko.css` / `koko-mushoka/guide.html` | 高校無償化の計算の画面・制御・画面だけの見た目・使い方ページ |
-| `lifeplan/index.html` / `app.js` / `lifeplan.css` / `guide.html` | 人生の数字を1枚にの画面・制御・見た目・使い方ページ（企画書 102。枝 1 は住宅ローンと年金の 2 層。入力は保存も送信もしない） |
-| `lib/lifeplan.js` | 時間軸の層を組み立てる（純粋関数）。数は持たず、`lib/loan.js`（住宅ローン 返済シミュレーターと同じ）と `lib/kuriage.js`・`kuriage-values.js` を呼ぶだけ |
 | `lib/loan.js` | 住宅ローンの返済の計算。**生成物**: 正本は youheioonuki.github.io の `tools/common/calc/loan.js`（D484。loan-sim の `calc.js` と同じ中身） |
 | `lib/koko-values.js` / `lib/koko.js` | 高校無償化の値の表（支給限度額・単位制・旧制度の水準・都府県の上乗せ。値・出典・確認日）と、自己負担の計算（純粋関数）・入力の正規化・ファイル形式 |
 | `invoice/index.html` / `invoice/app.js` / `invoice/invoice.css` / `invoice/guide.html` | 2割特例の終了後の消費税（3割特例・簡易課税・本則課税の比較）の画面・制御・見た目・使い方ページ |
