@@ -25,11 +25,6 @@
     "kogaku-ryoyohi/guide.html": "lib/kogaku-values.js#CHECKED",
     "koko-mushoka/guide.html": "lib/koko-values.js#CHECKED",
     "koko-mushoka/index.html": "lib/koko-values.js#CHECKED",
-    "lifeplan/guide.html": [
-      "lib/kuriage-values.js#CHECKED",
-      "lib/lifeplan-values.js#CHECKED",
-      "lib/take-home-values.js#CHECKED"
-    ],
     "nenkin-kuriage/guide.html": "lib/kuriage-values.js#CHECKED",
     "nenmatsu/guide.html": "lib/tax2026.js#CHECKED",
     "nenmatsu/hoken/guide.html": "lib/hoken.js#CHECKED",
