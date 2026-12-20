@@ -9,8 +9,7 @@
       }
     },
     "koko-mushoka/guide.html": { "values": ["lib/koko-values.js"], "drawn": "sources" },
-    "nenkin-kuriage/guide.html": { "values": ["lib/kuriage-values.js"] },
-    "taishoku/guide.html": { "values": ["lib/taishoku-values.js"] }
+    "nenkin-kuriage/guide.html": { "values": ["lib/kuriage-values.js"] }
   },
   "screens": {
     "hikkoshi/index.html": ["lib/hikkoshi-values.js", "lib/moving-checklist-values.js"],
