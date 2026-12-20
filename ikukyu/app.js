@@ -31,6 +31,16 @@
   var form = $('form');
   var state = I.normalizeInput(store.get(DRAFT, {}));
 
+  // --- 開いた時の例（yorozu-plans Q-2185）: 入力が何も無い（保存した入力も無い）間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
+  // 予定日は固定の日付にしない。開いた日の EXAMPLE_DAYS 日後
+  var EXAMPLE_DAYS = 90;
+  var EXAMPLE = (function () {
+    var t = new Date();
+    return { role: 'mother', salary: 300000, dueDate: I.fmt(Math.round(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 864e5) + EXAMPLE_DAYS) };
+  })();
+  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
+  function exampleOn() { return !touched && !hasInput(); }
+
   function yen(n) { return Math.round(n).toLocaleString('ja-JP') + '円'; }
   function yomi(n) {
     n = Number(n) || 0;
@@ -119,11 +129,15 @@
   var checkedJp = (function () { var c = IV.CHECKED.split('-'); return c[0] + '年' + (+c[1]) + '月' + (+c[2]) + '日'; })();
 
   function render() {
-    var r = I.calc(state);
+    var ex = exampleOn();
+    var view = ex ? I.normalizeInput(EXAMPLE) : state;
+    var r = I.calc(view);
+    $('r-example').hidden = !ex;
+    $('r-example').textContent = ex ? '例: 出産する本人・月給 ' + EXAMPLE.salary / 10000 + ' 万円・予定日 ' + jp(I.parseDate(EXAMPLE.dueDate)) + 'の場合' : '';
     // 「くわしく入れる」の summary に今の状態を出す（SCREEN.md 1.1 の 4）
     updateSummaries(I.normalizeInput(state));
     // 固定バーの文言は結果の大きな数字に名前を付けたもの
-    setBar(r.ok ? '受け取る給付の合計 ' + yen(r.totalWithIchiji) : '');
+    setBar(r.ok && !ex ? '受け取る給付の合計 ' + yen(r.totalWithIchiji) : '');   // 例の答えは固定バーに出さない
     var box = $('msgs');
     box.textContent = '';
     var list = $('benefits');
@@ -169,7 +183,7 @@
       ].filter(Boolean), '健康保険法102条・99条2項、協会けんぽ「出産手当金」');
     }
     benefit(list, r.mother ? '出産育児一時金（健康保険）' : '出産育児一時金（配偶者の健康保険、または家族出産育児一時金）', yen(r.ichiji.total), [
-      '1児につき ' + yen(r.ichiji.per) + (r.ichiji.babies > 1 ? ' × ' + r.ichiji.babies + '人' : '') + '（' + (state.sanka ? '産科医療補償制度の加入機関で在胎週数22週以降の出産' : '産科医療補償制度に入っていない機関、または22週未満の出産') + '）',
+      '1児につき ' + yen(r.ichiji.per) + (r.ichiji.babies > 1 ? ' × ' + r.ichiji.babies + '人' : '') + '（' + (view.sanka ? '産科医療補償制度の加入機関で在胎週数22週以降の出産' : '産科医療補償制度に入っていない機関、または22週未満の出産') + '）',
       '直接支払制度を使うと、健康保険から病院へ直接支払われます。出産費用が一時金より少なければ、差額を申請して受け取れます。',
     ], '健康保険法101条・同施行令36条、協会けんぽ「出産育児一時金」');
     if (r.papa) {
@@ -202,7 +216,7 @@
       row(nt, ['育児休業給付金（67%の期間・30日分）', yen(r.leave.monthlyHigh)]);
       if (r.shien.ok) row(nt, ['＋ 出生後休業支援給付金（13%。28日分まで）', '+' + yen(r.shien.amount)]);
       row(nt, ['社会保険料（免除）・所得税（非課税）', '0円']);
-      row(nt, ['住民税（前の年の所得にかかる）', state.juminzei ? '−' + yen(state.juminzei) : '入力なし']);
+      row(nt, ['住民税（前の年の所得にかかる）', view.juminzei ? '−' + yen(view.juminzei) : '入力なし']);
       var tr = row(nt, ['休業中の手取りの目安（67%の期間）', yen(r.tedori.high)], 'total');
       tr.querySelectorAll('td, th').forEach(function (c) { c.style.fontWeight = '700'; });
       row(nt, ['休業中の手取りの目安（50%の期間）', yen(r.tedori.low)]);
@@ -227,6 +241,7 @@
       row(sb, [m.label, m.state, m.exempt ? '免除' : '約' + yen(m.premium), rc || '—'], m.receipts.length ? 'has-pay' : '');
     });
     drawBars(r);
+    if (ex) $('izu-mark').hidden = true;   // 例の間は育休の終わりの印を引かせない（引くと入力の欄に入るため）
 
     // 支給単位期間
     var pb = clearTable('periods');
@@ -254,7 +269,7 @@
       var frag = document.createDocumentFragment(); frag.appendChild(th); frag.appendChild(rule);
       row(st, [frag, s.amount === null ? s.days + '日' : yen(s.amount)]);
     });
-    window.yzUsed?.();
+    if (!ex) window.yzUsed?.();
   }
 
   // --- 「くわしく入れる」の summary（入力の状態） ---
@@ -390,6 +405,7 @@
     var sig = JSON.stringify(I.normalizeInput(state));
     if (sig === lastSig) return;
     lastSig = sig;
+    touched = true;
     render();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () { store.set(DRAFT, I.normalizeInput(state)); }, 300);

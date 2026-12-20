@@ -33,6 +33,11 @@
   var state = I.normalizeInput(store.get(DRAFT, {}));
   var setBar = S.fixbar();
 
+  // --- 開いた時の例（yorozu-plans Q-2185）: 入力が何も無い（保存した入力も無い）間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
+  var EXAMPLE = { uriage: 7700000, kubun: 5, shiire: 3300000 };
+  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
+  function exampleOn() { return !touched && !hasInput(); }
+
   function yen(n) { return Math.round(n).toLocaleString('ja-JP') + '円'; }
   function yomi(n) {
     n = Number(n) || 0;
@@ -72,8 +77,11 @@
 
   // --- 結果の表示 ---
   function render() {
-    var r = I.calc(state);
+    var ex = exampleOn();
+    var r = I.calc(ex ? EXAMPLE : state);
     var d = r.input;
+    $('r-example').hidden = !ex;
+    $('r-example').textContent = ex ? '例: 課税売上 ' + EXAMPLE.uriage / 10000 + ' 万円・第' + EXAMPLE.kubun + '種・仕入れ ' + EXAMPLE.shiire / 10000 + ' 万円の場合' : '';
     document.querySelectorAll('[data-need]').forEach(function (el) {
       el.classList.toggle('is-missing', r.missing.indexOf(el.dataset.need) >= 0);
     });
@@ -153,8 +161,9 @@
       t.appendChild(tb); box.appendChild(t);
     });
 
-    setBar(best ? best.name.replace(/（.*/, '') + ' ' + amt(best.r.total) : '');
-    window.yzUsed?.();
+    // 例の答えは固定バーに出さない
+    setBar(best && !ex ? best.name.replace(/（.*/, '') + ' ' + amt(best.r.total) : '');
+    if (!ex) window.yzUsed?.();
   }
 
   // 中身が同じなら描き直さない。保存は 300ms まとめる
@@ -163,6 +172,7 @@
     var sig = JSON.stringify(I.normalizeInput(state));
     if (sig === lastSig) return;
     lastSig = sig;
+    touched = true;
     render();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () { store.set(DRAFT, I.normalizeInput(state)); }, 300);

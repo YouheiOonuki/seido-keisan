@@ -1,7 +1,7 @@
 'use strict';
 // 個人年金保険料控除の計算（/seido-keisan/nenmatsu/kojin-nenkin/。yorozu-plans Q-2117）の決まり
 // (1) 画面は値も式も持たない: 控除額は lib/hoken.js の calc（新契約 d・旧契約 e。値は lib/tax2026.js の令和8年分 seimei と lib/juminzei-values.js の令和9年度 seimei）。保存しない・送らない
-// (2) 開いた時は欄が空で、結果は —。値を替えると、lib の結果になる
+// (2) 開いた時は欄が空で、結果は例の値（新契約 8 万円）の lib の答え。値を替えると、lib の結果になる。空に戻すと —（Q-2185）
 // (3) 新だけ・旧だけ・両方・上限を越える額の 4 通りの期待値は、lib の式から手で出した数
 // (4) title・h1 に「個人年金保険料控除」。使い方の頁の FAQ と JSON-LD が同じ字。最終確認日は lib/hoken.js の CHECKED
 // (5) sitemap に画面と使い方の頁（保険料控除の 2 枚・入口は変えない）
@@ -56,10 +56,29 @@ test('欄は新契約・旧契約の 2 つ。どちらも既定は空（placehol
   assert.doesNotMatch(html.slice(html.indexOf('<form'), html.indexOf('</form>')), /<details/);
 });
 
-test('開いた時は欄が空で、結果は —', () => {
+test('開いた時は欄が空で、結果は例の値（新契約 8 万円）を lib に渡した答え。入れたら例は消え、空に戻すと —（Q-2185）', () => {
   const p = openPage();
+  const r = H.calc({ d: 80000 });
+  assert.deepEqual([r.shotoku.nenkin, r.jumin.nenkin], [40000, 28000]);
+  assert.equal(p.$('shin').value, '');
+  assert.equal(p.$('r-example').hidden, false);
+  assert.equal(p.$('r-example').textContent, '例: 新契約 8 万円の場合');
+  assert.equal(p.$('r-big').textContent, yen(r.shotoku.nenkin));
+  assert.equal(p.$('s-nenkin').textContent, yen(r.shotoku.nenkin));
+  assert.equal(p.$('j-nenkin').textContent, yen(r.jumin.nenkin));
+  assert.equal(p.$('r-detail').textContent, '住民税（令和9年度） ' + yen(r.jumin.nenkin));
+  assert.equal(p.$('shin-yomi').textContent, '');
+  p.set({ shin: '30000' });
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('r-example').textContent, '');
+  assert.equal(p.$('r-big').textContent, yen(H.calc({ d: 30000 }).shotoku.nenkin));
+  p.set({ shin: '' });
   for (const id of ['r-big', 's-nenkin', 'j-nenkin']) assert.equal(p.$(id).textContent, '—', id);
   assert.equal(p.$('r-detail').textContent, '');
+});
+
+test('開いた時の見出しと確認日', () => {
+  const p = openPage();
   assert.equal(p.$('h-shotoku').textContent, '所得税（令和8年分）');
   assert.equal(p.$('h-jumin').textContent, '住民税（令和9年度）');
   assert.equal(p.$('asof-date').textContent, '2026年11月2日');

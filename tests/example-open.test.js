@@ -1,5 +1,6 @@
 'use strict';
 // 書類の棚の計算 3 枚（住民税・保険料控除・年末調整）を、例の値と結果を出した状態で開く（yorozu-plans Q-1223・D1060）。
+// 原点 第 1 回の 6 枚（育休・医療費控除・脱退一時金・インボイス・高校無償化・支援金）も同じ形で開く（Q-2185。個人年金は tests/kojin-nenkin.test.js）。
 // 入力が何も無い（保存した入力も無い）間だけ、入力欄の placeholder の例と同じ値で lib が計算した結果を出す。
 // 画面の app.js を、DOM の代わりに何でも受ける替え玉の上で走らせて、結果の欄の字と例の 1 行を確かめる。
 const test = require('node:test');
@@ -21,7 +22,8 @@ function makeDoc() {
       get(t, p) {
         if (p in data) return data[p];
         if (p === 'tBodies') return [makeEl()];
-        if (p === 'lastChild' || p === 'caption') return makeEl();
+        if (p === 'lastChild' || p === 'caption' || p === 'parentNode') return makeEl();
+        if (p === 'tHead') return { rows: [makeEl()] };
         if (p === 'querySelectorAll') return () => [];
         if (p === 'addEventListener') return (type, fn) => { (data.listeners[type] = data.listeners[type] || []).push(fn); };
         if (p === 'fire') return (type, ev) => (data.listeners[type] || []).forEach(fn => fn(ev));
@@ -46,8 +48,9 @@ function makeDoc() {
 }
 
 // 開いた時の画面を作る。saved は localStorage に入っている保存（キー → 値）
-function openPage(libs, appFile, saved) {
+function openPage(libs, appFile, saved, lang) {
   const doc = makeDoc();
+  if (lang) doc.documentElement.lang = lang;
   const store = {};
   Object.keys(saved || {}).forEach(k => { store['seido-keisan_' + k] = JSON.stringify(saved[k]); });
   const bar = { text: null };
@@ -61,7 +64,7 @@ function openPage(libs, appFile, saved) {
   sb.window = sb;
   vm.createContext(sb);
   libs.forEach(f => vm.runInContext(read(f), sb, { filename: f }));
-  sb.ScreenParts = { setText() {}, optText() { return ''; }, fixbar() { return t => { bar.text = t; }; } };
+  sb.ScreenParts = { setText(id, t) { doc.getElementById(id).textContent = t; }, optText() { return ''; }, fixbar() { return t => { bar.text = t; }; } };
   vm.runInContext(read(appFile), sb, { filename: appFile });
   const $ = id => doc.getElementById(id);
   return { sb, $, bar };
@@ -173,5 +176,156 @@ test('3 枚とも、入力欄の placeholder の例は今のまま、例の 1 �
     const html = read(f);
     ph[f].forEach(s => assert.ok(html.includes(`placeholder="${s}"`), f + ' ' + s));
     assert.match(html, /<div class="result-head"><h2 id="h-result">[^<]+<\/h2><p class="example-line" id="r-example" hidden><\/p><\/div>/, f);
+  });
+});
+
+// --- 原点 第 1 回の 6 枚（Q-2185）: 例の答えは、同じ値を lib に渡した答えと同じ。保存した入力がある時は例を出さない ---
+const fire = (p, target) => {
+  const t = Object.assign({ type: 'number', id: target.dataset.k }, target);
+  p.$('form').fire('input', { target: t });
+  p.$('__main').fire('input', { target: t });
+};
+const pad2 = n => (n < 10 ? '0' : '') + n;
+
+const IKUKYU = ['lib/ikukyu-values.js', 'lib/ikukyu.js', 'ikukyu/chart.js'];
+test('育休: 開いた時、出産する本人・月給 30 万円・予定日は開いた日の 90 日後の答えが出て、例の 1 行が付く', () => {
+  const p = openPage(IKUKYU, 'ikukyu/app.js');
+  const I = p.sb.Ikukyu, t = new Date();
+  const due = I.fmt(Math.round(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 864e5) + 90);
+  const r = I.calc({ role: 'mother', salary: 300000, dueDate: due });
+  assert.equal(r.ok, true);
+  assert.equal(r.teate.total, 653366);
+  assert.equal(r.leave.monthlyHigh, 201000);
+  assert.ok(I.parseDate(due) > Math.round(Date.now() / 864e5), '予定日は開いた日より先');
+  assert.equal(p.$('r-big').textContent, yen(r.totalWithIchiji));
+  assert.ok(p.$('r-detail').textContent.startsWith('出産手当金 ' + yen(r.teate.total) + ' ＋ '));
+  assert.ok(p.$('r-detail').textContent.includes('育児休業給付金 ' + yen(r.leave.total)));
+  assert.equal(p.$('r-example').hidden, false);
+  assert.equal(p.$('r-example').textContent, '例: 出産する本人・月給 30 万円・予定日 ' + I.jp(I.parseDate(due)) + 'の場合');
+  assert.equal(p.bar.text, '', '例の結果は固定バーに出さない');
+  fire(p, { dataset: { k: 'salary' }, value: '400000' });
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('r-big').textContent, '—', '予定日が無いので今の動き');
+});
+test('育休: 保存した入力がある時は、例を出さない', () => {
+  const p = openPage(IKUKYU, 'ikukyu/app.js', { ikukyu_draft: { salary: 250000, dueDate: '2027-05-01' } });
+  const r = p.sb.Ikukyu.calc({ salary: 250000, dueDate: '2027-05-01' });
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('r-big').textContent, yen(r.totalWithIchiji));
+});
+
+const IRYOHI = ['lib/kyuyo-table-2026.js', 'lib/tax2026.js', 'lib/nenmatsu.js', 'lib/iryohi-values.js', 'lib/iryohi.js'];
+test('医療費控除: 開いた時、医療費 25 万・補てん 5 万・給与 450 万・所得控除の合計 170 万の答えが出て、例の 1 行が付く', () => {
+  const p = openPage(IRYOHI, 'iryohi/app.js');
+  const r = p.sb.Iryohi.calc({ hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 });
+  assert.equal(r.total, 15072);
+  assert.equal(p.$('r-big').textContent, yen(r.total));
+  assert.equal(p.$('r-example').hidden, false);
+  assert.equal(p.$('r-example').textContent, '例: 医療費 25 万円・補てん 5 万円・給与 450 万円・所得控除の合計 170 万円の場合');
+  assert.equal(p.$('topbar-num').textContent, '—', '例の結果は固定バーに出さない');
+  fire(p, { dataset: { k: 'hiyo' }, value: '300000' });
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('r-big').textContent, '—', '給与が無いので今の動き');
+});
+test('医療費控除: 保存した入力がある時は、例を出さない', () => {
+  const saved = { hiyo: 400000, income: 6000000, kojo: 2000000 };
+  const p = openPage(IRYOHI, 'iryohi/app.js', { iryohi_draft: saved });
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('r-big').textContent, yen(p.sb.Iryohi.calc(saved).total));
+});
+
+const DATTAI = ['lib/sokusan.js', 'lib/dattai-values.js', 'lib/pension-refund.js', 'lib/pension-refund-text.js'];
+test('脱退一時金: 開いた時、厚生年金 36 か月・月給 20 万円（最終月は開いた日の前の月）の答えが出て、例の 1 行が付く', () => {
+  const p = openPage(DATTAI, 'dattai-ichiji/app.js', null, 'ja');
+  const t = new Date(), m = t.getMonth() === 0 ? 12 : t.getMonth(), y = t.getMonth() === 0 ? t.getFullYear() - 1 : t.getFullYear();
+  const r = p.sb.PensionRefund.calc({ ep: { months: 36, salary: 200000, last: y + '-' + pad2(m) } });
+  assert.deepEqual([r.ep.amount, r.ep.withheld, r.total], [660000, 134772, 525228]);
+  assert.equal(p.$('r-big').textContent, yen(r.total));
+  assert.equal(p.$('r-example').hidden, false);
+  assert.equal(p.$('r-example').textContent, '例: 厚生年金 36 か月・月給 20 万円の場合');
+  assert.equal(p.bar.text, '');
+  fire(p, { dataset: { k: 'ep.months' }, value: '24' });
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('r-big').textContent, '—');
+});
+test('脱退一時金: 保存した入力がある時は例を出さない。英語の頁は例を出さない', () => {
+  const saved = { ep: { months: '48', salary: '250000', last: '2026-10' } };
+  const p = openPage(DATTAI, 'dattai-ichiji/app.js', { dattai_draft: saved }, 'ja');
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('r-big').textContent, yen(p.sb.PensionRefund.calc(saved).total));
+  const en = openPage(DATTAI, 'dattai-ichiji/app.js');
+  assert.equal(en.$('r-big').textContent, '—');
+  assert.equal(en.$('r-example').textContent, '');
+});
+
+const INVOICE = ['lib/invoice-values.js', 'lib/invoice.js'];
+test('インボイス: 開いた時、課税売上 770 万・第 5 種・仕入れ 330 万の 3 方式の答えが出て、例の 1 行が付く', () => {
+  const p = openPage(INVOICE, 'invoice/app.js');
+  const m = p.sb.Invoice.calc({ uriage: 7700000, kubun: 5, shiire: 3300000 }).methods;
+  assert.deepEqual([m.sanwari.r.total, m.kani.r.total, m.honsoku.r.total], [210000, 350000, 400000]);
+  assert.equal(p.$('r-big').textContent, yen(m.sanwari.r.total));
+  assert.equal(p.$('t-sanwari').textContent, yen(m.sanwari.r.total));
+  assert.equal(p.$('t-kani').textContent, yen(m.kani.r.total));
+  assert.equal(p.$('t-honsoku').textContent, yen(m.honsoku.r.total));
+  assert.equal(p.$('r-example').hidden, false);
+  assert.equal(p.$('r-example').textContent, '例: 課税売上 770 万円・第5種・仕入れ 330 万円の場合');
+  assert.equal(p.bar.text, '');
+  fire(p, { dataset: { k: 'shiire' }, value: '1000000' });
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('r-big').textContent, '—', '売上が無いので今の動き');
+});
+test('インボイス: 保存した入力がある時は、例を出さない', () => {
+  const p = openPage(INVOICE, 'invoice/app.js', { invoice_draft: { uriage: 5500000, kubun: 5 } });
+  const m = p.sb.Invoice.calc({ uriage: 5500000, kubun: 5 }).methods;
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('t-kani').textContent, yen(m.kani.r.total));
+});
+
+const KOKO = ['lib/koko-values.js', 'lib/koko.js'];
+test('高校無償化: 開いた時、私立の全日制・授業料 60 万円（都道府県は選ばない）の答えが出て、例の 1 行が付く', () => {
+  const p = openPage(KOKO, 'koko-mushoka/app.js');
+  const r = p.sb.Koko.calc({ setchi: 'shiritsu', type: 'zen', fee: 600000 });
+  assert.equal(r.first.kuni.amount, 457200);
+  assert.equal(r.first.selfFee, 142800);
+  assert.equal(p.$('r-big').textContent, yen(r.first.selfFee));
+  assert.equal(p.$('r-example').hidden, false);
+  assert.equal(p.$('r-example').textContent, '例: 私立の高校（全日制）・授業料 60 万円の場合');
+  assert.equal(p.bar.text, '');
+  fire(p, { dataset: { k: 'pref' }, type: 'select-one', value: '東京都' });
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('r-big').textContent, '—', '授業料が無いので今の動き');
+});
+test('高校無償化: 保存した入力がある時は、例を出さない', () => {
+  const p = openPage(KOKO, 'koko-mushoka/app.js', { koko_draft: { fee: 700000 } });
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('r-big').textContent, yen(p.sb.Koko.calc({ fee: 700000 }).first.selfFee));
+});
+
+const SHIENKIN = ['lib/ikukyu-values.js', 'lib/shienkin-values.js', 'lib/shienkin.js'];
+test('支援金: 開いた時、月給 30 万円の毎月の額が出て、例の 1 行が付く', () => {
+  const p = openPage(SHIENKIN, 'shienkin/app.js');
+  const C = p.sb.Shienkin;
+  const r = C.calc({ amount: 300000 });
+  assert.equal(C.yenAuto(r.selfSen), '345円');
+  assert.equal(p.$('r-big').textContent, C.yenAuto(r.selfSen));
+  assert.equal(p.$('t-month').textContent, C.yenAuto(r.selfSen));
+  assert.equal(p.$('r-example').hidden, false);
+  assert.equal(p.$('r-example').textContent, '例: 月給 30 万円の場合');
+  assert.doesNotMatch(p.$('ref2028').textContent, /あなたの毎月/);
+  assert.equal(p.bar.text, '');
+  fire(p, { dataset: { k: 'amount' }, value: '200000' });
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('r-big').textContent, C.yenAuto(C.calc({ amount: 200000 }).selfSen));
+});
+test('支援金: 保存した入力がある時は、例を出さない', () => {
+  const p = openPage(SHIENKIN, 'shienkin/app.js', { shienkin_draft: { amount: 500000 } });
+  const C = p.sb.Shienkin;
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('r-big').textContent, C.yenAuto(C.calc({ amount: 500000 }).selfSen));
+});
+
+test('6 枚とも、例の 1 行の入れ物が結果の見出しの横にある', () => {
+  ['ikukyu', 'iryohi', 'dattai-ichiji', 'invoice', 'koko-mushoka', 'shienkin', 'nenmatsu/kojin-nenkin'].forEach(d => {
+    assert.match(read(d + '/index.html'), /<div class="result-head"><h2 id="h-result">[^<]+<\/h2><p class="example-line" id="r-example" hidden><\/p><\/div>/, d);
   });
 });
