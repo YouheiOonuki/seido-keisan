@@ -238,6 +238,9 @@
     // 上限まで払っていた時の 10 割が線（lib の TWO_MAX_COST）以下なら 2 つを並べ、超えたら割合どおりの答えの下の 1 行（D1877）
     var cap = !ex && r.ready ? C.capReading(state, todayYm) : null;
     var alt = cap && cap.two ? cap : null;
+    // 窓口で払った額から入れた時は、大きい数字を戻る額にし、自己負担はその下の行（D1887）。10 割から入れた時は自己負担
+    var fromPaid = r.ready && !!d.rows[0].paid;
+    $('h-result').textContent = fromPaid && !alt ? '戻る額' : 'この月の自己負担';
     $('r-two').hidden = !alt;
     $('r-big').hidden = !!alt;
     $('r-detail').hidden = !!alt;
@@ -254,8 +257,9 @@
     }
 
     $('r-lead').textContent = p.label + '・' + (ageplan() === 'u70' ? c.name.split('（')[0] : c.o70name);
-    $('r-big').textContent = yen(r.self);
-    $('r-detail').textContent = r.refund > 0 ? '窓口の' + yen(r.paid) + 'のうち' + yen(r.refund) + 'が戻ります（マイナ保険証なら窓口で上限まで）。' : '上限に届かないので、高額療養費はありません。';
+    $('r-big').textContent = yen(fromPaid ? r.refund : r.self);
+    if (fromPaid) $('r-detail').textContent = 'この月の自己負担 ' + yen(r.self) + (r.refund > 0 ? '（マイナ保険証なら窓口で上限まで）。' : '。上限に届かないので、高額療養費はありません。');
+    else $('r-detail').textContent = r.refund > 0 ? '窓口の' + yen(r.paid) + 'のうち' + yen(r.refund) + 'が戻ります（マイナ保険証なら窓口で上限まで）。' : '上限に届かないので、高額療養費はありません。';
     if (cap && !alt) $('r-cap').textContent = '窓口で上限まで払っていた時は、戻る ' + yen(cap.refund) + '・10割 ' + yen(cap.cost);
     if (alt) {
       $('r-two-a').textContent = '戻る ' + yen(r.refund);
@@ -292,7 +296,7 @@
     tr(tb, ['高額療養費の合計', yen(r.refund)]);
     t.appendChild(tb); box.appendChild(t);
 
-    setBar(alt ? '戻る額 ' + yen(r.refund) + '／' + yen(alt.refund) : (ex ? '例 ' : '') + '自己負担 ' + yen(r.self));
+    setBar(alt ? '戻る額 ' + yen(r.refund) + '／' + yen(alt.refund) : fromPaid ? '戻る額 ' + yen(r.refund) : (ex ? '例 ' : '') + '自己負担 ' + yen(r.self));
     window.yzUsed?.();
   }
 
