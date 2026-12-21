@@ -115,6 +115,11 @@
           <p class="lead" id="r-lead">自己負担の上限</p>
           <p class="big" id="r-big">—</p>
           <p class="detail" id="r-detail">所得区分と医療費を入れると出ます。</p>
+          <!-- 窓口の額が上限の式で出うる額の時は、答えを 2 つ並べる（Q-2197・D1868 案 B）。10 割の額を領収書の点数と見比べる -->
+          <div class="two" id="r-two" hidden>
+            <div class="two-i"><p class="two-h">割合どおりに払った時</p><p class="two-big" id="r-two-a">—</p><p class="two-sub" id="r-two-a-sub"></p></div>
+            <div class="two-i"><p class="two-h">窓口で上限まで払っていた時</p><p class="two-big" id="r-two-b">—</p><p class="two-sub" id="r-two-b-sub"></p></div>
+          </div>
         </div>
         <div class="table-wrap" id="sum-wrap">
           <table class="cmp sum" id="sum">

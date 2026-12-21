@@ -398,3 +398,30 @@ test('図の線は 10 割の医療費で引く（窓口の額から入れてい�
   const a = KC.at(C, st, '2026-12', 500000);
   assert.equal(a.paid, 150000);
 });
+
+// --- 上限まで払っていた時の読み方（yorozu-plans Q-2197・D1868 案 B）。窓口の額が上限の式で出うる額の時は答えを 2 つ ---
+test('2 つの答え: 区分ウ・入院・窓口 92,940 円・3割 → 割合どおりなら 10 割 309,800 円で 6,902 円戻る／上限まで払っていた時は 0 円・10 割 100 万円', () => {
+  const raw = { period: 'r8', cat: 'u', rows: [{ paid: 92940, age: 'u70', place: 'in', rate: 0.3 }] };
+  const main = C.calc(raw);
+  assert.equal(main.input.rows[0].cost, 309800);
+  assert.equal(main.refund, 6902);
+  const alt = C.capReading(raw);
+  assert.equal(alt.cost, 1000000);
+  assert.equal(alt.refund, 0);
+  assert.equal(alt.self, 92940);
+  assert.equal(one('r8', 'u', 1000000).self, 92940);
+});
+test('2 つの答え: 上限の式で出ない額・戻る額が無い時・10 割から入れた時・2 か所以上の時は 1 つ（null）', () => {
+  const r = (paid, cat, extra) => C.capReading(Object.assign({ period: 'r8', cat, rows: [{ paid, age: 'u70', place: 'in', rate: 0.3 }] }, extra));
+  assert.equal(r(100000, 'e'), null);          // エは定額 61,500 円。100,000 円は上限で出ない
+  assert.equal(r(61500, 'e'), null);           // 上限ちょうどは割合どおりでも戻りが 0
+  assert.equal(r(85800, 'u'), null);           // ウの base ちょうどは割合どおりでも戻りが 0
+  assert.equal(r(92940, 'u', { many: true }), null);   // 多数回該当は定額 44,400 円
+  assert.equal(C.capReading({ period: 'r8', cat: 'u', rows: [{ cost: 309800, age: 'u70', place: 'in', rate: 0.3 }] }), null);
+  assert.equal(C.capReading({ period: 'r8', cat: 'u', rows: [{ paid: 92940, age: 'u70', place: 'in', rate: 0.3 }, { who: 'f1', age: 'u70', place: 'in', cost: 100000, rate: 0.3 }] }), null);
+});
+test('2 つの答え: 70〜74 歳・2割でも、上限まで払っていた時の 10 割は割合どおりなら上限以上を払う額', () => {
+  const alt = C.capReading({ period: 'r8', cat: 'u', rows: [{ paid: 88000, age: 'o70', place: 'in', rate: 0.2 }] });
+  assert.equal(alt.cost, 506000);
+  assert.ok(C.selfPay({ cost: alt.cost, rate: 0.2 }) >= 88000);
+});

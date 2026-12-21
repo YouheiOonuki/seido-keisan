@@ -234,6 +234,11 @@
     drawZu(r, ex ? EXAMPLE : state);
     $('year-note').textContent = c && c.year ? p.label + 'の' + (c.o70name && ageplan() !== 'u70' ? c.o70name : c.name) + 'の年間上限は' + yen(c.year) + '。8月〜翌年7月の自己負担が超えた分は申請で戻ります（申請は2027年8月から）。' : '年間上限は2026年8月診療分からです。';
 
+    // 窓口の額が上限の式で出うる額の時は、答えを 2 つ並べる（Q-2197・D1868 案 B）
+    var alt = !ex && r.ready ? C.capReading(state, todayYm) : null;
+    $('r-two').hidden = !alt;
+    $('r-big').hidden = !!alt;
+    $('r-detail').hidden = !!alt;
     if (!r.ready) {
       $('r-lead').textContent = p.label;
       $('r-big').textContent = '—';
@@ -248,6 +253,12 @@
     $('r-lead').textContent = p.label + '・' + (ageplan() === 'u70' ? c.name.split('（')[0] : c.o70name);
     $('r-big').textContent = yen(r.self);
     $('r-detail').textContent = r.refund > 0 ? '窓口の' + yen(r.paid) + 'のうち' + yen(r.refund) + 'が戻ります（マイナ保険証なら窓口で上限まで）。' : '上限に届かないので、高額療養費はありません。';
+    if (alt) {
+      $('r-two-a').textContent = '戻る ' + yen(r.refund);
+      $('r-two-a-sub').textContent = '自己負担 ' + yen(r.self) + '・10割 ' + yen(d.rows[0].cost);
+      $('r-two-b').textContent = '戻る ' + yen(alt.refund);
+      $('r-two-b-sub').textContent = '自己負担 ' + yen(alt.self) + '・10割 ' + yen(alt.cost);
+    }
     $('t-paid').textContent = yen(r.paid);
     $('t-refund').textContent = yen(r.refund);
     var outer = d.plan === 'kouki' || !d.rows.some(function (x) { return x.age === 'u70' && x.cost; }) ? c.o70 : c.u70;
@@ -277,7 +288,7 @@
     tr(tb, ['高額療養費の合計', yen(r.refund)]);
     t.appendChild(tb); box.appendChild(t);
 
-    setBar((ex ? '例 ' : '') + '自己負担 ' + yen(r.self));
+    setBar(alt ? '戻る額 ' + yen(r.refund) + '／' + yen(alt.refund) : (ex ? '例 ' : '') + '自己負担 ' + yen(r.self));
     window.yzUsed?.();
   }
 
