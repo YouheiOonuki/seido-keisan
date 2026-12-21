@@ -400,7 +400,7 @@ test('Q-2187: 2 人の答えは、1 人ずつ calc に入れた答えと同じ�
   for (const p2 of [{ income: 1800000, kojo: 1300000, ninzu: 1 }, { income: 2050000, kojo: 1400000, honnin: 'kafu' }, { income: 7000000, kojo: 2500000 }]) {
     const c = I.calcFutari({ ...FUTARI, self, p2 });
     assert.equal(c.first.total, I.calc({ ...FUTARI, self }).total);
-    assert.equal(c.second.total, I.calc({ hiyo: 250000, hoten: 50000, self, ...p2 }).total);
+    assert.equal(c.second.total, I.calc({ hiyo: 250000, hoten: 50000, self: { ...self, torikumi: false }, ...p2 }).total);
   }
   assert.equal(I.calcFutari({ ...FUTARI, p2: { income: 1800000, kojo: 1300000, ninzu: 1 } }).second.jumin, 0);
 });
@@ -426,10 +426,31 @@ test('Q-2187: 2 人目が空・片方だけの時は比べず、1 人目の答�
   assert.equal(m.second.tax.manual, false);
 });
 test('Q-2187: 前の保存（2 人目が無い）は空の 2 人目になり、書き出し・読み込みは 2 人目も持つ', () => {
-  assert.deepEqual(I.normalizeInput(FUTARI).p2, { income: null, kojo: null, ninzu: 0, honnin: 'none' });
-  assert.deepEqual(I.normalizeInput({ p2: 'x' }).p2, { income: null, kojo: null, ninzu: 0, honnin: 'none' });
-  assert.deepEqual(I.normalizeInput({ p2: { income: -1, kojo: 'abc', ninzu: 9, honnin: '<b>' } }).p2, { income: 0, kojo: null, ninzu: I.NINZU_MAX, honnin: 'none' });
-  const data = { ...FUTARI, p2: { income: 1800000, kojo: 1300000, ninzu: 1, honnin: 'kafu' } };
+  assert.deepEqual(I.normalizeInput(FUTARI).p2, { income: null, kojo: null, ninzu: 0, honnin: 'none', torikumi: false });
+  assert.deepEqual(I.normalizeInput({ p2: 'x' }).p2, { income: null, kojo: null, ninzu: 0, honnin: 'none', torikumi: false });
+  assert.deepEqual(I.normalizeInput({ p2: { income: -1, kojo: 'abc', ninzu: 9, honnin: '<b>' } }).p2, { income: 0, kojo: null, ninzu: I.NINZU_MAX, honnin: 'none', torikumi: false });
+  const data = { ...FUTARI, p2: { income: 1800000, kojo: 1300000, ninzu: 1, honnin: 'kafu', torikumi: true } };
   const back = I.fromExportFile(JSON.parse(JSON.stringify(I.toExportFile(data))));
   assert.deepEqual(back.data.p2, data.p2);
+});
+test('Q-2187: 健康診断などの取組は申告する本人の要件（No.1129）。受けた人だけセルフメディケーション税制が使え、多い側が入れ替わる', () => {
+  // 医療費 12 万・対象医薬品 10 万。1 人目 給与 450 万・控除 170 万、2 人目 給与 400 万・控除 150 万: 通常は 2 人とも 12万 − 10万 = 2 万、セルフは 8.8 万（上限）
+  const at = (t1, t2) => I.calcFutari({ hiyo: 120000, income: 4500000, kojo: 1700000, self: { use: true, torikumi: t1, amount: 100000 }, p2: { income: 4000000, kojo: 1500000, torikumi: t2 } });
+  const see = (c) => [c.first.best, c.second.best, c.first.kojo, c.second.kojo];
+  const none = at(false, false), one = at(true, false), two = at(false, true), both = at(true, true);
+  assert.deepEqual(see(none), ['iryohi', 'iryohi', 20000, 20000]);
+  assert.deepEqual(see(one), ['self', 'iryohi', 88000, 20000]);
+  assert.deepEqual(see(two), ['iryohi', 'self', 20000, 88000]);
+  assert.deepEqual(see(both), ['self', 'self', 88000, 88000]);
+  assert.deepEqual([one.best, two.best], [1, 2]);
+  // 1 人目: 146万 − 8.8万 = 137.2万 × 5% = 68,600 ＋ 1,440 = 70,040、74,500 − 70,040 = 4,460
+  assert.deepEqual([one.first.tax.refund, both.first.total, two.second.total], [4460, one.first.total, both.second.total]);
+  // 無い時は 1 人目の欄と同じ「受けていない」
+  assert.equal(at(true, undefined).second.selfOk, false);
+});
+test('Q-2187: 固定バーは見出しの後ろ・本文の前に場所を取り（fixbar-inflow）、is-off で消す', () => {
+  const read = (f) => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'iryohi', f), 'utf8');
+  const html = read('index.html');
+  assert.match(html, /<\/header>\s*(?:<!--[^]*?-->\s*)?<div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="topbar" role="status">/);
+  assert.match(read('app.js'), /\$\('topbar'\)\.classList\.toggle\('is-off'/);
 });

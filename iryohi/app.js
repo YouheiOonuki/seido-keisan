@@ -88,6 +88,7 @@
     $('honnin-field').hidden = !both.first.honninMatters;
     $('p2-ninzu-field').hidden = !both.second.ninzuMatters;
     $('p2-honnin-field').hidden = !both.second.honninMatters;
+    $('p2-torikumi-field').hidden = !(d.self.use && d.self.amount !== null);
     $('rate-block').hidden = d.rateMode !== 'manual';
     // details の summary に今の状態を出す（SCREEN 1.1 の 4）
     setState('d-futari', d.p2.income !== null ? '給与 ' + yen(d.p2.income) : d.p2.kojo !== null ? '給与が未入力' : '入力なし');
@@ -199,16 +200,16 @@
       tr.appendChild(th); tb.appendChild(tr);
       stepRows(tb, x);
     });
-    // 例の答えは固定バーに出さない
-    $('topbar-num').textContent = r.ready && !ex ? yen(r.total) + (both.two && both.best ? '（' + both.best + '人目）' : '') : '—';
-    if (r.ready && !ex) shown = true;
+    // 例の答えは「例」を付けて固定バーに出す
+    $('topbar-num').textContent = r.ready ? (ex ? '例 ' : '') + yen(r.total) + (both.two && both.best ? '（' + both.best + '人目）' : '') : '—';
+    if (r.ready) shown = true;
     updateTopbar();
     if (!ex) window.yzUsed?.();
   }
 
   // --- 固定バー: 結果が一度出たあと、結果が画面の外にあるときだけ（SCREEN 3 章） ---
   var resultVisible = true;
-  function updateTopbar() { $('topbar').hidden = !shown || resultVisible; }
+  function updateTopbar() { $('topbar').classList.toggle('is-off', !shown || resultVisible); }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) {
       resultVisible = es[0].isIntersecting;

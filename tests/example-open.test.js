@@ -293,7 +293,7 @@ test('医療費控除: 開いた時、医療費 25 万・補てん 5 万・給�
   assert.equal(p.$('r-big').textContent, yen(r.total));
   assert.equal(p.$('r-example').hidden, false);
   assert.equal(p.$('r-example').textContent, '例: 医療費 25 万円・補てん 5 万円・給与 450 万円・所得控除の合計 170 万円の場合');
-  assert.equal(p.$('topbar-num').textContent, '—', '例の結果は固定バーに出さない');
+  assert.equal(p.$('topbar-num').textContent, '例 15,072円');
   fire(p, { dataset: { k: 'hiyo' }, value: '300000' });
   assert.equal(p.$('r-example').hidden, true);
   assert.equal(p.$('r-big').textContent, '—', '給与が無いので今の動き');
