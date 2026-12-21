@@ -187,7 +187,7 @@
     $('steps-box').hidden = !tb.rows.length;
 
     // 例の答えは固定バーに出さない
-    setBar(showNums && !ex ? T.bar(r.total) : '');
+    setBar(showNums ? (ex ? '例 ' : '') + T.bar(r.total) : '');   // 例の答えも「例」を付けてバーに出す（Q-2191）
     if (!ex) window.yzUsed?.();
   }
 

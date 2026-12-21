@@ -137,7 +137,7 @@
     // 「くわしく入れる」の summary に今の状態を出す（SCREEN.md 1.1 の 4）
     updateSummaries(I.normalizeInput(state));
     // 固定バーの文言は結果の大きな数字に名前を付けたもの
-    setBar(r.ok && !ex ? '受け取る給付の合計 ' + yen(r.totalWithIchiji) : '');   // 例の答えは固定バーに出さない
+    setBar(r.ok ? (ex ? '例 ' : '') + '受け取る給付の合計 ' + yen(r.totalWithIchiji) : '');   // 例の答えも「例」を付けてバーに出す（スマホの 1 画面目に数字を。Q-2191）
     var box = $('msgs');
     box.textContent = '';
     var list = $('benefits');

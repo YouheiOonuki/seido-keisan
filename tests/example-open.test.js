@@ -261,7 +261,7 @@ test('育休: 開いた時、出産する本人・月給 30 万円・予定日�
   assert.ok(p.$('r-detail').textContent.includes('育児休業給付金 ' + yen(r.leave.total)));
   assert.equal(p.$('r-example').hidden, false);
   assert.equal(p.$('r-example').textContent, '例: 出産する本人・月給 30 万円・予定日 ' + I.jp(I.parseDate(due)) + 'の場合');
-  assert.equal(p.bar.text, '', '例の結果は固定バーに出さない');
+  assert.equal(p.bar.text, '例 受け取る給付の合計 ' + yen(r.totalWithIchiji), '例の答えも「例」を付けてバーに出す（Q-2191）');
   fire(p, { dataset: { k: 'salary' }, value: '400000' });
   assert.equal(p.$('r-example').hidden, true);
   assert.equal(p.$('r-big').textContent, '—', '予定日が無いので今の動き');
@@ -302,7 +302,7 @@ test('脱退一時金: 開いた時、厚生年金 36 か月・月給 20 万円�
   assert.equal(p.$('r-big').textContent, yen(r.total));
   assert.equal(p.$('r-example').hidden, false);
   assert.equal(p.$('r-example').textContent, '例: 厚生年金 36 か月・月給 20 万円の場合');
-  assert.equal(p.bar.text, '');
+  assert.match(p.bar.text, new RegExp('^例 .*' + yen(r.total)), '例の答えも「例」を付けてバーに出す（Q-2191）');
   fire(p, { dataset: { k: 'ep.months' }, value: '24' });
   assert.equal(p.$('r-example').hidden, true);
   assert.equal(p.$('r-big').textContent, '—');
@@ -328,7 +328,7 @@ test('インボイス: 開いた時、課税売上 770 万・第 5 種・仕入�
   assert.equal(p.$('t-honsoku').textContent, yen(m.honsoku.r.total));
   assert.equal(p.$('r-example').hidden, false);
   assert.equal(p.$('r-example').textContent, '例: 課税売上 770 万円・第5種・仕入れ 330 万円の場合');
-  assert.equal(p.bar.text, '');
+  assert.match(p.bar.text, new RegExp('^例 .* ' + yen(m.sanwari.r.total) + '$'), '例の答えも「例」を付けてバーに出す（Q-2191）');
   fire(p, { dataset: { k: 'shiire' }, value: '1000000' });
   assert.equal(p.$('r-example').hidden, true);
   assert.equal(p.$('r-big').textContent, '—', '売上が無いので今の動き');
@@ -349,7 +349,7 @@ test('高校無償化: 開いた時、私立の全日制・授業料 60 万円�
   assert.equal(p.$('r-big').textContent, yen(r.first.selfFee));
   assert.equal(p.$('r-example').hidden, false);
   assert.equal(p.$('r-example').textContent, '例: 私立の高校（全日制）・授業料 60 万円の場合');
-  assert.equal(p.bar.text, '');
+  assert.equal(p.bar.text, '例 自己負担（1年） ' + yen(r.first.selfFee), '例の答えも「例」を付けてバーに出す（Q-2191）');
   fire(p, { dataset: { k: 'pref' }, type: 'select-one', value: '東京都' });
   assert.equal(p.$('r-example').hidden, true);
   assert.equal(p.$('r-big').textContent, '—', '授業料が無いので今の動き');
