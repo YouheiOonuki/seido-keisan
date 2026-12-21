@@ -225,3 +225,25 @@ test('値と出典: 確認日と主な値', () => {
   assert.ok(V.SOURCES.length >= 8);
   for (const s of V.SOURCES) assert.match(s.url, /^https:\/\/(laws\.e-gov\.go\.jp|www\.nta\.go\.jp)\//);
 });
+
+// Q-2190: 住民税の減額は、医療費控除の前の所得割を超えない（地方税法 314条の2・314条の3、所得割は課税総所得金額から）
+test('住民税の減額: 給与 120 万・所得控除の合計 95 万・医療費 30 万は、所得割 1,500 円まで（控除額 × 10% の 27,700 円ではない）', () => {
+  const r = I.calc({ hiyo: 300000, income: 1200000, kojo: 950000 });
+  assert.equal(r.kojo, 277000);
+  assert.equal(r.juminWari.before.wari, 1500);
+  assert.equal(r.juminWari.after.wari, 0);
+  assert.equal(r.jumin, 1500);
+  const J = require('../lib/juminzei.js');
+  assert.equal(J.calc({ income: 1200000 }, 2027).steps.find((x) => x.key === 'wari').amount, 1500, '住民税の計算の所得割と同じ');
+});
+test('住民税の減額: 所得割が非課税の人（総所得金額等 45 万以下）は 0 円で、「減りません」と読める', () => {
+  const r = I.calc({ hiyo: 300000, income: 800000, kojo: 950000 });
+  assert.equal(r.juminWari.before.hikazei, true);
+  assert.equal(r.jumin, 0);
+  assert.match(r.steps.find((x) => x.key === 'jumin').rule, /住民税は減りません/);
+});
+test('住民税の減額: 給与 450 万・所得控除の合計 170 万・医療費 25 万（補てん 5 万）は 10,000 円のまま（開いた時の例 15,072 円）', () => {
+  const r = I.calc({ hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 });
+  assert.equal(r.jumin, 10000);
+  assert.equal(r.total, 15072);
+});
