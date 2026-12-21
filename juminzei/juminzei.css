@@ -3,6 +3,8 @@
 .jzu { position: relative; }
 .jzu-line { stroke: var(--muted); stroke-width: 1; }
 .jzu-line-name { font-size: 12px; fill: var(--muted); }
+.jzu-band { fill: var(--card); fill-opacity: .85; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }   /* 級地を選んでいない間の境目の幅。下の折れ線を薄くする */
+.jzu-band-name { text-anchor: end; }
 .jzu-mark {
   position: absolute; width: var(--tap); height: var(--tap); min-height: var(--tap); padding: 0; margin: 0;
   transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center;
