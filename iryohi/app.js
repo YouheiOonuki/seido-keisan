@@ -83,6 +83,7 @@
     document.querySelectorAll('.mode-shotoku').forEach(function (el) { el.hidden = kyuyo; });
     $('kojo-hint').textContent = kyuyo ? '源泉徴収票の同じ名前の欄。不明なら結果の下で見積もる。' : '医療費控除を入れる前の合計。不明なら結果の下で見積もる。';
     $('self-block').hidden = !d.self.use;
+    $('ninzu-field').hidden = !I.calc(state).ninzuMatters;
     $('rate-block').hidden = d.rateMode !== 'manual';
     // details の summary に今の状態を出す（SCREEN 1.1 の 4）
     setState('d-self', !d.self.use ? '入力なし' : d.self.amount === null ? '購入額が未入力' : '購入額 ' + yen(d.self.amount) + (d.self.torikumi ? '' : '（取組なし）'));

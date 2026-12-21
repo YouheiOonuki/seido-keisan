@@ -247,3 +247,44 @@ test('住民税の減額: 給与 450 万・所得控除の合計 170 万・医�
   assert.equal(r.jumin, 10000);
   assert.equal(r.total, 15072);
 });
+
+// --- Q-2212: 同一生計配偶者と扶養親族の人数 ---
+test('Q-2212: 給与 180 万＋配偶者（1 人）は住民税の所得割が非課税で、減額 0・「住民税は減りません」', () => {
+  const r = I.calc({ income: 1800000, kojo: 1490000, hiyo: 300000, ninzu: 1 });
+  assert.equal(r.jumin, 0);
+  assert.equal(r.juminWari.before.hikazei || r.juminWari.before.wari === 0, true);
+  assert.match(r.steps.find((s) => s.key === 'jumin').rule, /住民税は減りません/);
+  assert.equal(r.ninzuMatters, true);
+  assert.ok(I.calc({ income: 1800000, kojo: 1490000, hiyo: 300000 }).jumin > 0, '0 人なら減額が出る（欄が答えを変える）');
+});
+test('Q-2212: 給与 160 万＋配偶者は減額 0', () => {
+  assert.equal(I.calc({ income: 1600000, kojo: 1390000, hiyo: 300000, ninzu: 1 }).jumin, 0);
+});
+test('Q-2212: 住民税の頁と同じ人で「前の所得割 − 後の所得割」が一致する（配偶者 1・扶養 2 など）', () => {
+  const J = require('../lib/juminzei.js'), JV = require('../lib/juminzei-values.js');
+  for (const [inc, sp, kids] of [[1800000, true, 0], [1600000, true, 0], [1500000, true, 0], [2200000, true, 2], [3000000, true, 0]]) {
+    const sh = Math.round(inc * 0.15), n = (sp ? 1 : 0) + kids;
+    const rel = Array.from({ length: kids }, () => ({ age: '16-18', amount: 0 }));
+    const j0 = J.calc(J.normalizeInput({ income: inc, shakai: sh, spouse: { has: sp, amount: 0 }, relatives: rel }), JV.CURRENT);
+    // 住民税の所得控除を合わせるため、所得税の控除の合計は「住民税の控除 + 基礎控除の差 + 人的控除の差（5 万 × 人数）」で置く
+    const r0 = I.calc({ income: inc, hiyo: 300000, ninzu: n, kojo: 0 });
+    assert.equal(typeof j0.kojo, 'number');
+    const kojo = j0.kojo + (require('../lib/nenmatsu.js').kisoKojo(r0.shotoku, 2026) - J.kisoKojo(r0.shotoku, JV.CURRENT));
+    const r = I.calc({ income: inc, hiyo: 300000, ninzu: n, kojo });
+    const j1 = J.calc(J.normalizeInput({ income: inc, shakai: sh + r.kojo, spouse: { has: sp, amount: 0 }, relatives: rel }), JV.CURRENT);
+    assert.equal(r.jumin, j0.wari - j1.wari, inc + ' ' + n + '人');
+  }
+});
+test('Q-2212: 人数の欄は、人数で答えが変わる所得の人にだけ出る（450 万の例・80 万・600 万は出ない）', () => {
+  assert.equal(I.calc({ hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 }).ninzuMatters, false);
+  assert.equal(I.calc({ hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 }).total, 15072);
+  assert.equal(I.calc({ income: 800000, hiyo: 300000 }).ninzuMatters, false);
+  assert.equal(I.calc({ income: 6000000, hiyo: 300000 }).ninzuMatters, false);
+  assert.equal(I.calc({ income: 2000000, hiyo: 300000 }).ninzuMatters, true);
+});
+test('Q-2212: 人数は 0〜5 に丸め、無い時は 0 人で今の答えのまま', () => {
+  assert.equal(I.normalizeInput({}).ninzu, 0);
+  assert.equal(I.normalizeInput({ ninzu: '9' }).ninzu, I.NINZU_MAX);
+  assert.equal(I.normalizeInput({ ninzu: -1 }).ninzu, 0);
+  assert.equal(I.calc({ income: 1200000, kojo: 950000, hiyo: 300000 }).jumin, 1500);
+});
