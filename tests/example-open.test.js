@@ -293,7 +293,7 @@ test('医療費控除: 開いた時、医療費 25 万・補てん 5 万・給�
   assert.equal(p.$('r-big').textContent, yen(r.total));
   assert.equal(p.$('r-example').hidden, false);
   assert.equal(p.$('r-example').textContent, '例: 医療費 25 万円・補てん 5 万円・給与 450 万円・所得控除の合計 170 万円の場合');
-  assert.equal(p.$('topbar-num').textContent, '—', '例の結果は固定バーに出さない');
+  assert.equal(p.$('topbar-num').textContent, '例 15,072円');
   fire(p, { dataset: { k: 'hiyo' }, value: '300000' });
   assert.equal(p.$('r-example').hidden, true);
   assert.equal(p.$('r-big').textContent, '—', '給与が無いので今の動き');
@@ -303,6 +303,30 @@ test('医療費控除: 保存した入力がある時は、例を出さない', 
   const p = openPage(IRYOHI, 'iryohi/app.js', { iryohi_draft: saved });
   assert.equal(p.$('r-example').hidden, true);
   assert.equal(p.$('r-big').textContent, yen(p.sb.Iryohi.calc(saved).total));
+});
+test('医療費控除: 2 人目（Q-2187）は、2 人とも答えが出た時だけ並び、多い側が大きい数字と固定バーに出る。前の保存だけなら 1 人の画面', () => {
+  const one = { hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 };
+  let p = openPage(IRYOHI, 'iryohi/app.js', { iryohi_draft: one });
+  assert.equal(p.$('futari').hidden, true);
+  assert.equal(p.$('sum').hidden, false);
+  assert.equal(p.$('p2-ninzu-field').hidden, true);
+  assert.equal(p.$('p2-honnin-field').hidden, true);
+  assert.equal(p.$('r-lead').textContent, '所得税（確定申告で戻る）＋ 住民税（令和9年度に減る）');
+  assert.equal(p.$('topbar-num').textContent, '15,072円');
+  fire(p, { dataset: { k: 'p2.income' }, value: '1800000' });
+  assert.equal(p.$('futari').hidden, true, '2 人目の所得控除が空の間は 1 人の画面');
+  assert.equal(p.$('p2-ninzu-field').hidden, false);
+  assert.equal(p.$('p2-honnin-field').hidden, false);
+  assert.equal(p.$('r-big').textContent, '15,072円');
+  fire(p, { dataset: { k: 'p2.kojo' }, value: '1040000' });
+  assert.equal(p.$('futari').hidden, false);
+  assert.equal(p.$('sum').hidden, true);
+  assert.equal(p.$('r-lead').textContent, '2人目の名前で申告するほうが 728円 多い');
+  assert.equal(p.$('r-big').textContent, '15,800円');
+  assert.equal(p.$('topbar-num').textContent, '15,800円（2人目）');
+  p = openPage(IRYOHI, 'iryohi/app.js', { iryohi_draft: { ...one, p2: { income: 4500000, kojo: 1700000 } } });
+  assert.equal(p.$('r-lead').textContent, 'どちらの名前で申告しても同じ額');
+  assert.equal(p.$('topbar-num').textContent, '15,072円');
 });
 
 const DATTAI = ['lib/sokusan.js', 'lib/dattai-values.js', 'lib/pension-refund.js', 'lib/pension-refund-text.js'];

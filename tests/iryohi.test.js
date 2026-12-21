@@ -364,3 +364,93 @@ test('Q-2214: 本人の区分は知らない値・無い時は「当たらない
   assert.equal(I.normalizeInput({ honnin: 'x' }).honnin, 'none');
   assert.equal(I.calc({ income: 1200000, kojo: 950000, hiyo: 300000 }).jumin, 1500);
 });
+
+// 375 幅で最初の入力欄が 1 画面目の下の端（y 748／812）にあった（yorozu-plans Q-2187）。声の箱（ボタンと 4 行の例・断り）を必須の欄の後ろへ
+test('画面: 最初の入力（医療費）は声の箱より前、声の箱は結果より前（フォームの中）', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'iryohi', 'index.html'), 'utf8');
+  const at = s => { const i = html.indexOf(s); assert.ok(i >= 0, s); return i; };
+  assert.ok(at('id="hiyo"') < at('<div class="voice-box"'));
+  assert.ok(at('<div class="voice-box"') < at('</form>'));
+  assert.ok(at('</form>') < at('<section class="card result-card" id="result"'));
+});
+
+// --- Q-2187: 同じ医療費を 2 人それぞれの名前で申告した時を比べる（calc を 2 回） ---
+const FUTARI = { hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 };
+test('Q-2187: 1 人目 給与 450 万・控除 170 万 → 15,072 円、2 人目 給与 180 万・控除 104 万 → 15,800 円（手計算）で、2 人目が 728 円多い', () => {
+  const c = I.calcFutari({ ...FUTARI, p2: { income: 1800000, kojo: 1040000 } });
+  assert.deepEqual([c.first.tax.refund, c.first.jumin, c.first.total], [5072, 10000, 15072]);
+  // 総所得 180万 − 74万 = 106万、足切り 5% = 53,000、控除 20万 − 53,000 = 147,000
+  assert.deepEqual([c.second.shotoku, c.second.iryohi.f, c.second.kojo], [1060000, 53000, 147000]);
+  // 所得税 106万 − 104万 = 2万 × 5% × 102.1% = 1,021 → 100円未満切り捨て 1,000、後は 0
+  assert.equal(c.second.tax.refund, 1000);
+  // 住民税 所得控除 104万 −（104万 − 43万）= 43万。市 6% と県 4% を別々に 100円未満切り捨て、調整控除は市 1,500・県 1,000
+  //   前 630,000: 36,300 ＋ 24,200 = 60,500、後 483,000: 27,480 → 27,400、18,320 → 18,300 で 45,700。差 14,800
+  const wari = (t) => Math.floor((t * 0.06 - 1500) / 100) * 100 + Math.floor((t * 0.04 - 1000) / 100) * 100;
+  assert.deepEqual([wari(630000), wari(483000)], [60500, 45700]);
+  assert.equal(c.second.jumin, 14800);
+  assert.deepEqual([c.two, c.best, c.diff, c.second.total], [true, 2, 728, 15800]);
+});
+test('Q-2187: 2 人目の所得控除が 130 万なら 14,800 円（所得税 0）で、1 人目が 272 円多い', () => {
+  const c = I.calcFutari({ ...FUTARI, p2: { income: 1800000, kojo: 1300000 } });
+  assert.deepEqual([c.second.tax.refund, c.second.jumin, c.second.total], [0, 14800, 14800]);
+  assert.deepEqual([c.two, c.best, c.diff], [true, 1, 272]);
+});
+test('Q-2187: 2 人の答えは、1 人ずつ calc に入れた答えと同じ（人数・本人の区分・セルフメディケーション税制も）', () => {
+  const self = { use: true, torikumi: true, amount: 90000 };
+  for (const p2 of [{ income: 1800000, kojo: 1300000, ninzu: 1 }, { income: 2050000, kojo: 1400000, honnin: 'kafu' }, { income: 7000000, kojo: 2500000 }]) {
+    const c = I.calcFutari({ ...FUTARI, self, p2 });
+    assert.equal(c.first.total, I.calc({ ...FUTARI, self }).total);
+    assert.equal(c.second.total, I.calc({ hiyo: 250000, hoten: 50000, self: { ...self, torikumi: false }, ...p2 }).total);
+  }
+  assert.equal(I.calcFutari({ ...FUTARI, p2: { income: 1800000, kojo: 1300000, ninzu: 1 } }).second.jumin, 0);
+});
+test('Q-2187: 同じ額は best 0、片方が 0 円ならもう片方、両方 0 円は同じ額', () => {
+  let c = I.calcFutari({ ...FUTARI, p2: { income: 4500000, kojo: 1700000 } });
+  assert.deepEqual([c.two, c.best, c.diff], [true, 0, 0]);
+  c = I.calcFutari({ ...FUTARI, p2: { income: 1000000, kojo: 1040000 } });
+  assert.deepEqual([c.two, c.best, c.second.total, c.diff], [true, 1, 0, 15072]);
+  c = I.calcFutari({ ...FUTARI, income: 1000000, kojo: 1040000, p2: { income: 4500000, kojo: 1700000 } });
+  assert.deepEqual([c.first.total, c.best, c.diff], [0, 2, 15072]);
+  c = I.calcFutari({ ...FUTARI, hiyo: 60000, p2: { income: 4000000, kojo: 1500000 } });
+  assert.deepEqual([c.first.total, c.second.total, c.two, c.best], [0, 0, true, 0]);
+});
+test('Q-2187: 2 人目が空・片方だけの時は比べず、1 人目の答えは今のまま。1 人目の税率の手入れは 2 人目に掛からない', () => {
+  for (const p2 of [undefined, {}, { income: 1800000 }, { kojo: 1300000 }]) {
+    const c = I.calcFutari({ ...FUTARI, p2 });
+    assert.equal(c.two, false);
+    assert.equal(c.best, 0);
+    assert.deepEqual(c.first.steps, I.calc(FUTARI).steps);
+  }
+  const m = I.calcFutari({ ...FUTARI, rateMode: 'manual', rate: 20, p2: { income: 1800000, kojo: 1300000 } });
+  assert.equal(m.first.tax.manual, true);
+  assert.equal(m.second.tax.manual, false);
+});
+test('Q-2187: 前の保存（2 人目が無い）は空の 2 人目になり、書き出し・読み込みは 2 人目も持つ', () => {
+  assert.deepEqual(I.normalizeInput(FUTARI).p2, { income: null, kojo: null, ninzu: 0, honnin: 'none', torikumi: false });
+  assert.deepEqual(I.normalizeInput({ p2: 'x' }).p2, { income: null, kojo: null, ninzu: 0, honnin: 'none', torikumi: false });
+  assert.deepEqual(I.normalizeInput({ p2: { income: -1, kojo: 'abc', ninzu: 9, honnin: '<b>' } }).p2, { income: 0, kojo: null, ninzu: I.NINZU_MAX, honnin: 'none', torikumi: false });
+  const data = { ...FUTARI, p2: { income: 1800000, kojo: 1300000, ninzu: 1, honnin: 'kafu', torikumi: true } };
+  const back = I.fromExportFile(JSON.parse(JSON.stringify(I.toExportFile(data))));
+  assert.deepEqual(back.data.p2, data.p2);
+});
+test('Q-2187: 健康診断などの取組は申告する本人の要件（No.1129）。受けた人だけセルフメディケーション税制が使え、多い側が入れ替わる', () => {
+  // 医療費 12 万・対象医薬品 10 万。1 人目 給与 450 万・控除 170 万、2 人目 給与 400 万・控除 150 万: 通常は 2 人とも 12万 − 10万 = 2 万、セルフは 8.8 万（上限）
+  const at = (t1, t2) => I.calcFutari({ hiyo: 120000, income: 4500000, kojo: 1700000, self: { use: true, torikumi: t1, amount: 100000 }, p2: { income: 4000000, kojo: 1500000, torikumi: t2 } });
+  const see = (c) => [c.first.best, c.second.best, c.first.kojo, c.second.kojo];
+  const none = at(false, false), one = at(true, false), two = at(false, true), both = at(true, true);
+  assert.deepEqual(see(none), ['iryohi', 'iryohi', 20000, 20000]);
+  assert.deepEqual(see(one), ['self', 'iryohi', 88000, 20000]);
+  assert.deepEqual(see(two), ['iryohi', 'self', 20000, 88000]);
+  assert.deepEqual(see(both), ['self', 'self', 88000, 88000]);
+  assert.deepEqual([one.best, two.best], [1, 2]);
+  // 1 人目: 146万 − 8.8万 = 137.2万 × 5% = 68,600 ＋ 1,440 = 70,040、74,500 − 70,040 = 4,460
+  assert.deepEqual([one.first.tax.refund, both.first.total, two.second.total], [4460, one.first.total, both.second.total]);
+  // 無い時は 1 人目の欄と同じ「受けていない」
+  assert.equal(at(true, undefined).second.selfOk, false);
+});
+test('Q-2187: 固定バーは見出しの後ろ・本文の前に場所を取り（fixbar-inflow）、is-off で消す', () => {
+  const read = (f) => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'iryohi', f), 'utf8');
+  const html = read('index.html');
+  assert.match(html, /<\/header>\s*(?:<!--[^]*?-->\s*)?<div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="topbar" role="status">/);
+  assert.match(read('app.js'), /\$\('topbar'\)\.classList\.toggle\('is-off'/);
+});
