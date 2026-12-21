@@ -232,7 +232,19 @@ test('住民税: 級地を選んだ後は今のまま（3 級地は 5,000 円・
   assert.equal(p.$('r-big').textContent, '0円〜5,000円');
 });
 
-test('住民税: 前からの保存（級地が数）は選んだものとして今のまま', () => {
+test('住民税: 選んだ印の無い前の保存で 1 級地（欄の既定だった値）は「選んでいない」として読み、3 通りの表を出す（Q-2192）', () => {
+  const p = openPage(JUMIN, 'juminzei/app.js', { juminzei_draft: { income: 1150000, shakai: 0, city: { kyuchi: 1 } } }, kyuchiOptions);
+  assert.equal(p.$('kyuchi-split').hidden, false);
+  assert.equal(p.$('r-big').textContent, '0円〜5,000円');
+});
+
+test('住民税: 選んだ印のある保存は、1 級地でも選んだまま（Q-2192）', () => {
+  const p = openPage(JUMIN, 'juminzei/app.js', { juminzei_draft: { income: 1150000, shakai: 0, city: { kyuchi: 1, chosen: true } } }, kyuchiOptions);
+  assert.equal(p.$('kyuchi-split').hidden, true);
+  assert.equal(p.$('r-big').textContent, '非課税（0円）');
+});
+
+test('住民税: 選んだ印の無い前の保存で 2・3 級地は、本人が選んだものとして今のまま（欄の既定は 1 級地だった）', () => {
   const p = openPage(JUMIN, 'juminzei/app.js', { juminzei_draft: { income: 1150000, shakai: 0, city: { kyuchi: 3 } } }, kyuchiOptions);
   assert.equal(p.$('kyuchi-split').hidden, true);
   assert.equal(p.$('r-big').textContent, '5,000円');
