@@ -143,6 +143,11 @@
             <tr id="s-jumin-row"><th scope="row">住民税の減額（令和9年度）</th><td id="s-jumin">—</td></tr>
           </tbody>
         </table>
+        <!-- 2 人とも答えが出た時だけ、上の表の代わりに出す（Q-2187） -->
+        <table class="cmp" id="futari" hidden>
+          <thead><tr><th scope="col">申告する人</th><th scope="col">1人目</th><th scope="col">2人目</th></tr></thead>
+          <tbody></tbody>
+        </table>
       </div>
       <p class="small note" id="r-note"></p>
       <details class="rels" id="steps-box">
@@ -155,6 +160,32 @@
     </section>
 
     <div>
+      <!-- Q-2187（D1854・D1860・D1862）: 2 人目の欄は開いた人にだけ出る。欄と出方は 1 人目と同じ -->
+      <details class="card opt" id="d-futari">
+        <summary>共働きの2人目と比べる: <span class="state">入力なし</span></summary>
+        <div role="group" aria-label="2人目">
+          <div class="field" data-need2="income">
+            <label for="p2-income">2人目の給与の収入金額</label>
+            <p class="hint">源泉徴収票の「支払金額」。見込みでも可。</p>
+            <div class="money"><input type="number" id="p2-income" data-k="p2.income" inputmode="numeric" min="0" step="1" placeholder="例：1800000"><span class="unit">円</span><output class="yomi" for="p2-income"></output></div>
+          </div>
+          <div class="field" data-need2="kojo">
+            <label for="p2-kojo">2人目の所得控除の額の合計額</label>
+            <p class="hint">源泉徴収票の同じ名前の欄。</p>
+            <div class="money"><input type="number" id="p2-kojo" data-k="p2.kojo" inputmode="numeric" min="0" step="1" placeholder="例：1300000"><span class="unit">円</span><output class="yomi" for="p2-kojo"></output></div>
+          </div>
+          <div class="field" id="p2-ninzu-field" hidden>
+            <label for="p2-ninzu">2人目の同一生計配偶者と扶養親族の人数</label>
+            <p class="hint">源泉徴収票の控除対象配偶者・扶養親族・16歳未満扶養親族の数の合計。</p>
+            <select id="p2-ninzu" data-k="p2.ninzu"><option value="0">0人</option><option value="1">1人</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option><option value="5">5人</option></select>
+          </div>
+          <div class="field" id="p2-honnin-field" hidden>
+            <label for="p2-honnin">2人目の本人の区分（源泉徴収票の欄）</label>
+            <select id="p2-honnin" data-k="p2.honnin"><option value="none">どれにも当たらない</option><option value="shogai">本人が障害者（特別・その他）</option><option value="minor">未成年者</option><option value="kafu">寡婦</option><option value="hitorioya">ひとり親</option></select>
+          </div>
+        </div>
+      </details>
+
       <details class="card opt" id="d-self">
         <summary>セルフメディケーション税制: <span class="state">入力なし</span></summary>
         <label class="inline"><input type="checkbox" id="self-use" data-k="self.use"> 対象の市販薬（スイッチOTC医薬品など）を買った</label>
