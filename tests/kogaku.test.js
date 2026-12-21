@@ -411,6 +411,19 @@ test('2 つの答え: 区分ウ・入院・窓口 92,940 円・3割 → 割合�
   assert.equal(alt.self, 92940);
   assert.equal(one('r8', 'u', 1000000).self, 92940);
 });
+test('2 つ並べるのは、上限まで払っていた時の 10 割が 1,000 万円以下の時だけ（D1877）: 区分ウ・3割は 182,940 円まで two、30 万は two でない', () => {
+  const r = (paid) => C.capReading({ period: 'r8', cat: 'u', rows: [{ paid, age: 'u70', place: 'in', rate: 0.3 }] });
+  assert.equal(C.TWO_MAX_COST, 10000000);
+  assert.equal(r(92940).two, true);
+  assert.equal(r(182940).cost, 10000000);
+  assert.equal(r(182940).two, true);
+  assert.equal(r(182941).two, false);
+  const big = r(300000);
+  assert.equal(big.two, false);
+  assert.equal(big.refund, 0);
+  assert.ok(big.cost > 10000000);
+  assert.equal(C.calc({ period: 'r8', cat: 'u', rows: [{ paid: 300000, age: 'u70', place: 'in', rate: 0.3 }] }).refund, 207060);
+});
 test('2 つの答え: 上限の式で出ない額・戻る額が無い時・10 割から入れた時・2 か所以上の時は 1 つ（null）', () => {
   const r = (paid, cat, extra) => C.capReading(Object.assign({ period: 'r8', cat, rows: [{ paid, age: 'u70', place: 'in', rate: 0.3 }] }, extra));
   assert.equal(r(100000, 'e'), null);          // エは定額 61,500 円。100,000 円は上限で出ない

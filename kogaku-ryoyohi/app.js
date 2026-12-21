@@ -234,11 +234,14 @@
     drawZu(r, ex ? EXAMPLE : state);
     $('year-note').textContent = c && c.year ? p.label + 'の' + (c.o70name && ageplan() !== 'u70' ? c.o70name : c.name) + 'の年間上限は' + yen(c.year) + '。8月〜翌年7月の自己負担が超えた分は申請で戻ります（申請は2027年8月から）。' : '年間上限は2026年8月診療分からです。';
 
-    // 窓口の額が上限の式で出うる額の時は、答えを 2 つ並べる（Q-2197・D1868 案 B）
-    var alt = !ex && r.ready ? C.capReading(state, todayYm) : null;
+    // 窓口の額が上限の式で出うる額の時は、もう 1 つの読み方を出す（Q-2197・D1868 案 B）。
+    // 上限まで払っていた時の 10 割が線（lib の TWO_MAX_COST）以下なら 2 つを並べ、超えたら割合どおりの答えの下の 1 行（D1877）
+    var cap = !ex && r.ready ? C.capReading(state, todayYm) : null;
+    var alt = cap && cap.two ? cap : null;
     $('r-two').hidden = !alt;
     $('r-big').hidden = !!alt;
     $('r-detail').hidden = !!alt;
+    $('r-cap').hidden = !cap || !!alt;
     if (!r.ready) {
       $('r-lead').textContent = p.label;
       $('r-big').textContent = '—';
@@ -253,6 +256,7 @@
     $('r-lead').textContent = p.label + '・' + (ageplan() === 'u70' ? c.name.split('（')[0] : c.o70name);
     $('r-big').textContent = yen(r.self);
     $('r-detail').textContent = r.refund > 0 ? '窓口の' + yen(r.paid) + 'のうち' + yen(r.refund) + 'が戻ります（マイナ保険証なら窓口で上限まで）。' : '上限に届かないので、高額療養費はありません。';
+    if (cap && !alt) $('r-cap').textContent = '窓口で上限まで払っていた時は、戻る ' + yen(cap.refund) + '・10割 ' + yen(cap.cost);
     if (alt) {
       $('r-two-a').textContent = '戻る ' + yen(r.refund);
       $('r-two-a-sub').textContent = '自己負担 ' + yen(r.self) + '・10割 ' + yen(d.rows[0].cost);
