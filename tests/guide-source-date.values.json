@@ -22,6 +22,7 @@
     "koko-mushoka/index.html": ["lib/koko-values.js"]
   },
   "skip": {
+    "koko-mushoka/index.html": "計算の画面。答えの下に令和9年度の概算要求（lib/koko-values.js の gaisan）へのリンクを 1 つ置いた（yorozu-plans Q-2188）。出典の一覧と行ごとの確認日は koko-mushoka/guide.html の行が見る。画面の 1 つの確認日は screens が見る",
     "kaitei/index.html": "id=\"basis\" の節が無いので rows の形は当てない。頁の 2 つの確認日（最終確認日と「確定申告はいつから？」の節）は screens で出典の日と突き合わせる（yorozu-plans Q-2229）",
     "en/residence-tax/guide.html": "英語の頁。出典の行の確認日は日本語の使い方の頁だけに出した（yorozu-plans Q-1979 の範囲）",
     "en/take-home-pay/guide.html": "英語の頁。kyuyo-bunpu の checked はファイルの CHECKED と同じ値で、頁の Checked の日付は guide-date.values.json が見る（yorozu-plans Q-1979 の範囲）"

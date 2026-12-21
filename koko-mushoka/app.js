@@ -24,6 +24,9 @@
   var page = document.querySelector('main');
   var state = K.normalizeInput(store.get(DRAFT, {}));
   var yen = K.yen;
+  // 比べるために残した学校（yorozu-plans Q-2188）。キーは draft の続きにして、共通の「保存した内容をすべて消す」で一緒に消える
+  var KEPT = DRAFT + '_compare';
+  var kept = (function (a) { return Array.isArray(a) ? a.slice(0, K.COMPARE_MAX - 1).map(K.normalizeInput) : []; })(store.get(KEPT, []));
 
   // --- 開いた時の例（yorozu-plans Q-2185）: 入力が何も無い（保存した入力も無い）間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
   var EXAMPLE = { setchi: 'shiritsu', type: 'zen', fee: 600000 };
@@ -119,6 +122,7 @@
     optState('d-other', d.shisetsu === null && d.nyugaku === null ? '入力なし'
       : [d.shisetsu !== null ? '施設費など 年' + yen(d.shisetsu) : '', d.nyugaku !== null ? '入学金 ' + yen(d.nyugaku) : ''].filter(Boolean).join('・'));
     optState('d-years', d.years + '年');
+    optState('d-cmp', (kept.length + 1) + '校');
   }
 
   // --- 結果の表示 ---
@@ -136,9 +140,31 @@
     notcalc: 'この条件では計算しない', nosuishin: '推進校でない', outside: '県外の学校は対象外',
   };
 
+  // 比べの表: 残した学校と今の入力で 2 校以上の時だけ出す。行の値は K.compare（学校ごとに calc を単独で呼ぶ）
+  function renderCompare(ex, ready) {
+    $('cmp-add').disabled = ex || !ready || kept.length >= K.COMPARE_MAX - 1;
+    $('cmp-clear').hidden = kept.length === 0;
+    var rows = ex ? [] : K.compare(kept.concat([K.normalizeInput(state)]));
+    $('cmp-box').hidden = rows.length === 0;
+    var tb = $('cmp').tBodies[0];
+    tb.textContent = '';
+    rows.forEach(function (c, i) {
+      var tr = document.createElement('tr');
+      var th = document.createElement('th'); th.scope = 'row';
+      th.textContent = (i + 1) + '校目 ' + c.label;
+      var s = document.createElement('span'); s.className = 'rule'; s.textContent = c.sub; th.appendChild(s);
+      tr.appendChild(th);
+      [c.perYear === null ? '—' : yen(c.perYear), c.total === null ? '—' : yen(c.total) + '（' + c.years + '年）'].forEach(function (t) {
+        var td = document.createElement('td'); td.textContent = t; tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+  }
+
   function render() {
     var ex = exampleOn();
     var r = K.calc(ex ? EXAMPLE : state);
+    renderCompare(ex, r.ready);
     var d = r.input;
     $('r-example').hidden = !ex;
     $('r-example').textContent = ex ? '例: ' + K.SETCHI_LABEL[EXAMPLE.setchi] + 'の' + K.TYPE_LABEL[EXAMPLE.type] + '・授業料 ' + EXAMPLE.fee / 10000 + ' 万円の場合' : '';
@@ -222,6 +248,22 @@
   page.addEventListener('change', function (e) {
     if (!e.target.dataset || !e.target.dataset.k) return;
     readField(e.target); updateUi(); update();
+  });
+
+  $('r-nendo-koritsu').textContent = yen(V.GAISAN.koritsu);
+  $('r-nendo-shiritsu').textContent = yen(V.GAISAN.shiritsu);
+
+  // --- 比べる学校を残す・外す ---
+  $('cmp-add').addEventListener('click', function () {
+    if (kept.length >= K.COMPARE_MAX - 1 || !K.calc(state).ready) return;
+    kept.push(K.normalizeInput(state));
+    store.set(KEPT, kept);
+    updateUi(); render();
+  });
+  $('cmp-clear').addEventListener('click', function () {
+    kept = [];
+    store.remove(KEPT);
+    updateUi(); render();
   });
 
   // --- ファイルへの書き出し・読み込み（D31） ---
