@@ -482,3 +482,12 @@ test('傷病手当金: 保存した入力がある時は、例を出さない', 
   const p = openPage(SHOBYO, 'shobyo/app.js', { shobyo_draft: { hyojun: 200000 } });
   assert.equal(p.$('r-example').hidden, true);
 });
+test('傷病手当金（Q-2198）: 最後の日が空の間は、30 日分の額と休み続けた時の最後の日が出る（36 万・6 か月・2026-05-01 → 213,390 円・2027 年 11 月 3 日）', () => {
+  const p = openPage(SHOBYO, 'shobyo/app.js', { shobyo_draft: { hyojun: 360000, months: 6, from: '2026-05-01' } });
+  assert.equal(p.$('r-big').textContent, '7,113円');
+  assert.equal(p.$('r-detail').textContent, '30日分で 213,390円・休み続けた時は 2027年11月3日 まで');
+});
+test('傷病手当金（Q-2198）: 休み始めた日が空なら、最後の日は出さず 30 日分だけ', () => {
+  const p = openPage(SHOBYO, 'shobyo/app.js', { shobyo_draft: { hyojun: 300000 } });
+  assert.equal(p.$('r-detail').textContent, '30日分で 200,010円');
+});

@@ -108,11 +108,13 @@
       row(tb, '支給される日数', r.paidDays + '日');
       row(tb, '支給額', yen(r.total), 'is-key');
     }
+    row(tb, S.MONTH_DAYS + '日分', yen(r.month));
+    if (r.end) row(tb, '休み続けた時の最後の日（支給開始から1年6か月）', jpDate(r.end));
 
     $('r-big').textContent = yen(r.daily);
     $('r-detail').textContent = r.total !== null
       ? r.paidDays + '日分で ' + yen(r.total) + (r.input.kyuyo !== null ? '（給与との差額）' : '')
-      : '休んだ日を入れると、支給額も出ます。';
+      : S.MONTH_DAYS + '日分で ' + yen(r.month) + (r.input.kyuyo !== null ? '（給与との差額）' : '') + (r.end ? '・休み続けた時は ' + jpDate(r.end) + ' まで' : '');
     $('topbar-num').textContent = (ex ? '例 ' : '') + yen(r.daily);
     shown = true;
     updateTopbar();
