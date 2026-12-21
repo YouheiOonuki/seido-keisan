@@ -119,6 +119,11 @@
           <p class="hint">源泉徴収票の控除対象配偶者・扶養親族・16歳未満扶養親族の数の合計。</p>
           <select id="ninzu" data-k="ninzu"><option value="0">0人</option><option value="1">1人</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option><option value="5">5人</option></select>
         </div>
+        <!-- Q-2214: 本人の区分で住民税が非課税に替わりうる所得の人にだけ出す（lib の honninMatters） -->
+        <div class="field" id="honnin-field" hidden>
+          <label for="honnin">本人の区分（源泉徴収票の欄）</label>
+          <select id="honnin" data-k="honnin"><option value="none">どれにも当たらない</option><option value="shogai">本人が障害者（特別・その他）</option><option value="minor">未成年者</option><option value="kafu">寡婦</option><option value="hitorioya">ひとり親</option></select>
+        </div>
       </fieldset>
     </form>
 

@@ -288,3 +288,52 @@ test('Q-2212: 人数は 0〜5 に丸め、無い時は 0 人で今の答えの�
   assert.equal(I.normalizeInput({ ninzu: -1 }).ninzu, 0);
   assert.equal(I.calc({ income: 1200000, kojo: 950000, hiyo: 300000 }).jumin, 1500);
 });
+
+// --- Q-2214: 本人が障害者・未成年者・寡婦・ひとり親（地方税法 24条の5・295条 1項2号: 前年の合計所得金額 135 万円以下は住民税を課さない） ---
+test('Q-2214: 寡婦・給与 205 万（合計所得 131 万）は住民税の減額 0・「住民税は減りません」', () => {
+  const r = I.calc({ income: 2050000, hiyo: 300000, honnin: 'kafu' });
+  assert.equal(r.shotoku, 1310000);
+  assert.equal(r.jumin, 0);
+  assert.match(r.steps.find((s) => s.key === 'jumin').rule, /住民税は減りません/);
+  assert.match(r.steps.find((s) => s.key === 'jwari0').rule, /寡婦/);
+  assert.equal(r.honninMatters, true);
+  assert.ok(I.calc({ income: 2050000, hiyo: 300000 }).jumin > 0, '当たらないなら減額が出る（欄が答えを変える）');
+  for (const h of ['shogai', 'minor', 'hitorioya']) assert.equal(I.calc({ income: 2050000, hiyo: 300000, honnin: h }).jumin, 0, h);
+});
+test('Q-2214: 線を 1 万円超える人（合計所得 136 万）は今の答えのまま・欄は出ない', () => {
+  const base = I.calc({ income: 2100000, hiyo: 300000 });
+  assert.equal(base.shotoku, 1360000);
+  assert.equal(I.calc({ income: 2100000, hiyo: 300000, honnin: 'kafu' }).jumin, base.jumin);
+  assert.ok(base.jumin > 0);
+  assert.equal(base.honninMatters, false);
+});
+test('Q-2214: 住民税の頁と同じ人で「前の所得割 − 後の所得割」が一致する（寡婦・障害者・未成年者・ひとり親）', () => {
+  const J = require('../lib/juminzei.js'), JV = require('../lib/juminzei-values.js');
+  const selves = { kafu: { kafu: 'kafu' }, shogai: { shogai: 'ippan' }, minor: { minor: true }, hitorioya: { kafu: 'hitorioya' } };
+  // 線の上（210 万）のひとり親は、住民税の頁の調整控除（ひとり親の人的控除の差）をこの道具が持たないため合わない。線の下だけを 4 つで見る
+  for (const inc of [2050000, 2100000]) {
+    for (const [h, self] of Object.entries(selves)) {
+      if (inc > 2050000 && h === 'hitorioya') continue;
+      const sh = Math.round(inc * 0.15);
+      const j0 = J.calc(J.normalizeInput({ income: inc, shakai: sh, self }), JV.CURRENT);
+      const r0 = I.calc({ income: inc, hiyo: 300000, honnin: h, kojo: 0 });
+      const kojo = j0.kojo + (require('../lib/nenmatsu.js').kisoKojo(r0.shotoku, 2026) - J.kisoKojo(r0.shotoku, JV.CURRENT));
+      const r = I.calc({ income: inc, hiyo: 300000, honnin: h, kojo });
+      const j1 = J.calc(J.normalizeInput({ income: inc, shakai: sh + r.kojo, self }), JV.CURRENT);
+      assert.equal(r.jumin, j0.wari - j1.wari, inc + ' ' + h);
+      if (inc === 2050000) assert.equal(j0.wari, 0, '住民税の頁でも非課税 ' + h);
+    }
+  }
+});
+test('Q-2214: 本人の区分の欄は、開いた時点と 450 万の例では出ず、例の答えは 15,072 円のまま', () => {
+  assert.ok(!I.calc({}).honninMatters);
+  const ex = I.calc({ hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 });
+  assert.equal(ex.honninMatters, false);
+  assert.equal(ex.total, 15072);
+  assert.equal(I.calc({ income: 800000, hiyo: 300000 }).honninMatters, false);
+});
+test('Q-2214: 本人の区分は知らない値・無い時は「当たらない」で今の答えのまま', () => {
+  assert.equal(I.normalizeInput({}).honnin, 'none');
+  assert.equal(I.normalizeInput({ honnin: 'x' }).honnin, 'none');
+  assert.equal(I.calc({ income: 1200000, kojo: 950000, hiyo: 300000 }).jumin, 1500);
+});
