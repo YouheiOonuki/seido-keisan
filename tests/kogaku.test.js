@@ -359,3 +359,42 @@ test('図は上限の式を持たない（calc を呼ぶだけ）。chart.js は
   assert.match(html, /<button type="button" class="kzu-mark" id="kzu-mark">/);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'kogaku-ryoyohi', 'kogaku.css'), 'utf8'), /@media print \{ #kzu-box \{ display: none; \} \}/);
 });
+
+// --- 窓口で払った額から入れる（yorozu-plans Q-2197）。一部負担金 ＝ かかった医療費 × 割合（協会けんぽ「療養の給付」）なので、割合で割り戻す ---
+test('窓口の額から: 区分ウ・入院・窓口 300,000 円・3割 → 医療費 100 万と同じ答え（自己負担 92,940 円・戻る 207,060 円）', () => {
+  const byPaid = C.calc({ period: 'r8', cat: 'u', rows: [{ paid: 300000, age: 'u70', place: 'in', rate: 0.3 }] });
+  const byCost = one('r8', 'u', 1000000);
+  assert.equal(byPaid.input.rows[0].cost, 1000000);
+  assert.equal(byPaid.paid, 300000);
+  assert.equal(byPaid.self, 92940);
+  assert.equal(byPaid.refund, 207060);
+  assert.equal(byPaid.self, byCost.self);
+  assert.equal(byPaid.refund, byCost.refund);
+});
+test('窓口の額から: 2割・1割でも割り戻す。75 歳以上・一般・窓口 30,000 円・1割 → 医療費 30 万、戻りは 0', () => {
+  assert.equal(C.costFromPaid(200000, 0.2), 1000000);
+  const r = C.calc({ period: 'r8', plan: 'kouki', cat: 'e', rows: [{ paid: 30000, place: 'in', rate: 0.1 }] });
+  assert.equal(r.input.rows[0].cost, 300000);
+  assert.equal(r.paid, 30000);
+  assert.equal(r.refund, 0);
+});
+test('窓口の額から: 割り戻した医療費に割合を掛けると、入れた額に戻る（端数のある額も）', () => {
+  for (const rate of V.RATES) {
+    for (const paid of [1, 7, 10, 123456, 92940, 299999, 300001, 1234567]) {
+      const cost = C.costFromPaid(paid, rate);
+      assert.equal(C.selfPay({ cost, rate }), paid, paid + ' ' + rate);
+    }
+  }
+});
+test('窓口の額から: paid が無い・0 の行は今の 10 割の道のまま。書き出し・読み込みで paid が残る', () => {
+  assert.equal(C.normalizeRow({ cost: 500000, paid: 0, rate: 0.3 }, 'kenpo', 0).cost, 500000);
+  assert.equal('paid' in C.normalizeRow({ cost: 500000, rate: 0.3 }, 'kenpo', 0), false);
+  const back = C.fromExportFile(JSON.parse(JSON.stringify(C.toExportFile({ cat: 'u', rows: [{ paid: 300000, rate: 0.3 }] }))));
+  assert.equal(back.data.rows[0].paid, 300000);
+  assert.equal(back.data.rows[0].cost, 1000000);
+});
+test('図の線は 10 割の医療費で引く（窓口の額から入れていても、線の点の医療費は動く）', () => {
+  const st = { period: 'r8', cat: 'u', rows: [{ paid: 300000, age: 'u70', place: 'in', rate: 0.3 }] };
+  const a = KC.at(C, st, '2026-12', 500000);
+  assert.equal(a.paid, 150000);
+});

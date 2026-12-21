@@ -442,6 +442,28 @@ test('高額療養費: 保存した入力がある時は、例を出さない', 
   assert.equal(p.$('r-big').textContent, '—');
 });
 
+test('高額療養費: 窓口で払った額 300,000 円・3割を入れると、10 割の欄に 1,000,000 円が入り、答えは 92,940 円。割合を 2 割にすると 10 割の欄が替わる。10 割を入れると窓口の欄が替わる（Q-2197）', () => {
+  const p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', { kogaku_draft: { cat: 'u', period: 'r8' } });
+  p.$('paid0').value = '300000';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('cost0').value, '1000000');
+  assert.equal(p.$('r-big').textContent, '92,940円');
+  assert.equal(p.$('t-paid').textContent, '300,000円');
+  assert.equal(p.$('t-refund').textContent, '207,060円');
+  p.$('rate0').value = '0.2';
+  p.$('rate0').fire('change', {});
+  assert.equal(p.$('cost0').value, '1500000');
+  assert.equal(p.$('t-paid').textContent, '300,000円');
+  p.$('cost0').value = '1000000';
+  p.$('cost0').fire('input', {});
+  assert.equal(p.$('paid0').value, '200000');
+  assert.equal(p.$('r-big').textContent, '92,940円');
+  p.$('paid0').value = '';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('cost0').value, '');
+  assert.equal(p.$('r-big').textContent, '—');
+});
+
 test('予防接種: 生年月日が空の間は、開いた日の 2 か月前に生まれた子の答えが出て、例の 1 行が付く。入れたら例は消え、空に戻しても例は出さない', () => {
   const p = openPage(YOBO, 'yobosesshu/app.js');
   assert.equal(p.$('r-example').hidden, false);

@@ -15,6 +15,7 @@
   function at(C, state, todayYm, cost) {
     var d = C.normalizeInput(state);
     d.rows[0].cost = cost;
+    delete d.rows[0].paid;   // 窓口の額から入れていても、線は医療費（10割）で引く
     var r = C.calc(d, todayYm);
     return r.ready ? { cost: cost, paid: r.paid, self: r.self, refund: r.refund } : null;
   }

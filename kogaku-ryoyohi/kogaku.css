@@ -26,3 +26,6 @@
 .kzu-mark-dot { width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--card); border: 3px solid var(--accent); }
 .kzu-mark:hover .kzu-mark-dot, .kzu-mark:active .kzu-mark-dot { background: var(--accent); }
 @media print { #kzu-box { display: none; } }
+/* 窓口の割合は窓口の額の欄の下に 1 行で（Q-2197） */
+.rate-pick { display: inline-flex; align-items: center; gap: 0.5em; white-space: nowrap; margin-top: 0.5rem; }
+.rate-pick select { width: auto; }

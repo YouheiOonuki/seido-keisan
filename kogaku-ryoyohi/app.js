@@ -138,11 +138,23 @@
     fillCats();
     var r0 = state.rows[0];
     $('cost0').value = r0.cost ? String(r0.cost) : '';
+    $('paid0').value = r0.paid ? String(r0.paid) : '';
     page.querySelectorAll('input[name=place0]').forEach(function (el) { el.checked = el.value === r0.place; });
     $('rate0').value = String(r0.rate);
     $('many').checked = state.many;
     $('yearPaid').value = state.yearPaid ? String(state.yearPaid) : '';
     renderRows();
+    money();
+  }
+  // 窓口で払った額と 10 割の医療費（Q-2197）: 入れた方（paid が在れば窓口の額）から決め、もう片方の欄に割合で換えた額を入れる
+  function money() {
+    var r0 = state.rows[0];
+    if (r0.paid) {
+      r0.cost = C.costFromPaid(r0.paid, r0.rate);
+      $('cost0').value = String(r0.cost);
+    } else {
+      $('paid0').value = r0.cost ? String(C.selfPay(r0)) : '';
+    }
     updateYomi();
   }
   function updateYomi() {
@@ -160,6 +172,7 @@
     state.rows.forEach(function (r) { r.rate = defRate(r.age); });
     $('rate0').value = String(state.rows[0].rate);
     renderRows();
+    money();
     update();
   });
   $('period').addEventListener('change', function () { state.period = this.value; fillCats(); update(); });
@@ -168,11 +181,18 @@
     state.rows.forEach(function (r) { r.rate = defRate(r.age); });
     $('rate0').value = String(state.rows[0].rate);
     renderRows();
+    money();
     update();
   });
-  $('cost0').addEventListener('input', function () { state.rows[0].cost = Number(this.value) || 0; updateYomi(); update(); });
+  $('cost0').addEventListener('input', function () { delete state.rows[0].paid; state.rows[0].cost = Number($('cost0').value) || 0; money(); update(); });
+  $('paid0').addEventListener('input', function () {
+    var v = Number($('paid0').value) || 0;
+    if (v > 0) state.rows[0].paid = Math.floor(v); else { delete state.rows[0].paid; state.rows[0].cost = 0; $('cost0').value = ''; }
+    money();
+    update();
+  });
   page.querySelectorAll('input[name=place0]').forEach(function (el) { el.addEventListener('change', function () { state.rows[0].place = this.value; update(); }); });
-  $('rate0').addEventListener('change', function () { state.rows[0].rate = Number(this.value); update(); });
+  $('rate0').addEventListener('change', function () { state.rows[0].rate = Number($('rate0').value); money(); update(); });
   $('many').addEventListener('change', function () { state.many = this.checked; update(); });
   $('yearPaid').addEventListener('input', function () { state.yearPaid = Number(this.value) || 0; updateYomi(); update(); });
 
@@ -316,8 +336,9 @@
   }
   function setCost(v) {
     $('cost0').value = String(v);
+    delete state.rows[0].paid;
     state.rows[0].cost = v;
-    updateYomi();
+    money();
   }
   function runNow(force) {
     var t0 = performance.now();
