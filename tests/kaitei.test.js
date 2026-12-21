@@ -94,7 +94,7 @@ test('ページの一覧が lib/kaitei-values.js から書き出したものと�
   assert.match(html, /<h2 id="y2027">2027年（令和9年）に変わること<\/h2>/);
   assert.match(html, /<h3 id="m2026-10" class="kt-month">2026年10月に変わること<\/h3>/);
   // 画面の確認日と更新履歴の件数
-  assert.ok(html.includes(`datetime="${V.CHECKED}" id="checked"`));
+  assert.ok(html.includes(`datetime="${require('../lib/kaitei-guide-values.js').CHECKED}" id="checked"`));
   assert.ok(html.includes(`の ${K.inRange(V.ITEMS, V.RANGE).length} 件）`));
 });
 

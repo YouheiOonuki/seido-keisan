@@ -2,6 +2,7 @@
   "scan": ["lib"],
   "rows": {
     "invoice/guide.html": { "values": ["lib/invoice-values.js"] },
+    "iryohi/guide.html": { "values": ["lib/iryohi-guide-values.js"] },
     "juminzei/guide.html": {
       "values": ["lib/juminzei-values.js"],
       "under": {
@@ -17,11 +18,11 @@
   "screens": {
     "hikkoshi/index.html": ["lib/hikkoshi-values.js", "lib/moving-checklist-values.js"],
     "juminzei/index.html": ["lib/juminzei-values.js"],
+    "kaitei/index.html": ["lib/kaitei-values.js", "lib/kaitei-guide-values.js"],
     "koko-mushoka/index.html": ["lib/koko-values.js"]
   },
   "skip": {
-    "iryohi/guide.html": "No.2030 を No.1120・No.1129・No.1131・No.2260 と同じ 1 行に挙げ、行の「令和8年4月1日現在法令等」を 5 本で分け合う。2030 の確かめた日（2026-11-05。lib/hoken-guide-values.js の TA2030、D1888）をこの行に置くには、行を分けるか 2030 を名指す字が要り、日付のほかの字を替える事になる（yorozu-plans Q-2184・D1880 の止める条件で返した。当てるのは Q-2229）",
-    "kaitei/index.html": "改定カレンダーの画面で、id=\"basis\" の節が無い。rows の形を当てるには日付のほかの字を替える事になる（No.2030 の行の確認日は 2026-11-05、頁の最終確認日は 2026-11-12。yorozu-plans Q-2184・D1880 の止める条件で返した）",
+    "kaitei/index.html": "id=\"basis\" の節が無いので rows の形は当てない。頁の 2 つの確認日（最終確認日と「確定申告はいつから？」の節）は screens で出典の日と突き合わせる（yorozu-plans Q-2229）",
     "en/residence-tax/guide.html": "英語の頁。出典の行の確認日は日本語の使い方の頁だけに出した（yorozu-plans Q-1979 の範囲）",
     "en/take-home-pay/guide.html": "英語の頁。kyuyo-bunpu の checked はファイルの CHECKED と同じ値で、頁の Checked の日付は guide-date.values.json が見る（yorozu-plans Q-1979 の範囲）"
   }
