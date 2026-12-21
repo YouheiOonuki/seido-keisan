@@ -155,6 +155,7 @@
       detail.textContent = r.why || '授業料を入れると出ます。';
       setBar('');
       $('r-note').textContent = '';
+      $('r-pay').textContent = '';
       return;
     }
     var f = r.first, p = f.pref;
@@ -188,12 +189,15 @@
       row(yb, t, yen(y.selfFee), parts.join('・'));
     });
 
-    if (osakaAll) note.push('大阪府の就学支援推進校では、授業料と施設整備費等は保護者の負担がありません。');
     if (p.status === 'notype' && p.key === 'tokyo' && d.type === 'tsu') note.push('東京都の上乗せは通信制にはありません（都認可の通信制は国の支援の上限まで）。');
     if (d.years > r.supportYears) note.push('国の支援は' + V.MONTHS[d.type] + 'か月までです。');
     if (d.status === 'gai') note.push('新制度の対象外の生徒は、旧制度と同じ水準の支援（年収の目安で判定）で計算しています。');
     if (f.selfFee > 0) note.push('授業料が支援の上限を超える分が自己負担です。');
     $('r-note').textContent = note.join(' ');
+    // 誰に・いつ払われるか（Q-2207）
+    var pay = $('r-pay');
+    pay.textContent = '';
+    K.payLines(r).forEach(function (t) { var li = document.createElement('li'); li.textContent = t; pay.appendChild(li); });
     // 例の答えは固定バーに出さない
     setBar((ex ? '例 ' : '') + '自己負担（1年） ' + yen(f.selfFee));   // 例の答えも「例」を付けてバーに出す（Q-2191）
     if (!ex) window.yzUsed?.();

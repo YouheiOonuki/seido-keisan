@@ -4,3 +4,4 @@
    =========================== */
 .result-card .note:empty { display: none; }
 #pref-msg:empty { display: none; }
+#r-pay:empty { display: none; }
