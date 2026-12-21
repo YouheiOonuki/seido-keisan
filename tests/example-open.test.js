@@ -400,3 +400,85 @@ test('6 枚とも、例の 1 行の入れ物が結果の見出しの横にある
     assert.match(read(d + '/index.html'), /<div class="result-head"><h2 id="h-result">[^<]+<\/h2><p class="example-line" id="r-example" hidden><\/p><\/div>/, d);
   });
 });
+
+// --- 原点 第 2 回の 5 枚（Q-2193）: 例の答えは、同じ値を lib に渡した答えと同じ。保存した入力がある時は例を出さない ---
+const KURIAGE = ['lib/kuriage-values.js', 'lib/kuriage.js', 'nenkin-kuriage/chart.js'];
+const KOGAKU = ['lib/kogaku-values.js', 'lib/kogaku.js', 'kogaku-ryoyohi/chart.js'];
+const YOBO = ['lib/yobosesshu-values.js', 'lib/yobosesshu.js'];
+const GENSEN = ['lib/kyuyo-table-2026.js', 'lib/kyuyo-table-2025.js', 'lib/tax2026.js', 'lib/nenmatsu.js', 'lib/juminzei-values.js', 'lib/juminzei.js', 'lib/gensen.js'];
+const SHOBYO = ['lib/ikukyu-values.js', 'lib/ikukyu.js', 'lib/shobyo.js'];
+const ymNow = () => { const t = new Date(); return t.getFullYear() + '-' + pad2(t.getMonth() + 1); };
+
+test('繰上げ繰下げ: 開いた時、基礎 80 万・厚生 40 万・70 歳からの答え（年 1,704,000 円）が出て、例の 1 行が付く。生年月日は開いた日の 63 年前', () => {
+  const p = openPage(KURIAGE, 'nenkin-kuriage/app.js');
+  const t = new Date();
+  const r = p.sb.Kuriage.calc({ birth: (t.getFullYear() - 63) + '-' + pad2(t.getMonth() + 1) + '-15', kiso: 800000, kosei: 400000, age: 70 }, ymNow());
+  assert.equal(r.total, 1704000);
+  assert.equal(p.$('r-big').textContent, yen(r.total));
+  assert.equal(p.$('r-example').hidden, false);
+  assert.equal(p.$('r-example').textContent, '例: 基礎年金 80 万円・厚生年金 40 万円を 70 歳から受け取る場合');
+  assert.match(p.bar.text, /^例 70歳から 年/);
+});
+test('繰上げ繰下げ: 保存した入力がある時は、例を出さない', () => {
+  const p = openPage(KURIAGE, 'nenkin-kuriage/app.js', { kuriage_draft: { kiso: 800000 } });
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('r-big').textContent, '—');
+});
+
+test('高額療養費: 開いた時、70 歳未満・区分ウ・入院の医療費 100 万の答え（自己負担 92,940 円・戻る 207,060 円）が出て、例の 1 行が付く', () => {
+  const p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js');
+  const r = p.sb.Kogaku.calc({ cat: 'u', rows: [{ age: 'u70', place: 'in', cost: 1000000 }] }, '2026-12');
+  assert.equal(r.self, 92940);
+  assert.equal(r.refund, 207060);
+  const now = p.sb.Kogaku.calc({ cat: p.sb.Kogaku.periodFor(ymNow()).cats.some((c) => c.id === 'u') ? 'u' : 'u2', rows: [{ age: 'u70', place: 'in', cost: 1000000 }] }, ymNow());
+  assert.equal(p.$('r-big').textContent, yen(now.self));
+  assert.equal(p.$('r-example').hidden, false);
+  assert.match(p.$('r-example').textContent, /^例: 70 歳未満・.+・入院の医療費 100 万円の場合$/);
+  assert.equal(p.bar.text, '例 自己負担 ' + yen(now.self));
+});
+test('高額療養費: 保存した入力がある時は、例を出さない', () => {
+  const p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', { kogaku_draft: { cat: 'u' } });
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('r-big').textContent, '—');
+});
+
+test('予防接種: 生年月日が空の間は、開いた日の 2 か月前に生まれた子の答えが出て、例の 1 行が付く。入れたら例は消え、空に戻しても例は出さない', () => {
+  const p = openPage(YOBO, 'yobosesshu/app.js');
+  assert.equal(p.$('r-example').hidden, false);
+  assert.match(p.$('r-example').textContent, /^例: \d+年\d+月\d+日生まれ（2 か月前）の場合$/);
+  assert.notEqual(p.$('r-big').textContent, '—');
+  assert.match(p.bar.text, /^例 (いま|次): /);
+  p.$('birth').value = '2026-01-10';
+  p.$('birth').fire('input', {});
+  assert.equal(p.$('r-example').hidden, true);
+  p.$('birth').value = '';
+  p.$('birth').fire('input', {});
+  assert.equal(p.$('r-big').textContent, '—');
+});
+
+test('源泉徴収票: 開いた時、国税庁の記載例 2（支払金額 5,870,000・④ 82,500・⑤ 836,110）の手取り 4,951,390 円が出て、例の 1 行が付く', () => {
+  const p = openPage(GENSEN, 'gensen/app.js');
+  const r = p.sb.Gensen.calc({ shiharai: 5870000, gensen: 82500, shakai: 836110 });
+  assert.equal(r.tedori, 4951390);
+  assert.equal(p.$('r-big').textContent, yen(r.tedori));
+  assert.equal(p.$('r-example').hidden, false);
+  assert.equal(p.$('topbar-num').textContent, '例 ' + yen(r.tedori));
+});
+test('源泉徴収票: 保存した入力がある時は、例を出さない', () => {
+  const p = openPage(GENSEN, 'gensen/app.js', { gensen_draft: { shiharai: 4000000 } });
+  assert.equal(p.$('r-example').hidden, true);
+});
+
+test('傷病手当金: 開いた時、標準報酬月額 30 万・12 か月以上の 1 日 6,667 円が出て、例の 1 行が付く', () => {
+  const p = openPage(SHOBYO, 'shobyo/app.js');
+  const t = new Date();
+  const r = p.sb.Shobyo.calc({ hyojun: 300000 }, t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate()));
+  assert.equal(r.daily, 6667);
+  assert.equal(p.$('r-big').textContent, yen(r.daily));
+  assert.equal(p.$('r-example').hidden, false);
+  assert.equal(p.$('topbar-num').textContent, '例 ' + yen(r.daily));
+});
+test('傷病手当金: 保存した入力がある時は、例を出さない', () => {
+  const p = openPage(SHOBYO, 'shobyo/app.js', { shobyo_draft: { hyojun: 200000 } });
+  assert.equal(p.$('r-example').hidden, true);
+});

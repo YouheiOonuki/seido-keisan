@@ -48,15 +48,16 @@
 
 <body>
 
-  <div class="fixed-bar fixbar-narrow" id="topbar" role="status" hidden>
-    <span>手取りの目安 <strong id="topbar-num">—</strong></span>
-    <a href="#result">結果へ</a>
-  </div>
-
   <header class="app-header">
     <h1>源泉徴収票の見方と手取り</h1>
     <p class="subtitle">票の欄の数字を写すと、年収・手取り・所得税が出ます。</p>
   </header>
+
+  <!-- 固定バー: 見出しの下に場所を取り、開いた時から例の答え（「例」付き）を出す。下へ送ると上端に貼り付き、結果が見えている間は消える（Q-2193） -->
+  <div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="topbar" role="status">
+    <span>手取りの目安 <strong id="topbar-num">—</strong></span>
+    <a href="#result">結果へ</a>
+  </div>
 
   <main class="app-main layout-2col">
 
@@ -186,7 +187,7 @@
     </form>
 
     <section class="card result-card" id="result" aria-labelledby="h-result">
-      <h2 id="h-result">年収と手取り</h2>
+      <div class="result-head"><h2 id="h-result">年収と手取り</h2><p class="example-line" id="r-example" hidden></p></div>
       <div class="result-main" id="result-main" aria-live="polite">
         <p class="lead">手取りの目安（1年）</p>
         <p class="big" id="r-big">—</p>

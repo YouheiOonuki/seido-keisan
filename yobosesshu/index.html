@@ -51,8 +51,8 @@
     <p class="subtitle">生年月日から、定期接種の標準的な時期と受けられる期間を日付で出します。</p>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.1・D59）: 結果が出たあと、結果が画面の外にあるときだけ上端に出す -->
-  <div class="fixed-bar fixbar-narrow" id="fixbar" role="status" hidden>
+  <!-- 固定バー（SCREEN.md 1.1・D59）: 見出しの下に場所を取り、開いた時から例の答え（「例」付き）を出す。下へ送ると上端に貼り付き、結果が見えている間は消える（Q-2191・Q-2193） -->
+  <div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="fixbar" role="status">
     <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span> ▸ 結果へ</a>
   </div>
 
@@ -71,7 +71,7 @@
       </fieldset>
 
       <section class="card result-card" aria-labelledby="h-result" id="result-card" tabindex="-1">
-        <h2 id="h-result">いまの時期</h2>
+        <div class="result-head"><h2 id="h-result">いまの時期</h2><p class="example-line" id="r-example" hidden></p></div>
         <div class="result-main" id="result-main" aria-live="polite">
           <p class="big" id="r-big">—</p>
           <p class="detail" id="r-detail">生年月日を入れると出ます。</p>
