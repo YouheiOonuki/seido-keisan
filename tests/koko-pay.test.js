@@ -36,12 +36,12 @@ test('大阪府の推進校は相殺で授業料の負担なし。推進校で�
   assert.equal(lines({ ...base, pref: '大阪府', osakaSuishin: false }).length, 1);
 });
 
-test('神奈川県・埼玉県・愛知県・兵庫県は、支援が額に入る時だけ', () => {
+test('神奈川県・埼玉県・兵庫県は、支援が額に入る時だけ。愛知県は国だけ', () => {
   assert.match(lines({ ...base, pref: '神奈川県' })[1], /学校が授業料を軽減します/);
   assert.equal(lines({ ...base, pref: '神奈川県', kanagawaIn: false }).length, 1);
   assert.equal(lines({ ...base, pref: '埼玉県' }).length, 1);   // それ以外の区分は国だけ
   assert.match(lines({ ...base, pref: '埼玉県', saitamaKubun: 'k2' })[1], /後で返すか、まだ払っていない授業料等に充てます/);
-  assert.match(lines({ ...base, pref: '愛知県' })[1], /入学後に学校から申請の案内/);
+  assert.equal(lines({ ...base, pref: '愛知県' }).length, 1);   // 戻る形か・時期を公式の頁で確かめられない
   assert.equal(lines({ ...base, pref: '兵庫県' }).length, 1);   // 入学金支援の条件に当たらない
   assert.match(lines({ ...base, pref: '兵庫県', hyogoHikazei: true })[1], /7〜9月ごろに申請し、学校を通じて支給/);
   assert.equal(lines({ ...base, pref: '千葉県' }).length, 1);   // 上乗せを持たない県は国だけ
@@ -59,7 +59,6 @@ test('PAY の出典のキーは SOURCES に在り、確かめた字が where に
   assert.match(where('saitamaPdf'), /還付.*相殺/);
   assert.match(where('kanagawa'), /在学する学校が授業料の軽減を行います/);
   assert.match(where('hyogoPdf'), /7月〜9月頃（入学後）/);
-  assert.match(where('aichi'), /申請手続きは、入学後に学校からお知らせします/);
 });
 
 test('画面: 答えの表の下に #r-pay が在り、app.js が lib の payLines で描く', () => {
