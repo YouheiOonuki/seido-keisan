@@ -471,6 +471,7 @@ test('高額療養費: 区分ウ・窓口 92,940 円・3割を入れると、答
   assert.equal(p.$('r-two').hidden, false);
   assert.equal(p.$('r-big').hidden, true);
   assert.equal(p.$('r-two-a').textContent, '戻る 6,902円');
+  assert.equal(p.$('h-result').textContent, '戻る額');
   assert.equal(p.$('r-two-a-sub').textContent, '自己負担 86,038円・10割 309,800円');
   assert.equal(p.$('r-two-b').textContent, '戻る 0円');
   assert.equal(p.$('r-two-b-sub').textContent, '自己負担 92,940円・10割 1,000,000円');

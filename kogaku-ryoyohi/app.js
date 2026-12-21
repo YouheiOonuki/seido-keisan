@@ -240,7 +240,7 @@
     var alt = cap && cap.two ? cap : null;
     // 窓口で払った額から入れた時は、大きい数字を戻る額にし、自己負担はその下の行（D1887）。10 割から入れた時は自己負担
     var fromPaid = r.ready && !!d.rows[0].paid;
-    $('h-result').textContent = fromPaid && !alt ? '戻る額' : 'この月の自己負担';
+    $('h-result').textContent = fromPaid ? '戻る額' : 'この月の自己負担';
     $('r-two').hidden = !alt;
     $('r-big').hidden = !!alt;
     $('r-detail').hidden = !!alt;
