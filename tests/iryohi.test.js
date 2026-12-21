@@ -317,13 +317,40 @@ test('Q-2214: 住民税の頁と同じ人で「前の所得割 − 後の所得�
       const sh = Math.round(inc * 0.15);
       const j0 = J.calc(J.normalizeInput({ income: inc, shakai: sh, self }), JV.CURRENT);
       const r0 = I.calc({ income: inc, hiyo: 300000, honnin: h, kojo: 0 });
-      const kojo = j0.kojo + (require('../lib/nenmatsu.js').kisoKojo(r0.shotoku, 2026) - J.kisoKojo(r0.shotoku, JV.CURRENT));
+      // 所得税の控除の合計は「住民税の控除 + 基礎控除の差 + 寡婦控除の差（寡婦のとき）」（Q-2221）
+      const kafuGap = h === 'kafu' ? require('../lib/tax2026.js').years[2026].kafu - JV.nendo[JV.CURRENT].kafu : 0;
+      const kojo = j0.kojo + (require('../lib/nenmatsu.js').kisoKojo(r0.shotoku, 2026) - J.kisoKojo(r0.shotoku, JV.CURRENT)) + kafuGap;
       const r = I.calc({ income: inc, hiyo: 300000, honnin: h, kojo });
       const j1 = J.calc(J.normalizeInput({ income: inc, shakai: sh + r.kojo, self }), JV.CURRENT);
       assert.equal(r.jumin, j0.wari - j1.wari, inc + ' ' + h);
       if (inc === 2050000) assert.equal(j0.wari, 0, '住民税の頁でも非課税 ' + h);
     }
   }
+});
+
+// --- Q-2221: 寡婦は、所得税と住民税の寡婦控除の差（27万・26万）と、調整控除の人的控除の差（1万）を持つ（D1886） ---
+test('Q-2221: 寡婦・給与 120〜600 万・医療費 30 万で、住民税の頁との減額のずれが 0', () => {
+  const J = require('../lib/juminzei.js'), JV = require('../lib/juminzei-values.js');
+  const kafuGap = require('../lib/tax2026.js').years[2026].kafu - JV.nendo[JV.CURRENT].kafu;
+  assert.equal(kafuGap, 10000);
+  let seen = 0;
+  for (let inc = 1200000; inc <= 6000000; inc += 100000) {
+    const sh = Math.round(inc * 0.15), self = { kafu: 'kafu' };
+    const j0 = J.calc(J.normalizeInput({ income: inc, shakai: sh, self }), JV.CURRENT);
+    const r0 = I.calc({ income: inc, hiyo: 300000, honnin: 'kafu', kojo: 0 });
+    const kojo = j0.kojo + (require('../lib/nenmatsu.js').kisoKojo(r0.shotoku, 2026) - J.kisoKojo(r0.shotoku, JV.CURRENT)) + kafuGap;
+    const r = I.calc({ income: inc, hiyo: 300000, honnin: 'kafu', kojo });
+    const j1 = J.calc(J.normalizeInput({ income: inc, shakai: sh + r.kojo, self }), JV.CURRENT);
+    assert.equal(r.jumin, j0.wari - j1.wari, String(inc));
+    if (r.jumin > 0) seen++;
+  }
+  assert.ok(seen > 20, '減額の出る所得を走査している');
+});
+test('Q-2221: 寡婦の欄を選ばない人と、所得控除を入れない見積もりの答えは今のまま', () => {
+  assert.equal(I.calc({ income: 1200000, kojo: 950000, hiyo: 300000 }).jumin, 1500);
+  assert.equal(I.calc({ hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 }).total, 15072);
+  const r = I.calc({ income: 3000000, hiyo: 300000, honnin: 'kafu', kojo: 1200000 });
+  assert.match(r.steps.find((s) => s.key === 'jkojo').rule, /寡婦控除の差 10,000円/);
 });
 test('Q-2214: 本人の区分の欄は、開いた時点と 450 万の例では出ず、例の答えは 15,072 円のまま', () => {
   assert.ok(!I.calc({}).honninMatters);
