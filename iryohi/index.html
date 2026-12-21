@@ -113,6 +113,12 @@
           <p class="hint" id="kojo-hint">源泉徴収票の同じ名前の欄。不明なら結果の下で見積もる。</p>
           <div class="money"><input type="number" id="kojo" data-k="kojo" inputmode="numeric" min="0" step="1" placeholder="例：1800000"><span class="unit">円</span><output class="yomi" for="kojo"></output></div>
         </div>
+        <!-- Q-2212: 人数で住民税の所得割が非課税に替わりうる所得の人にだけ出す（lib の ninzuMatters） -->
+        <div class="field" id="ninzu-field" hidden>
+          <label for="ninzu">同一生計配偶者と扶養親族の人数</label>
+          <p class="hint">源泉徴収票の控除対象配偶者・扶養親族・16歳未満扶養親族の数の合計。</p>
+          <select id="ninzu" data-k="ninzu"><option value="0">0人</option><option value="1">1人</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option><option value="5">5人</option></select>
+        </div>
       </fieldset>
     </form>
 
