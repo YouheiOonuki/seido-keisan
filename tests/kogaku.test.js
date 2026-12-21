@@ -344,7 +344,7 @@ test('図の印（Q-489）: フォーカスを外した後の端 ＝ 同じ入�
     assert.deepEqual(after.line, fresh.line);
   }
   const app = fs.readFileSync(path.join(__dirname, '..', 'kogaku-ryoyohi', 'app.js'), 'utf8');
-  assert.match(app, /KC\.frame\(C, state, todayYm, r, held\)/);
+  assert.match(app, /KC\.frame\(C, src, todayYm, r, held\)/);   // src は例の間は例の値、入れた後は state（Q-2193）
   assert.match(app, /markBtn\.addEventListener\('focus', function \(\) \{ if \(zu\) held = zu\.f\.xMax; \}\)/);
   assert.match(app, /markBtn\.addEventListener\('blur'[\s\S]{0,80}held = 0;/);
   assert.match(app, /held = KC\.growEnd\(held \|\| zu\.f\.xMax, v\)/);

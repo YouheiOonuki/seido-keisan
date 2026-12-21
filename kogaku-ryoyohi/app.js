@@ -27,6 +27,15 @@
   var todayYm = now.getFullYear() + '-' + (now.getMonth() < 9 ? '0' : '') + (now.getMonth() + 1);
   var state = C.normalizeInput(store.get(DRAFT, {}));
   var setBar = S.fixbar();
+
+  // --- 開いた時の例（yorozu-plans Q-2193。Q-2185 と同じ形）: 入力も保存も無い間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
+  // 70 歳未満・年収約 370 万〜約 770 万円の区分（2027 年 8 月診療分からは、その中ほどの区分）・入院の医療費 100 万円
+  var EXAMPLE = (function () {
+    var ids = C.periodFor(todayYm).cats.map(function (c) { return c.id; });
+    return { cat: ids.indexOf('u') >= 0 ? 'u' : 'u2', rows: [{ age: 'u70', place: 'in', cost: 1000000 }] };
+  })();
+  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
+  function exampleOn() { return !touched && !hasInput(); }
   var WHO_LABEL = { self: '本人', f1: '家族1', f2: '家族2', f3: '家族3', f4: '家族4' };
 
   function yen(n) { return Math.round(n).toLocaleString('ja-JP') + '円'; }
@@ -186,8 +195,11 @@
   }
 
   function render() {
-    var r = C.calc(state, todayYm);
+    var ex = exampleOn();
+    var r = C.calc(ex ? EXAMPLE : state, todayYm);
     var d = r.input, p = r.period, c = r.cat;
+    $('r-example').hidden = !ex;
+    $('r-example').textContent = ex && c ? '例: 70 歳未満・' + c.name.split('（')[0] + '・入院の医療費 ' + EXAMPLE.rows[0].cost / 10000 + ' 万円の場合' : '';
     var msgs = $('r-msgs');
     msgs.textContent = '';
     function msg(t) { var li = document.createElement('li'); li.textContent = t; msgs.appendChild(li); }
@@ -199,7 +211,7 @@
     $('s-year').textContent = d.yearPaid ? yen(d.yearPaid) : '入力なし';
     $('steps-box').hidden = !r.ready;
     renderTable();
-    drawZu(r);
+    drawZu(r, ex ? EXAMPLE : state);
     $('year-note').textContent = c && c.year ? p.label + 'の' + (c.o70name && ageplan() !== 'u70' ? c.o70name : c.name) + 'の年間上限は' + yen(c.year) + '。8月〜翌年7月の自己負担が超えた分は申請で戻ります（申請は2027年8月から）。' : '年間上限は2026年8月診療分からです。';
 
     if (!r.ready) {
@@ -245,7 +257,7 @@
     tr(tb, ['高額療養費の合計', yen(r.refund)]);
     t.appendChild(tb); box.appendChild(t);
 
-    setBar('自己負担 ' + yen(r.self));
+    setBar((ex ? '例 ' : '') + '自己負担 ' + yen(r.self));
     window.yzUsed?.();
   }
 
@@ -265,12 +277,12 @@
     return e;
   }
   function man(v) { return v ? (v / 10000).toLocaleString('ja-JP') + '万' : '0'; }
-  function drawZu(r) {
+  function drawZu(r, src) {
     var box = $('kzu-box'), btn = $('kzu-mark'), old = $('kzu').querySelector('svg');
     var show = KC.shows(r);
     box.hidden = !show;
     if (!show) { if (old) old.remove(); zu = null; return; }
-    var f = KC.frame(C, state, todayYm, r, held);
+    var f = KC.frame(C, src, todayYm, r, held);
     var x = function (v) { return PL + (W - PL - PR) * v / f.xMax; };
     var y = function (v) { return PT + (H - PT - PB) * (1 - v / f.yMax); };
     var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', class: 'zu', 'aria-label': '1か月の医療費と、窓口の負担・自己負担' });
@@ -332,7 +344,7 @@
   markBtn.addEventListener('blur', function () {
     if (drag) return;
     held = 0;
-    if (zu) drawZu(C.calc(state, todayYm));   // 横の端を今の医療費に合わせて描き直す（開き直した時と同じ端）
+    if (zu) { var src = exampleOn() ? EXAMPLE : state; drawZu(C.calc(src, todayYm), src); }   // 横の端を今の医療費に合わせて描き直す（開き直した時と同じ端）
   });
   markBtn.addEventListener('pointerdown', function (e) {
     if (e.button !== 0 || !zu) return;
@@ -364,6 +376,7 @@
   function update(force) {
     var sig = JSON.stringify(C.normalizeInput(state));
     if (sig === lastSig && !force) return;
+    if (lastSig !== '' && sig !== lastSig) touched = true;
     lastSig = sig;
     render();
     clearTimeout(saveTimer);

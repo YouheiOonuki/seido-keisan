@@ -28,6 +28,12 @@
   var now = new Date();
   var todayYm = now.getFullYear() + '-' + (now.getMonth() < 9 ? '0' : '') + (now.getMonth() + 1);
 
+  // --- 開いた時の例（yorozu-plans Q-2193。Q-2185 と同じ形）: 入力も保存も無い間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
+  // 生年月日は固定の日付にしない。開いた日の 63 年前の 15 日（昭和 37 年 4 月 2 日より後で、開いた日に 60 歳台）
+  var EXAMPLE = { birth: (now.getFullYear() - 63) + '-' + (now.getMonth() < 9 ? '0' : '') + (now.getMonth() + 1) + '-15', kiso: 800000, kosei: 400000, age: 70 };
+  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
+  function exampleOn() { return !touched && !hasInput(); }
+
   function yen(n) { return Math.round(n).toLocaleString('ja-JP') + '円'; }
   var man = KC.man;
   function yomi(n) {
@@ -94,8 +100,11 @@
   }
 
   function render() {
-    var r = C.calc(state, todayYm);
+    var ex = exampleOn();
+    var r = C.calc(ex ? EXAMPLE : state, todayYm);
     var d = r.input;
+    $('r-example').hidden = !ex;
+    $('r-example').textContent = ex ? '例: 基礎年金 ' + EXAMPLE.kiso / 10000 + ' 万円・厚生年金 ' + EXAMPLE.kosei / 10000 + ' 万円を ' + EXAMPLE.age + ' 歳から受け取る場合' : '';
     var msgs = $('r-msgs');
     msgs.textContent = '';
     function msg(t) { var li = document.createElement('li'); li.textContent = t; msgs.appendChild(li); }
@@ -187,7 +196,7 @@
 
     $('work-note').textContent = d.wage ? '在職で止まる額は月' + yen(r.stop) + '（' + V.zairo.fiscalYear + 'の基準額' + man(V.zairo.base) + 'で計算。基準額は毎年度変わる）。' : '';
 
-    setBar(ageStr(C.ageOf(r.k1)) + 'から 年' + man(r.total));
+    setBar((ex ? '例 ' : '') + ageStr(C.ageOf(r.k1)) + 'から 年' + man(r.total));
     window.yzUsed?.();
   }
 
@@ -260,6 +269,7 @@
   function update() {
     var sig = JSON.stringify(C.normalizeInput(state));
     if (sig === lastSig) return;
+    touched = true;
     lastSig = sig;
     render();
     clearTimeout(saveTimer);
