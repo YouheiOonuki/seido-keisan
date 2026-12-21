@@ -1,6 +1,6 @@
 // ===========================
 // 引越しの手続きの一覧（/seido-keisan/hikkoshi/）— 画面の制御
-// 並びと期限は ../lib/hikkoshi.js、項目の文・日数・出典は ../lib/hikkoshi-values.js、保存は ../lib/box.js（区画 hikkoshi）。
+// 並びと期限は ../lib/hikkoshi.js、項目の文・日数・出典は ../lib/hikkoshi-values.js、窓口の休みは ../lib/holidays-values.js、保存は ../lib/box.js（区画 hikkoshi）。
 // 保存するのは引越しの日・引越しの先・当てはまるもの・済んだ印だけ（自由な文字は無い）。サーバーには何も送らない
 // ===========================
 (function () {
@@ -75,7 +75,7 @@
     // 結果
     $('r-big').textContent = '残り ' + b.left + ' 件';
     if (!b.left) $('r-detail').textContent = '並んだ手続きに印が付きました。';
-    else if (b.next) $('r-detail').textContent = '次の期限は ' + H.ja(b.next.due) + '（' + b.next.name + '）です。';
+    else if (b.next) $('r-detail').textContent = '次の期限は ' + H.ja(b.next.go) + '（' + b.next.name + '）です。';
     else $('r-detail').textContent = state.moveDate ? '日付の出る期限は過ぎたか、済んでいます。' : '引越しの日を入れると、期限が日付で出ます。';
     setBar('残り ' + b.left + ' 件');
     var on = V.HAS.filter(function (h) { return state.has[h.id]; }).length;
@@ -97,6 +97,7 @@
         var due = document.createElement('span'); due.className = 'step-due';
         var bd = document.createElement('b'); bd.textContent = it.deadlineText + (it.overdue ? '（過ぎています）' : '');
         due.appendChild(bd);
+        if (it.holidayNote) due.appendChild(document.createTextNode(' ' + it.holidayNote));   // 期限が窓口の休みに当たるとき
         nm.appendChild(n); nm.appendChild(due);
         lab.appendChild(cb); lab.appendChild(nm);
         var body = document.createElement('div'); body.className = 'step-body';

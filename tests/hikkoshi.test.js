@@ -7,6 +7,7 @@ const H = require('../lib/hikkoshi.js');
 const V = require('../lib/hikkoshi-values.js');
 const MV = require('../lib/moving-checklist-values.js');
 const B = require('../lib/box.js');
+const HV = require('../lib/holidays-values.js');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -39,7 +40,7 @@ test('期限: 「〜した日から 14 日以内」は初日を数えない（�
   assert.equal(item(b, 'shako').due, '2026-11-20');
   assert.equal(item(H.build({ moveDate: '2026-12-25' }), 'tennyu').due, '2027-01-08');
   assert.equal(item(H.build({ moveDate: '2028-02-20' }), 'tennyu').due, '2028-03-05');   // 2028 年は 2 月 29 日がある
-  assert.equal(item(H.build({ moveDate: '2027-02-20' }), 'tennyu').due, '2027-03-06');
+  assert.equal(item(H.build({ moveDate: '2027-02-20' }), 'tennyu').due, '2027-03-08');   // 14 日目の 03-06 は土曜で、次の開いている日に延びる（Q-2196）
 });
 
 test('期限: 日数でないものは原文の言い方（あらかじめ・速やかに・同時に）。期限の無いものは日付を出さない', () => {
@@ -48,7 +49,7 @@ test('期限: 日数でないものは原文の言い方（あらかじめ・速
   assert.match(item(b, 'tenshutsu').deadlineText, /11月5日（木）より前に（あらかじめ）/);
   assert.equal(item(b, 'menkyo').deadlineText, '速やかに');
   assert.equal(item(b, 'cardIn').deadlineText, '転入届と同時に');
-  for (const id of ['yubin', 'lifeline', 'bank']) {
+  for (const id of ['lifeline', 'bank']) {
     assert.equal(item(b, id).due, '', id);
     assert.doesNotMatch(item(b, id).deadlineText, /\d+日/, id);
   }
@@ -67,6 +68,68 @@ test('期限: 今日が期限を過ぎていて印が無ければ「過ぎてい
   const b3 = H.build({ moveDate: '2026-11-05' }, '2026-11-01');
   assert.equal(b3.next.due, '2026-11-19');
   assert.equal(H.build({ moveDate: '2026-11-05' }, '2026-12-31').next, null);
+});
+
+// ---------- 窓口の休み（yorozu-plans QUEUE Q-2196、D1867）と郵便の目安（Q-2206） ----------
+test('休み: 2027-03-27（土）にほかの市区町村へ → 転入届・国保は 4月12日（月）まで延び、延びない児童手当・車庫は 4月9日（金）までに', () => {
+  const b = H.build({ moveDate: '2027-03-27', kind: 'other' }, '2027-03-27');
+  const t = item(b, 'tennyu');
+  assert.equal(t.due, '2027-04-12');
+  assert.equal(t.deadlineText, '4月12日（月）まで');
+  assert.match(t.holidayNote, /4月10日（土）は窓口の休みなので、次の開いている日まで延びます（地方自治法4条の2第4項）/);
+  assert.equal(item(b, 'kokuho').deadlineText, '4月12日（月）まで');
+  assert.equal(item(b, 'car').deadlineText, '4月12日（月）まで');          // 4/11（日）→ 行政機関休日法 2条
+  for (const id of ['jidou', 'shako']) {
+    assert.equal(item(b, id).due, '2027-04-11', id);                       // 期限の日は動かさない
+    assert.equal(item(b, id).deadlineText, '4月9日（金）まで', id);
+    assert.match(item(b, id).holidayNote, /休みの前の開いている日までに/, id);
+  }
+  assert.equal(item(b, 'nenkin').deadlineText, '4月9日（金）まで');
+  assert.equal(b.next.id, 'nenkin');                                       // 4/9 の 3 つ（年金・児童手当・車庫）のうち一覧の先
+  assert.equal(b.next.go, '2027-04-09');
+  // 休みに当たらなければ 1 文は出さない
+  assert.equal(item(H.build({ moveDate: '2026-11-05' }), 'tennyu').holidayNote, '');
+});
+
+test('休み: 祝日・振替休日・年末年始を飛ばす（表と式）', () => {
+  // 2027-03-08 + 14 = 03-22（月・振替休日）→ 23 日
+  assert.equal(item(H.build({ moveDate: '2027-03-08' }), 'tennyu').due, '2027-03-23');
+  assert.equal(item(H.build({ moveDate: '2027-03-08' }), 'jidou').go, '2027-03-23');   // 15 日 → 03-23（火）は開いている
+  // 2026-12-17 + 14 = 12-31 → 年末年始と土日を越えて 2027-01-04（月）
+  assert.equal(item(H.build({ moveDate: '2026-12-17' }), 'tennyu').due, '2027-01-04');
+  assert.equal(item(H.build({ moveDate: '2026-12-17' }), 'nenkin').go, '2026-12-28');
+  assert.equal(H.isClosed('2027-01-03'), true);
+  assert.equal(H.isClosed('2026-12-28'), false);
+  assert.equal(H.isClosed('2028-01-04'), null);
+});
+
+test('休み: 祝日の表の年の外に当たる期限は延ばさず、日付も動かさない', () => {
+  assert.deepEqual(HV.YEARS, { from: 2025, to: 2027 });
+  assert.equal(Object.keys(HV.HOLIDAYS).length, 54);
+  assert.ok(Object.keys(HV.HOLIDAYS).every((d) => +d.slice(0, 4) >= HV.YEARS.from && +d.slice(0, 4) <= HV.YEARS.to));
+  // 2028-03-25（土）+ 14 = 04-08（土）: 表の外なので延ばさない
+  const b = H.build({ moveDate: '2028-03-25' }, '2028-03-25');
+  assert.equal(item(b, 'tennyu').due, '2028-04-08');
+  assert.equal(item(b, 'tennyu').deadlineText, '4月8日（土）まで');
+  assert.match(item(b, 'tennyu').holidayNote, /休みの前の開いている日までに/);
+  // 平日でも祝日は分からない
+  assert.match(item(H.build({ moveDate: '2028-03-27' }), 'tennyu').holidayNote, /^祝日なら、その前の開いている日までに/);
+  // 表の中から延ばす先が表の外に出るときも延ばさない（2027-12-17 + 14 = 12-31）
+  assert.equal(item(H.build({ moveDate: '2027-12-17' }), 'tennyu').due, '2027-12-31');
+  // 郵便の目安も、さかのぼる日が表の外なら出さない
+  assert.equal(item(H.build({ moveDate: '2025-01-08' }), 'yubin').due, '');
+  assert.equal(item(H.build({ moveDate: '2028-03-25' }), 'yubin').deadlineText, '引越しの前に');
+});
+
+test('郵便: 引越しの日（休みならその前の営業日）から 7 営業日さかのぼった日を目安に出す。営業日は土日・祝を除く', () => {
+  assert.equal(V.DAYS.postBizDays, 7);
+  // 2027-03-27（土）→ 03-26（金）から 7 営業日前。03-22（振替休日）を飛ばして 03-16（火）
+  const y = item(H.build({ moveDate: '2027-03-27' }), 'yubin');
+  assert.equal(y.due, '2027-03-16');
+  assert.equal(y.deadlineText, '3月16日（火）までに（目安）');
+  assert.equal(H.bizBefore('2027-03-29', 7), '2027-03-17');
+  assert.equal(item(H.build({}), 'yubin').deadlineText, '引越しの前に');
+  assert.equal(V.SOURCES.yubin.url, 'https://www.post.japanpost.jp/service/receive/relocation/');
 });
 
 // ---------- 項目の出し分けと順 ----------
