@@ -162,7 +162,7 @@
     });
 
     // 例の答えは固定バーに出さない
-    setBar(best && !ex ? best.name.replace(/（.*/, '') + ' ' + amt(best.r.total) : '');
+    setBar(best ? (ex ? '例 ' : '') + best.name.replace(/（.*/, '') + ' ' + amt(best.r.total) : '');   // 例の答えも「例」を付けてバーに出す（Q-2191）
     if (!ex) window.yzUsed?.();
   }
 

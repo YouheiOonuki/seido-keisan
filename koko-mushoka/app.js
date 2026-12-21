@@ -195,7 +195,7 @@
     if (f.selfFee > 0) note.push('授業料が支援の上限を超える分が自己負担です。');
     $('r-note').textContent = note.join(' ');
     // 例の答えは固定バーに出さない
-    setBar(ex ? '' : '自己負担（1年） ' + yen(f.selfFee));
+    setBar((ex ? '例 ' : '') + '自己負担（1年） ' + yen(f.selfFee));   // 例の答えも「例」を付けてバーに出す（Q-2191）
     if (!ex) window.yzUsed?.();
   }
 
