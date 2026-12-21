@@ -76,7 +76,7 @@ test('画面: 見出しに申告書の欄の名前（計算式Ⅰ・計算式Ⅱ
   assert.match(nen, /href="\.\/hoken\/"/);
 });
 
-// Q-976（ROADMAP 7.260 の 3 の 1、D739）: title・description・使い方の最初の文が「上限」に答える。字の中の額は lib/tax2026.js の値と同じ
+// Q-976（ROADMAP 7.260 の 3 の 1、D739）・Q-1948（D1606）: title・description・使い方の最初の文が「上限」に答える。字の中の額は lib/tax2026.js の値と同じ
 test('title・description・使い方の最初の文の上限の額が、値のファイル（令和8年分）と同じ', () => {
   const TAX = require('../lib/tax2026.js');
   const v = TAX.years[TAX.CURRENT];
@@ -96,11 +96,12 @@ test('title・description・使い方の最初の文の上限の額が、値の�
   assert.equal(man(v.seimei.bothCapU23), '6万円');
   assert.equal(man(v.seimei.total), '12万円');
   assert.equal(man(v.jishin.total), '5万円');
-  assert.match(tool.title, new RegExp(`上限は新契約で各${man(v.seimei.shiki1.cap)}・計${man(v.seimei.total)}`));
+  // Q-1948（D1606）: title の頭に「年末調整・確定申告」。額は title から外し、description に残す
+  assert.match(tool.title, /^年末調整・確定申告の保険料控除 計算（令和8年分）上限と書き方｜yorozu-craft$/);
   assert.ok(tool.desc.includes(`生命保険料控除（上限${man(v.seimei.total)}）と地震保険料控除（上限${man(v.jishin.total)}）`));
-  assert.match(g.title, new RegExp(`^保険料控除の上限と計算方法（令和8年分）新契約は各${man(v.seimei.shiki1.cap)}`));
+  assert.match(g.title, /^保険料控除の上限と計算方法（令和8年分）年末調整・確定申告｜yorozu-craft$/);
+  assert.ok(g.desc.startsWith('年末調整・確定申告の保険料控除の上限は'));
   assert.ok(g.desc.includes(`新契約で各${man(v.seimei.shiki1.cap)}（旧契約は${man(v.seimei.shiki3.cap)}）、合計${man(v.seimei.total)}、地震保険料控除は${man(v.jishin.total)}`));
-  assert.ok(g.desc.includes(`一般の生命保険料は${man(v.seimei.bothCapU23)}`));
   assert.equal(firstP, `令和8年分の上限は、生命保険料控除が合計${man(v.seimei.total)}（一般の生命保険料・介護医療保険料・個人年金保険料が新契約で各${man(v.seimei.shiki1.cap)}）、地震保険料控除が${man(v.jishin.total)}です。`);
   // リンクは答えの次
   assert.ok(guide.indexOf('▶ 保険料控除の計算（令和8年分）を使う') > guide.indexOf(firstP));

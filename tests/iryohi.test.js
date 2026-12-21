@@ -225,3 +225,232 @@ test('値と出典: 確認日と主な値', () => {
   assert.ok(V.SOURCES.length >= 8);
   for (const s of V.SOURCES) assert.match(s.url, /^https:\/\/(laws\.e-gov\.go\.jp|www\.nta\.go\.jp)\//);
 });
+
+// Q-2190: 住民税の減額は、医療費控除の前の所得割を超えない（地方税法 314条の2・314条の3、所得割は課税総所得金額から）
+test('住民税の減額: 給与 120 万・所得控除の合計 95 万・医療費 30 万は、所得割 1,500 円まで（控除額 × 10% の 27,700 円ではない）', () => {
+  const r = I.calc({ hiyo: 300000, income: 1200000, kojo: 950000 });
+  assert.equal(r.kojo, 277000);
+  assert.equal(r.juminWari.before.wari, 1500);
+  assert.equal(r.juminWari.after.wari, 0);
+  assert.equal(r.jumin, 1500);
+  const J = require('../lib/juminzei.js');
+  assert.equal(J.calc({ income: 1200000 }, 2027).steps.find((x) => x.key === 'wari').amount, 1500, '住民税の計算の所得割と同じ');
+});
+test('住民税の減額: 所得割が非課税の人（総所得金額等 45 万以下）は 0 円で、「減りません」と読める', () => {
+  const r = I.calc({ hiyo: 300000, income: 800000, kojo: 950000 });
+  assert.equal(r.juminWari.before.hikazei, true);
+  assert.equal(r.jumin, 0);
+  assert.match(r.steps.find((x) => x.key === 'jumin').rule, /住民税は減りません/);
+});
+test('住民税の減額: 給与 450 万・所得控除の合計 170 万・医療費 25 万（補てん 5 万）は 10,000 円のまま（開いた時の例 15,072 円）', () => {
+  const r = I.calc({ hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 });
+  assert.equal(r.jumin, 10000);
+  assert.equal(r.total, 15072);
+});
+
+// --- Q-2212: 同一生計配偶者と扶養親族の人数 ---
+test('Q-2212: 給与 180 万＋配偶者（1 人）は住民税の所得割が非課税で、減額 0・「住民税は減りません」', () => {
+  const r = I.calc({ income: 1800000, kojo: 1490000, hiyo: 300000, ninzu: 1 });
+  assert.equal(r.jumin, 0);
+  assert.equal(r.juminWari.before.hikazei || r.juminWari.before.wari === 0, true);
+  assert.match(r.steps.find((s) => s.key === 'jumin').rule, /住民税は減りません/);
+  assert.equal(r.ninzuMatters, true);
+  assert.ok(I.calc({ income: 1800000, kojo: 1490000, hiyo: 300000 }).jumin > 0, '0 人なら減額が出る（欄が答えを変える）');
+});
+test('Q-2212: 給与 160 万＋配偶者は減額 0', () => {
+  assert.equal(I.calc({ income: 1600000, kojo: 1390000, hiyo: 300000, ninzu: 1 }).jumin, 0);
+});
+test('Q-2212: 住民税の頁と同じ人で「前の所得割 − 後の所得割」が一致する（配偶者 1・扶養 2 など）', () => {
+  const J = require('../lib/juminzei.js'), JV = require('../lib/juminzei-values.js');
+  for (const [inc, sp, kids] of [[1800000, true, 0], [1600000, true, 0], [1500000, true, 0], [2200000, true, 2], [3000000, true, 0]]) {
+    const sh = Math.round(inc * 0.15), n = (sp ? 1 : 0) + kids;
+    const rel = Array.from({ length: kids }, () => ({ age: '16-18', amount: 0 }));
+    const j0 = J.calc(J.normalizeInput({ income: inc, shakai: sh, spouse: { has: sp, amount: 0 }, relatives: rel }), JV.CURRENT);
+    // 住民税の所得控除を合わせるため、所得税の控除の合計は「住民税の控除 + 基礎控除の差 + 人的控除の差（5 万 × 人数）」で置く
+    const r0 = I.calc({ income: inc, hiyo: 300000, ninzu: n, kojo: 0 });
+    assert.equal(typeof j0.kojo, 'number');
+    const kojo = j0.kojo + (require('../lib/nenmatsu.js').kisoKojo(r0.shotoku, 2026) - J.kisoKojo(r0.shotoku, JV.CURRENT));
+    const r = I.calc({ income: inc, hiyo: 300000, ninzu: n, kojo });
+    const j1 = J.calc(J.normalizeInput({ income: inc, shakai: sh + r.kojo, spouse: { has: sp, amount: 0 }, relatives: rel }), JV.CURRENT);
+    assert.equal(r.jumin, j0.wari - j1.wari, inc + ' ' + n + '人');
+  }
+});
+test('Q-2212: 人数の欄は、人数で答えが変わる所得の人にだけ出る（450 万の例・80 万・600 万は出ない）', () => {
+  assert.equal(I.calc({ hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 }).ninzuMatters, false);
+  assert.equal(I.calc({ hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 }).total, 15072);
+  assert.equal(I.calc({ income: 800000, hiyo: 300000 }).ninzuMatters, false);
+  assert.equal(I.calc({ income: 6000000, hiyo: 300000 }).ninzuMatters, false);
+  assert.equal(I.calc({ income: 2000000, hiyo: 300000 }).ninzuMatters, true);
+});
+test('Q-2212: 人数は 0〜5 に丸め、無い時は 0 人で今の答えのまま', () => {
+  assert.equal(I.normalizeInput({}).ninzu, 0);
+  assert.equal(I.normalizeInput({ ninzu: '9' }).ninzu, I.NINZU_MAX);
+  assert.equal(I.normalizeInput({ ninzu: -1 }).ninzu, 0);
+  assert.equal(I.calc({ income: 1200000, kojo: 950000, hiyo: 300000 }).jumin, 1500);
+});
+
+// --- Q-2214: 本人が障害者・未成年者・寡婦・ひとり親（地方税法 24条の5・295条 1項2号: 前年の合計所得金額 135 万円以下は住民税を課さない） ---
+test('Q-2214: 寡婦・給与 205 万（合計所得 131 万）は住民税の減額 0・「住民税は減りません」', () => {
+  const r = I.calc({ income: 2050000, hiyo: 300000, honnin: 'kafu' });
+  assert.equal(r.shotoku, 1310000);
+  assert.equal(r.jumin, 0);
+  assert.match(r.steps.find((s) => s.key === 'jumin').rule, /住民税は減りません/);
+  assert.match(r.steps.find((s) => s.key === 'jwari0').rule, /寡婦/);
+  assert.equal(r.honninMatters, true);
+  assert.ok(I.calc({ income: 2050000, hiyo: 300000 }).jumin > 0, '当たらないなら減額が出る（欄が答えを変える）');
+  for (const h of ['shogai', 'minor', 'hitorioya']) assert.equal(I.calc({ income: 2050000, hiyo: 300000, honnin: h }).jumin, 0, h);
+});
+test('Q-2214: 線を 1 万円超える人（合計所得 136 万）は今の答えのまま・欄は出ない', () => {
+  const base = I.calc({ income: 2100000, hiyo: 300000 });
+  assert.equal(base.shotoku, 1360000);
+  assert.equal(I.calc({ income: 2100000, hiyo: 300000, honnin: 'kafu' }).jumin, base.jumin);
+  assert.ok(base.jumin > 0);
+  assert.equal(base.honninMatters, false);
+});
+test('Q-2214: 住民税の頁と同じ人で「前の所得割 − 後の所得割」が一致する（寡婦・障害者・未成年者・ひとり親）', () => {
+  const J = require('../lib/juminzei.js'), JV = require('../lib/juminzei-values.js');
+  const selves = { kafu: { kafu: 'kafu' }, shogai: { shogai: 'ippan' }, minor: { minor: true }, hitorioya: { kafu: 'hitorioya' } };
+  // 線の上（210 万）のひとり親は、住民税の頁の調整控除（ひとり親の人的控除の差）をこの道具が持たないため合わない。線の下だけを 4 つで見る
+  for (const inc of [2050000, 2100000]) {
+    for (const [h, self] of Object.entries(selves)) {
+      if (inc > 2050000 && h === 'hitorioya') continue;
+      const sh = Math.round(inc * 0.15);
+      const j0 = J.calc(J.normalizeInput({ income: inc, shakai: sh, self }), JV.CURRENT);
+      const r0 = I.calc({ income: inc, hiyo: 300000, honnin: h, kojo: 0 });
+      // 所得税の控除の合計は「住民税の控除 + 基礎控除の差 + 寡婦控除の差（寡婦のとき）」（Q-2221）
+      const kafuGap = h === 'kafu' ? require('../lib/tax2026.js').years[2026].kafu - JV.nendo[JV.CURRENT].kafu : 0;
+      const kojo = j0.kojo + (require('../lib/nenmatsu.js').kisoKojo(r0.shotoku, 2026) - J.kisoKojo(r0.shotoku, JV.CURRENT)) + kafuGap;
+      const r = I.calc({ income: inc, hiyo: 300000, honnin: h, kojo });
+      const j1 = J.calc(J.normalizeInput({ income: inc, shakai: sh + r.kojo, self }), JV.CURRENT);
+      assert.equal(r.jumin, j0.wari - j1.wari, inc + ' ' + h);
+      if (inc === 2050000) assert.equal(j0.wari, 0, '住民税の頁でも非課税 ' + h);
+    }
+  }
+});
+
+// --- Q-2221: 寡婦は、所得税と住民税の寡婦控除の差（27万・26万）と、調整控除の人的控除の差（1万）を持つ（D1886） ---
+test('Q-2221: 寡婦・給与 120〜600 万・医療費 30 万で、住民税の頁との減額のずれが 0', () => {
+  const J = require('../lib/juminzei.js'), JV = require('../lib/juminzei-values.js');
+  const kafuGap = require('../lib/tax2026.js').years[2026].kafu - JV.nendo[JV.CURRENT].kafu;
+  assert.equal(kafuGap, 10000);
+  let seen = 0;
+  for (let inc = 1200000; inc <= 6000000; inc += 100000) {
+    const sh = Math.round(inc * 0.15), self = { kafu: 'kafu' };
+    const j0 = J.calc(J.normalizeInput({ income: inc, shakai: sh, self }), JV.CURRENT);
+    const r0 = I.calc({ income: inc, hiyo: 300000, honnin: 'kafu', kojo: 0 });
+    const kojo = j0.kojo + (require('../lib/nenmatsu.js').kisoKojo(r0.shotoku, 2026) - J.kisoKojo(r0.shotoku, JV.CURRENT)) + kafuGap;
+    const r = I.calc({ income: inc, hiyo: 300000, honnin: 'kafu', kojo });
+    const j1 = J.calc(J.normalizeInput({ income: inc, shakai: sh + r.kojo, self }), JV.CURRENT);
+    assert.equal(r.jumin, j0.wari - j1.wari, String(inc));
+    if (r.jumin > 0) seen++;
+  }
+  assert.ok(seen > 20, '減額の出る所得を走査している');
+});
+test('Q-2221: 寡婦の欄を選ばない人と、所得控除を入れない見積もりの答えは今のまま', () => {
+  assert.equal(I.calc({ income: 1200000, kojo: 950000, hiyo: 300000 }).jumin, 1500);
+  assert.equal(I.calc({ hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 }).total, 15072);
+  const r = I.calc({ income: 3000000, hiyo: 300000, honnin: 'kafu', kojo: 1200000 });
+  assert.match(r.steps.find((s) => s.key === 'jkojo').rule, /寡婦控除の差 10,000円/);
+});
+test('Q-2214: 本人の区分の欄は、開いた時点と 450 万の例では出ず、例の答えは 15,072 円のまま', () => {
+  assert.ok(!I.calc({}).honninMatters);
+  const ex = I.calc({ hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 });
+  assert.equal(ex.honninMatters, false);
+  assert.equal(ex.total, 15072);
+  assert.equal(I.calc({ income: 800000, hiyo: 300000 }).honninMatters, false);
+});
+test('Q-2214: 本人の区分は知らない値・無い時は「当たらない」で今の答えのまま', () => {
+  assert.equal(I.normalizeInput({}).honnin, 'none');
+  assert.equal(I.normalizeInput({ honnin: 'x' }).honnin, 'none');
+  assert.equal(I.calc({ income: 1200000, kojo: 950000, hiyo: 300000 }).jumin, 1500);
+});
+
+// 375 幅で最初の入力欄が 1 画面目の下の端（y 748／812）にあった（yorozu-plans Q-2187）。声の箱（ボタンと 4 行の例・断り）を必須の欄の後ろへ
+test('画面: 最初の入力（医療費）は声の箱より前、声の箱は結果より前（フォームの中）', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'iryohi', 'index.html'), 'utf8');
+  const at = s => { const i = html.indexOf(s); assert.ok(i >= 0, s); return i; };
+  assert.ok(at('id="hiyo"') < at('<div class="voice-box"'));
+  assert.ok(at('<div class="voice-box"') < at('</form>'));
+  assert.ok(at('</form>') < at('<section class="card result-card" id="result"'));
+});
+
+// --- Q-2187: 同じ医療費を 2 人それぞれの名前で申告した時を比べる（calc を 2 回） ---
+const FUTARI = { hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 };
+test('Q-2187: 1 人目 給与 450 万・控除 170 万 → 15,072 円、2 人目 給与 180 万・控除 104 万 → 15,800 円（手計算）で、2 人目が 728 円多い', () => {
+  const c = I.calcFutari({ ...FUTARI, p2: { income: 1800000, kojo: 1040000 } });
+  assert.deepEqual([c.first.tax.refund, c.first.jumin, c.first.total], [5072, 10000, 15072]);
+  // 総所得 180万 − 74万 = 106万、足切り 5% = 53,000、控除 20万 − 53,000 = 147,000
+  assert.deepEqual([c.second.shotoku, c.second.iryohi.f, c.second.kojo], [1060000, 53000, 147000]);
+  // 所得税 106万 − 104万 = 2万 × 5% × 102.1% = 1,021 → 100円未満切り捨て 1,000、後は 0
+  assert.equal(c.second.tax.refund, 1000);
+  // 住民税 所得控除 104万 −（104万 − 43万）= 43万。市 6% と県 4% を別々に 100円未満切り捨て、調整控除は市 1,500・県 1,000
+  //   前 630,000: 36,300 ＋ 24,200 = 60,500、後 483,000: 27,480 → 27,400、18,320 → 18,300 で 45,700。差 14,800
+  const wari = (t) => Math.floor((t * 0.06 - 1500) / 100) * 100 + Math.floor((t * 0.04 - 1000) / 100) * 100;
+  assert.deepEqual([wari(630000), wari(483000)], [60500, 45700]);
+  assert.equal(c.second.jumin, 14800);
+  assert.deepEqual([c.two, c.best, c.diff, c.second.total], [true, 2, 728, 15800]);
+});
+test('Q-2187: 2 人目の所得控除が 130 万なら 14,800 円（所得税 0）で、1 人目が 272 円多い', () => {
+  const c = I.calcFutari({ ...FUTARI, p2: { income: 1800000, kojo: 1300000 } });
+  assert.deepEqual([c.second.tax.refund, c.second.jumin, c.second.total], [0, 14800, 14800]);
+  assert.deepEqual([c.two, c.best, c.diff], [true, 1, 272]);
+});
+test('Q-2187: 2 人の答えは、1 人ずつ calc に入れた答えと同じ（人数・本人の区分・セルフメディケーション税制も）', () => {
+  const self = { use: true, torikumi: true, amount: 90000 };
+  for (const p2 of [{ income: 1800000, kojo: 1300000, ninzu: 1 }, { income: 2050000, kojo: 1400000, honnin: 'kafu' }, { income: 7000000, kojo: 2500000 }]) {
+    const c = I.calcFutari({ ...FUTARI, self, p2 });
+    assert.equal(c.first.total, I.calc({ ...FUTARI, self }).total);
+    assert.equal(c.second.total, I.calc({ hiyo: 250000, hoten: 50000, self: { ...self, torikumi: false }, ...p2 }).total);
+  }
+  assert.equal(I.calcFutari({ ...FUTARI, p2: { income: 1800000, kojo: 1300000, ninzu: 1 } }).second.jumin, 0);
+});
+test('Q-2187: 同じ額は best 0、片方が 0 円ならもう片方、両方 0 円は同じ額', () => {
+  let c = I.calcFutari({ ...FUTARI, p2: { income: 4500000, kojo: 1700000 } });
+  assert.deepEqual([c.two, c.best, c.diff], [true, 0, 0]);
+  c = I.calcFutari({ ...FUTARI, p2: { income: 1000000, kojo: 1040000 } });
+  assert.deepEqual([c.two, c.best, c.second.total, c.diff], [true, 1, 0, 15072]);
+  c = I.calcFutari({ ...FUTARI, income: 1000000, kojo: 1040000, p2: { income: 4500000, kojo: 1700000 } });
+  assert.deepEqual([c.first.total, c.best, c.diff], [0, 2, 15072]);
+  c = I.calcFutari({ ...FUTARI, hiyo: 60000, p2: { income: 4000000, kojo: 1500000 } });
+  assert.deepEqual([c.first.total, c.second.total, c.two, c.best], [0, 0, true, 0]);
+});
+test('Q-2187: 2 人目が空・片方だけの時は比べず、1 人目の答えは今のまま。1 人目の税率の手入れは 2 人目に掛からない', () => {
+  for (const p2 of [undefined, {}, { income: 1800000 }, { kojo: 1300000 }]) {
+    const c = I.calcFutari({ ...FUTARI, p2 });
+    assert.equal(c.two, false);
+    assert.equal(c.best, 0);
+    assert.deepEqual(c.first.steps, I.calc(FUTARI).steps);
+  }
+  const m = I.calcFutari({ ...FUTARI, rateMode: 'manual', rate: 20, p2: { income: 1800000, kojo: 1300000 } });
+  assert.equal(m.first.tax.manual, true);
+  assert.equal(m.second.tax.manual, false);
+});
+test('Q-2187: 前の保存（2 人目が無い）は空の 2 人目になり、書き出し・読み込みは 2 人目も持つ', () => {
+  assert.deepEqual(I.normalizeInput(FUTARI).p2, { income: null, kojo: null, ninzu: 0, honnin: 'none', torikumi: false });
+  assert.deepEqual(I.normalizeInput({ p2: 'x' }).p2, { income: null, kojo: null, ninzu: 0, honnin: 'none', torikumi: false });
+  assert.deepEqual(I.normalizeInput({ p2: { income: -1, kojo: 'abc', ninzu: 9, honnin: '<b>' } }).p2, { income: 0, kojo: null, ninzu: I.NINZU_MAX, honnin: 'none', torikumi: false });
+  const data = { ...FUTARI, p2: { income: 1800000, kojo: 1300000, ninzu: 1, honnin: 'kafu', torikumi: true } };
+  const back = I.fromExportFile(JSON.parse(JSON.stringify(I.toExportFile(data))));
+  assert.deepEqual(back.data.p2, data.p2);
+});
+test('Q-2187: 健康診断などの取組は申告する本人の要件（No.1129）。受けた人だけセルフメディケーション税制が使え、多い側が入れ替わる', () => {
+  // 医療費 12 万・対象医薬品 10 万。1 人目 給与 450 万・控除 170 万、2 人目 給与 400 万・控除 150 万: 通常は 2 人とも 12万 − 10万 = 2 万、セルフは 8.8 万（上限）
+  const at = (t1, t2) => I.calcFutari({ hiyo: 120000, income: 4500000, kojo: 1700000, self: { use: true, torikumi: t1, amount: 100000 }, p2: { income: 4000000, kojo: 1500000, torikumi: t2 } });
+  const see = (c) => [c.first.best, c.second.best, c.first.kojo, c.second.kojo];
+  const none = at(false, false), one = at(true, false), two = at(false, true), both = at(true, true);
+  assert.deepEqual(see(none), ['iryohi', 'iryohi', 20000, 20000]);
+  assert.deepEqual(see(one), ['self', 'iryohi', 88000, 20000]);
+  assert.deepEqual(see(two), ['iryohi', 'self', 20000, 88000]);
+  assert.deepEqual(see(both), ['self', 'self', 88000, 88000]);
+  assert.deepEqual([one.best, two.best], [1, 2]);
+  // 1 人目: 146万 − 8.8万 = 137.2万 × 5% = 68,600 ＋ 1,440 = 70,040、74,500 − 70,040 = 4,460
+  assert.deepEqual([one.first.tax.refund, both.first.total, two.second.total], [4460, one.first.total, both.second.total]);
+  // 無い時は 1 人目の欄と同じ「受けていない」
+  assert.equal(at(true, undefined).second.selfOk, false);
+});
+test('Q-2187: 固定バーは見出しの後ろ・本文の前に場所を取り（fixbar-inflow）、is-off で消す', () => {
+  const read = (f) => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'iryohi', f), 'utf8');
+  const html = read('index.html');
+  assert.match(html, /<\/header>\s*(?:<!--[^]*?-->\s*)?<div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="topbar" role="status">/);
+  assert.match(read('app.js'), /\$\('topbar'\)\.classList\.toggle\('is-off'/);
+});

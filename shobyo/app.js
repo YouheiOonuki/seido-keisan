@@ -77,8 +77,14 @@
     var td = document.createElement('td'); td.textContent = value;
     tr.appendChild(th); tr.appendChild(td); tb.appendChild(tr);
   }
+  // --- 開いた時の例（yorozu-plans Q-2193。Q-2185 と同じ形）: 入力も保存も無い間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
+  var EXAMPLE = { hyojun: 300000 };   // 標準報酬月額 30 万円・加入 12 か月以上
+  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
   function render() {
-    var r = S.calc(state, today());
+    var ex = !touched && S.calc(state, today()).empty;
+    var r = S.calc(ex ? EXAMPLE : state, today());
+    $('r-example').hidden = !ex;
+    $('r-example').textContent = ex ? '例: 標準報酬月額 ' + EXAMPLE.hyojun / 10000 + ' 万円・加入 12 か月以上の場合' : '';
     var tb = $('steps').tBodies[0];
     tb.textContent = '';
     row(tb, r.startAssumed ? '支給開始日（休み始めた日が空なので今日）' : '支給開始日（待期3日の次の日）', jpDate(r.start), 'is-sub');
@@ -102,19 +108,21 @@
       row(tb, '支給される日数', r.paidDays + '日');
       row(tb, '支給額', yen(r.total), 'is-key');
     }
+    row(tb, S.MONTH_DAYS + '日分', yen(r.month));
+    if (r.end) row(tb, '休み続けた時の最後の日（支給開始から1年6か月）', jpDate(r.end));
 
     $('r-big').textContent = yen(r.daily);
     $('r-detail').textContent = r.total !== null
       ? r.paidDays + '日分で ' + yen(r.total) + (r.input.kyuyo !== null ? '（給与との差額）' : '')
-      : '休んだ日を入れると、支給額も出ます。';
-    $('topbar-num').textContent = yen(r.daily);
+      : S.MONTH_DAYS + '日分で ' + yen(r.month) + (r.input.kyuyo !== null ? '（給与との差額）' : '') + (r.end ? '・休み続けた時は ' + jpDate(r.end) + ' まで' : '');
+    $('topbar-num').textContent = (ex ? '例 ' : '') + yen(r.daily);
     shown = true;
     updateTopbar();
     window.yzUsed?.();
   }
 
   var resultVisible = true;
-  function updateTopbar() { $('topbar').hidden = !shown || resultVisible; }
+  function updateTopbar() { $('topbar').classList.toggle('is-off', !shown || resultVisible); }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) { resultVisible = es[0].isIntersecting; updateTopbar(); }, { threshold: 0 }).observe($('result-main'));
   }
@@ -125,6 +133,7 @@
     if (el.dataset && el.dataset.k) state[el.dataset.k] = el.value;
     else if (el.dataset && el.dataset.m) state.byMonth[+el.dataset.m] = el.value;
     else return;
+    touched = true;
     state = S.normalizeInput(state);
     updateYomi();
     buildMonths();

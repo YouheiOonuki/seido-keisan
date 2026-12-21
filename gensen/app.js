@@ -55,8 +55,15 @@
     var td = document.createElement('td'); td.textContent = value;
     tr.appendChild(th); tr.appendChild(td); tb.appendChild(tr);
   }
+  // --- 開いた時の例（yorozu-plans Q-2193。Q-2185 と同じ形）: 入力も保存も無い間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
+  // 国税庁の源泉徴収票の記載例 2 の 3 つの欄（① 支払金額・④ 源泉徴収税額・⑤ 社会保険料等の金額）
+  var EXAMPLE = { shiharai: 5870000, gensen: 82500, shakai: 836110 };
+  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
   function render() {
-    var r = G.calc(state), d = r.input;
+    var ex = !touched && G.calc(state).empty;
+    var r = G.calc(ex ? EXAMPLE : state), d = r.input;
+    $('r-example').hidden = !ex;
+    $('r-example').textContent = ex ? '例: 支払金額 ' + yen(EXAMPLE.shiharai) + '・源泉徴収税額 ' + yen(EXAMPLE.gensen) + '・社会保険料等 ' + yen(EXAMPLE.shakai) + 'の場合' : '';
     var tb = $('steps').tBodies[0];
     tb.textContent = '';
     var fu = $('furusato');
@@ -102,14 +109,14 @@
       $('check-wrap').hidden = false;
     }
 
-    $('topbar-num').textContent = yen(r.tedori);
+    $('topbar-num').textContent = (ex ? '例 ' : '') + yen(r.tedori);
     shown = true;
     updateTopbar();
     window.yzUsed?.();
   }
 
   var resultVisible = true;
-  function updateTopbar() { $('topbar').hidden = !shown || resultVisible; }
+  function updateTopbar() { $('topbar').classList.toggle('is-off', !shown || resultVisible); }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) { resultVisible = es[0].isIntersecting; updateTopbar(); }, { threshold: 0 }).observe($('result-main'));
   }
@@ -118,6 +125,7 @@
   function onInput(e) {
     var el = e.target;
     if (!el.dataset || !el.dataset.k) return;
+    touched = true;
     state[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value;
     state = G.normalizeInput(state);
     updateYomi();

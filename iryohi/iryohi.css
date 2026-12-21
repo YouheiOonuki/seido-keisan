@@ -3,6 +3,9 @@
    骨組み（必須の入力 → 結果 → くわしく入れる、上端の固定バー、PC の 2 列）は style.css の共通部分
    =========================== */
 .result-card .note:empty { display: none; }
+#futari thead th:not(:first-child) { text-align: right; white-space: nowrap; }
+#futari :is(th, td):not(:first-child) { padding-left: var(--sp-2); }
+#futari td.is-best { color: var(--accent); font-weight: 700; }
 
 @media print {
   details.opt:not([open]) { display: none !important; }

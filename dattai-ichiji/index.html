@@ -58,8 +58,8 @@
     <p class="lang-switch"><a href="../en/pension-refund/" hreflang="en" lang="en">English</a></p>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.1・D59）: 結果が出たあと、結果が画面の外にあるときだけ上端に出す -->
-  <div class="fixed-bar fixbar-narrow" id="fixbar" role="status" hidden>
+  <!-- 固定バー（SCREEN.md 1.1・D59）: 見出しの下に場所を取り、開いた時から例の答え（「例」付き）を出す。下へ送ると上端に貼り付き、結果が見えている間は消える（Q-2191） -->
+  <div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="fixbar" role="status">
     <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span> ▸ 結果へ</a>
   </div>
 
@@ -122,6 +122,8 @@
           </table>
         </div>
         <p class="deadline"><strong>請求の期限:</strong> 「日本に住所を有しなくなった日から2年以内」（日本年金機構）。<span id="r-deadline"></span></p>
+        <p class="small link-row" id="claim-form"><a href="https://www.nenkin.go.jp/international/english/japanese-system/benefit/payment.html" target="_blank" rel="noopener noreferrer">脱退一時金請求書（各国語。日本年金機構）</a></p>
+        <p class="small link-row" id="claim-where"><a href="https://www.nenkin.go.jp/service/jukyu/tetsuduki/sonota-kyufu/20140710.html" target="_blank" rel="noopener noreferrer">出す先と添える書類（日本年金機構）</a></p>
         <details class="rels" id="steps-box">
           <summary>内訳と途中の計算</summary>
           <table class="steps" id="steps"><tbody></tbody></table>

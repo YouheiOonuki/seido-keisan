@@ -238,9 +238,12 @@ details.card.opt[open] > summary { margin-bottom: var(--sp-2); }
 }
 .fixed-bar a:focus-visible { outline-offset: -4px; }   /* 共通の輪を内側に（上端で切れないように） */
 .fixed-bar strong { color: var(--accent); }
-#topbar { display: flex; align-items: center; justify-content: center; gap: var(--sp-4); }   /* iryohi: 金額の後ろにリンク */
+/* 流れの中の固定バー（Q-2191）: 見出しの下に場所を取っておき、開いた時から例の答えを出す（見出しを隠さない）。下へ送ると上端に貼り付く。消す時も場所は残す（CLS を出さない） */
+.fixed-bar.fixbar-inflow { position: sticky; }
+.fixed-bar.fixbar-inflow.is-off { visibility: hidden; }
+#topbar { display: flex; align-items: center; justify-content: center; gap: var(--sp-4); padding: 0 var(--sp-4); }   /* iryohi: 金額の後ろにリンク */
 #topbar[hidden] { display: none; }
-#topbar a { flex: none; padding: 0 var(--sp-2); }
+#topbar a { flex: none; width: auto; margin: 0; padding: 0 var(--sp-2); }
 
 /* PC（900px 以上）: 左に入力、右に結果（sticky）。結果は最初の行から始めて、1 画面目に入力と結果が両方入るようにする。結果が常に見えるので固定バーは出さない（D63・D371） */
 @media (min-width: 900px) {

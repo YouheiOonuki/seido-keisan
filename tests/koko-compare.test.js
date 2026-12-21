@@ -124,5 +124,11 @@ test('答えの下の令和9年度の 1 文は、値のファイルの概算要�
   const m = h.match(/<a id="r-nendo-src" href="([^"]+)"/);
   assert.ok(m);
   assert.equal(m[1], src.url);
-  assert.match(src.where, /45万7200円/);
+  assert.match(src.where, /11万8800円（公立）・45万7200円（私立）/);
+  assert.deepEqual(V.GAISAN, { koritsu: 118800, shiritsu: 457200 });
+  // 額は値のファイルから出す（HTML に書かない）
+  assert.doesNotMatch(h.match(/<p class="small" id="r-nendo">.*?<\/p>/)[0], /118,800|457,200/);
+  const p = openPage({});
+  assert.equal(p.$('r-nendo-koritsu').textContent, '118,800円');
+  assert.equal(p.$('r-nendo-shiritsu').textContent, '457,200円');
 });

@@ -83,8 +83,15 @@
     document.querySelectorAll('.mode-shotoku').forEach(function (el) { el.hidden = kyuyo; });
     $('kojo-hint').textContent = kyuyo ? '源泉徴収票の同じ名前の欄。不明なら結果の下で見積もる。' : '医療費控除を入れる前の合計。不明なら結果の下で見積もる。';
     $('self-block').hidden = !d.self.use;
+    var both = I.calcFutari(state);
+    $('ninzu-field').hidden = !both.first.ninzuMatters;
+    $('honnin-field').hidden = !both.first.honninMatters;
+    $('p2-ninzu-field').hidden = !both.second.ninzuMatters;
+    $('p2-honnin-field').hidden = !both.second.honninMatters;
+    $('p2-torikumi-field').hidden = !(d.self.use && d.self.amount !== null);
     $('rate-block').hidden = d.rateMode !== 'manual';
     // details の summary に今の状態を出す（SCREEN 1.1 の 4）
+    setState('d-futari', d.p2.income !== null ? '給与 ' + yen(d.p2.income) : d.p2.kojo !== null ? '給与が未入力' : '入力なし');
     setState('d-self', !d.self.use ? '入力なし' : d.self.amount === null ? '購入額が未入力' : '購入額 ' + yen(d.self.amount) + (d.self.torikumi ? '' : '（取組なし）'));
     setState('d-kojo', d.shakai === null ? '入力なし' : '社会保険料 ' + yen(d.shakai) + (d.kojo !== null ? '（所得控除の合計を優先）' : 'で見積もる'));
     setState('d-rate', d.rateMode === 'manual' ? d.rate + '%（自分で選んだ）' : '課税所得から自動');
@@ -92,17 +99,71 @@
   }
 
   // --- 結果の表示 ---
+  function notesOf(r) {
+    if (!r.ready) return '';
+    var note = [];
+    if (r.best === 'none') note.push('医療費（補てん後）が ' + yen(r.iryohi.f) + ' を超えると控除が出ます。');
+    if (r.self && r.selfOk && r.self.kojo > 0 && r.iryohi.kojo > 0) {
+      var diff = Math.abs(r.self.kojo - r.iryohi.kojo);
+      note.push(r.best === 'self' ? 'セルフメディケーション税制のほうが控除が ' + yen(diff) + ' 多くなります（併用はできません）。'
+        : diff === 0 ? 'どちらを選んでも控除額は同じです（併用はできません）。' : '通常の医療費控除のほうが控除が ' + yen(diff) + ' 多くなります（併用はできません）。');
+    }
+    if (r.self && !r.selfOk) note.push('セルフメディケーション税制は、健康診断・予防接種などを受けた人だけが使えます。');
+    if (r.noTax) note.push('課税所得がないので所得税は戻りません。');
+    if (r.kojoEstimated) note.push('所得控除の合計は見積もりです（社会保険料＋基礎控除）。');
+    return note.join(' ');
+  }
+  // 2 人の表（申告する人ごとの控除額・戻る額）
+  function renderFutari(both, jumin) {
+    var people = [both.first, both.second];
+    var tb = $('futari').tBodies[0];
+    tb.textContent = '';
+    var row = function (label, get, cls) {
+      var tr = document.createElement('tr');
+      var th = document.createElement('th'); th.scope = 'row'; th.textContent = label; tr.appendChild(th);
+      people.forEach(function (p, i) {
+        var td = document.createElement('td'); td.textContent = get(p);
+        if (cls && both.best === i + 1) td.className = cls;
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    };
+    row('医療費控除額', function (p) { return yen(p.iryohi.kojo); });
+    if (both.first.self) row('セルフメディケーション税制の控除額', function (p) { return p.selfOk ? yen(p.self.kojo) : '使えない'; });
+    row('戻る所得税', function (p) { return yen(p.tax.refund); });
+    if (jumin) row('住民税の減額（令和9年度）', function (p) { return yen(p.jumin); });
+    row('合計', function (p) { return yen(p.total); }, 'is-best');
+  }
+  function stepRows(tb, r) {
+    r.steps.forEach(function (s) {
+      var tr = document.createElement('tr');
+      if (s.cls) tr.className = s.cls;
+      var th = document.createElement('th'); th.scope = 'row'; th.textContent = s.label;
+      var rule = document.createElement('span'); rule.className = 'rule'; rule.textContent = s.rule; th.appendChild(rule);
+      var td = document.createElement('td'); td.textContent = yen(s.amount);
+      tr.appendChild(th); tr.appendChild(td); tb.appendChild(tr);
+    });
+  }
   var shown = false;
   function render() {
     var ex = exampleOn();
-    var r = I.calc(ex ? EXAMPLE : state);
-    var d = r.input;
+    var both = I.calcFutari(ex ? EXAMPLE : state);
+    var d = both.first.input;
+    // 2 人とも答えが出たら、大きい数字は多く戻る側（同じ額なら 1 人目）。それまでは 1 人の画面のまま
+    var r = both.two && both.best === 2 ? both.second : both.first;
     $('r-example').hidden = !ex;
     $('r-example').textContent = ex ? '例: 医療費 ' + man(EXAMPLE.hiyo) + '・補てん ' + man(EXAMPLE.hoten) + '・給与 ' + man(EXAMPLE.income) + '・所得控除の合計 ' + man(EXAMPLE.kojo) + 'の場合' : '';
     // 必須が空の欄を薄く強調（エラー文は出さない）
     document.querySelectorAll('[data-need]').forEach(function (el) {
-      el.classList.toggle('is-missing', r.missing.indexOf(el.dataset.need) >= 0);
+      el.classList.toggle('is-missing', both.first.missing.indexOf(el.dataset.need) >= 0);
     });
+    var p2on = d.p2.income !== null || d.p2.kojo !== null;
+    document.querySelectorAll('[data-need2]').forEach(function (el) {
+      el.classList.toggle('is-missing', p2on && both.second.missing.indexOf(el.dataset.need2) >= 0);
+    });
+    $('sum').hidden = both.two;
+    $('futari').hidden = !both.two;
+    if (both.two) renderFutari(both, d.jumin);
     var hasKojo = r.iryohi !== undefined;
     $('s-iryohi').textContent = hasKojo ? yen(r.iryohi.kojo) : '—';
     $('s-self-row').hidden = !(hasKojo && r.self);
@@ -113,8 +174,10 @@
     $('s-jumin-row').hidden = !d.jumin;
     $('s-jumin').textContent = hasKojo && r.jumin !== null ? yen(r.jumin) : '—';
 
-    var big = $('r-big'), detail = $('r-detail'), note = [];
-    $('r-lead').textContent = d.jumin ? '所得税（確定申告で戻る）＋ 住民税（令和9年度に減る）' : '所得税（確定申告で戻る）';
+    var big = $('r-big'), detail = $('r-detail');
+    $('r-lead').textContent = both.two
+      ? (both.best ? both.best + '人目の名前で申告するほうが ' + yen(both.diff) + ' 多い' : 'どちらの名前で申告しても同じ額')
+      : d.jumin ? '所得税（確定申告で戻る）＋ 住民税（令和9年度に減る）' : '所得税（確定申告で戻る）';
     if (!r.ready) {
       big.textContent = '—';
       detail.textContent = '必須の欄を入れると出ます。';
@@ -122,39 +185,31 @@
       big.textContent = yen(r.total);
       detail.textContent = r.best === 'none' ? '医療費控除はありません（引く額を超えていません）。'
         : (r.best === 'self' ? 'セルフメディケーション税制 ' : '医療費控除 ') + yen(r.kojo) + ' で計算。';
-      if (r.best === 'none' && hasKojo) note.push('医療費（補てん後）が ' + yen(r.iryohi.f) + ' を超えると控除が出ます。');
-      if (r.self && r.selfOk && r.self.kojo > 0 && r.iryohi.kojo > 0) {
-        var diff = Math.abs(r.self.kojo - r.iryohi.kojo);
-        note.push(r.best === 'self' ? 'セルフメディケーション税制のほうが控除が ' + yen(diff) + ' 多くなります（併用はできません）。'
-          : diff === 0 ? 'どちらを選んでも控除額は同じです（併用はできません）。' : '通常の医療費控除のほうが控除が ' + yen(diff) + ' 多くなります（併用はできません）。');
-      }
-      if (r.self && !r.selfOk) note.push('セルフメディケーション税制は、健康診断・予防接種などを受けた人だけが使えます。');
-      if (r.noTax) note.push('課税所得がないので所得税は戻りません。');
-      if (r.kojoEstimated) note.push('所得控除の合計は見積もりです（社会保険料＋基礎控除）。');
     }
-    $('r-note').textContent = note.join(' ');
+    $('r-note').textContent = both.two
+      ? [both.first, both.second].map(function (x, i) { var t = notesOf(x); return t && (i + 1) + '人目: ' + t; }).filter(Boolean).join(' ')
+      : notesOf(r);
     $('result-main').classList.toggle('is-refund', r.ready && r.total > 0);
 
     var tb = $('steps').tBodies[0];
     tb.textContent = '';
-    r.steps.forEach(function (s) {
-      var tr = document.createElement('tr');
-      if (s.cls) tr.className = s.cls;
-      var th = document.createElement('th'); th.scope = 'row'; th.textContent = s.label;
-      var rule = document.createElement('span'); rule.className = 'rule'; rule.textContent = s.rule; th.appendChild(rule);
-      var td = document.createElement('td'); td.textContent = yen(s.amount);
-      tr.appendChild(th); tr.appendChild(td); tb.appendChild(tr);
+    if (!both.two) stepRows(tb, r);
+    else [both.first, both.second].forEach(function (x, i) {
+      var tr = document.createElement('tr'), th = document.createElement('th');
+      th.scope = 'colgroup'; th.colSpan = 2; th.textContent = (i + 1) + '人目';
+      tr.appendChild(th); tb.appendChild(tr);
+      stepRows(tb, x);
     });
-    // 例の答えは固定バーに出さない
-    $('topbar-num').textContent = r.ready && !ex ? yen(r.total) : '—';
-    if (r.ready && !ex) shown = true;
+    // 例の答えは「例」を付けて固定バーに出す
+    $('topbar-num').textContent = r.ready ? (ex ? '例 ' : '') + yen(r.total) + (both.two && both.best ? '（' + both.best + '人目）' : '') : '—';
+    if (r.ready) shown = true;
     updateTopbar();
     if (!ex) window.yzUsed?.();
   }
 
   // --- 固定バー: 結果が一度出たあと、結果が画面の外にあるときだけ（SCREEN 3 章） ---
   var resultVisible = true;
-  function updateTopbar() { $('topbar').hidden = !shown || resultVisible; }
+  function updateTopbar() { $('topbar').classList.toggle('is-off', !shown || resultVisible); }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) {
       resultVisible = es[0].isIntersecting;

@@ -53,8 +53,8 @@
     <p class="subtitle">受け取り始める年齢ごとの年額と、65歳からと累計が逆転する年齢を出します。</p>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.1・D59）: 結果が出たあと、結果が画面の外にあるときだけ上端に出す -->
-  <div class="fixed-bar fixbar-narrow" id="fixbar" role="status" hidden>
+  <!-- 固定バー（SCREEN.md 1.1・D59）: 見出しの下に場所を取り、開いた時から例の答え（「例」付き）を出す。下へ送ると上端に貼り付き、結果が見えている間は消える（Q-2191・Q-2193） -->
+  <div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="fixbar" role="status">
     <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span> ▸ 結果へ</a>
   </div>
 
@@ -97,7 +97,7 @@
       </fieldset>
 
       <section class="card result-card" aria-labelledby="h-result" id="result-card" tabindex="-1">
-        <h2 id="h-result">受け取る年金（年額）</h2>
+        <div class="result-head"><h2 id="h-result">受け取る年金（年額）</h2><p class="example-line" id="r-example" hidden></p></div>
         <div class="result-main" id="result-main" aria-live="polite">
           <p class="lead" id="r-lead">受け取り始める年齢を選ぶと</p>
           <p class="big" id="r-big">—</p>

@@ -27,6 +27,15 @@
   var todayYm = now.getFullYear() + '-' + (now.getMonth() < 9 ? '0' : '') + (now.getMonth() + 1);
   var state = C.normalizeInput(store.get(DRAFT, {}));
   var setBar = S.fixbar();
+
+  // --- 開いた時の例（yorozu-plans Q-2193。Q-2185 と同じ形）: 入力も保存も無い間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
+  // 70 歳未満・年収約 370 万〜約 770 万円の区分（2027 年 8 月診療分からは、その中ほどの区分）・入院の医療費 100 万円
+  var EXAMPLE = (function () {
+    var ids = C.periodFor(todayYm).cats.map(function (c) { return c.id; });
+    return { cat: ids.indexOf('u') >= 0 ? 'u' : 'u2', rows: [{ age: 'u70', place: 'in', cost: 1000000 }] };
+  })();
+  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
+  function exampleOn() { return !touched && !hasInput(); }
   var WHO_LABEL = { self: '本人', f1: '家族1', f2: '家族2', f3: '家族3', f4: '家族4' };
 
   function yen(n) { return Math.round(n).toLocaleString('ja-JP') + '円'; }
@@ -129,11 +138,23 @@
     fillCats();
     var r0 = state.rows[0];
     $('cost0').value = r0.cost ? String(r0.cost) : '';
+    $('paid0').value = r0.paid ? String(r0.paid) : '';
     page.querySelectorAll('input[name=place0]').forEach(function (el) { el.checked = el.value === r0.place; });
     $('rate0').value = String(r0.rate);
     $('many').checked = state.many;
     $('yearPaid').value = state.yearPaid ? String(state.yearPaid) : '';
     renderRows();
+    money();
+  }
+  // 窓口で払った額と 10 割の医療費（Q-2197）: 入れた方（paid が在れば窓口の額）から決め、もう片方の欄に割合で換えた額を入れる
+  function money() {
+    var r0 = state.rows[0];
+    if (r0.paid) {
+      r0.cost = C.costFromPaid(r0.paid, r0.rate);
+      $('cost0').value = String(r0.cost);
+    } else {
+      $('paid0').value = r0.cost ? String(C.selfPay(r0)) : '';
+    }
     updateYomi();
   }
   function updateYomi() {
@@ -151,6 +172,7 @@
     state.rows.forEach(function (r) { r.rate = defRate(r.age); });
     $('rate0').value = String(state.rows[0].rate);
     renderRows();
+    money();
     update();
   });
   $('period').addEventListener('change', function () { state.period = this.value; fillCats(); update(); });
@@ -159,11 +181,18 @@
     state.rows.forEach(function (r) { r.rate = defRate(r.age); });
     $('rate0').value = String(state.rows[0].rate);
     renderRows();
+    money();
     update();
   });
-  $('cost0').addEventListener('input', function () { state.rows[0].cost = Number(this.value) || 0; updateYomi(); update(); });
+  $('cost0').addEventListener('input', function () { delete state.rows[0].paid; state.rows[0].cost = Number($('cost0').value) || 0; money(); update(); });
+  $('paid0').addEventListener('input', function () {
+    var v = Number($('paid0').value) || 0;
+    if (v > 0) state.rows[0].paid = Math.floor(v); else { delete state.rows[0].paid; state.rows[0].cost = 0; $('cost0').value = ''; }
+    money();
+    update();
+  });
   page.querySelectorAll('input[name=place0]').forEach(function (el) { el.addEventListener('change', function () { state.rows[0].place = this.value; update(); }); });
-  $('rate0').addEventListener('change', function () { state.rows[0].rate = Number(this.value); update(); });
+  $('rate0').addEventListener('change', function () { state.rows[0].rate = Number($('rate0').value); money(); update(); });
   $('many').addEventListener('change', function () { state.many = this.checked; update(); });
   $('yearPaid').addEventListener('input', function () { state.yearPaid = Number(this.value) || 0; updateYomi(); update(); });
 
@@ -186,8 +215,11 @@
   }
 
   function render() {
-    var r = C.calc(state, todayYm);
+    var ex = exampleOn();
+    var r = C.calc(ex ? EXAMPLE : state, todayYm);
     var d = r.input, p = r.period, c = r.cat;
+    $('r-example').hidden = !ex;
+    $('r-example').textContent = ex && c ? '例: 70 歳未満・' + c.name.split('（')[0] + '・入院の医療費 ' + EXAMPLE.rows[0].cost / 10000 + ' 万円の場合' : '';
     var msgs = $('r-msgs');
     msgs.textContent = '';
     function msg(t) { var li = document.createElement('li'); li.textContent = t; msgs.appendChild(li); }
@@ -199,9 +231,20 @@
     $('s-year').textContent = d.yearPaid ? yen(d.yearPaid) : '入力なし';
     $('steps-box').hidden = !r.ready;
     renderTable();
-    drawZu(r);
+    drawZu(r, ex ? EXAMPLE : state);
     $('year-note').textContent = c && c.year ? p.label + 'の' + (c.o70name && ageplan() !== 'u70' ? c.o70name : c.name) + 'の年間上限は' + yen(c.year) + '。8月〜翌年7月の自己負担が超えた分は申請で戻ります（申請は2027年8月から）。' : '年間上限は2026年8月診療分からです。';
 
+    // 窓口の額が上限の式で出うる額の時は、もう 1 つの読み方を出す（Q-2197・D1868 案 B）。
+    // 上限まで払っていた時の 10 割が線（lib の TWO_MAX_COST）以下なら 2 つを並べ、超えたら割合どおりの答えの下の 1 行（D1877）
+    var cap = !ex && r.ready ? C.capReading(state, todayYm) : null;
+    var alt = cap && cap.two ? cap : null;
+    // 窓口で払った額から入れた時は、大きい数字を戻る額にし、自己負担はその下の行（D1887）。10 割から入れた時は自己負担
+    var fromPaid = r.ready && !!d.rows[0].paid;
+    $('h-result').textContent = fromPaid ? '戻る額' : 'この月の自己負担';
+    $('r-two').hidden = !alt;
+    $('r-big').hidden = !!alt;
+    $('r-detail').hidden = !!alt;
+    $('r-cap').hidden = !cap || !!alt;
     if (!r.ready) {
       $('r-lead').textContent = p.label;
       $('r-big').textContent = '—';
@@ -214,8 +257,16 @@
     }
 
     $('r-lead').textContent = p.label + '・' + (ageplan() === 'u70' ? c.name.split('（')[0] : c.o70name);
-    $('r-big').textContent = yen(r.self);
-    $('r-detail').textContent = r.refund > 0 ? '窓口の' + yen(r.paid) + 'のうち' + yen(r.refund) + 'が戻ります（マイナ保険証なら窓口で上限まで）。' : '上限に届かないので、高額療養費はありません。';
+    $('r-big').textContent = yen(fromPaid ? r.refund : r.self);
+    if (fromPaid) $('r-detail').textContent = 'この月の自己負担 ' + yen(r.self) + (r.refund > 0 ? '（マイナ保険証なら窓口で上限まで）。' : '。上限に届かないので、高額療養費はありません。');
+    else $('r-detail').textContent = r.refund > 0 ? '窓口の' + yen(r.paid) + 'のうち' + yen(r.refund) + 'が戻ります（マイナ保険証なら窓口で上限まで）。' : '上限に届かないので、高額療養費はありません。';
+    if (cap && !alt) $('r-cap').textContent = '窓口で上限まで払っていた時は、戻る ' + yen(cap.refund) + '・10割 ' + yen(cap.cost);
+    if (alt) {
+      $('r-two-a').textContent = '戻る ' + yen(r.refund);
+      $('r-two-a-sub').textContent = '自己負担 ' + yen(r.self) + '・10割 ' + yen(d.rows[0].cost);
+      $('r-two-b').textContent = '戻る ' + yen(alt.refund);
+      $('r-two-b-sub').textContent = '自己負担 ' + yen(alt.self) + '・10割 ' + yen(alt.cost);
+    }
     $('t-paid').textContent = yen(r.paid);
     $('t-refund').textContent = yen(r.refund);
     var outer = d.plan === 'kouki' || !d.rows.some(function (x) { return x.age === 'u70' && x.cost; }) ? c.o70 : c.u70;
@@ -245,7 +296,7 @@
     tr(tb, ['高額療養費の合計', yen(r.refund)]);
     t.appendChild(tb); box.appendChild(t);
 
-    setBar('自己負担 ' + yen(r.self));
+    setBar(alt ? '戻る額 ' + yen(r.refund) + '／' + yen(alt.refund) : fromPaid ? '戻る額 ' + yen(r.refund) : (ex ? '例 ' : '') + '自己負担 ' + yen(r.self));
     window.yzUsed?.();
   }
 
@@ -265,12 +316,12 @@
     return e;
   }
   function man(v) { return v ? (v / 10000).toLocaleString('ja-JP') + '万' : '0'; }
-  function drawZu(r) {
+  function drawZu(r, src) {
     var box = $('kzu-box'), btn = $('kzu-mark'), old = $('kzu').querySelector('svg');
     var show = KC.shows(r);
     box.hidden = !show;
     if (!show) { if (old) old.remove(); zu = null; return; }
-    var f = KC.frame(C, state, todayYm, r, held);
+    var f = KC.frame(C, src, todayYm, r, held);
     var x = function (v) { return PL + (W - PL - PR) * v / f.xMax; };
     var y = function (v) { return PT + (H - PT - PB) * (1 - v / f.yMax); };
     var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', class: 'zu', 'aria-label': '1か月の医療費と、窓口の負担・自己負担' });
@@ -304,8 +355,9 @@
   }
   function setCost(v) {
     $('cost0').value = String(v);
+    delete state.rows[0].paid;
     state.rows[0].cost = v;
-    updateYomi();
+    money();
   }
   function runNow(force) {
     var t0 = performance.now();
@@ -332,7 +384,7 @@
   markBtn.addEventListener('blur', function () {
     if (drag) return;
     held = 0;
-    if (zu) drawZu(C.calc(state, todayYm));   // 横の端を今の医療費に合わせて描き直す（開き直した時と同じ端）
+    if (zu) { var src = exampleOn() ? EXAMPLE : state; drawZu(C.calc(src, todayYm), src); }   // 横の端を今の医療費に合わせて描き直す（開き直した時と同じ端）
   });
   markBtn.addEventListener('pointerdown', function (e) {
     if (e.button !== 0 || !zu) return;
@@ -364,6 +416,7 @@
   function update(force) {
     var sig = JSON.stringify(C.normalizeInput(state));
     if (sig === lastSig && !force) return;
+    if (lastSig !== '' && sig !== lastSig) touched = true;
     lastSig = sig;
     render();
     clearTimeout(saveTimer);

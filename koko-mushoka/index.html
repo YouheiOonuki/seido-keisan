@@ -54,8 +54,8 @@
     <p class="subtitle">授業料から国の就学支援金と都府県の上乗せを引いた、自己負担の目安を出します。</p>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.1・D59）: 結果が出たあと、結果が画面の外にあるときだけ上端に出す -->
-  <div class="fixed-bar fixbar-narrow" id="fixbar" role="status" hidden>
+  <!-- 固定バー（SCREEN.md 1.1・D59）: 見出しの下に場所を取り、開いた時から例の答え（「例」付き）を出す。下へ送ると上端に貼り付き、結果が見えている間は消える（Q-2191） -->
+  <div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="fixbar" role="status">
     <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span> ▸ 結果へ</a>
   </div>
 
@@ -131,8 +131,9 @@
             <tbody></tbody>
           </table>
         </div>
+        <ul class="small pay" id="r-pay"></ul>
         <p class="small note" id="r-note"></p>
-        <p class="small" id="r-nendo">2027年4月の入学なら1年目は令和9年度の制度で、国の上限（公立118,800円・私立457,200円）は<a id="r-nendo-src" href="https://www.mext.go.jp/content/20260901-mxt_shuukyo03-100002595_7.pdf" target="_blank" rel="noopener noreferrer">令和9年度の概算要求</a>でも同じ額です（予算は未成立）。都府県の上乗せは令和8年度の額で計算しています。</p>
+        <p class="small" id="r-nendo">2027年4月の入学なら1年目は令和9年度の制度で、国の上限（公立<span id="r-nendo-koritsu"></span>・私立<span id="r-nendo-shiritsu"></span>）は<a id="r-nendo-src" href="https://www.mext.go.jp/content/20260901-mxt_shuukyo03-100002595_7.pdf" target="_blank" rel="noopener noreferrer">令和9年度の概算要求</a>でも同じ額です（予算は未成立）。都府県の上乗せは令和8年度の額で計算しています。</p>
         <details class="rels" id="years-box">
           <summary>学年ごとの内訳と計算の根拠</summary>
           <table class="steps" id="years"><tbody></tbody></table>

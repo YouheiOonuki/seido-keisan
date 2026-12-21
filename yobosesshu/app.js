@@ -10,6 +10,15 @@
     var d = new Date(Date.now() + 9 * 3600000);
     return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
   }
+  // --- 開いた時の例（yorozu-plans Q-2193。Q-2185 と同じ形）: 生年月日が空の間は、開いた日の 2 か月前に生まれた子の答えを出す。入れたら今の動き ---
+  // 日付は固定しない。2 か月前の同じ日（無い日はその月の末日）
+  function exampleBirth(today) {
+    var y = +today.slice(0, 4), m = +today.slice(5, 7) - 2, d = +today.slice(8, 10);
+    if (m < 1) { m += 12; y -= 1; }
+    var last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    return y + '-' + String(m).padStart(2, '0') + '-' + String(Math.min(d, last)).padStart(2, '0');
+  }
+  var touched = false;   // 画面で 1 度でも生年月日が動いたら、空に戻っても例は出さない
   var STATUS = { now: 'いま標準の時期', before: 'これから', late: '標準の時期を過ぎた', ended: '期間が終わった', follow: '前の回から' };
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -17,9 +26,14 @@
 
   function render() {
     var today = todayJst();
-    var s = Y.schedule($('birth').value, today);
+    var ex = !touched && !$('birth').value;
+    var birth = ex ? exampleBirth(today) : $('birth').value;
+    $('r-example').hidden = !ex;
+    $('r-example').textContent = ex ? '例: ' + Y.ja(birth) + '生まれ（2 か月前）の場合' : '';
+    var s = Y.schedule(birth, today);
     var tb = $('sched').tBodies[0];
-    if (!s || $('birth').value > today) {
+    var pre = ex ? '例 ' : '';
+    if (!s || birth > today) {
       $('r-big').textContent = '—';
       $('r-detail').textContent = s ? '生年月日が今日より後です。' : '生年月日を入れると出ます。';
       $('r-late').innerHTML = '';
@@ -31,12 +45,12 @@
       $('r-big').textContent = names(s.now);
       $('r-big').classList.toggle('long', names(s.now).length > 12);
       $('r-detail').textContent = '今日（' + Y.ja(today) + '）が標準的な時期に入っている回です。' + (s.next ? '次は ' + Y.ja(s.next.date) + ' から ' + names(s.next.rows) + '。' : '');
-      setBar('いま: ' + s.now.map(function (r) { return r.short; }).join('・'));
+      setBar(pre + 'いま: ' + s.now.map(function (r) { return r.short; }).join('・'));
     } else if (s.next) {
       $('r-big').textContent = Y.ja(s.next.date) + ' から';
       $('r-big').classList.remove('long');
       $('r-detail').textContent = '次に標準的な時期に入るのは ' + names(s.next.rows) + ' です。';
-      setBar('次: ' + Y.short(s.next.date));
+      setBar(pre + '次: ' + Y.short(s.next.date));
     } else {
       $('r-big').textContent = '標準的な時期はすべて過ぎています';
       $('r-detail').textContent = '下の一覧で、定期接種の期間の終わりを確かめてください。';
@@ -64,8 +78,9 @@
   }
 
   $('oos').innerHTML = V.OUT_OF_SCOPE.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
-  $('birth').addEventListener('change', render);
-  $('birth').addEventListener('input', render);
+  function onBirth() { touched = true; render(); }
+  $('birth').addEventListener('change', onBirth);
+  $('birth').addEventListener('input', onBirth);
   $('print').addEventListener('click', function () { window.print(); });
 
   // 確認日から一定期間たったら注意

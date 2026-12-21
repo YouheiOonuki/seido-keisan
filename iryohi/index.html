@@ -49,12 +49,6 @@
 
 <body>
 
-  <!-- 固定バー（SCREEN 0 章の 3・D59）: 結果が出たあと、結果が画面の外にあるときだけ上端に出す -->
-  <div class="fixed-bar fixbar-narrow" id="topbar" role="status" hidden>
-    <span>戻る税金の目安 <strong id="topbar-num">—</strong></span>
-    <a href="#result">結果へ</a>
-  </div>
-
   <header class="app-header">
     <h1>医療費控除の計算（令和8年分）</h1>
     <p class="subtitle">医療費控除で戻る所得税と、減る住民税の目安を出します。</p>
@@ -66,6 +60,12 @@
     </details>
   </header>
 
+  <!-- 固定バー: 見出しの下に場所を取り、開いた時から例の答え（「例」付き）を出す。下へ送ると上端に貼り付き、結果が見えている間は消える（見出しに重ならない。Q-2187） -->
+  <div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="topbar" role="status">
+    <span>戻る税金の目安 <strong id="topbar-num">—</strong></span>
+    <a href="#result">結果へ</a>
+  </div>
+
   <main class="app-main layout-2col">
 
     <p>支払った医療費と給与の収入を入れると、令和8年分の医療費控除で戻る所得税と、令和9年度の住民税の減額の目安が出ます。医療費控除は年末調整では引かれず、確定申告で受けます。</p>
@@ -73,12 +73,6 @@
 
     <form id="form" autocomplete="off" onsubmit="return false">
 
-      <!-- 声で入力（yorozu-plans ROADMAP 7.37.1 K148）。対応しないブラウザでは出さない（lib/voice-input.js） -->
-      <div class="voice-box" data-voice-form="iryohi" hidden>
-        <button type="button" class="btn voice-btn">🎤 声で入れる</button>
-        <p class="hint">例：「医療費は1年で25万円、保険で5万円戻る、給料は年450万円」。声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。</p>
-        <p class="voice-status" aria-live="polite"></p>
-      </div>
       <fieldset class="card req">
         <legend>令和8年（1〜12月）の医療費と所得</legend>
         <div class="field" data-need="hiyo">
@@ -113,7 +107,24 @@
           <p class="hint" id="kojo-hint">源泉徴収票の同じ名前の欄。不明なら結果の下で見積もる。</p>
           <div class="money"><input type="number" id="kojo" data-k="kojo" inputmode="numeric" min="0" step="1" placeholder="例：1800000"><span class="unit">円</span><output class="yomi" for="kojo"></output></div>
         </div>
+        <!-- Q-2212: 人数で住民税の所得割が非課税に替わりうる所得の人にだけ出す（lib の ninzuMatters） -->
+        <div class="field" id="ninzu-field" hidden>
+          <label for="ninzu">同一生計配偶者と扶養親族の人数</label>
+          <p class="hint">源泉徴収票の控除対象配偶者・扶養親族・16歳未満扶養親族の数の合計。</p>
+          <select id="ninzu" data-k="ninzu"><option value="0">0人</option><option value="1">1人</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option><option value="5">5人</option></select>
+        </div>
+        <!-- Q-2214: 本人の区分で住民税が非課税に替わりうる所得の人にだけ出す（lib の honninMatters） -->
+        <div class="field" id="honnin-field" hidden>
+          <label for="honnin">本人の区分（源泉徴収票の欄）</label>
+          <select id="honnin" data-k="honnin"><option value="none">どれにも当たらない</option><option value="shogai">本人が障害者（特別・その他）</option><option value="minor">未成年者</option><option value="kafu">寡婦</option><option value="hitorioya">ひとり親</option></select>
+        </div>
       </fieldset>
+      <!-- 声で入力（yorozu-plans ROADMAP 7.37.1 K148）。最初の入力を 375 幅の 1 画面目に入れるため、必須の欄の後ろに置く（Q-2187）。対応しないブラウザでは出さない（lib/voice-input.js） -->
+      <div class="voice-box" data-voice-form="iryohi" hidden>
+        <button type="button" class="btn voice-btn">🎤 声で入れる</button>
+        <p class="hint">例：「医療費は1年で25万円、保険で5万円戻る、給料は年450万円」。声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。</p>
+        <p class="voice-status" aria-live="polite"></p>
+      </div>
     </form>
 
     <section class="card result-card" id="result" aria-labelledby="h-result">
@@ -132,6 +143,11 @@
             <tr id="s-jumin-row"><th scope="row">住民税の減額（令和9年度）</th><td id="s-jumin">—</td></tr>
           </tbody>
         </table>
+        <!-- 2 人とも答えが出た時だけ、上の表の代わりに出す（Q-2187） -->
+        <table class="cmp" id="futari" hidden>
+          <thead><tr><th scope="col">申告する人</th><th scope="col">1人目</th><th scope="col">2人目</th></tr></thead>
+          <tbody></tbody>
+        </table>
       </div>
       <p class="small note" id="r-note"></p>
       <details class="rels" id="steps-box">
@@ -144,6 +160,33 @@
     </section>
 
     <div>
+      <!-- Q-2187（D1854・D1860・D1862）: 2 人目の欄は開いた人にだけ出る。欄と出方は 1 人目と同じ -->
+      <details class="card opt" id="d-futari">
+        <summary>共働きの2人目と比べる: <span class="state">入力なし</span></summary>
+        <div role="group" aria-label="2人目">
+          <div class="field" data-need2="income">
+            <label for="p2-income">2人目の給与の収入金額</label>
+            <p class="hint">源泉徴収票の「支払金額」。見込みでも可。</p>
+            <div class="money"><input type="number" id="p2-income" data-k="p2.income" inputmode="numeric" min="0" step="1" placeholder="例：1800000"><span class="unit">円</span><output class="yomi" for="p2-income"></output></div>
+          </div>
+          <div class="field" data-need2="kojo">
+            <label for="p2-kojo">2人目の所得控除の額の合計額</label>
+            <p class="hint">源泉徴収票の同じ名前の欄。</p>
+            <div class="money"><input type="number" id="p2-kojo" data-k="p2.kojo" inputmode="numeric" min="0" step="1" placeholder="例：1300000"><span class="unit">円</span><output class="yomi" for="p2-kojo"></output></div>
+          </div>
+          <div class="field" id="p2-ninzu-field" hidden>
+            <label for="p2-ninzu">2人目の同一生計配偶者と扶養親族の人数</label>
+            <p class="hint">源泉徴収票の控除対象配偶者・扶養親族・16歳未満扶養親族の数の合計。</p>
+            <select id="p2-ninzu" data-k="p2.ninzu"><option value="0">0人</option><option value="1">1人</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option><option value="5">5人</option></select>
+          </div>
+          <div class="field" id="p2-honnin-field" hidden>
+            <label for="p2-honnin">2人目の本人の区分（源泉徴収票の欄）</label>
+            <select id="p2-honnin" data-k="p2.honnin"><option value="none">どれにも当たらない</option><option value="shogai">本人が障害者（特別・その他）</option><option value="minor">未成年者</option><option value="kafu">寡婦</option><option value="hitorioya">ひとり親</option></select>
+          </div>
+          <label class="inline" id="p2-torikumi-field" hidden><input type="checkbox" id="p2-torikumi" data-k="p2.torikumi"> 2人目が令和8年に健康診断・予防接種などを受けた</label>
+        </div>
+      </details>
+
       <details class="card opt" id="d-self">
         <summary>セルフメディケーション税制: <span class="state">入力なし</span></summary>
         <label class="inline"><input type="checkbox" id="self-use" data-k="self.use"> 対象の市販薬（スイッチOTC医薬品など）を買った</label>
@@ -256,6 +299,8 @@
   <script src="../lib/kyuyo-table-2026.js"></script>
   <script src="../lib/tax2026.js"></script>
   <script src="../lib/nenmatsu.js"></script>
+  <script src="../lib/juminzei-values.js"></script>
+  <script src="../lib/juminzei.js"></script>
   <script src="../lib/iryohi-values.js"></script>
   <script src="../lib/iryohi.js"></script>
   <script src="../reset-storage.js"></script>

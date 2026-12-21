@@ -58,8 +58,8 @@
     <p class="lang-switch small"><a href="../en/high-cost-medical/" hreflang="en" lang="en">English: Japan High-Cost Medical Expense Benefit Calculator</a></p>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.1・D59）: 結果が出たあと、結果が画面の外にあるときだけ上端に出す -->
-  <div class="fixed-bar fixbar-narrow" id="fixbar" role="status" hidden>
+  <!-- 固定バー（SCREEN.md 1.1・D59）: 見出しの下に場所を取り、開いた時から例の答え（「例」付き）を出す。下へ送ると上端に貼り付き、結果が見えている間は消える（Q-2191・Q-2193） -->
+  <div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="fixbar" role="status">
     <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span> ▸ 結果へ</a>
   </div>
 
@@ -90,25 +90,37 @@
           <select id="cat"></select>
           <p class="hint" id="cat-hint">健保は標準報酬月額で決まる。分け方は下の「区分の表」に。</p>
         </div>
+        <!-- 窓口で払った額と 10 割の医療費は、どちらから入れてもよい。片方を入れると、もう片方に割合で換えた額が入る（Q-2197） -->
         <div class="field" data-need="cost">
-          <label for="cost0">1か月の医療費（10割・保険の対象分）</label>
-          <p class="hint">領収書の点数 × 10円。窓口で払った額ではない。</p>
+          <label for="paid0">1か月に窓口で払った額（保険の対象分）</label>
+          <p class="hint">食事代・差額ベッド代は入れない。</p>
+          <div class="money"><input type="number" id="paid0" inputmode="numeric" min="0" step="1" placeholder="例：300000"><span class="unit">円</span><output class="yomi" for="paid0"></output></div>
+          <label for="rate0" class="inline rate-pick">窓口の割合 <select id="rate0"><option value="0.3">3割</option><option value="0.2">2割</option><option value="0.1">1割</option></select></label>
+        </div>
+        <div class="field" data-need="cost">
+          <label for="cost0">1か月の医療費（10割）</label>
+          <p class="hint">領収書の点数 × 10円。</p>
           <div class="money"><input type="number" id="cost0" inputmode="numeric" min="0" step="1" placeholder="例：1000000"><span class="unit">円</span><output class="yomi" for="cost0"></output></div>
         </div>
         <div class="field" role="radiogroup" aria-labelledby="place-label">
           <p class="label" id="place-label">入院か外来か</p>
           <label class="inline"><input type="radio" name="place0" value="in"> 入院</label>
           <label class="inline"><input type="radio" name="place0" value="out"> 外来・薬局</label>
-          <label for="rate0" class="inline">窓口の割合 <select id="rate0"><option value="0.3">3割</option><option value="0.2">2割</option><option value="0.1">1割</option></select></label>
         </div>
       </fieldset>
 
       <section class="card result-card" aria-labelledby="h-result" id="result-card" tabindex="-1">
-        <h2 id="h-result">この月の自己負担</h2>
+        <div class="result-head"><h2 id="h-result">この月の自己負担</h2><p class="example-line" id="r-example" hidden></p></div>
         <div class="result-main" id="result-main" aria-live="polite">
           <p class="lead" id="r-lead">自己負担の上限</p>
           <p class="big" id="r-big">—</p>
           <p class="detail" id="r-detail">所得区分と医療費を入れると出ます。</p>
+          <p class="detail" id="r-cap" hidden></p>
+          <!-- 窓口の額が上限の式で出うる額の時は、答えを 2 つ並べる（Q-2197・D1868 案 B）。10 割の額を領収書の点数と見比べる -->
+          <div class="two" id="r-two" hidden>
+            <div class="two-i"><p class="two-h">割合どおりに払った時</p><p class="two-big" id="r-two-a">—</p><p class="two-sub" id="r-two-a-sub"></p></div>
+            <div class="two-i"><p class="two-h">窓口で上限まで払っていた時</p><p class="two-big" id="r-two-b">—</p><p class="two-sub" id="r-two-b-sub"></p></div>
+          </div>
         </div>
         <div class="table-wrap" id="sum-wrap">
           <table class="cmp sum" id="sum">
@@ -199,11 +211,11 @@
     <details class="about-tool card opt no-print" id="about-tool">
       <summary>この道具について（使い方・計算のしくみ・注意）</summary>
       <h3>高額療養費の計算でわかること</h3>
-      <p>1か月の医療費（10割）から、高額療養費の自己負担の上限額と、戻る額の目安を出します。2026年8月診療分からの上限額で計算し、診療月を選べば前の表と2027年8月からの表でも計算できます。</p>
+      <p>1か月に窓口で払った額か医療費（10割）から、高額療養費の自己負担の上限額と、戻る額の目安を出します。2026年8月診療分からの上限額で計算し、診療月を選べば前の表と2027年8月からの表でも計算できます。</p>
       <h3>使い方の要点</h3>
       <ul>
         <li>本人の年齢と入っている保険、所得区分を選びます。分からなければ区分の表で確かめられます。</li>
-        <li>1か月の医療費と入院か外来かを入れます。家族や別の病院の分は「世帯合算」の欄に足します。</li>
+        <li>窓口で払った額と割合（または1か月の医療費）と、入院か外来かを入れます。家族や別の病院の分は「世帯合算」の欄に足します。</li>
       </ul>
       <h3>計算のしくみ</h3>
       <p>上限額は所得区分ごとの式で出し、70歳以上は外来（個人ごと）、70歳以上の世帯、世帯全体の順に計算します。1%の額は50銭以上を切り上げます。国民健康保険・後期高齢者医療の上限額も健康保険と同じ額です。厚生労働省の計算例（92,940円など）をテストで再現しています。</p>

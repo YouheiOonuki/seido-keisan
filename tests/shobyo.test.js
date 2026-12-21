@@ -84,3 +84,26 @@ test('画面と使い方: 待期・12 か月未満・給与との差額の語、
   assert.ok(fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('href="./shobyo/"'));
   assert.ok(!/pagead2/.test(page), '審査中は画面に広告の script を置かない');
 });
+
+// --- Q-2198: 30 日分の額と、休み続けた時に受けられる最後の日（支給開始日から通算して 1 年 6 か月） ---
+test('36 万・加入 6 か月・休み始め 2026-05-01 → 30 日分 213,390 円、最後の日 2027-11-03', () => {
+  const r = S.calc({ hyojun: 360000, months: 6, from: '2026-05-01' });
+  assert.equal(r.start, '2026-05-04');
+  assert.equal(r.month, 213390);
+  assert.equal(r.end, '2027-11-03');
+});
+test('30 日分は給与との差額で数える（30 万・給与 1 日 3,000 円 → 3,667 × 30）', () => {
+  assert.equal(S.calc({ hyojun: 300000, from: '2026-11-01', kyuyo: 3000 }).month, 110010);
+});
+test('最後の日は応当日の前日。応当日が無い月はその月の末日（支給開始 2026-08-31 → 2028-02-29）', () => {
+  assert.equal(S.calc({ hyojun: 300000, from: '2026-08-28' }).end, '2028-02-29');
+  assert.equal(S.calc({ hyojun: 300000, from: '2026-12-29' }).end, '2028-06-30');
+});
+test('厚労省の通算化の対象の線と合う（支給開始 2020-07-01 は 2021-12-31 まで、07-02 は 2022-01-01 まで）', () => {
+  // MIN_DATE より前は入力として扱わないので、日付の数え方だけを今の範囲で同じ形の日で確かめる
+  assert.equal(S.calc({ hyojun: 300000, from: '2026-06-28' }).end, '2027-12-31');
+  assert.equal(S.calc({ hyojun: 300000, from: '2026-06-29' }).end, '2028-01-01');
+});
+test('休み始めた日が空なら最後の日は出さない', () => {
+  assert.equal(S.calc({ hyojun: 300000 }, '2026-12-21').end, null);
+});

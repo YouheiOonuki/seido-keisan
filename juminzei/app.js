@@ -33,9 +33,17 @@
   var form = $('form');
   var state = J.normalizeInput(store.get(DRAFT, {}));
   // 級地を選んでいない間（欄は「選んでいない」、保存では city.kyuchi が ''）は、均等割の非課税の境目を級地ごとに 3 通り並べる（yorozu-plans Q-2186）。
-  // 計算そのものは lib の既定（1 級地）のまま。前からの保存（級地が数）は選んだものとして扱う
-  var kyuchiSet = (function () { var s = store.get(DRAFT, null); return !!(s && s.city && s.city.kyuchi !== '' && s.city.kyuchi !== undefined); })();
-  function saveData() { var o = J.normalizeInput(state); if (!kyuchiSet) o.city.kyuchi = ''; return o; }
+  // 計算そのものは lib の既定（1 級地）のまま。選んだ印は保存と書き出しの city.chosen（Q-2192）。
+  // 印の無い前の形は、欄の既定だった 1 級地は「選んでいない」、2・3 級地は本人が選んだものとして読む
+  function kyuchiChosen(raw) {
+    var c = raw && raw.city;
+    if (!c || c.kyuchi === '' || c.kyuchi === undefined) return false;
+    if (c.chosen !== undefined) return !!c.chosen;
+    return Number(c.kyuchi) === 2 || Number(c.kyuchi) === 3;
+  }
+  var kyuchiSet = kyuchiChosen(store.get(DRAFT, null));
+  function withKyuchi(o) { if (kyuchiSet) o.city.chosen = true; else o.city.kyuchi = ''; return o; }
+  function saveData() { return withKyuchi(J.normalizeInput(state)); }
 
   // --- 開いた時の例（Q-1223・D1060）: 入力が何も無い（保存した入力も無い）間は、入力欄の placeholder の例と同じ値で計算した結果を出す。入れたら今の動き ---
   var EXAMPLE = { income: 3000000, shakai: 450000 };
@@ -442,12 +450,21 @@
     for (var c = 0; c <= f.xMax + 0.5; c += f.xStep) {
       svg.appendChild(el('text', { x: x(c), y: H - 6, class: 'zu-tick' + (c + f.xStep > f.xMax + 0.5 ? ' zu-tick-end' : '') }, man(c)));
     }
-    if (f.hikazei > 0 && f.hikazei <= f.xMax) {
+    var band = kyuchiSet ? null : byKyuchi(d).map(JC.hikazeiLine).filter(function (v) { return v > 0; });
+    if (band && band.length) {
+      // 級地を選んでいない間は、3 つの級地の境目の幅を帯で示す（表の 3 通りと同じ。1 つの級地の線は引かない。Q-2192）
+      var b0 = Math.min.apply(null, band), b1 = Math.max.apply(null, band);
+      svg.appendChild(el('path', { d: f.line.map(function (p, i) { return (i ? 'L' : 'M') + x(p.income).toFixed(1) + ' ' + y(p.total).toFixed(1); }).join(''), class: 'zu-opt' }));
+      if (b0 <= f.xMax) {
+        svg.appendChild(el('rect', { x: x(b0), y: PT, width: Math.max(2, x(Math.min(b1, f.xMax)) - x(b0)), height: H - PB - PT, class: 'jzu-band' }));
+        svg.appendChild(el('text', { x: x(b0) - 4, y: PT + 12, class: 'jzu-line-name jzu-band-name' }, '非課税（級地で違う）'));
+      }
+    } else if (f.hikazei > 0 && f.hikazei <= f.xMax) {
       var hx = x(f.hikazei);
       svg.appendChild(el('line', { x1: hx, x2: hx, y1: PT, y2: H - PB, class: 'jzu-line' }));
       svg.appendChild(el('text', { x: hx + 4, y: PT + 12, class: 'jzu-line-name' }, '非課税'));
     }
-    svg.appendChild(el('path', { d: f.line.map(function (p, i) { return (i ? 'L' : 'M') + x(p.income).toFixed(1) + ' ' + y(p.total).toFixed(1); }).join(''), class: 'zu-opt' }));
+    if (!(band && band.length)) svg.appendChild(el('path', { d: f.line.map(function (p, i) { return (i ? 'L' : 'M') + x(p.income).toFixed(1) + ' ' + y(p.total).toFixed(1); }).join(''), class: 'zu-opt' }));
     var cx = x(d.income), cy = y(r.total);
     svg.appendChild(el('line', { x1: cx, x2: cx, y1: PT, y2: H - PB, class: 'zu-pick' }));
     if (old) $('jzu').replaceChild(svg, old); else $('jzu').insertBefore(svg, btn);
@@ -598,6 +615,7 @@
 
   $('export').addEventListener('click', function () {
     var data = J.toExportFile(state);
+    withKyuchi(data.data);
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     var a = document.createElement('a');
     var dt = new Date();
@@ -624,7 +642,7 @@
       if (!res.ok) { fileMsg(res.message); return; }
       if (hasInput() && !window.confirm('今の入力内容を、ファイルの内容で置き換えます。よろしいですか？')) { fileMsg('読み込みをやめました。'); return; }
       state = res.data;
-      kyuchiSet = true;   // 書き出したファイルには級地の数が入っている
+      kyuchiSet = kyuchiChosen(obj.data);
       fillForm();
       update();
       fileMsg('読み込みました（' + f.name + '）。');

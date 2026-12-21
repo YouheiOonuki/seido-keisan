@@ -17,11 +17,11 @@
     "ikukyu/index.html": "lib/ikukyu-values.js#CHECKED",
     "invoice/guide.html": "lib/invoice-values.js#CHECKED",
     "invoice/index.html": "lib/invoice-values.js#CHECKED",
-    "iryohi/guide.html": "lib/iryohi-values.js#CHECKED",
+    "iryohi/guide.html": "lib/iryohi-guide-values.js#CHECKED",
     "iryohi/meisai/guide.html": "lib/iryohi-values.js#MEISAI.CHECKED",
     "juminzei/guide.html": "lib/juminzei-values.js#CHECKED",
     "juminzei/index.html": "lib/juminzei-values.js#CHECKED",
-    "kaitei/index.html": "lib/kaitei-values.js#CHECKED",
+    "kaitei/index.html": "lib/kaitei-guide-values.js#CHECKED",
     "kogaku-ryoyohi/guide.html": "lib/kogaku-values.js#CHECKED",
     "koko-mushoka/guide.html": "lib/koko-values.js#CHECKED",
     "koko-mushoka/index.html": "lib/koko-values.js#CHECKED",
@@ -33,7 +33,6 @@
     "nenmatsu/index.html": "lib/tax2026.js#CHECKED",
     "shienkin/guide.html": "lib/shienkin-values.js#CHECKED",
     "shobyo/guide.html": "lib/shobyo.js#CHECKED",
-    "taishoku/guide.html": "lib/taishoku-values.js#CHECKED",
     "yobosesshu/guide.html": "lib/yobosesshu-values.js#CHECKED"
   }
 }

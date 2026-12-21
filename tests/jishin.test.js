@@ -138,9 +138,9 @@ test('使い方の頁と画面の折りたたみの上限・段の字が、値�
 
 test('保険料控除の 2 枚: title・h1 はそのまま、この頁への道が 1 本ずつ', () => {
   const hi = read('nenmatsu/hoken/index.html'), hg = read('nenmatsu/hoken/guide.html');
-  assert.ok(hi.includes('<title>保険料控除 計算（令和8年分）上限は新契約で各4万円・計12万円｜yorozu-craft</title>'));
+  assert.ok(hi.includes('<title>年末調整・確定申告の保険料控除 計算（令和8年分）上限と書き方｜yorozu-craft</title>'));
   assert.ok(hi.includes('<h1>保険料控除の計算（令和8年分）</h1>'));
-  assert.ok(hg.includes('<title>保険料控除の上限と計算方法（令和8年分）新契約は各4万円｜yorozu-craft</title>'));
+  assert.ok(hg.includes('<title>保険料控除の上限と計算方法（令和8年分）年末調整・確定申告｜yorozu-craft</title>'));
   assert.ok(hg.includes('<h1>保険料控除の計算方法と使い方（令和8年分）</h1>'));
   for (const h of [hi, hg]) assert.equal((h.match(/href="\.\.\/jishin\/"/g) || []).length, 1);
   assert.ok(guide.includes('href="../hoken/"'));

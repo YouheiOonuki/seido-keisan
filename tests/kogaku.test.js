@@ -344,7 +344,7 @@ test('図の印（Q-489）: フォーカスを外した後の端 ＝ 同じ入�
     assert.deepEqual(after.line, fresh.line);
   }
   const app = fs.readFileSync(path.join(__dirname, '..', 'kogaku-ryoyohi', 'app.js'), 'utf8');
-  assert.match(app, /KC\.frame\(C, state, todayYm, r, held\)/);
+  assert.match(app, /KC\.frame\(C, src, todayYm, r, held\)/);   // src は例の間は例の値、入れた後は state（Q-2193）
   assert.match(app, /markBtn\.addEventListener\('focus', function \(\) \{ if \(zu\) held = zu\.f\.xMax; \}\)/);
   assert.match(app, /markBtn\.addEventListener\('blur'[\s\S]{0,80}held = 0;/);
   assert.match(app, /held = KC\.growEnd\(held \|\| zu\.f\.xMax, v\)/);
@@ -358,4 +358,83 @@ test('図は上限の式を持たない（calc を呼ぶだけ）。chart.js は
   assert.ok(i > html.indexOf('../lib/kogaku.js') && i < html.indexOf('./app.js'));
   assert.match(html, /<button type="button" class="kzu-mark" id="kzu-mark">/);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'kogaku-ryoyohi', 'kogaku.css'), 'utf8'), /@media print \{ #kzu-box \{ display: none; \} \}/);
+});
+
+// --- 窓口で払った額から入れる（yorozu-plans Q-2197）。一部負担金 ＝ かかった医療費 × 割合（協会けんぽ「療養の給付」）なので、割合で割り戻す ---
+test('窓口の額から: 区分ウ・入院・窓口 300,000 円・3割 → 医療費 100 万と同じ答え（自己負担 92,940 円・戻る 207,060 円）', () => {
+  const byPaid = C.calc({ period: 'r8', cat: 'u', rows: [{ paid: 300000, age: 'u70', place: 'in', rate: 0.3 }] });
+  const byCost = one('r8', 'u', 1000000);
+  assert.equal(byPaid.input.rows[0].cost, 1000000);
+  assert.equal(byPaid.paid, 300000);
+  assert.equal(byPaid.self, 92940);
+  assert.equal(byPaid.refund, 207060);
+  assert.equal(byPaid.self, byCost.self);
+  assert.equal(byPaid.refund, byCost.refund);
+});
+test('窓口の額から: 2割・1割でも割り戻す。75 歳以上・一般・窓口 30,000 円・1割 → 医療費 30 万、戻りは 0', () => {
+  assert.equal(C.costFromPaid(200000, 0.2), 1000000);
+  const r = C.calc({ period: 'r8', plan: 'kouki', cat: 'e', rows: [{ paid: 30000, place: 'in', rate: 0.1 }] });
+  assert.equal(r.input.rows[0].cost, 300000);
+  assert.equal(r.paid, 30000);
+  assert.equal(r.refund, 0);
+});
+test('窓口の額から: 割り戻した医療費に割合を掛けると、入れた額に戻る（端数のある額も）', () => {
+  for (const rate of V.RATES) {
+    for (const paid of [1, 7, 10, 123456, 92940, 299999, 300001, 1234567]) {
+      const cost = C.costFromPaid(paid, rate);
+      assert.equal(C.selfPay({ cost, rate }), paid, paid + ' ' + rate);
+    }
+  }
+});
+test('窓口の額から: paid が無い・0 の行は今の 10 割の道のまま。書き出し・読み込みで paid が残る', () => {
+  assert.equal(C.normalizeRow({ cost: 500000, paid: 0, rate: 0.3 }, 'kenpo', 0).cost, 500000);
+  assert.equal('paid' in C.normalizeRow({ cost: 500000, rate: 0.3 }, 'kenpo', 0), false);
+  const back = C.fromExportFile(JSON.parse(JSON.stringify(C.toExportFile({ cat: 'u', rows: [{ paid: 300000, rate: 0.3 }] }))));
+  assert.equal(back.data.rows[0].paid, 300000);
+  assert.equal(back.data.rows[0].cost, 1000000);
+});
+test('図の線は 10 割の医療費で引く（窓口の額から入れていても、線の点の医療費は動く）', () => {
+  const st = { period: 'r8', cat: 'u', rows: [{ paid: 300000, age: 'u70', place: 'in', rate: 0.3 }] };
+  const a = KC.at(C, st, '2026-12', 500000);
+  assert.equal(a.paid, 150000);
+});
+
+// --- 上限まで払っていた時の読み方（yorozu-plans Q-2197・D1868 案 B）。窓口の額が上限の式で出うる額の時は答えを 2 つ ---
+test('2 つの答え: 区分ウ・入院・窓口 92,940 円・3割 → 割合どおりなら 10 割 309,800 円で 6,902 円戻る／上限まで払っていた時は 0 円・10 割 100 万円', () => {
+  const raw = { period: 'r8', cat: 'u', rows: [{ paid: 92940, age: 'u70', place: 'in', rate: 0.3 }] };
+  const main = C.calc(raw);
+  assert.equal(main.input.rows[0].cost, 309800);
+  assert.equal(main.refund, 6902);
+  const alt = C.capReading(raw);
+  assert.equal(alt.cost, 1000000);
+  assert.equal(alt.refund, 0);
+  assert.equal(alt.self, 92940);
+  assert.equal(one('r8', 'u', 1000000).self, 92940);
+});
+test('2 つ並べるのは、上限まで払っていた時の 10 割が 1,000 万円以下の時だけ（D1877）: 区分ウ・3割は 182,940 円まで two、30 万は two でない', () => {
+  const r = (paid) => C.capReading({ period: 'r8', cat: 'u', rows: [{ paid, age: 'u70', place: 'in', rate: 0.3 }] });
+  assert.equal(C.TWO_MAX_COST, 10000000);
+  assert.equal(r(92940).two, true);
+  assert.equal(r(182940).cost, 10000000);
+  assert.equal(r(182940).two, true);
+  assert.equal(r(182941).two, false);
+  const big = r(300000);
+  assert.equal(big.two, false);
+  assert.equal(big.refund, 0);
+  assert.ok(big.cost > 10000000);
+  assert.equal(C.calc({ period: 'r8', cat: 'u', rows: [{ paid: 300000, age: 'u70', place: 'in', rate: 0.3 }] }).refund, 207060);
+});
+test('2 つの答え: 上限の式で出ない額・戻る額が無い時・10 割から入れた時・2 か所以上の時は 1 つ（null）', () => {
+  const r = (paid, cat, extra) => C.capReading(Object.assign({ period: 'r8', cat, rows: [{ paid, age: 'u70', place: 'in', rate: 0.3 }] }, extra));
+  assert.equal(r(100000, 'e'), null);          // エは定額 61,500 円。100,000 円は上限で出ない
+  assert.equal(r(61500, 'e'), null);           // 上限ちょうどは割合どおりでも戻りが 0
+  assert.equal(r(85800, 'u'), null);           // ウの base ちょうどは割合どおりでも戻りが 0
+  assert.equal(r(92940, 'u', { many: true }), null);   // 多数回該当は定額 44,400 円
+  assert.equal(C.capReading({ period: 'r8', cat: 'u', rows: [{ cost: 309800, age: 'u70', place: 'in', rate: 0.3 }] }), null);
+  assert.equal(C.capReading({ period: 'r8', cat: 'u', rows: [{ paid: 92940, age: 'u70', place: 'in', rate: 0.3 }, { who: 'f1', age: 'u70', place: 'in', cost: 100000, rate: 0.3 }] }), null);
+});
+test('2 つの答え: 70〜74 歳・2割でも、上限まで払っていた時の 10 割は割合どおりなら上限以上を払う額', () => {
+  const alt = C.capReading({ period: 'r8', cat: 'u', rows: [{ paid: 88000, age: 'o70', place: 'in', rate: 0.2 }] });
+  assert.equal(alt.cost, 506000);
+  assert.ok(C.selfPay({ cost: alt.cost, rate: 0.2 }) >= 88000);
 });

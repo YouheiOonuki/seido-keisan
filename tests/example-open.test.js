@@ -232,7 +232,19 @@ test('住民税: 級地を選んだ後は今のまま（3 級地は 5,000 円・
   assert.equal(p.$('r-big').textContent, '0円〜5,000円');
 });
 
-test('住民税: 前からの保存（級地が数）は選んだものとして今のまま', () => {
+test('住民税: 選んだ印の無い前の保存で 1 級地（欄の既定だった値）は「選んでいない」として読み、3 通りの表を出す（Q-2192）', () => {
+  const p = openPage(JUMIN, 'juminzei/app.js', { juminzei_draft: { income: 1150000, shakai: 0, city: { kyuchi: 1 } } }, kyuchiOptions);
+  assert.equal(p.$('kyuchi-split').hidden, false);
+  assert.equal(p.$('r-big').textContent, '0円〜5,000円');
+});
+
+test('住民税: 選んだ印のある保存は、1 級地でも選んだまま（Q-2192）', () => {
+  const p = openPage(JUMIN, 'juminzei/app.js', { juminzei_draft: { income: 1150000, shakai: 0, city: { kyuchi: 1, chosen: true } } }, kyuchiOptions);
+  assert.equal(p.$('kyuchi-split').hidden, true);
+  assert.equal(p.$('r-big').textContent, '非課税（0円）');
+});
+
+test('住民税: 選んだ印の無い前の保存で 2・3 級地は、本人が選んだものとして今のまま（欄の既定は 1 級地だった）', () => {
   const p = openPage(JUMIN, 'juminzei/app.js', { juminzei_draft: { income: 1150000, shakai: 0, city: { kyuchi: 3 } } }, kyuchiOptions);
   assert.equal(p.$('kyuchi-split').hidden, true);
   assert.equal(p.$('r-big').textContent, '5,000円');
@@ -261,7 +273,7 @@ test('育休: 開いた時、出産する本人・月給 30 万円・予定日�
   assert.ok(p.$('r-detail').textContent.includes('育児休業給付金 ' + yen(r.leave.total)));
   assert.equal(p.$('r-example').hidden, false);
   assert.equal(p.$('r-example').textContent, '例: 出産する本人・月給 30 万円・予定日 ' + I.jp(I.parseDate(due)) + 'の場合');
-  assert.equal(p.bar.text, '', '例の結果は固定バーに出さない');
+  assert.equal(p.bar.text, '例 受け取る給付の合計 ' + yen(r.totalWithIchiji), '例の答えも「例」を付けてバーに出す（Q-2191）');
   fire(p, { dataset: { k: 'salary' }, value: '400000' });
   assert.equal(p.$('r-example').hidden, true);
   assert.equal(p.$('r-big').textContent, '—', '予定日が無いので今の動き');
@@ -273,7 +285,7 @@ test('育休: 保存した入力がある時は、例を出さない', () => {
   assert.equal(p.$('r-big').textContent, yen(r.totalWithIchiji));
 });
 
-const IRYOHI = ['lib/kyuyo-table-2026.js', 'lib/tax2026.js', 'lib/nenmatsu.js', 'lib/iryohi-values.js', 'lib/iryohi.js'];
+const IRYOHI = ['lib/kyuyo-table-2026.js', 'lib/tax2026.js', 'lib/nenmatsu.js', 'lib/juminzei-values.js', 'lib/juminzei.js', 'lib/iryohi-values.js', 'lib/iryohi.js'];
 test('医療費控除: 開いた時、医療費 25 万・補てん 5 万・給与 450 万・所得控除の合計 170 万の答えが出て、例の 1 行が付く', () => {
   const p = openPage(IRYOHI, 'iryohi/app.js');
   const r = p.sb.Iryohi.calc({ hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 });
@@ -281,7 +293,7 @@ test('医療費控除: 開いた時、医療費 25 万・補てん 5 万・給�
   assert.equal(p.$('r-big').textContent, yen(r.total));
   assert.equal(p.$('r-example').hidden, false);
   assert.equal(p.$('r-example').textContent, '例: 医療費 25 万円・補てん 5 万円・給与 450 万円・所得控除の合計 170 万円の場合');
-  assert.equal(p.$('topbar-num').textContent, '—', '例の結果は固定バーに出さない');
+  assert.equal(p.$('topbar-num').textContent, '例 15,072円');
   fire(p, { dataset: { k: 'hiyo' }, value: '300000' });
   assert.equal(p.$('r-example').hidden, true);
   assert.equal(p.$('r-big').textContent, '—', '給与が無いので今の動き');
@@ -291,6 +303,30 @@ test('医療費控除: 保存した入力がある時は、例を出さない', 
   const p = openPage(IRYOHI, 'iryohi/app.js', { iryohi_draft: saved });
   assert.equal(p.$('r-example').hidden, true);
   assert.equal(p.$('r-big').textContent, yen(p.sb.Iryohi.calc(saved).total));
+});
+test('医療費控除: 2 人目（Q-2187）は、2 人とも答えが出た時だけ並び、多い側が大きい数字と固定バーに出る。前の保存だけなら 1 人の画面', () => {
+  const one = { hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 };
+  let p = openPage(IRYOHI, 'iryohi/app.js', { iryohi_draft: one });
+  assert.equal(p.$('futari').hidden, true);
+  assert.equal(p.$('sum').hidden, false);
+  assert.equal(p.$('p2-ninzu-field').hidden, true);
+  assert.equal(p.$('p2-honnin-field').hidden, true);
+  assert.equal(p.$('r-lead').textContent, '所得税（確定申告で戻る）＋ 住民税（令和9年度に減る）');
+  assert.equal(p.$('topbar-num').textContent, '15,072円');
+  fire(p, { dataset: { k: 'p2.income' }, value: '1800000' });
+  assert.equal(p.$('futari').hidden, true, '2 人目の所得控除が空の間は 1 人の画面');
+  assert.equal(p.$('p2-ninzu-field').hidden, false);
+  assert.equal(p.$('p2-honnin-field').hidden, false);
+  assert.equal(p.$('r-big').textContent, '15,072円');
+  fire(p, { dataset: { k: 'p2.kojo' }, value: '1040000' });
+  assert.equal(p.$('futari').hidden, false);
+  assert.equal(p.$('sum').hidden, true);
+  assert.equal(p.$('r-lead').textContent, '2人目の名前で申告するほうが 728円 多い');
+  assert.equal(p.$('r-big').textContent, '15,800円');
+  assert.equal(p.$('topbar-num').textContent, '15,800円（2人目）');
+  p = openPage(IRYOHI, 'iryohi/app.js', { iryohi_draft: { ...one, p2: { income: 4500000, kojo: 1700000 } } });
+  assert.equal(p.$('r-lead').textContent, 'どちらの名前で申告しても同じ額');
+  assert.equal(p.$('topbar-num').textContent, '15,072円');
 });
 
 const DATTAI = ['lib/sokusan.js', 'lib/dattai-values.js', 'lib/pension-refund.js', 'lib/pension-refund-text.js'];
@@ -302,7 +338,7 @@ test('脱退一時金: 開いた時、厚生年金 36 か月・月給 20 万円�
   assert.equal(p.$('r-big').textContent, yen(r.total));
   assert.equal(p.$('r-example').hidden, false);
   assert.equal(p.$('r-example').textContent, '例: 厚生年金 36 か月・月給 20 万円の場合');
-  assert.equal(p.bar.text, '');
+  assert.match(p.bar.text, new RegExp('^例 .*' + yen(r.total)), '例の答えも「例」を付けてバーに出す（Q-2191）');
   fire(p, { dataset: { k: 'ep.months' }, value: '24' });
   assert.equal(p.$('r-example').hidden, true);
   assert.equal(p.$('r-big').textContent, '—');
@@ -328,7 +364,7 @@ test('インボイス: 開いた時、課税売上 770 万・第 5 種・仕入�
   assert.equal(p.$('t-honsoku').textContent, yen(m.honsoku.r.total));
   assert.equal(p.$('r-example').hidden, false);
   assert.equal(p.$('r-example').textContent, '例: 課税売上 770 万円・第5種・仕入れ 330 万円の場合');
-  assert.equal(p.bar.text, '');
+  assert.match(p.bar.text, new RegExp('^例 .* ' + yen(m.sanwari.r.total) + '$'), '例の答えも「例」を付けてバーに出す（Q-2191）');
   fire(p, { dataset: { k: 'shiire' }, value: '1000000' });
   assert.equal(p.$('r-example').hidden, true);
   assert.equal(p.$('r-big').textContent, '—', '売上が無いので今の動き');
@@ -349,7 +385,7 @@ test('高校無償化: 開いた時、私立の全日制・授業料 60 万円�
   assert.equal(p.$('r-big').textContent, yen(r.first.selfFee));
   assert.equal(p.$('r-example').hidden, false);
   assert.equal(p.$('r-example').textContent, '例: 私立の高校（全日制）・授業料 60 万円の場合');
-  assert.equal(p.bar.text, '');
+  assert.equal(p.bar.text, '例 自己負担（1年） ' + yen(r.first.selfFee), '例の答えも「例」を付けてバーに出す（Q-2191）');
   fire(p, { dataset: { k: 'pref' }, type: 'select-one', value: '東京都' });
   assert.equal(p.$('r-example').hidden, true);
   assert.equal(p.$('r-big').textContent, '—', '授業料が無いので今の動き');
@@ -387,4 +423,187 @@ test('6 枚とも、例の 1 行の入れ物が結果の見出しの横にある
   ['ikukyu', 'iryohi', 'dattai-ichiji', 'invoice', 'koko-mushoka', 'shienkin', 'nenmatsu/kojin-nenkin'].forEach(d => {
     assert.match(read(d + '/index.html'), /<div class="result-head"><h2 id="h-result">[^<]+<\/h2><p class="example-line" id="r-example" hidden><\/p><\/div>/, d);
   });
+});
+
+// --- 原点 第 2 回の 5 枚（Q-2193）: 例の答えは、同じ値を lib に渡した答えと同じ。保存した入力がある時は例を出さない ---
+const KURIAGE = ['lib/kuriage-values.js', 'lib/kuriage.js', 'nenkin-kuriage/chart.js'];
+const KOGAKU = ['lib/kogaku-values.js', 'lib/kogaku.js', 'kogaku-ryoyohi/chart.js'];
+const YOBO = ['lib/yobosesshu-values.js', 'lib/yobosesshu.js'];
+const GENSEN = ['lib/kyuyo-table-2026.js', 'lib/kyuyo-table-2025.js', 'lib/tax2026.js', 'lib/nenmatsu.js', 'lib/juminzei-values.js', 'lib/juminzei.js', 'lib/gensen.js'];
+const SHOBYO = ['lib/ikukyu-values.js', 'lib/ikukyu.js', 'lib/shobyo.js'];
+const ymNow = () => { const t = new Date(); return t.getFullYear() + '-' + pad2(t.getMonth() + 1); };
+
+test('繰上げ繰下げ: 開いた時、基礎 80 万・厚生 40 万・70 歳からの答え（年 1,704,000 円）が出て、例の 1 行が付く。生年月日は開いた日の 63 年前', () => {
+  const p = openPage(KURIAGE, 'nenkin-kuriage/app.js');
+  const t = new Date();
+  const r = p.sb.Kuriage.calc({ birth: (t.getFullYear() - 63) + '-' + pad2(t.getMonth() + 1) + '-15', kiso: 800000, kosei: 400000, age: 70 }, ymNow());
+  assert.equal(r.total, 1704000);
+  assert.equal(p.$('r-big').textContent, yen(r.total));
+  assert.equal(p.$('r-example').hidden, false);
+  assert.equal(p.$('r-example').textContent, '例: 基礎年金 80 万円・厚生年金 40 万円を 70 歳から受け取る場合');
+  assert.match(p.bar.text, /^例 70歳から 年/);
+});
+test('繰上げ繰下げ: 保存した入力がある時は、例を出さない', () => {
+  const p = openPage(KURIAGE, 'nenkin-kuriage/app.js', { kuriage_draft: { kiso: 800000 } });
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('r-big').textContent, '—');
+});
+
+test('高額療養費: 開いた時、70 歳未満・区分ウ・入院の医療費 100 万の答え（自己負担 92,940 円・戻る 207,060 円）が出て、例の 1 行が付く', () => {
+  const p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js');
+  const r = p.sb.Kogaku.calc({ cat: 'u', rows: [{ age: 'u70', place: 'in', cost: 1000000 }] }, '2026-12');
+  assert.equal(r.self, 92940);
+  assert.equal(r.refund, 207060);
+  const now = p.sb.Kogaku.calc({ cat: p.sb.Kogaku.periodFor(ymNow()).cats.some((c) => c.id === 'u') ? 'u' : 'u2', rows: [{ age: 'u70', place: 'in', cost: 1000000 }] }, ymNow());
+  assert.equal(p.$('r-big').textContent, yen(now.self));
+  assert.equal(p.$('r-example').hidden, false);
+  assert.match(p.$('r-example').textContent, /^例: 70 歳未満・.+・入院の医療費 100 万円の場合$/);
+  assert.equal(p.bar.text, '例 自己負担 ' + yen(now.self));
+});
+test('高額療養費: 保存した入力がある時は、例を出さない', () => {
+  const p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', { kogaku_draft: { cat: 'u' } });
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('r-big').textContent, '—');
+});
+
+test('高額療養費: 窓口で払った額 300,000 円・3割を入れると、10 割の欄に 1,000,000 円が入り、大きい数字は戻る額 207,060 円。割合を 2 割にすると 10 割の欄が替わる。10 割を入れると窓口の欄が替わる（Q-2197）', () => {
+  const p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', { kogaku_draft: { cat: 'u', period: 'r8' } });
+  p.$('paid0').value = '300000';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('cost0').value, '1000000');
+  assert.equal(p.$('r-big').textContent, '207,060円');
+  assert.equal(p.$('t-paid').textContent, '300,000円');
+  assert.equal(p.$('t-refund').textContent, '207,060円');
+  p.$('rate0').value = '0.2';
+  p.$('rate0').fire('change', {});
+  assert.equal(p.$('cost0').value, '1500000');
+  assert.equal(p.$('t-paid').textContent, '300,000円');
+  p.$('cost0').value = '1000000';
+  p.$('cost0').fire('input', {});
+  assert.equal(p.$('paid0').value, '200000');
+  assert.equal(p.$('r-big').textContent, '92,940円');
+  p.$('paid0').value = '';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('cost0').value, '');
+  assert.equal(p.$('r-big').textContent, '—');
+});
+
+test('高額療養費: 区分ウ・窓口 92,940 円・3割を入れると、答えを 2 つ並べる（割合どおり 6,902 円戻る・10 割 309,800 円／上限まで払っていた時 0 円・10 割 1,000,000 円）。10 割から入れると 1 つ（Q-2197・D1868）', () => {
+  const p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', { kogaku_draft: { cat: 'u', period: 'r8' } });
+  p.$('paid0').value = '92940';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('r-two').hidden, false);
+  assert.equal(p.$('r-big').hidden, true);
+  assert.equal(p.$('r-two-a').textContent, '戻る 6,902円');
+  assert.equal(p.$('h-result').textContent, '戻る額');
+  assert.equal(p.$('r-two-a-sub').textContent, '自己負担 86,038円・10割 309,800円');
+  assert.equal(p.$('r-two-b').textContent, '戻る 0円');
+  assert.equal(p.$('r-two-b-sub').textContent, '自己負担 92,940円・10割 1,000,000円');
+  p.$('cost0').value = '1000000';
+  p.$('cost0').fire('input', {});
+  assert.equal(p.$('r-two').hidden, true);
+  assert.equal(p.$('r-big').hidden, false);
+  assert.equal(p.$('r-big').textContent, '92,940円');
+});
+
+test('高額療養費: 区分ウ・窓口 300,000 円・3割は、上限まで払っていた時の 10 割が 1,000 万円を超えるので答えは 1 つ（戻る 207,060 円）。上限まで払っていた時は下の 1 行。182,940 円までは 2 つ、182,941 円からは 1 つ（Q-2197・D1877）', () => {
+  const p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', { kogaku_draft: { cat: 'u', period: 'r8' } });
+  p.$('paid0').value = '300000';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('r-two').hidden, true);
+  assert.equal(p.$('r-big').hidden, false);
+  assert.equal(p.$('r-big').textContent, '207,060円');
+  assert.equal(p.$('r-detail').textContent, 'この月の自己負担 92,940円（マイナ保険証なら窓口で上限まで）。');
+  assert.equal(p.$('t-refund').textContent, '207,060円');
+  assert.equal(p.$('r-cap').hidden, false);
+  assert.match(p.$('r-cap').textContent, /^窓口で上限まで払っていた時は、戻る 0円・10割 [0-9,]+円$/);
+  p.$('paid0').value = '182940';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('r-two').hidden, false);
+  assert.equal(p.$('r-cap').hidden, true);
+  assert.equal(p.$('r-two-b-sub').textContent, '自己負担 182,940円・10割 10,000,000円');
+  p.$('paid0').value = '182941';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('r-two').hidden, true);
+  assert.equal(p.$('r-cap').hidden, false);
+  p.$('cost0').value = '1000000';
+  p.$('cost0').fire('input', {});
+  assert.equal(p.$('r-cap').hidden, true);
+});
+
+test('高額療養費: 窓口の額から入れた時は、見出し・大きい数字・固定バーが戻る額（30 万・3割 → 207,060 円、自己負担 92,940 円は下の行）。10 割の 100 万から入れ直すと自己負担 92,940 円に戻る（Q-2197・D1887）', () => {
+  const p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', { kogaku_draft: { cat: 'u', period: 'r8' } });
+  p.$('paid0').value = '300000';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('h-result').textContent, '戻る額');
+  assert.equal(p.$('r-big').textContent, '207,060円');
+  assert.match(p.$('r-detail').textContent, /^この月の自己負担 92,940円/);
+  assert.equal(p.bar.text, '戻る額 207,060円');
+  // 上限に届かない額: 戻る額 0 円
+  p.$('paid0').value = '60000';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('r-big').textContent, '0円');
+  assert.equal(p.$('r-detail').textContent, 'この月の自己負担 60,000円。上限に届かないので、高額療養費はありません。');
+  assert.equal(p.bar.text, '戻る額 0円');
+  p.$('cost0').value = '1000000';
+  p.$('cost0').fire('input', {});
+  assert.equal(p.$('h-result').textContent, 'この月の自己負担');
+  assert.equal(p.$('r-big').textContent, '92,940円');
+  assert.equal(p.$('r-detail').textContent, '窓口の300,000円のうち207,060円が戻ります（マイナ保険証なら窓口で上限まで）。');
+  assert.equal(p.bar.text, '自己負担 92,940円');
+  // 空に戻すと、見出しも戻る
+  p.$('paid0').value = '';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('h-result').textContent, 'この月の自己負担');
+  assert.equal(p.$('r-big').textContent, '—');
+});
+
+test('予防接種: 生年月日が空の間は、開いた日の 2 か月前に生まれた子の答えが出て、例の 1 行が付く。入れたら例は消え、空に戻しても例は出さない', () => {
+  const p = openPage(YOBO, 'yobosesshu/app.js');
+  assert.equal(p.$('r-example').hidden, false);
+  assert.match(p.$('r-example').textContent, /^例: \d+年\d+月\d+日生まれ（2 か月前）の場合$/);
+  assert.notEqual(p.$('r-big').textContent, '—');
+  assert.match(p.bar.text, /^例 (いま|次): /);
+  p.$('birth').value = '2026-01-10';
+  p.$('birth').fire('input', {});
+  assert.equal(p.$('r-example').hidden, true);
+  p.$('birth').value = '';
+  p.$('birth').fire('input', {});
+  assert.equal(p.$('r-big').textContent, '—');
+});
+
+test('源泉徴収票: 開いた時、国税庁の記載例 2（支払金額 5,870,000・④ 82,500・⑤ 836,110）の手取り 4,951,390 円が出て、例の 1 行が付く', () => {
+  const p = openPage(GENSEN, 'gensen/app.js');
+  const r = p.sb.Gensen.calc({ shiharai: 5870000, gensen: 82500, shakai: 836110 });
+  assert.equal(r.tedori, 4951390);
+  assert.equal(p.$('r-big').textContent, yen(r.tedori));
+  assert.equal(p.$('r-example').hidden, false);
+  assert.equal(p.$('topbar-num').textContent, '例 ' + yen(r.tedori));
+});
+test('源泉徴収票: 保存した入力がある時は、例を出さない', () => {
+  const p = openPage(GENSEN, 'gensen/app.js', { gensen_draft: { shiharai: 4000000 } });
+  assert.equal(p.$('r-example').hidden, true);
+});
+
+test('傷病手当金: 開いた時、標準報酬月額 30 万・12 か月以上の 1 日 6,667 円が出て、例の 1 行が付く', () => {
+  const p = openPage(SHOBYO, 'shobyo/app.js');
+  const t = new Date();
+  const r = p.sb.Shobyo.calc({ hyojun: 300000 }, t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate()));
+  assert.equal(r.daily, 6667);
+  assert.equal(p.$('r-big').textContent, yen(r.daily));
+  assert.equal(p.$('r-example').hidden, false);
+  assert.equal(p.$('topbar-num').textContent, '例 ' + yen(r.daily));
+});
+test('傷病手当金: 保存した入力がある時は、例を出さない', () => {
+  const p = openPage(SHOBYO, 'shobyo/app.js', { shobyo_draft: { hyojun: 200000 } });
+  assert.equal(p.$('r-example').hidden, true);
+});
+test('傷病手当金（Q-2198）: 最後の日が空の間は、30 日分の額と休み続けた時の最後の日が出る（36 万・6 か月・2026-05-01 → 213,390 円・2027 年 11 月 3 日）', () => {
+  const p = openPage(SHOBYO, 'shobyo/app.js', { shobyo_draft: { hyojun: 360000, months: 6, from: '2026-05-01' } });
+  assert.equal(p.$('r-big').textContent, '7,113円');
+  assert.equal(p.$('r-detail').textContent, '30日分で 213,390円・休み続けた時は 2027年11月3日 まで');
+});
+test('傷病手当金（Q-2198）: 休み始めた日が空なら、最後の日は出さず 30 日分だけ', () => {
+  const p = openPage(SHOBYO, 'shobyo/app.js', { shobyo_draft: { hyojun: 300000 } });
+  assert.equal(p.$('r-detail').textContent, '30日分で 200,010円');
 });
