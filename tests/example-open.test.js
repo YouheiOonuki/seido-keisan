@@ -273,7 +273,7 @@ test('育休: 保存した入力がある時は、例を出さない', () => {
   assert.equal(p.$('r-big').textContent, yen(r.totalWithIchiji));
 });
 
-const IRYOHI = ['lib/kyuyo-table-2026.js', 'lib/tax2026.js', 'lib/nenmatsu.js', 'lib/iryohi-values.js', 'lib/iryohi.js'];
+const IRYOHI = ['lib/kyuyo-table-2026.js', 'lib/tax2026.js', 'lib/nenmatsu.js', 'lib/juminzei-values.js', 'lib/juminzei.js', 'lib/iryohi-values.js', 'lib/iryohi.js'];
 test('医療費控除: 開いた時、医療費 25 万・補てん 5 万・給与 450 万・所得控除の合計 170 万の答えが出て、例の 1 行が付く', () => {
   const p = openPage(IRYOHI, 'iryohi/app.js');
   const r = p.sb.Iryohi.calc({ hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 });
