@@ -442,6 +442,98 @@ test('高額療養費: 保存した入力がある時は、例を出さない', 
   assert.equal(p.$('r-big').textContent, '—');
 });
 
+test('高額療養費: 窓口で払った額 300,000 円・3割を入れると、10 割の欄に 1,000,000 円が入り、大きい数字は戻る額 207,060 円。割合を 2 割にすると 10 割の欄が替わる。10 割を入れると窓口の欄が替わる（Q-2197）', () => {
+  const p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', { kogaku_draft: { cat: 'u', period: 'r8' } });
+  p.$('paid0').value = '300000';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('cost0').value, '1000000');
+  assert.equal(p.$('r-big').textContent, '207,060円');
+  assert.equal(p.$('t-paid').textContent, '300,000円');
+  assert.equal(p.$('t-refund').textContent, '207,060円');
+  p.$('rate0').value = '0.2';
+  p.$('rate0').fire('change', {});
+  assert.equal(p.$('cost0').value, '1500000');
+  assert.equal(p.$('t-paid').textContent, '300,000円');
+  p.$('cost0').value = '1000000';
+  p.$('cost0').fire('input', {});
+  assert.equal(p.$('paid0').value, '200000');
+  assert.equal(p.$('r-big').textContent, '92,940円');
+  p.$('paid0').value = '';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('cost0').value, '');
+  assert.equal(p.$('r-big').textContent, '—');
+});
+
+test('高額療養費: 区分ウ・窓口 92,940 円・3割を入れると、答えを 2 つ並べる（割合どおり 6,902 円戻る・10 割 309,800 円／上限まで払っていた時 0 円・10 割 1,000,000 円）。10 割から入れると 1 つ（Q-2197・D1868）', () => {
+  const p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', { kogaku_draft: { cat: 'u', period: 'r8' } });
+  p.$('paid0').value = '92940';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('r-two').hidden, false);
+  assert.equal(p.$('r-big').hidden, true);
+  assert.equal(p.$('r-two-a').textContent, '戻る 6,902円');
+  assert.equal(p.$('h-result').textContent, '戻る額');
+  assert.equal(p.$('r-two-a-sub').textContent, '自己負担 86,038円・10割 309,800円');
+  assert.equal(p.$('r-two-b').textContent, '戻る 0円');
+  assert.equal(p.$('r-two-b-sub').textContent, '自己負担 92,940円・10割 1,000,000円');
+  p.$('cost0').value = '1000000';
+  p.$('cost0').fire('input', {});
+  assert.equal(p.$('r-two').hidden, true);
+  assert.equal(p.$('r-big').hidden, false);
+  assert.equal(p.$('r-big').textContent, '92,940円');
+});
+
+test('高額療養費: 区分ウ・窓口 300,000 円・3割は、上限まで払っていた時の 10 割が 1,000 万円を超えるので答えは 1 つ（戻る 207,060 円）。上限まで払っていた時は下の 1 行。182,940 円までは 2 つ、182,941 円からは 1 つ（Q-2197・D1877）', () => {
+  const p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', { kogaku_draft: { cat: 'u', period: 'r8' } });
+  p.$('paid0').value = '300000';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('r-two').hidden, true);
+  assert.equal(p.$('r-big').hidden, false);
+  assert.equal(p.$('r-big').textContent, '207,060円');
+  assert.equal(p.$('r-detail').textContent, 'この月の自己負担 92,940円（マイナ保険証なら窓口で上限まで）。');
+  assert.equal(p.$('t-refund').textContent, '207,060円');
+  assert.equal(p.$('r-cap').hidden, false);
+  assert.match(p.$('r-cap').textContent, /^窓口で上限まで払っていた時は、戻る 0円・10割 [0-9,]+円$/);
+  p.$('paid0').value = '182940';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('r-two').hidden, false);
+  assert.equal(p.$('r-cap').hidden, true);
+  assert.equal(p.$('r-two-b-sub').textContent, '自己負担 182,940円・10割 10,000,000円');
+  p.$('paid0').value = '182941';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('r-two').hidden, true);
+  assert.equal(p.$('r-cap').hidden, false);
+  p.$('cost0').value = '1000000';
+  p.$('cost0').fire('input', {});
+  assert.equal(p.$('r-cap').hidden, true);
+});
+
+test('高額療養費: 窓口の額から入れた時は、見出し・大きい数字・固定バーが戻る額（30 万・3割 → 207,060 円、自己負担 92,940 円は下の行）。10 割の 100 万から入れ直すと自己負担 92,940 円に戻る（Q-2197・D1887）', () => {
+  const p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', { kogaku_draft: { cat: 'u', period: 'r8' } });
+  p.$('paid0').value = '300000';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('h-result').textContent, '戻る額');
+  assert.equal(p.$('r-big').textContent, '207,060円');
+  assert.match(p.$('r-detail').textContent, /^この月の自己負担 92,940円/);
+  assert.equal(p.bar.text, '戻る額 207,060円');
+  // 上限に届かない額: 戻る額 0 円
+  p.$('paid0').value = '60000';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('r-big').textContent, '0円');
+  assert.equal(p.$('r-detail').textContent, 'この月の自己負担 60,000円。上限に届かないので、高額療養費はありません。');
+  assert.equal(p.bar.text, '戻る額 0円');
+  p.$('cost0').value = '1000000';
+  p.$('cost0').fire('input', {});
+  assert.equal(p.$('h-result').textContent, 'この月の自己負担');
+  assert.equal(p.$('r-big').textContent, '92,940円');
+  assert.equal(p.$('r-detail').textContent, '窓口の300,000円のうち207,060円が戻ります（マイナ保険証なら窓口で上限まで）。');
+  assert.equal(p.bar.text, '自己負担 92,940円');
+  // 空に戻すと、見出しも戻る
+  p.$('paid0').value = '';
+  p.$('paid0').fire('input', {});
+  assert.equal(p.$('h-result').textContent, 'この月の自己負担');
+  assert.equal(p.$('r-big').textContent, '—');
+});
+
 test('予防接種: 生年月日が空の間は、開いた日の 2 か月前に生まれた子の答えが出て、例の 1 行が付く。入れたら例は消え、空に戻しても例は出さない', () => {
   const p = openPage(YOBO, 'yobosesshu/app.js');
   assert.equal(p.$('r-example').hidden, false);
