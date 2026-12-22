@@ -10,7 +10,7 @@ html .hub-policy h2 { font-size: 16px; margin-bottom: 6px; }
 html .hub-policy ul { padding-left: 1.3em; }
 
 /* ジャンルの帯の「税とお金」から、題、票、票から決まる 4 つまでが 1 つの青でつながる */
-.v3-top h1 { margin: 0; padding: 30px var(--gut) 0; font-size: 36px; line-height: 1.3; }
+.v3-top h1 { margin: 0; padding: 22px var(--gut) 0; font-size: 34px; line-height: 1.3; }
 .v3-top h1, .hy { background: #1f3f8f; }
 .v3-top h1, .hy-in, .hy-out { color: #ffffff; }
 .hy { padding: 6px var(--gut) 30px; font-variant-numeric: tabular-nums; }
@@ -19,12 +19,12 @@ html .hub-policy ul { padding-left: 1.3em; }
 .hy-in output b { min-width: 2.35em; font-size: 60px; line-height: 1.2; letter-spacing: -0.03em; text-align: right; margin-right: 6px; }
 .hy-in input { width: 100%; height: var(--tap); margin: 0; accent-color: #ffffff; cursor: ew-resize; touch-action: pan-y; }
 /* 票。紙は暗い時も白いまま（紙の写し） */
-.hy-paper { --ink: #1f3f8f; padding: 14px 22px 22px; background: #ffffff; color: #14181b; }
+.hy-paper { --ink: #1f3f8f; padding: 12px 22px 14px; background: #ffffff; color: #14181b; }
 .hy-cap { position: relative; margin-bottom: 10px; color: var(--ink); font-size: 20px; text-align: center; }
 .hy-cap span + span { font-size: 26px; font-weight: 700; letter-spacing: 0.12em; margin-left: 12px; }
-.hy-cap em { position: absolute; right: 0; top: 0; width: 40px; height: 40px; border: 3px solid #b3261e; color: #b3261e; font-style: normal; font-size: 22px; font-weight: 700; line-height: 34px; text-align: center; }
+.hy-cap em { position: absolute; right: 0; top: 0; width: 64px; height: 38px; border: 3px solid #b3261e; color: #b3261e; font-style: normal; font-size: 22px; font-weight: 700; line-height: 32px; text-align: center; }
 .hy-g { display: grid; grid-template-columns: 0.7fr repeat(4, minmax(0, 1.35fr)); border: 2px solid var(--ink); }
-.hy-c { display: flex; flex-direction: column; min-height: 112px; border-left: 1px solid var(--ink); border-top: 1px solid var(--ink); margin: -1px 0 0 -1px; }
+.hy-c { display: flex; flex-direction: column; min-height: 96px; border-left: 1px solid var(--ink); border-top: 1px solid var(--ink); margin: -1px 0 0 -1px; }
 .hy-c b { display: flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 0 6px; border-bottom: 1px solid var(--ink); color: var(--ink); font-size: 15px; font-weight: 400; line-height: 1.3; text-align: center; }
 html .hy-c b a { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 43px; color: var(--ink); }
 .hy-v { margin-top: auto; padding: 0 12px 8px; font-size: clamp(18px, 2.5vw - 2px, 40px); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; text-align: right; white-space: nowrap; }
@@ -50,7 +50,7 @@ html .hy-c b a { display: flex; align-items: center; justify-content: center; wi
   .hy-paper { margin: 0 calc(6px - var(--gut)); padding: 10px 8px 10px; }
   .hy-cap { font-size: 14px; text-align: left; margin-bottom: 8px; }
   .hy-cap span + span { font-size: 18px; letter-spacing: 0.04em; margin-left: 6px; }
-  .hy-cap em { width: 28px; height: 28px; top: -2px; border-width: 2px; font-size: 16px; line-height: 24px; }
+  .hy-cap em { width: 44px; height: 28px; top: -2px; border-width: 2px; font-size: 16px; line-height: 24px; }
   .hy-g { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hy-c { min-height: 88px; }
   .hy-c b { font-size: 15px; }

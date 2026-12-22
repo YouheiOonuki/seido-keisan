@@ -70,13 +70,13 @@
     <h1><span>税・社会保険・</span><span>給付金の計算</span></h1>
     <!-- 例の源泉徴収票と 5 分野の一覧は、youheioonuki.github.io の node tools/build-top.mjs --zei が入れる（手で書かない） -->
     <!-- top:zei:begin --><section class="hy" aria-label="源泉徴収票の例">
-      <label class="hy-in"><span>給与</span><output><b data-man>400</b>万円</output><input type="range" min="100" max="1500" step="10" value="400" aria-valuetext="400万円"></label>
+      <label class="hy-in"><span>年収</span><output><b data-man>400</b>万円</output><input type="range" min="100" max="1500" step="10" value="400" aria-valuetext="400万円"></label>
       <div class="hy-paper">
-        <p class="hy-cap"><span>令和8年分</span> <span>給与所得の源泉徴収票</span><em>例</em></p>
+        <p class="hy-cap"><span>令和8年分</span> <span>給与所得の源泉徴収票</span><em>見本</em></p>
         <div class="hy-g">
           <div class="hy-c c-shu"><b>種別</b><span class="hy-v">給料</span></div><div class="hy-c c-shi"><b>支払金額</b><span class="hy-v"><span data-v="gross">4,000,000</span><small>円</small></span></div><div class="hy-c c-kyu"><b>給与所得控除後の金額</b><span class="hy-v"><span data-v="kyuyo">2,760,000</span><small>円</small></span></div><div class="hy-c c-kojo"><b>所得控除の額の合計額</b><span class="hy-v"><span data-v="kojo">1,638,956</span><small>円</small></span></div><div class="hy-c c-zei"><b><a href="./nenmatsu/">源泉徴収税額</a></b><span class="hy-v"><span data-v="nenzei">57,200</span><small>円</small></span></div>
           <div class="hy-c c-sha"><b>社会保険料等の金額</b><span class="hy-v"><span data-v="si">598,956</span><small>円</small></span></div><div class="hy-c c-sei"><b><a href="./nenmatsu/hoken/">生命保険料の控除額</a></b></div><div class="hy-c c-jis"><b><a href="./nenmatsu/jishin/">地震保険料の控除額</a></b></div><div class="hy-c c-kis"><b>基礎控除の額</b><span class="hy-v"><span data-v="kiso">1,040,000</span><small>円</small></span></div>
-          <p class="hy-c c-teki"><b>摘要</b>東京、40歳未満、ひとり、賞与なし</p>
+          <p class="hy-c c-teki"><b>摘要</b>東京、40歳未満、扶養なし、賞与なし</p>
         </div>
       </div>
       <ul class="hy-out"><li><a href="./juminzei/">住民税</a><small>令和9年度の1年分</small><span class="hy-v"><span data-v="jumin">175,500</span><small>円</small></span></li><li><a href="./gensen/">手取り</a><small>1年</small><span class="hy-v"><span data-v="net">3,168,344</span><small>円</small></span></li><li><a href="./kogaku-ryoyohi/">高額療養費</a><small>医療費100万円の月の上限</small><span class="hy-v"><span data-v="kogaku">92,940</span><small>円</small></span></li><li><a href="./shobyo/">傷病手当金</a><small>休んだ1日あたり</small><span class="hy-v"><span data-v="shobyo">7,553</span><small>円</small></span></li></ul>
@@ -89,7 +89,7 @@
               <li><a href="./nenmatsu/"><span class="yt-cn">年末調整</span> <span class="yt-cs">還付か追徴かの目安</span></a></li>
               <li><a href="./iryohi/"><span class="yt-cn">医療費控除</span> <span class="yt-cs">いくら戻るかの目安</span></a></li>
               <li><a href="./iryohi/meisai/"><span class="yt-cn">医療費控除の明細書</span> <span class="yt-cs">領収書を明細書の形に</span></a></li>
-              <li><a href="./invoice/"><span class="yt-cn">2割特例の後の消費税</span> <span class="yt-cs">3割特例・簡易課税と比較</span></a></li>
+              <li><a href="./invoice/"><span class="yt-cn">インボイス 2割特例の終了後</span> <span class="yt-cs">3割特例・簡易課税と比較</span></a></li>
               <li><a href="./nenmatsu/hoken/"><span class="yt-cn">保険料控除</span> <span class="yt-cs">生命保険・地震保険の控除</span></a></li>
               <li><a href="./gensen/"><span class="yt-cn">源泉徴収票の見方</span> <span class="yt-cs">年収・手取り・所得税</span></a></li>
               <li><a href="./nenmatsu/jishin/"><span class="yt-cn">地震保険料控除</span> <span class="yt-cs">所得税と住民税の控除額</span></a></li>
@@ -144,7 +144,7 @@
 
     <p class="hub-sec hub-en"><a href="./en/" hreflang="en" lang="en">In English</a>: <a href="./en/take-home-pay/" hreflang="en" lang="en">Japan Take-Home Pay Calculator</a> <a href="./en/pension-refund/" hreflang="en" lang="en">Japan Pension Refund Calculator</a> <a href="./en/residence-tax/" hreflang="en" lang="en">Japan Residence Tax Calculator</a> <a href="./en/childcare-leave/" hreflang="en" lang="en">Japan Childcare Leave Benefit Calculator</a> <a href="./en/high-cost-medical/" hreflang="en" lang="en">Japan High-Cost Medical Expense Benefit Calculator</a> <a href="./en/moving-checklist/" hreflang="en" lang="en">Japan Moving Checklist</a></p>
     <section class="hub-sec hub-policy" aria-labelledby="h-policy">
-      <h2 id="h-policy">この計算機の決まりごと</h2>
+      <h2 id="h-policy">計算の前提</h2>
       <ul>
         <li><strong>公的な資料どおりに計算</strong>：国税庁・総務省などが公表している表や計算式をそのまま使い、画面に出典と確認日を出します。</li>
         <li><strong>毎年更新</strong>：翌年分の資料が公表されたら値を見直し、確認日を更新します。</li>
@@ -152,7 +152,7 @@
       </ul>
     </section>
   </main>
-  <!-- top:next:begin --><nav class="g-next" aria-label="隣のジャンル"><div class="g-kazoku"><a class="g-to" href="../all/#kazoku"><i aria-hidden="true"><b class="g-day" data-day>&nbsp;</b></i>家族・介護</a><a href="../otasuke/yasashii/">お知らせをやさしく</a></div></nav><!-- top:next:end -->
+  <!-- top:next:begin --><nav class="g-next" aria-label="隣のジャンル"><div class="g-kazoku"><a class="g-to" href="../all/#kazoku"><i aria-hidden="true"><b class="g-day" data-day>&nbsp;</b></i>家族・介護</a><a href="../otasuke/yasashii/">やさしい日本語に言い換え</a></div></nav><!-- top:next:end -->
 
   <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
