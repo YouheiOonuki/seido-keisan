@@ -6,9 +6,9 @@
 #pref-msg:empty { display: none; }
 #r-pay:empty { display: none; }
 #haru-ask:empty { display: none; }
-/* 春に払う額と、後で戻る額の表: 幅 390 で 3 列が横に送らず収まるように、額の後の言葉で折る */
-#haru caption { text-align: left; font-weight: 700; padding-bottom: var(--sp-1); }
+/* 春に払う額と、後で戻る額の表・申請の月の表: 幅 390 で 3 列が横に送らず収まるように、額の後の言葉で折る */
+#haru caption, #shinsei caption { text-align: left; font-weight: 700; padding-bottom: var(--sp-1); }
 #haru td { white-space: normal; }
-#haru thead th:not(:first-child) { text-align: right; }
+#haru thead th:not(:first-child), #shinsei thead th:not(:first-child) { text-align: right; }
 #haru th:first-child { width: 31%; }
 #haru td:nth-child(2) { white-space: nowrap; }
