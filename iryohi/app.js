@@ -33,7 +33,8 @@
   var state = I.normalizeInput(store.get(DRAFT, {}));
 
   // --- 開いた時の例（yorozu-plans Q-2185）: 入力が何も無い（保存した入力も無い）間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
-  var EXAMPLE = { hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 };
+  // 例は 2 人の分で、どちらの名前で申告すると多く戻るかまで見せる（Q-2332）。値は入力欄の placeholder の例と同じ
+  var EXAMPLE = { hiyo: 300000, income: 5000000, kojo: 1800000, p2: { income: 1800000, kojo: 1300000 } };
   var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
   function exampleOn() { return !touched && !hasInput(); }
   function man(n) { return n / 10000 + ' 万円'; }
@@ -152,7 +153,7 @@
     // 2 人とも答えが出たら、大きい数字は多く戻る側（同じ額なら 1 人目）。それまでは 1 人の画面のまま
     var r = both.two && both.best === 2 ? both.second : both.first;
     $('r-example').hidden = !ex;
-    $('r-example').textContent = ex ? '例: 医療費 ' + man(EXAMPLE.hiyo) + '・補てん ' + man(EXAMPLE.hoten) + '・給与 ' + man(EXAMPLE.income) + '・所得控除の合計 ' + man(EXAMPLE.kojo) + 'の場合' : '';
+    $('r-example').textContent = ex ? '例: 医療費 ' + man(EXAMPLE.hiyo) + '・給与 ' + man(EXAMPLE.income) + 'と ' + man(EXAMPLE.p2.income) + '・所得控除の合計 ' + man(EXAMPLE.kojo) + 'と ' + man(EXAMPLE.p2.kojo) + 'の場合' : '';
     // 必須が空の欄を薄く強調（エラー文は出さない）
     document.querySelectorAll('[data-need]').forEach(function (el) {
       el.classList.toggle('is-missing', both.first.missing.indexOf(el.dataset.need) >= 0);
