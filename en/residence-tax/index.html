@@ -80,6 +80,10 @@
           <p class="hint">The whole year with bonuses (支払金額 on your withholding slip).</p>
           <div class="money"><span class="unit">¥</span><input type="number" id="salary" data-k="salary" inputmode="numeric" min="0" step="1" placeholder="e.g. 5000000"></div>
         </div>
+        <div class="field" id="chosei-field" hidden>
+          <label class="inline"><input type="checkbox" id="chosei" data-k="choseiFamily" aria-describedby="chosei-hint"> A dependent is under 23, or I, my spouse or a dependent has a special disability (tokubetsu shogaisha)</label>
+          <p class="hint" id="chosei-hint">Count children your spouse claims; relatives must have income of ¥<span id="chosei-limit">620,000</span> or less.</p>
+        </div>
       </fieldset>
 
       <section class="card result-card" aria-labelledby="h-result" id="result-card" tabindex="-1">

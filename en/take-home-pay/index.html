@@ -80,6 +80,10 @@
           <p class="hint" id="amount-hint">Base pay plus allowances. Add bonuses below the result.</p>
           <div class="money"><span class="unit">¥</span><input type="number" id="amount" data-k="amount" inputmode="numeric" min="0" step="1" placeholder="e.g. 300000"></div>
         </div>
+        <div class="field" id="chosei-field" hidden>
+          <label class="inline"><input type="checkbox" id="chosei" data-k="choseiFamily" aria-describedby="chosei-hint"> A dependent is under 23, or I, my spouse or a dependent has a special disability (tokubetsu shogaisha)</label>
+          <p class="hint" id="chosei-hint">Count children your spouse claims; relatives must have income of ¥<span id="chosei-limit">620,000</span> or less.</p>
+        </div>
       </fieldset>
 
       <section class="card result-card" aria-labelledby="h-result" id="result-card" tabindex="-1">

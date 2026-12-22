@@ -202,3 +202,28 @@ test('英語ページと年末調整のページは hreflang で互いを指す'
     }
   }
 });
+
+// --- 所得金額調整控除（yorozu-plans Q-2289、D1936） ---
+const AUTO = { chosei: 'auto' };
+test('所得金額調整控除: 年 1,000 万円・子 1 人で所得税 822,200 → 791,500 円、日本語の計算と同じ額', () => {
+  const c = { period: 'year', amount: 10000000, kids: { u16: 1 } };
+  assert.equal(T.calc(c).year.incomeTax, 822200);          // 指定が無い呼び方では入れない
+  const r = T.calc(c, AUTO);
+  assert.equal(r.year.incomeTax, 791500);
+  assert.equal(r.tax.chosei, 150000);
+  assert.equal(r.choseiMaybe, true);
+  for (const x of [c, { period: 'year', amount: 8970000, kids: { a19: 1 } }, { amount: 700000, bonus: 1200000, spouse: { has: true, income: 0 }, kids: { a16: 2 } }]) {
+    const a = T.calc(x, AUTO), fam = T.familyInput(T.normalizeInput(x));
+    const ja = { income: a.year.gross, shakai: a.year.si, spouse: fam.spouse, relatives: fam.relatives };
+    assert.equal(a.year.incomeTax, N.calc(ja, 2026, AUTO).nenzei);
+    assert.equal(a.resident.total, J.calc(ja, 2027, AUTO).total);
+  }
+});
+
+test('所得金額調整控除の問い: 子どもの欄で分からないときは答えで入る。850 万円以下・答えなしは入れない計算と同じ', () => {
+  const y = (o) => ({ period: 'year', amount: 10000000, ...o });
+  assert.equal(T.calc(y({ choseiFamily: true }), AUTO).tax.chosei, 150000);
+  assert.equal(T.calc(y({ choseiFamily: true }), AUTO).choseiMaybe, false);
+  for (const x of [y({}), y({ amount: 8500000, choseiFamily: true, kids: { u16: 1 } }), y({ spouse: { has: true, income: 0 } })]) assert.deepEqual(T.calc(x, AUTO), T.calc(x));
+  assert.equal(T.fromExportFile(T.toExportFile({ choseiFamily: true })).data.choseiFamily, true);
+});
