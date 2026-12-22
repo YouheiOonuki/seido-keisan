@@ -43,18 +43,20 @@
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="./kaitei.css">
+  <!-- 次に変わる日と施行済みの行の置き場は app.js が開いた日で決めるので、終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
+  <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
 <body>
 
   <header class="app-header">
     <h1>制度の改定カレンダー</h1>
-    <p class="subtitle">税・社会保険・給付の施行日と、このサイトの計算機のどれに効くか。最終確認日 <time datetime="2026-11-05" id="checked">2026-11-05</time>。</p>
+    <p class="subtitle">税・社会保険・給付の施行日と、このサイトの計算機のどれに効くか。<!-- kaitei:checked -->最終確認日 <time datetime="2026-11-05" id="checked">2026-11-05</time><!-- /kaitei:checked -->。</p>
   </header>
 
   <main class="app-main">
 
     <section class="card kt-controls" aria-label="絞り込みとカレンダー">
-      <p class="kt-next" id="next" aria-live="polite"></p>
+      <div class="kt-next" id="next"></div>
       <div class="notice" id="stale" hidden><p>最終確認日から時間がたっています。予定が変わっていることがあるので、出典で確かめてください。</p></div>
       <div class="kt-chips" id="chips" role="group" aria-label="分類で絞り込む" hidden>
         <button type="button" class="chip kt-chip" data-cat="all" aria-pressed="true">すべて</button>

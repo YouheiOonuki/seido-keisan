@@ -134,16 +134,48 @@ test('折り返しは UTF-8 の文字の途中で切らない', () => {
 });
 
 test('次の施行日・日数・確認日からの月数・絞り込み', () => {
-  assert.equal(K.nextItem('2026-09-25').date, '2026-10-01');
-  assert.equal(K.nextItem('2026-09-30').date, '2026-10-01');
-  assert.equal(K.nextItem('2026-10-01').date, '2026-12-01'); // 当日は施行済み。次は後の行
+  assert.equal(K.nextItems('2026-09-25')[0].date, '2026-10-01');
+  assert.equal(K.nextItems('2026-09-30')[0].date, '2026-10-01');
+  assert.equal(K.nextItems('2026-10-01')[0].date, '2026-12-01'); // 当日は施行済み。次は後の行
   assert.equal(K.isEnforced('2026-10-01', '2026-10-01'), true);
   assert.equal(K.isEnforced('2026-10-01', '2026-09-30'), false);
-  assert.equal(K.nextItem('2030-01-01'), null);
+  assert.deepEqual(K.nextItems('2030-01-01'), []);
+  assert.equal(K.nextHead('2030-01-01'), null);
   assert.equal(K.daysBetween('2026-09-25', '2026-10-01'), 6);
   assert.equal(K.monthsSince('2026-09-25', '2027-03-01'), 6);
   const zei = K.filterCats(V.ITEMS, ['zei']);
   assert.ok(zei.length > 0 && zei.every(i => i.cat === 'zei'));
+});
+
+test('頁の頭: 次に変わる日と、その日の全部の題（12-31・1-1・3-31・4-1 の前後。Q-2294）', () => {
+  const on = date => V.ITEMS.filter(i => i.date === date).map(i => i.title);
+  assert.equal(on('2027-01-01').length, 8);
+  const at = (today, text, date) => {
+    const h = K.nextHead(today);
+    assert.equal(h.text, text, today);
+    assert.deepEqual(h.items.map(i => i.title), on(date), today);
+  };
+  at('2026-12-22', '次に変わるのは 2027年1月1日（あと10日）', '2027-01-01');
+  at('2026-12-30', '次に変わるのは 2027年1月1日（あと2日）', '2027-01-01');
+  at('2026-12-31', '次に変わるのは 2027年1月1日（あと1日）', '2027-01-01');
+  at('2027-01-01', '次に変わるのは 2027年3月31日（あと89日）', '2027-03-31');
+  at('2027-01-02', '次に変わるのは 2027年3月31日（あと88日）', '2027-03-31');
+  at('2027-03-30', '次に変わるのは 2027年3月31日（あと1日）', '2027-03-31');
+  at('2027-03-31', '次に変わるのは 2027年4月1日（あと1日）', '2027-04-01');
+  at('2027-04-01', '次に変わるのは 2027年8月1日（あと122日）', '2027-08-01');
+  at('2027-04-02', '次に変わるのは 2027年8月1日（あと121日）', '2027-08-01');
+});
+
+test('静的な HTML に、開いた日で変わる字が無い（script が無くても古い字が残らない。Q-2294）', () => {
+  const html = fs.readFileSync(path.join(root, 'kaitei/index.html'), 'utf8');
+  assert.match(html, /<div class="kt-next" id="next"><\/div>/);
+  assert.doesNotMatch(html.slice(html.indexOf('<body>')), /次に変わるのは|あと\d+日|施行済み（/);
+});
+
+test('頁の最終確認日は、頁の出典の確かめた日のうち、いちばん古い日（Q-2294）', () => {
+  const G = require('../lib/kaitei-guide-values.js');
+  const days = [V.CHECKED, ...[...V.SOURCES, ...G.SOURCES].map(s => s.checked).filter(Boolean)];
+  assert.ok(days.every(d => G.CHECKED <= d) && days.includes(G.CHECKED));
 });
 
 test('2027-01-01 の標準報酬月額の特例（Q-2281）: 出典は厚労省の通知。頁・json・.ics の件数が同じ', () => {
