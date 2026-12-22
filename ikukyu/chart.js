@@ -21,13 +21,13 @@
   function shows(r) { return !!(r && r.ok && r.months && r.months.length); }
 
   // 終わりの日を day にしたときに、計算が通るか。min・max は欄の属性（'YYYY-MM-DD'。空なら端なし）。
-  // 今の結果に無かった文（終了日が開始日より前・1歳を過ぎた分は対象外）が出る日へは動かさない
+  // 今の結果に無かった文（終了日が開始日より前・延ばせる終わりを過ぎた）が出る日へは動かさない
   function allowed(I, state, day, r, min, max) {
     var s = I.fmt(day);
     if ((min && s < min) || (max && s > max)) return false;
     var d = I.normalizeInput(state);
     d.leaveEnd = I.fmt(day);
-    var r2 = I.calc(d);
+    var r2 = I.calc(d, { extend: r.extend });
     return !!(r2.ok && r2.leave && r2.messages.length <= r.messages.length);
   }
 
