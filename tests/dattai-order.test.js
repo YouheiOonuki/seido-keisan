@@ -61,3 +61,14 @@ test('使い方の頁の出典: 自分の確かめた日を持つ行にだけ日
     });
   }
 });
+test('使い方の頁の還付の手順にも時期を書かない。出せる時期は出典の記載例の行に在る', () => {
+  for (const p of ['dattai-ichiji/guide.html', 'en/pension-refund/guide.html']) {
+    const h = read(p), at = h.indexOf('id="tax"');
+    const ol = h.slice(h.indexOf('<ol>', at), h.indexOf('</ol>', at));
+    assert.ok(at > 0 && ol.length > 50, p);
+    assert.doesNotMatch(ol, /翌年|年の間|年間|1 ?月 ?1 ?日|January|years?\b/, p);
+  }
+  const nta = V.SOURCES.find((s) => s.key === 'nta');
+  assert.match(nta.where, /総額が確定した場合には、その確定した日/);
+  assert.match(nta.en, /when to file/);
+});
