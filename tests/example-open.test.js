@@ -479,17 +479,41 @@ test('育休: 休む間に払う住民税が、開いた時から 1 行で出る
 
 const IRYOHI = ['lib/kyuyo-table-2026.js', 'lib/tax2026.js', 'lib/nenmatsu.js', 'lib/juminzei-values.js', 'lib/juminzei.js', 'lib/iryohi-values.js', 'lib/iryohi.js'];
 const IRYO_ONE = { hiyo: 250000, hoten: 50000, income: 4500000, kojo: 1700000 };
-test('医療費控除: 開いた時、1 人の例の答えが出て、条件の 1 行の頭と欄に「例」が付く。端末には保存しない', () => {
+test('医療費控除: 開いた時、2 人の例の答え（どちらの名前で申告すると多いかと差の額）が出て、条件の 1 行の頭と欄に「例」が付く。端末には保存しない（D2053）', () => {
   const p = openPage(IRYOHI, 'iryohi/app.js', {}, 'save');
-  const r = p.sb.Iryohi.calc({ hiyo: 300000, income: 5000000, kojo: 1800000 });
-  assert.equal(r.total, 30162);
-  assert.equal(face(p), '例:\u00a0医療費30万円・給与500万円・所得控除180万円なら、戻る税金の目安');
+  const b = p.sb.Iryohi.calcFutari({ hiyo: 300000, income: 5000000, kojo: 1800000, p2: { income: 1800000, kojo: 1300000 } });
+  // 手計算。1 人目: 控除 200,000。課税所得 1,760,000 → 1,560,000 で所得税 89,800 − 79,638 ＝ 10,162、住民税 234,500 − 214,500 ＝ 20,000
+  // 2 人目: 控除 300,000 − 53,000 ＝ 247,000。課税所得は 0 で所得税は戻らず、住民税 34,500 − 9,700 ＝ 24,800
+  assert.deepEqual([b.first.total, b.second.total, b.best, b.diff], [10162 + 20000, 24800, 1, 30162 - 24800]);
+  assert.equal(face(p), '例:\u00a0医療費30万円・給与500万円と180万円なら、戻る税金の目安');
   assert.equal(p.$('r-big').textContent, '30,162');
-  assert.deepEqual(['s-iryohi', 's-tax', 's-jumin'].map(id => p.$(id).textContent), [r.iryohi.kojo, r.tax.refund, r.jumin].map(yen));
-  assert.deepEqual(['s-self', 's-jumin', 'futari', 'r-second', 'r-detail'].map(id => p.$(id).hidden), [true, false, true, true, true]);
-  assert.deepEqual(p.marks, { hiyo: true, income: true, shotoku: true, kojo: true });
-  assert.equal(p.bar.text, '戻る税金の目安 30,162円');
+  assert.equal(p.$('r-second').textContent, '1人目の名前で申告すると\u00a05,362円 多い。2人目なら\u00a024,800円。');
+  assert.deepEqual(['s-iryohi', 's-tax', 's-jumin'].map(id => p.$(id).textContent), [b.first.iryohi.kojo, b.first.tax.refund, b.first.jumin].map(yen));
+  assert.deepEqual(['s-self', 's-jumin', 'futari', 'r-second', 'r-detail'].map(id => p.$(id).hidden), [true, false, false, false, true]);
+  assert.deepEqual(p.marks, { hiyo: true, income: true, shotoku: true, kojo: true, 'p2-income': true, 'p2-kojo': true });
+  assert.equal(p.bar.text, '戻る税金の目安 30,162円（1人目）');
   assert.equal(draft(p, 'iryohi'), undefined);
+});
+test('医療費控除: 必須の欄・所得控除・2 人目の欄を 1 つでも触ると、2 人目の例は外れて 1 人の答えになる。ほかの切り替えでは外れない（D2053）', () => {
+  for (const [k, v] of [['hiyo', '300000'], ['hoten', '10000'], ['income', '5000000'], ['kojo', '1800000'], ['p2.income', '2000000']]) {
+    const p = openPage(IRYOHI, 'iryohi/app.js', {}, 'save');
+    put(p, k, v);
+    assert.deepEqual([p.$('futari').hidden, p.$('r-second').hidden, p.marks['p2-income'], p.marks['p2-kojo'], p.$('p2-kojo').value], [true, true, false, false, ''], k);
+    assert.equal(draft(p, 'iryohi').p2.kojo, null, k);
+    assert.equal(openPage(IRYOHI, 'iryohi/app.js', { iryohi_draft: draft(p, 'iryohi') }).$('r-big').textContent, p.$('r-big').textContent, k);
+  }
+  const p = openPage(IRYOHI, 'iryohi/app.js', {}, 'save');
+  fire(p, { dataset: { k: 'jumin' }, type: 'checkbox', checked: false, value: 'on' });
+  assert.equal(p.$('futari').hidden, false);
+  assert.deepEqual([draft(p, 'iryohi').p2.income, draft(p, 'iryohi').p2.kojo], [null, null], '例は保存しない');
+  // 2 人目を自分で入れると、2 人の答え
+  const q = openPage(IRYOHI, 'iryohi/app.js', { iryohi_draft: IRYO_ONE }, 'save');
+  put(q, 'p2.income', '1800000'); put(q, 'p2.kojo', '1040000');
+  assert.equal(q.$('futari').hidden, false);
+  assert.equal(draft(q, 'iryohi').p2.income, 1800000);
+});
+test('医療費控除・高額療養費: 声の箱は「くわしく」の畳みの後ろ', () => {
+  ['iryohi', 'kogaku-ryoyohi'].forEach(d => { const h = read(d + '/index.html'), v = h.indexOf('class="voice-box"'); assert.ok(h.indexOf('id="opts"') < v && v < h.indexOf('class="v3-opts v3-sec"'), d); });
 });
 test('医療費控除: 1 つ直すと、その印だけ消え、触っていない値は保存しない。社会保険料から見積もる時は、所得控除の例を外す', () => {
   const p = openPage(IRYOHI, 'iryohi/app.js', {}, 'save');
@@ -527,13 +551,13 @@ test('医療費控除の次の 1 文: 控除が 0 円なら始まるまでの額
 test('医療費控除: 前の形の保存（全部の欄が在る）は触った値。空の欄に例を入れない。全部が空の保存は、例で開く', () => {
   const I = require('../lib/iryohi.js');
   const old = I.normalizeInput({ hiyo: 400000, income: 6000000 });
-  const none = { hiyo: false, income: false, shotoku: false, kojo: false };
+  const none = { hiyo: false, income: false, shotoku: false, kojo: false, 'p2-income': false, 'p2-kojo': false };
   let p = openPage(IRYOHI, 'iryohi/app.js', { iryohi_draft: old });
   assert.deepEqual(p.marks, none);
   assert.deepEqual([face(p), p.$('r-big').textContent, p.bar.text], ['所得控除の合計を入れると計算します', '—', '']);
   p = openPage(IRYOHI, 'iryohi/app.js', { iryohi_draft: { ...old, kojo: 2000000 } });
   assert.equal(p.$('r-big').textContent, num(I.calc({ hiyo: 400000, income: 6000000, kojo: 2000000 }).total));
-  assert.deepEqual(openPage(IRYOHI, 'iryohi/app.js', { iryohi_draft: I.normalizeInput({}) }).marks, { hiyo: true, income: true, shotoku: true, kojo: true });
+  assert.deepEqual(openPage(IRYOHI, 'iryohi/app.js', { iryohi_draft: I.normalizeInput({}) }).marks, { hiyo: true, income: true, shotoku: true, kojo: true, 'p2-income': true, 'p2-kojo': true });
 });
 test('医療費控除: 2 人目（Q-2187）は、2 人とも答えが出た時だけ並び、多い側が大きい数字と固定バーに出て、もう 1 人の額が下の 1 行（D2034）。前の保存だけなら 1 人の画面', () => {
   let p = openPage(IRYOHI, 'iryohi/app.js', { iryohi_draft: IRYO_ONE });
@@ -550,7 +574,7 @@ test('医療費控除: 2 人目（Q-2187）は、2 人とも答えが出た時�
   fire(p, { dataset: { k: 'p2.kojo' }, value: '1040000' });
   assert.equal(p.$('futari').hidden, false);
   assert.equal(face(p), '医療費25万円（補てん5万円）・給与450万円と180万円なら、戻る税金の目安');
-  assert.equal(p.$('r-second').textContent, '2人目の名前で申告した時。1人目なら\u00a015,072円。');
+  assert.equal(p.$('r-second').textContent, '2人目の名前で申告すると\u00a0728円 多い。1人目なら\u00a015,072円。');
   assert.equal(p.$('r-big').textContent, '15,800');
   assert.equal(p.bar.text, '戻る税金の目安 15,800円（2人目）');
   const I = p.sb.Iryohi, two = { ...IRYO_ONE, p2: { income: 1800000, kojo: 1040000 } };

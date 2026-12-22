@@ -121,14 +121,6 @@
       </section>
 
       <div class="v3-rest">
-        <p class="small note" id="r-note"></p>
-        <!-- 声で入力（yorozu-plans ROADMAP 7.37.1 K148）。必須の欄の後ろに置く（Q-2187）。対応しないブラウザでは出さない（lib/voice-input.js） -->
-        <div class="voice-box" data-voice-form="iryohi" hidden>
-          <button type="button" class="btn voice-btn">声で入れる</button>
-          <p class="hint">例：「医療費は1年で25万円、保険で5万円戻る、給料は年450万円」。声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。</p>
-          <p class="voice-status" aria-live="polite"></p>
-        </div>
-
         <!-- くわしく入れる（SCREEN.md 1.1 の 4）。summary に今の状態を出す。開いた状態は保存しない -->
         <div class="v3-opts" id="opts">
           <details class="v3-opt print-state" id="d-kojo">
@@ -228,6 +220,14 @@
             </table>
           </div>
         </section>
+
+        <p class="small note" id="r-note"></p>
+        <!-- 声で入力（yorozu-plans ROADMAP 7.37.1 K148）。「くわしく」の畳みの後ろに置く。対応しないブラウザでは出さない（lib/voice-input.js） -->
+        <div class="voice-box" data-voice-form="iryohi" hidden>
+          <button type="button" class="btn voice-btn">声で入れる</button>
+          <p class="hint">例：「医療費は1年で25万円、保険で5万円戻る、給料は年450万円」。声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。</p>
+          <p class="voice-status" aria-live="polite"></p>
+        </div>
 
         <div class="v3-opts v3-sec">
           <details class="v3-opt" id="steps-box">

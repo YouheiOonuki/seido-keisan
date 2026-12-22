@@ -6,3 +6,5 @@
 #futari thead th:not(:first-child) { text-align: right; white-space: nowrap; }
 #futari :is(th, td):not(:first-child) { padding-left: var(--sp-2); }
 #futari td.is-best { color: var(--accent); font-weight: 700; }
+/* 狭い幅で 2 人を比べている間は、比べた 1 行が次の 1 文を兼ねる（最初の入力を 0.6 画面の中に保つ） */
+@media screen and (max-width: 800px) { html .v3-out .v3-second:not([hidden]) ~ .v3-next { display: none; } }
