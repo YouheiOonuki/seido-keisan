@@ -13,6 +13,14 @@
 .sched tr.ended th, .sched tr.ended td { color: var(--muted); }
 .sched .tt { display: none; }
 @media (min-width: 600px) { .sched .tt { display: block; } }
+/* 受けた日の欄: ワクチンごとに 1 組。次に入れる回までを出す */
+.given fieldset { border: 0; border-top: 1px solid var(--border); margin: 0; padding: var(--sp-3) 0 0; }
+.given legend { float: left; width: 100%; font-weight: 700; }
+.given legend + .grid2 { clear: both; }
+.given .field { margin-bottom: var(--sp-3); }
+.given .field label { font-weight: 400; }
+#r-next h3 { font-size: var(--fs-m, 1rem); margin: var(--sp-3) 0 0; }
+.sched .st.st-done { border-color: var(--text); color: var(--text); }
 #r-big.long { font-size: var(--fs-l); line-height: var(--lh-tight); }
 .print-only { display: none; }
 @media print {
