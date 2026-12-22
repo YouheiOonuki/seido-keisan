@@ -4,6 +4,11 @@
    =========================== */
 #msgs { font-weight: 400; }
 #notes p + p { margin-top: var(--sp-1); }
+/* 支給単位期間の表: 回・金額は折らない。期間と給付率は、記号の所でだけ折る。狭い幅では日数の列を外す（期間で分かる） */
+#periods :is(th, td) { white-space: nowrap; overflow-wrap: normal; }
+#periods :is(th, td):is(:nth-child(2), td:nth-child(4)) { white-space: normal; word-break: keep-all; }
+@media screen and (max-width: 480px) { #periods :is(th, td):nth-child(3) { display: none; } #periods :is(th, td) { padding-left: 6px; padding-right: 6px; } }
+@media (min-width: 720px) { #sched tbody :is(th, td):first-child { white-space: nowrap; } }
 /* 給付ごとの一覧: 箱で囲まない */
 html .v3-rest .benefits li { border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; padding: 14px 0; margin: 0; }
 @media print { .v3-end { font-size: 9.5pt; line-height: 1.5; } #steps td, #steps th { padding-top: 3pt; padding-bottom: 3pt; } }   /* 確認日の 1 行だけが次の紙に出ないように */
