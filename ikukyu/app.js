@@ -176,13 +176,12 @@
 
   var checkedJp = (function () { var c = IV.CHECKED.split('-'); return c[0] + '年' + (+c[1]) + '月' + (+c[2]) + '日'; })();
 
-  // 次の 1 文: 休みの最初の月から最後の振り込みの月までで、受け取りが無い月の数。1 つも無ければ、いちばん少ない月（同じ額の月が並ぶ時は出さない）
+  // 次の 1 文: 月ごとの表の「受け取り」が空の月の数。1 つも無ければ、いちばん少ない月（同じ額の月が並ぶ時は出さない）
   function nextLine(months) {
     var got = months.map(function (m) { return m.receiptTotal; });
-    while (got.length && !got[got.length - 1]) got.pop();
-    if (!got.length) return null;
+    if (!got.some(Boolean)) return null;
     var none = got.filter(function (v) { return !v; }).length;
-    if (none) return ['受け取りが無い月が、', none + 'か月', 'ある。'];
+    if (none) return ['給付の入金が無い月が、', none + 'か月', 'ある。'];
     var min = Math.min.apply(null, got), at = got.indexOf(min);
     return at === got.lastIndexOf(min) ? ['いちばん少ない月は、' + (months[at].mi % 12 + 1) + '月の\u00a0', yen(min), '。'] : null;
   }
