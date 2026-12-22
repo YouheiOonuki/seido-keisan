@@ -209,3 +209,22 @@ test('飲食料品の消費税 1%（令和8年法律第102号）: 一覧に在�
     assert.ok(!/未成立|成立していな|成立していません|法案が国会|1%にする案|引下げ案/.test(text), f);
   }
 });
+
+test('飲食料品の消費税が 8% に戻る日（Q-2297）: 2029-04-01 の独立の行が、頁・JSON・ics に在る。始まりの行はそのまま', () => {
+  const it = K.byId('2029-04-shokuhin');
+  assert.equal(it.date, '2029-04-01');
+  assert.match(it.title, /飲食料品の消費税が8%に戻る/);
+  const src = V.SOURCES.find(s => s.key === it.src[0]);
+  assert.equal(src.url, 'https://laws.e-gov.go.jp/law/508AC0000000102/20270401_000000000000000');
+  assert.match(src.where, /令和11年3月31日まで/);
+  // 始まりの行に書いた終わりの日の翌日
+  assert.match(K.byId('2027-04-shokuhin').what, /2029年3月31日まで1%/);
+  assert.equal(K.nextDay('2029-03-31'), it.date.replace(/-/g, ''));
+  const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
+  const row = JSON.parse(read('data/kaitei.json')).items.find(i => i.id === it.id);
+  assert.equal(row.date, it.date);
+  assert.deepEqual(row.tools.map(t => t.url), ['https://yorozu-craft.com/seido-keisan/invoice/']);
+  const ev = read('data/kaitei.ics').replace(/\r\n /g, '').split('BEGIN:VEVENT').find(b => b.includes('UID:kaitei-2029-04-shokuhin@'));
+  assert.match(ev, /DTSTART;VALUE=DATE:20290401\r\nDTEND;VALUE=DATE:20290402/);
+  assert.match(read('kaitei/index.html'), /id="i-2029-04-shokuhin"/);
+});
