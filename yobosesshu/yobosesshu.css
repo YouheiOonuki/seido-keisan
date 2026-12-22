@@ -7,6 +7,10 @@
 @media screen and (max-width: 800px) { html .sched tbody th { width: 41%; padding-left: 0; } html .sched th small { font-size: 14px; } }
 @media screen and (max-width: 359px) { html .sched tbody th { width: 47%; padding-right: 0; } }
 html .v3-rest .sched thead th:nth-child(n) { text-align: left; }   /* 字の列なので左寄せ */
+.nb { white-space: nowrap; }
+.sched .paren { display: inline-block; word-break: keep-all; }
+#next-pre, #r-detail { word-break: keep-all; }
+@media screen and (max-width: 359px) { html .v3-out .v3-num[data-len="t"] { font-size: 34px; } }   /* 年まで付く日付が面に収まる */
 .sched small { display: block; color: var(--muted); font-size: var(--fs-s); font-weight: 400; }
 .sched .doses { list-style: none; margin: 0; padding: 0; }
 .sched .doses li + li { margin-top: var(--sp-2); }
@@ -28,7 +32,10 @@ html .v3-rest .sched thead th:nth-child(n) { text-align: left; }   /* 字の列�
 .print-only { display: none; }
 @media print {
   .print-only { display: block; }
-  .v3-tool :is(.v3-out, .v3-in) { display: none !important; }   /* 紙は一覧だけ */
+  .v3-tool .v3-in { display: none !important; }   /* 紙は答えと一覧 */
+  html .v3-tool .v3-out { border-top-width: 3px; padding: 4pt 0 2pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  html .v3-out .v3-num[data-len] { font-size: 22pt; margin: 0; }
+  html .v3-out :is(.v3-lead, .v3-next, #r-detail) { font-size: 10pt; line-height: 1.4; margin: 0; }
   html .v3-tool h1 { font-size: 14pt; padding: 0; }
   html .v3-tool .v3-rest { padding-bottom: 0; }
   .v3-rest > .v3-sec { margin-top: 6pt; }

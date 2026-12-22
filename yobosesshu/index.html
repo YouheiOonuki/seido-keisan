@@ -74,8 +74,8 @@
           <div class="v3-stick"><div class="v3-live" aria-live="polite">
             <p class="v3-lead"><span class="v3-cond" id="r-cond"></span><span id="r-lead"></span></p>
             <p class="v3-num" id="result-main"><span id="r-big">—</span><small></small></p>
-            <p id="r-detail" hidden></p>
             <p class="v3-next" id="next" hidden><span id="next-pre"></span><span class="v3-nb"><b id="next-yen"></b><span id="next-post"></span></span></p>
+            <p id="r-detail" hidden></p>
           </div></div>
         </div>
         <fieldset class="v3-in" id="req">
@@ -83,7 +83,7 @@
           <div class="v3-f">
             <label for="birth">生年月日</label>
             <span class="v3-v is-date"><input type="date" id="birth" min="2010-04-02" max="2030-12-31" aria-describedby="birth-sub"><i></i></span>
-            <p class="v3-sub" id="birth-sub">保存はしません。</p>
+            <p class="v3-sub" id="birth-sub">受ける日は、かかりつけの医師と決めます。</p>
           </div>
         </fieldset>
       </section>
@@ -101,7 +101,7 @@
           <h2 id="h-now">いまの時期</h2>
           <ul class="msgs" id="r-now"></ul>
           <div id="r-next" aria-live="polite" hidden>
-            <h3>次の回（前の回から間隔をあけた最初の日）</h3>
+            <h3>次の回（前の回から間隔をあけた<span class="nb">最初の日</span>）</h3>
             <ul class="msgs" id="r-next-list"></ul>
           </div>
           <ul class="msgs" id="r-late"></ul>
@@ -112,7 +112,7 @@
           <div class="table-wrap" tabindex="0">
             <table class="tbl sched" id="sched">
               <thead><tr><th scope="col">ワクチンと定期接種の期間</th><th scope="col">回ごとの標準的な時期と間隔</th></tr></thead>
-              <tbody><tr><td colspan="2">—</td></tr></tbody>
+              <tbody></tbody>
             </table>
           </div>
           <p class="small">日付は両端の日を含みます。日付の無い回は、前の回を受けた日から間隔をあけて数えます。</p>

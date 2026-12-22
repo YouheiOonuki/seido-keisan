@@ -20,7 +20,7 @@
   }
   var ex = !$('birth').value;
   if (ex) $('birth').value = exampleBirth(todayJst());
-  var STATUS = { now: 'いま標準の時期', before: 'これから', late: '標準の時期を過ぎた', ended: '期間が終わった', follow: '前の回から', done: '受けた', open: '間隔があいた', ask: '相談' };
+  var STATUS = { now: 'いま標準の時期', late: '標準の時期を過ぎた', ended: '期間が終わった', follow: '前の回から', done: '受けた', open: '間隔があいた', ask: '相談' };
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   // girls: 定期接種の対象が女子だけのワクチン（HPV。予防接種法施行令 3 条）
@@ -28,21 +28,51 @@
   function names(rows) { return rows.map(label).join('・'); }
   function md(s) { return (+s.slice(5, 7)) + '月' + (+s.slice(8, 10)) + '日'; }
 
-  // 答えの面の「次に受けられる日」。まだの回のうち一番早い日と、その日の回
-  //   標準の時期に入っている回・受けた日から間隔があいた回は今日、間隔をあけている回はあける最後の日の次の日、これからの回は標準の時期の最初の日
-  //   real: 定期接種を受けられる最初の日か。標準の時期より前から受けられる回だけの日は false（面の字を「標準の時期の始まり」に替える）
-  function nextDay(s, today) {
-    var all = s.rows.map(function (r) {
-      if (r.next) return r.next.state === 'date' ? { row: r, date: r.next.two && r.next.two.from < r.next.from ? r.next.two.from : r.next.from, real: true } : null;
-      if (r.status === 'now') return { row: r, date: today, real: true };
-      return r.status === 'before' && r.std ? { row: r, date: r.std.from, real: r.std.from === r.target.from } : null;
-    }).filter(Boolean);
-    all.forEach(function (x) { if (x.date < today) x.date = today; });
-    var date = all.map(function (x) { return x.date; }).sort()[0];
-    var hit = all.filter(function (x) { return x.date === date; });
-    return date ? { date: date, real: hit.some(function (x) { return x.real; }), rows: hit.map(function (x) { return x.row; }) } : null;
+  // 日付。今日から 1 年より離れた日だけ年を付ける
+  function near(s, today) { return (s < (+today.slice(0, 4) + 1) + today.slice(4) ? '' : s.slice(0, 4) + '年') + md(s); }
+  // 表と箇条の字。期の番号・月数・日付などは途中で折らない
+  function nb(s) { return esc(s).replace(/第\d期|\d+週\d+日(?:後|まで)?|\d+月\d+日|\d{4}\/\d+\/\d+(?:まで|から|〜)?|\d[\d〜・]*(?:か月|週|日|回|歳)(?:以後|以上|以内|未満|目|後|まで)?|数えた日|標準の時期/g, '<span class="nb">$&</span>'); }
+  function short(r) { return r.short + (r.girls ? '（女子）' : ''); }
+  // 回の並びを 1 文に: B型肝炎・ロタ・5種混合の1回目、BCG
+  function doses(rows) {
+    var one = [], out = [];
+    rows.forEach(function (r) {
+      var d = r.dose.replace(/^初回 /, ''), last = one[one.length - 1];
+      if (last && last.name === short(r)) last.dose += 'と' + d;
+      else one.push({ name: short(r), dose: d === '1回' ? '' : 'の' + d });
+    });
+    one.forEach(function (x) {
+      var last = out[out.length - 1];
+      if (last && last.dose === x.dose) last.name += '・' + x.name;
+      else out.push(x);
+    });
+    return out.map(function (x) { return x.name + x.dose; }).join('、');
   }
-  function doseName(r) { return r.short + (r.girls ? '（女子）' : '') + (r.dose === '1回' ? '' : 'の' + r.dose.replace(' ', '')); }
+  // ワクチンの名前は、括弧の前で折る
+  function title(t) { return nb(t).replace(/（[^）]*）/, '<span class="paren">$&</span>').replace('ヒトパピローマ', '$&<wbr>'); }
+  function vaccines(rows) { return rows.map(short).filter(function (x, i, a) { return a.indexOf(x) === i; }).join('・'); }
+
+  // 答えの面（yorozu-plans D2033）。下の「いまの時期」と同じ s から、上から順に最初に当たる 1 つ
+  //   いま標準の時期の回 → 前の回から間隔があいた回 → 次の標準の時期か次の回の最初の日 → 定期接種の期間の終わり → なし
+  //   戻り値 { lead, num, unit } か { lead, word } と、その日・その数の回の文 line、先に終わる期間の文 end
+  function answer(s, today) {
+    // 標準の時期を過ぎた、まだ期間内の回。国がすすめていない回（lateNote）は数えない
+    var left = s.rows.filter(function (r) { return (r.status === 'late' && !r.lateNote) || (r.next && r.next.state === 'ask'); });
+    var last = left.map(function (r) { return r.target.to; }).sort()[0];
+    var ending = left.filter(function (r) { return r.target.to === last; });
+    var end = left.length ? vaccines(ending) + 'は、' + near(last, today) + 'で定期接種の期間が終わる。' : '';
+    if (s.now.length) return { lead: 'いま標準の時期', num: s.now.length, unit: 'つ', line: doses(s.now) + '。', end: '' };
+    var open = s.rows.filter(function (r) { return r.status === 'open'; });
+    if (open.length) return { lead: '前の回から間隔があいた回', num: open.length, unit: 'つ', line: doses(open) + '。', end: end };
+    var gap = s.rows.filter(function (r) { return r.status === 'before' && !r.std; });
+    var from = function (r) { return r.next.two && r.next.two.from < r.next.from ? r.next.two.from : r.next.from; };
+    var first = gap.map(from).sort()[0];
+    if (first && (!s.next || first < s.next.date)) return { lead: '次の回の最初の日', word: near(first, today), line: doses(gap.filter(function (r) { return from(r) === first; })) + '。', end: end };
+    if (s.next) return { lead: '次の標準の時期', word: near(s.next.date, today), line: doses(s.next.rows) + '。', end: end };
+    if (left.length) return { lead: '定期接種の期間の終わり', word: near(last, today), line: vaccines(ending) + '。', end: '' };
+    var over = s.rows.filter(function (r) { return r.next && r.next.state === 'over'; });
+    return { lead: '定期接種の期間内の回', word: 'なし', line: over.length ? vaccines(over) + 'は、医師か市区町村に相談。' : '', end: '' };
+  }
 
   // 遅れて始める時の回数（受けたかは聞いていないので「まだ受けていなければ」の形）
   function startText(r) {
@@ -117,33 +147,35 @@
     $('given-state').textContent = count ? count + '回分' : '入力なし';
     var s = Y.schedule(birth, today, known ? given : null);
     var tb = $('sched').tBodies[0];
-    var ok = !!s && birth <= today, n = ok ? nextDay(s, today) : null;
-    // 答えの面: 使った条件・日付 1 つ（無ければ「予定なし」）・その日の回
+    var ok = !!s && birth <= today, a = ok ? answer(s, today) : null;
+    // 答えの面: 使った条件・数か日付 1 つ・その回
     $('r-cond').textContent = ok ? (ex ? '例:\u00a0' : '') + Y.ja(birth) + '生まれなら、' : '';
-    var lead = n && !n.real ? '標準の時期の始まり' : '次に受けられる日';
-    $('r-lead').textContent = !ok ? (s ? '生年月日が今日より後です' : '生年月日を入れると日付が出ます') : lead + (!n ? '' : n.date === today ? '（今日）' : n.date.slice(0, 4) !== today.slice(0, 4) ? '（' + n.date.slice(0, 4) + '年）' : '');
-    V3.word('r-big', !ok ? '—' : n ? md(n.date) : '予定なし');
-    $('next').hidden = !n;
-    $('next-yen').textContent = n ? doseName(n.rows[0]) : '';
-    $('next-post').textContent = !n ? '' : n.rows.length > 1 ? '、ほか' + (n.rows.length - 1) + 'つ。' : '。';
-    setBar(ok ? lead + ' ' + (n ? md(n.date) : '予定なし') : '');
+    $('r-lead').textContent = ok ? a.lead : s ? '生年月日が今日より後です' : '生年月日を入れると日付が出ます';
+    if (ok && a.num) V3.num('r-big', String(a.num), a.unit);
+    else V3.word('r-big', ok ? a.word : '—');
+    $('next').hidden = !ok || !a.line;
+    $('next-pre').textContent = ok ? a.line : '';
+    $('r-detail').hidden = !ok || !a.end;
+    $('r-detail').textContent = ok ? a.end : '';
+    setBar(ok ? a.lead + ' ' + (a.num ? a.num + a.unit : a.word) : '');
+    $('list-card').hidden = !ok;
     $('now').hidden = !ok;
     if (!ok) {
       $('r-now').innerHTML = $('r-late').innerHTML = '';
       $('r-next').hidden = true;
-      tb.innerHTML = '<tr><td colspan="2">—</td></tr>';
+      tb.innerHTML = '';
       return;
     }
     // いまの時期: 今日が標準の時期に入っている回と、次に入る日
     var none = !s.now.length && !s.next;
-    $('r-now').innerHTML = s.now.map(function (r) { return '<li>' + esc(label(r) + ': 標準の時期は ' + Y.short(r.std.to) + 'まで') + '。</li>'; }).join('') +
+    $('r-now').innerHTML = s.now.map(function (r) { return '<li>' + nb(label(r) + ': 標準の時期は ' + Y.short(r.std.to) + 'まで') + '。</li>'; }).join('') +
       (s.now.length || none ? '' : '<li>標準的な時期に入っている回は、いまはありません。</li>') +
-      (s.next ? '<li>次に標準の時期に入るのは ' + esc(Y.short(s.next.date) + ' の ' + names(s.next.rows)) + '。</li>' : '') +
-      (none && !s.rows.some(function (r) { return r.next && r.next.state === 'date'; }) ? '<li>標準的な時期はすべて過ぎています。下の一覧で、定期接種の期間の終わりを確かめてください。</li>' : '');
+      (s.next ? '<li>次に標準の時期に入るのは ' + nb(Y.short(s.next.date) + ' の ' + names(s.next.rows)) + '。</li>' : '') +
+      (!none || s.rows.some(function (r) { return r.next && r.next.state === 'date'; }) ? '' : a.word === 'なし' && !a.line ? '<li>定期接種の期間はすべて終わっています。</li>' : '<li>標準的な時期はすべて過ぎています。</li>');
     // 受けた日が入ったワクチンは、次の回だけを 1 行ずつ。過ぎた回の並びには入れない
     var nexts = s.rows.filter(function (r) { return r.next; });
     $('r-next').hidden = !nexts.length;
-    $('r-next-list').innerHTML = nexts.map(function (r) { return '<li>' + esc(label(r) + ': ' + nextText(r.next)) + '。</li>'; }).join('');
+    $('r-next-list').innerHTML = nexts.map(function (r) { return '<li>' + nb(label(r) + ': ' + nextText(r.next)) + '。</li>'; }).join('');
     var late = s.late.filter(function (r) { return !r.progress; });
     // 過ぎた後は国がすすめていない回（lateNote）は、「まだ期間内」の並びに入れずに 1 行ずつ出す
     var passed = s.now.concat(late).filter(function (r) { return r.lastStart && r.lastStart.passed; });
@@ -151,15 +183,15 @@
     // まだの日付は、標準の時期を過ぎた回と、標準の時期の内に最後の日が来る回だけ（標準の時期の子に、何年も先の日を並べない。一覧には全部出る）
     var lasts = s.now.concat(late).filter(function (r) { return r.lastStart && !r.lastStart.passed && (r.status === 'late' || r.lastStart.to <= r.std.to); });
     $('r-late').innerHTML = late.filter(function (r) { return r.lateNote; }).map(function (r) {
-      return '<li>' + esc(label(r) + ': ' + r.lateNote) + '。</li>';
+      return '<li>' + nb(label(r) + ': ' + r.lateNote) + '。</li>';
     }).join('') + passed.map(function (r) {
-      return '<li>' + esc(label(r) + ': ' + lastText(r)) + '。</li>';
+      return '<li>' + nb(label(r) + ': ' + lastText(r)) + '。</li>';
     }).join('') + (open.length
-      ? '<li>標準の時期を過ぎて、まだ定期接種の期間内: ' + open.map(function (r) { return esc(label(r) + Y.short(r.target.to) + 'まで'); }).join('、') + '。受けたかどうかは母子健康手帳で確かめてください。</li>'
+      ? '<li>標準の時期を過ぎて、まだ定期接種の期間内: ' + open.map(function (r) { return nb(label(r) + Y.short(r.target.to) + 'まで'); }).join('、') + '。受けたかどうかは母子健康手帳で確かめてください。</li>'
       : '') + open.filter(function (r) { return r.lateStart; }).map(function (r) {
-      return '<li>' + esc(r.short + ': ' + startText(r)) + '。</li>';
+      return '<li>' + nb(r.short + ': ' + startText(r)) + '。</li>';
     }).join('') + (lasts.length
-      ? '<li>全部の回が期間の内に入る、1回目の最後の日（間隔から数えた日）: ' + lasts.map(function (r) { return esc(r.short + (r.girls ? '（女子）' : '') + ' ' + Y.short(r.lastStart.to)); }).join('、') + '。</li>'
+      ? '<li>全部の回が期間の内に入る、1回目の最後の日（間隔から<span class="nb">数えた日</span>）: ' + lasts.map(function (r) { return nb(short(r) + ' ' + Y.short(r.lastStart.to)); }).join('、') + '。</li>'
       : '');
     // ワクチンごとに 1 行。回ごとの日付と間隔は行の中に並べる
     var groups = [];
@@ -167,20 +199,20 @@
     tb.innerHTML = groups.map(function (g) {
       var f = g[0];
       var lines = g.map(function (r) {
-        var when = r.done ? Y.short(r.done) : r.next ? '' : r.std ? Y.short(r.std.from) + '〜' + Y.short(r.std.to) : '';
-        var sub = (r.next ? esc(nextText(r.next)) : '') + (r.std && r.stdText ? esc(r.stdText) : '') + (r.std && r.stdText && r.gap ? '。' : '') + (r.gap ? esc(r.gap) : '') + (r.lateNote ? '。' + esc(r.lateNote) : '') + (r.lateStart ? '。' + esc(startText(r)) : '') + (r.lastStart ? (r.stdText || r.gap ? '。' : '') + esc(lastText(r)) : '');
-        var st = r.status === 'follow' ? '' : '<span class="st st-' + r.status + '">' + esc(STATUS[r.status]) + '</span>';
-        return '<li><span class="dose">' + esc(r.dose) + '</span> ' + (when ? '<b>' + when + '</b>' : '') + st + (sub ? '<small>' + sub + '</small>' : '') + '</li>';
+        var when = r.done ? Y.short(r.done) : r.next ? '' : r.std ? '<span class="nb">' + Y.short(r.std.from) + '〜</span><span class="nb">' + Y.short(r.std.to) + '</span>' : '';
+        var sub = (r.next ? nb(nextText(r.next)) : '') + (r.std && r.stdText ? nb(r.stdText) : '') + (r.std && r.stdText && r.gap ? '。' : '') + (r.gap ? nb(r.gap) : '') + (r.lateNote ? '。' + nb(r.lateNote) : '') + (r.lateStart ? '。' + nb(startText(r)) : '') + (r.lastStart ? (r.stdText || r.gap ? '。' : '') + nb(lastText(r)) : '');
+        var st = r.status === 'follow' || r.status === 'before' ? '' : '<span class="st st-' + r.status + '">' + esc(STATUS[r.status]) + '</span>';
+        return '<li><span class="dose">' + nb(r.dose) + '</span> ' + (when ? '<b>' + when + '</b>' : '') + st + (sub ? '<small>' + sub + '</small>' : '') + '</li>';
       }).join('');
       var cls = g.some(function (r) { return r.status === 'now'; }) ? 'now' : f.status === 'ended' ? 'ended' : '';
       var until = f.ends.length ? f.ends.map(function (e) { return e.label + 'は ' + Y.short(e.to) + 'まで'; }).join('、') : Y.short(f.target.to) + 'まで';
-      return '<tr class="' + cls + '"><th scope="row">' + esc(f.name) + '<small>定期接種' + (f.girls ? '（女子）' : '') + ' ' + until + '</small><small class="tt">' + esc(f.targetText) + '</small></th><td><ul class="doses">' + lines + '</ul></td></tr>';
+      return '<tr class="' + cls + '"><th scope="row">' + title(f.name) + '<small>定期接種' + (f.girls ? '（女子）' : '') + ' ' + nb(until) + '</small><small class="tt">' + nb(f.targetText) + '</small></th><td><ul class="doses">' + lines + '</ul></td></tr>';
     }).join('');
     $('print-note').textContent = '生年月日 ' + Y.ja(s.birth) + (ex ? '（例）' : '') + '・' + Y.ja(today) + ' に yorozu-craft.com/seido-keisan/yobosesshu/ で作成。厚生労働省「定期接種実施要領」（' + V.YOURYOU_REVISION + '）と予防接種法施行令による。実際の接種の日は市区町村の案内とかかりつけの医師が決めます。';
     if (!ex) window.yzUsed?.();
   }
 
-  $('oos').innerHTML = V.OUT_OF_SCOPE.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+  $('oos').innerHTML = V.OUT_OF_SCOPE.map(function (t) { return '<li>' + nb(t) + '</li>'; }).join('');
   function onBirth() { ex = false; render(); }
   $('given-list').addEventListener('change', render);
   $('given-list').addEventListener('input', render);

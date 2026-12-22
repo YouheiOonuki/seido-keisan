@@ -11,8 +11,17 @@
 .step-head { display: flex; align-items: flex-start; gap: var(--sp-2); min-height: var(--tap); cursor: pointer; }
 .step-head input { width: 1.4rem; height: 1.4rem; margin-top: 0.15rem; accent-color: var(--accent); flex: none; }
 .step-name { font-weight: 700; }
+.nb { white-space: nowrap; }
+#next-post, #r-detail { word-break: keep-all; }
 .step-due { display: block; font-weight: 400; color: var(--muted); }
-.step-due b { color: var(--text); }
+.step-due b { color: var(--text); font-weight: 400; }
+/* 日付の在る期限は、名前より大きく */
+.step-due.is-date b { font-size: 20px; font-weight: 700; line-height: 1.4; }
+/* 続き・要るもの・窓口・根拠は項目ごとに畳む */
+.step-more > summary { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); padding-right: var(--sp-3); font-size: 15px; color: var(--muted); cursor: pointer; list-style: none; }
+.step-more > summary::-webkit-details-marker { display: none; }
+.step-more > summary::after { content: "＋" / ""; font-weight: 700; }
+.step-more[open] > summary::after { content: "−" / ""; }
 .step.is-overdue .step-due b { color: var(--error); }
 .step-body { margin: var(--sp-1) 0 0 calc(1.4rem + var(--sp-2)); }
 .step-body p { margin: 0 0 var(--sp-1); }
@@ -30,7 +39,15 @@
 @media print {
   @page { size: A4 portrait; margin: 10mm; }
   .print-only { display: block; }
-  .v3-tool :is(.v3-out, .v3-in) { display: none !important; }   /* 紙は一覧だけ */
+  .v3-tool .v3-in, .step-more > summary { display: none !important; }   /* 紙は答えと、全部開いた一覧 */
+  html .v3-tool .v3-out { border-top-width: 3px; padding: 4pt 0 2pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  html .v3-out .v3-num[data-len] { font-size: 22pt; margin: 0; }
+  html .v3-out :is(.v3-lead, .v3-next, #r-detail) { font-size: 10pt; line-height: 1.4; margin: 0; }
+  .step-name { margin-right: 0.8em; }
+  .step-due { display: inline; }
+  .step-due.is-date b { font-size: 12pt; }
+  .step-body { margin-top: 0; }
+  html .step-body :is(p, dl) { margin: 0; line-height: 1.4; }
   html .v3-tool h1 { font-size: 14pt; padding: 0; }
   html .v3-tool .v3-rest { padding-bottom: 0; }
   .v3-rest > .v3-sec { margin-top: 6pt; }

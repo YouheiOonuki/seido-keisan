@@ -80,6 +80,17 @@
   // 面の日付。今日から 1 年より離れた日だけ年を付ける
   function md(s) { return (s < (+TODAY.slice(0, 4) + 1) + TODAY.slice(4) && s > (+TODAY.slice(0, 4) - 1) + TODAY.slice(4) ? '' : +s.slice(0, 4) + '年') + (+s.slice(5, 7)) + '月' + (+s.slice(8, 10)) + '日'; }
 
+  // 番号・日数・日付の途中で折らずに書く
+  function put(el, text) {
+    text.split(/(第\d号|\d+月\d+日（.）|\d+(?:日|か月|年間?)(?:以内)?)/).forEach(function (t, i) {
+      if (!t) return;
+      if (i % 2) { var s = document.createElement('span'); s.className = 'nb'; s.textContent = t; el.appendChild(s); }
+      else el.appendChild(document.createTextNode(t));
+    });
+  }
+  // 開いている「くわしく」。一覧を描き直しても閉じない
+  var opened = {};
+
   function render() {
     var b = H.build(state, TODAY);
     // 答えの面: 使った条件・残りの件数・いちばん近い期限
@@ -90,9 +101,11 @@
     V3.num('r-big', String(b.left), '件');
     var next = b.left ? b.next : null;
     $('next').hidden = !next;
-    ['いちばん近い期限は、', next ? md(next.go) : '', next ? 'の' + next.name + '。' : ''].forEach(function (t, i) { $(['next-pre', 'next-yen', 'next-post'][i]).textContent = next ? t : ''; });
-    $('r-detail').textContent = next ? '' : !b.left ? '並んだ手続きに印が付きました。' : state.moveDate ? '日付の出る期限は過ぎたか、済んでいます。' : '引越しの日を入れると、期限が日付で出ます。';
-    $('r-detail').hidden = !!next;
+    ['いちばん近い期限は、', next ? md(next.go) : '', next ? (/目安/.test(next.deadlineText) ? '（目安）' : '') + 'の' + next.name + '。' : ''].forEach(function (t, i) { $(['next-pre', 'next-yen', 'next-post'][i]).textContent = next ? t : ''; });
+    // 期限を過ぎて、まだ印の無い手続きの数
+    var over = b.groups.reduce(function (n, g) { return n + g.items.filter(function (it) { return it.overdue; }).length; }, 0);
+    $('r-detail').textContent = over ? '期限を過ぎた手続きが ' + over + '件ある。' : next ? '' : !b.left ? '並んだ手続きに印が付きました。' : state.moveDate ? '日付の出る期限は過ぎたか、済んでいます。' : '引越しの日を入れると、期限が日付で出ます。';
+    $('r-detail').hidden = !!next && !over;
     setBar('残りの手続き ' + b.left + '件');
     var on = V.HAS.filter(function (h) { return state.has[h.id]; }).length;
     $('has-state').textContent = V.HAS.length + '項目のうち' + on;
@@ -111,15 +124,24 @@
         var nm = document.createElement('span');
         var n = document.createElement('span'); n.className = 'step-name'; n.textContent = it.name;
         var due = document.createElement('span'); due.className = 'step-due';
+        if (/\d/.test(it.deadlineText)) due.className += ' is-date';   // 日付か日数の在る期限は大きく
         var bd = document.createElement('b'); bd.textContent = it.deadlineText + (it.overdue ? '（過ぎています）' : '');
         due.appendChild(bd);
         if (it.holidayNote) due.appendChild(document.createTextNode(' ' + it.holidayNote));   // 期限が窓口の休みに当たるとき
         nm.appendChild(n); nm.appendChild(due);
         lab.appendChild(cb); lab.appendChild(nm);
         var body = document.createElement('div'); body.className = 'step-body';
-        var p = document.createElement('p'); p.textContent = it.text;
+        // 見せるのは説明の 1 文目まで。続き・窓口に行かずに・代わりの人・要るもの・窓口・根拠は「くわしく」に
+        var cut = it.text.indexOf('。') + 1, p = document.createElement('p');
+        put(p, it.text.slice(0, cut));
+        var more = document.createElement('details'); more.className = 'step-more'; more.dataset.of = it.id; more.open = !!opened[it.id];
+        more.addEventListener('toggle', function () { if (!printing) opened[it.id] = more.open; });
+        var sm = document.createElement('summary'); sm.textContent = 'くわしく';
+        var of = document.createElement('span'); of.className = 'visually-hidden'; of.textContent = '（' + it.name + '）';
+        sm.appendChild(of); more.appendChild(sm);
+        if (it.text.slice(cut)) { var rest = document.createElement('p'); put(rest, it.text.slice(cut)); more.appendChild(rest); }
         var meta = document.createElement('p'); meta.className = 'step-meta';
-        meta.textContent = '窓口: ' + it.where + (it.basis.length ? '。根拠: ' + basisText(it.basis) : '');
+        put(meta, '窓口: ' + it.where + (it.basis.length ? '。根拠: ' + basisText(it.basis) : ''));
         body.appendChild(p);
         if (it.late) {
           var late = document.createElement('p'); late.className = 'step-late'; late.textContent = it.late;
@@ -129,12 +151,13 @@
           var dl = document.createElement('dl'); dl.className = 'step-how';
           it.how.forEach(function (x) {
             var dt = document.createElement('dt'); dt.textContent = x.label;
-            var dd = document.createElement('dd'); dd.textContent = x.text;
+            var dd = document.createElement('dd'); put(dd, x.text);
             dl.appendChild(dt); dl.appendChild(dd);
           });
-          body.appendChild(dl);
+          more.appendChild(dl);
         }
-        body.appendChild(meta);
+        more.appendChild(meta);
+        body.appendChild(more);
         li.appendChild(lab); li.appendChild(body);
         ol.appendChild(li);
       });
@@ -144,6 +167,10 @@
     if (!ex || touched) window.yzUsed?.();
   }
 
+  // 紙では「くわしく」を全部開く
+  var printing = false;
+  window.addEventListener?.('beforeprint', function () { printing = true; document.querySelectorAll('.step-more').forEach(function (d) { d.open = true; }); });
+  window.addEventListener?.('afterprint', function () { document.querySelectorAll('.step-more').forEach(function (d) { d.open = !!opened[d.dataset.of]; }); setTimeout(function () { printing = false; }, 0); });
   $('print').addEventListener('click', function () { window.print(); });
 
   // --- ファイルへの書き出し・読み込み（箱ごと。D31） ---

@@ -893,15 +893,15 @@ test('高額療養費の次の 1 文: 戻る額が在る時だけ「あとから
   assert.deepEqual([p.$('r-big').textContent, nextLine(p), p.$('r-detail').hidden, p.bar.text], ['92,940', 'あとから\u00a0207,060円戻る。', true, '自己負担 92,940円']);
 });
 
-test('予防接種: 開いた時、開いた日の 2 か月前の生年月日が欄に入っていて、面に日付 1 つとその日の回が出る。触ると印が消え、空にすると答えは出ない', () => {
+test('予防接種: 開いた時、開いた日の 2 か月前の生年月日が欄に入っていて、面に、いま標準の時期の数とその回が出る。触ると印が消え、空にすると答えは出ない', () => {
   const p = openPage(YOBO, 'yobosesshu/app.js');
   const birth = p.$('birth').value;
   assert.match(birth, /^\d{4}-\d{2}-\d{2}$/);
   assert.deepEqual(p.marks, { birth: true });
-  assert.equal(face(p), '例:\u00a0' + p.sb.Yobosesshu.ja(birth) + '生まれなら、次に受けられる日（今日）');
-  assert.match(p.$('r-big').textContent, /^\d+月\d+日$/);
-  assert.equal(nextLine(p), 'B型肝炎の1回目、ほか3つ。');
-  assert.equal(p.bar.text, '次に受けられる日 ' + p.$('r-big').textContent);
+  assert.equal(face(p), '例:\u00a0' + p.sb.Yobosesshu.ja(birth) + '生まれなら、いま標準の時期');
+  assert.equal(p.$('r-big').textContent, '4');
+  assert.equal(nextLine(p), 'B型肝炎・ロタ・5種混合・小児肺炎球菌の1回目。');
+  assert.equal(p.bar.text, 'いま標準の時期 4つ');
   assert.equal(p.$('given').hidden, true, '例の子には受けた日の欄を出さない');
   p.$('birth').value = '2026-01-10';
   p.$('birth').fire('input', {});
@@ -932,7 +932,7 @@ test('引越し: 開いた時、14 日後の引越しの残りの件数といち
   assert.deepEqual(p.marks, { 'move-date': true });
   assert.match(face(p), /^例:\u00a0\d+月\d+日に、ほかの市区町村へ引越すなら、残りの手続き$/);
   assert.equal(p.$('r-big').textContent, String(b.left));
-  assert.equal(nextLine(p), 'いちばん近い期限は、' + (+b.next.go.slice(5, 7)) + '月' + (+b.next.go.slice(8)) + '日の' + b.next.name + '。');
+  assert.equal(nextLine(p), 'いちばん近い期限は、' + (+b.next.go.slice(5, 7)) + '月' + (+b.next.go.slice(8)) + '日' + (b.next.id === 'yubin' ? '（目安）' : '') + 'の' + b.next.name + '。');
   assert.equal(p.bar.text, '残りの手続き ' + b.left + '件');
   assert.equal(p.saved(), undefined);
 });
@@ -954,7 +954,7 @@ test('引越し: 保存に日付が在る人には、例の印を付けない。
   const p = openHikkoshi({ moveDate: '2024-03-01', kind: 'same', has: {}, done: [] });
   assert.deepEqual(p.marks, { 'move-date': false });
   assert.equal(face(p), '2024年3月1日に、同じ市区町村の中で引越すなら、残りの手続き');
-  assert.deepEqual([nextLine(p), p.$('r-detail').textContent], [null, '日付の出る期限は過ぎたか、済んでいます。']);
+  assert.deepEqual([nextLine(p), p.$('r-detail').textContent], [null, '期限を過ぎた手続きが 6件ある。']);
 });
 test('答えが額でない頁（Q-2401）: 語・日付は全角 5 字の幅まで数字と同じ大きさ。全角 8 字まで', () => {
   const { wordLen } = require('../screen-v3.js');
