@@ -64,6 +64,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 - 途中の計算（給与所得控除後の金額 → 所得控除 → 課税給与所得金額 → 算出所得税額 → 住宅ローン控除 → 年調年税額）を、使った表や規則つきで全部表示
 - 同じ入力を令和7年分の制度で計算した場合との比較
 - 入力はこの端末のブラウザにだけ自動保存（`seido-keisan_nenmatsu_draft`）し、外部には送信しない
+- 住民税の計算から `#juminzei` で来たときは、その給与を配偶者の給与として、開いた時点で控除の額を出す。この画面に自分の入力の保存があれば書き換えず、入れるボタンを出す
 - ファイルへの書き出し・読み込み（JSON。`{ tool: 'seido-keisan-nenmatsu', version: 1, exportedAt, data }`。決定 D31）。年収や家族の情報を含むため共有リンクは作らない
 
 対象外（画面と使い方ページに明記）: 給与の収入 2,000 万円超、課税給与所得金額 1,805 万円超、特定支出控除、非居住者、2 か所以上の給与の合算、住宅ローン控除額そのものの計算。給与のほかに所得がない前提。
@@ -71,7 +72,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 ## 機能（Japan Take-Home Pay Calculator、英語のみ）
 
 - 会社員（協会けんぽ・厚生年金・雇用保険に入っている居住者）の月給か年収・賞与・年齢（40〜64歳）・都道府県・配偶者・子どもから、月と年の手取りを出す（`lib/take-home.js`、画面は `en/take-home-pay/`）
-- 所得金額調整控除は、画面が `calc(入力, { chosei: 'auto' })` で呼ぶときに所得税・住民税の両方へ入れる（yorozu-plans D1936）。指定が無い呼び方（ライフプラン・yorozu-api）では入れない
+- 所得金額調整控除は、`calc(入力, { chosei: 'auto' })` で呼ぶときに所得税・住民税の両方へ入れる（yorozu-plans D1936）。この画面は auto で呼ぶ。指定が無い呼び方（yorozu-api など）では入れない
 - 計算は既存のエンジンを呼ぶだけ: 所得税は `lib/nenmatsu.js`（令和8年分）、住民税は `lib/juminzei.js`（令和9年度＝令和8年の所得）、保険料は `lib/ikukyu.js` の `monthlyPremium`、支援金の端数は `lib/shienkin.js`。新しい値は雇用保険料率（令和8年度 5/1,000）と出典だけで `lib/take-home-values.js` に置く
 - 住民税は 1 年遅れ（1 月 1 日に住む人に前年の所得で課税）を結果の下に明記。「去年は日本で給与なし」を選ぶと手取りから外し、2027 年 6 月からの月額を出す
 - 年の所得税は給与と賞与に比例して割る（実際の毎月の源泉徴収は月額表で、12 月に精算）
@@ -107,6 +108,8 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 - 税率・均等割を自分で直せる（名古屋市・横浜市など標準と違う市区町村向け）。市区町村ごとのデータベースは持たない
 - 年末調整の計算の入力（`seido-keisan_nenmatsu_draft`）を読み込んで使える（読むだけ）
 - 所得金額調整控除（給与 850 万円超。租税特別措置法 41 条の 3 の 11。地方税法 32 条・313 条の 2 項で住民税も同じ計算）は、年末調整と同じ関数（`lib/nenmatsu.js` の `choseiKojo`・`choseiFamily`）で入れる。家族から当たると分かれば入れ、分からないときだけ問いを 1 つ出す（yorozu-plans D1936）
+- 配偶者の収入を入れると、本人と配偶者のそれぞれが均等割まで非課税かと、2人とも非課税になる本人の給与の上限を出す（`lib/juminzei.js` の `futari`。yorozu-plans Q-2320）。入れた扶養親族は本人が数える（地方税法292条4項でどちらか一方だけ）。それで2人とも非課税にならず、夫婦で分けるとなる時だけ、その分け方を1行で出す。配偶者の収入は 0 円でも出し、欄が空なら出さない（保存の `spouse.zero`）。本人の合計所得金額が62万円を超えると配偶者の側の人数が1人減るので、上限はそこで決まることがある
+- 答えの下の送り（yorozu-plans Q-2321）: 給与が配偶者（特別）控除の対象になる額までの人には、社会保険の加入判定（`/shaho-check/#juminzei`）と、配偶者の側の控除（`nenmatsu/#juminzei`）。それより多い人・寡婦とひとり親には、本人の所得税（`nenmatsu/`）。給与の額は URL に入れず、行き先がこの画面の保存（`seido-keisan_juminzei_draft` の `income`）を読む。**このキーか `income` の名前を変えるときは、`shaho-check` の `app.js` も直す**
 - 入力はブラウザにだけ自動保存（`seido-keisan_juminzei_draft`）。ファイルへの書き出し・読み込み（`{ tool: 'seido-keisan-juminzei', version: 1, exportedAt, data }`、`seido-keisan-juminzei-backup-YYYYMMDD.json`）
 
 対象外（画面と使い方ページに明記）: 給与以外の所得（公的年金・事業・配当など）、医療費控除・雑損控除、ふるさと納税以外の寄附金税額控除、配当控除、分離課税、退職所得、国外居住の親族、市区町村ごとの減免。
@@ -130,11 +133,13 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
   - 社会保険料が免除になる月と額の目安（協会けんぽの令和8年度の料率・介護・子ども・子育て支援金・厚生年金）
   - 休業中の手取りの目安（給付は非課税・保険料は免除・住民税は前年の所得にかかる）
   - 育児時短就業給付金（時短で復帰する場合。10%／逓減率・支給限度額・最低限度額）
-  - 月ごとの表（休業・社会保険料・受け取りの目安。申請は2か月ごとが一般的という前提の目安）
-- 結果の直後に住民税の計算への 1 行（休業中も住民税がかかる説明とともに。値は渡さない）
+  - 1歳6か月・2歳まで延ばした育休の給付（`calc(入力, { extend: true })`。日本語の画面だけが渡す。無ければ給付は1歳まで＝英語の画面と yorozu-api の答え）
+  - 休む間に払う住民税の年額と、払う月・額・払い方（`lib/ikukyu-jumin.js`。年額は `lib/juminzei.js`。前の年の年収は、入力か毎月の給与 × 12。扶養する家族がいない人・標準の税率）
+  - 月ごとの表（休業・社会保険料・住民税・受け取りの目安。申請は2か月ごとが一般的という前提の目安）
+- 結果の直後に、休む間に払う住民税の合計と、住民税の計算への 1 行。押した時に、見立てた年収と社会保険料を `seido-keisan_juminzei_draft` に入れる（URL には入れない。給与の入力が在れば書き換えない。例の間も書かない）
 - 入力はブラウザにだけ自動保存（`seido-keisan_ikukyu_draft`）。ファイルへの書き出し・読み込み（`{ tool: 'seido-keisan-ikukyu', version: 1, exportedAt, data }`、`seido-keisan-ikukyu-backup-YYYYMMDD.json`）。給与と出産予定日を含むため共有リンクは作らない
 
-対象外（画面と使い方ページに明記）: 自営業・フリーランス（国民健康保険）、公務員の共済組合、会社独自の制度・休業中の給与、1歳以降の育休の延長（説明だけ）、パパ・ママ育休プラス、3 回目以降の分割、育休中の就業、健康保険組合の付加給付。
+対象外（画面と使い方ページに明記）: 自営業・フリーランス（国民健康保険）、公務員の共済組合、会社独自の制度・休業中の給与、パパ・ママ育休プラス、3 回目以降の分割、育休中の就業、健康保険組合の付加給付。
 
 ### 育休・産休の仕様・根拠
 
@@ -203,6 +208,8 @@ yorozu-plans の企画書 21（K76）。高等学校等就学支援金の新制�
 - 国: 授業料と支給限度額（施行令 2条の月額 × 12）の少ないほう。単位制は 1 単位の限度額 × 単位数（年 30・通算 74 単位）。支給は 36 月（定時制・通信制 48 月）まで。新制度の対象外の生徒は旧制度と同じ水準（年収の目安の 3 区分・新入生か在校生か）
 - 上乗せ: 東京都（計 501,000円まで）・大阪府（就学支援推進校、授業料＋施設整備費等を 63 万円まで、超える分は学校）・神奈川県（22,800円、通信制 142,800円）・埼玉県（県認可の全日制。授業料は生活保護・家計急変だけ全額、基準①は施設費等 20 万円・入学金 22.3 万円、基準②は入学金 10 万円）・愛知県（授業料は国と同じ上限、入学納付金 20 万円・通信制 3.4 万円・専修 17 万円）・兵庫県（授業料は国と同じ、入学金支援 5 万円は生活保護・所得割 0 円の新入生）の私立だけ。ほかの道府県は計算せず、文部科学省の問合せ先へ案内
 - 入学金・施設費は任意の入力で合計に足す（大阪府の施設整備費等、埼玉県の施設費等・入学金、愛知県・兵庫県の入学金の補助は引く）
+- 春に払う額と後で戻る額: 1年目の授業料・入学金・施設費を、学校の集め方の 3 つの形（支給を待つ・支援金を引いて集める・全額を集めて後で戻す。文部科学省の事務処理要領）のそれぞれで出す（`lib/koko.js` の `spring`、名前と出典は `lib/koko-values.js` の `ATSUME`）。新制度の対象で国の支援が 0 でない時だけ。大阪府の推進校は相殺の 1 行
+- 申請の月と、遅れた時に受け取れなくなる額: 国の支援は申請した月の分から（法 6条2項）なので、1年目の国の支援 ÷ 12 × 遅れた月数（`lib/koko.js` の `shinsei`、字と出典は `lib/koko-values.js` の `SHINSEI`）
 - 保存は `seido-keisan_koko_draft`、ファイルは `{ tool: 'seido-keisan-koko', version: 1, exportedAt, data }`
 - 値と出典は `lib/koko-values.js` の `SOURCES`（2026-09-25 確認）。使い方ページの「原文と条文」はこの一覧から描く
 
@@ -249,7 +256,7 @@ node --test tests/*.test.js
 | 毎年 9 月・4 月 | 文部科学省の概算要求（9 月）と新年度の支給限度額（4 月、施行令 2条）、東京都私学財団（助成の上限は 6〜7 月）・大阪府・神奈川県・埼玉県・愛知県・兵庫県（4〜6 月のリーフレット）の新年度の案内 | `lib/koko-values.js`（`MONTHLY`・`PER_UNIT`・`PREF`・`CHECKED`）、`tests/koko.test.js`、`koko-mushoka/` の年度の表記、`koko-mushoka/guide.html` の主な値と更新履歴 |
 | 3 か月ごと | e-Gov の厚生年金保険法の未施行版と施行令、機構の「脱退一時金の制度」。上限 8 年・再入国許可の施行日が決まったか | 決まったら計算・判定・文言を足す（企画書 16 に追記） |
 | 半年ごと | 社会保障協定の一覧（ページの更新日） | `lib/dattai-values.js` の `kyotei`・`KYOTEI_ASOF` |
-| 3 か月ごと（2027 年中は毎月） | 国税庁「令和８年度税制改正特集」・消費税率引下げ特設サイト（飲食料品 1%、令和9年4月〜令和11年3月）、3割特例・7・5・3割控除の Q&A の改訂 | `lib/invoice-values.js`（`years`・`keika`・`SOURCES`・`CHECKED`）、テスト、`invoice/guide.html` の確認日と更新履歴。令和12年分からは年分の選択肢を足す |
+| 3 か月ごと（2027 年中は毎月） | 国税庁「令和８年度税制改正特集」・消費税率引下げ特設サイト（飲食料品 1%、令和9年4月〜令和11年3月）、3割特例・7・5・3割控除の Q&A の改訂 | `lib/invoice-values.js`（`years`・`keika`・`shokuRates`・`shokuYame`・`SOURCES`・`CHECKED`）、テスト、`invoice/guide.html` の確認日と更新履歴。令和12年分からは年分の選択肢を足す |
 | 毎年 2〜4 月（令和9年度の率は 2027 年春） | こども家庭庁「子ども・子育て支援金制度について」と協会けんぽの支援金率・保険料額表の新年度版。任意継続の標準報酬月額の上限 | `lib/shienkin-values.js`（`rate`・`fiscalYear`・`rateFrom`/`rateTo`・`ninkeiMax`・`MIKOMI`・`MODEL8`・`CHECKED`）、`lib/ikukyu-values.js` の `hoken.shienRate`（同じ率。テストで一致を確かめる）、`tests/shienkin.test.js` の額表の欄、`shienkin/guide.html` の早見表・FAQ・更新履歴。画面は 2027 年 4 月に入ると「令和9年度の率は反映していません」と出す |
 
 | 毎年4月ごろ | 日本年金機構「在職老齢年金の計算方法」の新年度の支給停止調整額（令和8年度65万円）と老齢基礎年金の満額 | youheioonuki.github.io の `tools/common/calc/pension-values.js`（`zairo`・`mangaku`・`CHECKED`）と `kaitei-data.js` の在職の行（正本。`node tools/sync-common.mjs --calc` で `lib/kuriage-values.js`・`lib/kaitei-values.js` に配る。D484）、`nenkin-kuriage/guide.html` の基準額の記述と更新履歴。画面は新年度の4月に入ると注意を出す |
@@ -279,6 +286,7 @@ node --test tests/*.test.js
 | `ikukyu/index.html` / `ikukyu/app.js` / `ikukyu/guide.html` | 育休・産休の給付金の計算の画面・制御・使い方ページ |
 | `lib/ikukyu-values.js` | 育休・産休の値の表（上限額・料率・標準報酬月額の等級。値・出典・確認日） |
 | `lib/ikukyu.js` | 育休・産休の給付の計算（純粋関数）と、入力の正規化・ファイル形式 |
+| `lib/ikukyu-jumin.js` | 育休・産休の間に払う住民税の年額と、払う月・額・払い方（純粋関数。値は持たない） |
 | `iryohi/index.html` / `iryohi/app.js` / `iryohi/iryohi.css` / `iryohi/guide.html` | 医療費控除の計算の画面・制御・画面だけの見た目・使い方ページ |
 | `lib/iryohi-values.js` | 医療費控除の値の表（5%・10万円・200万円、セルフメディケーション税制、速算表の 4,000 万円超まで。値・出典・確認日） |
 | `lib/iryohi.js` | 医療費控除と戻る税金の計算（純粋関数）と、入力の正規化・ファイル形式 |
@@ -303,7 +311,7 @@ node --test tests/*.test.js
 | `lib/loan.js` | 住宅ローンの返済の計算。**生成物**: 正本は youheioonuki.github.io の `tools/common/calc/loan.js`（D484。loan-sim の `calc.js` と同じ中身） |
 | `lib/koko-values.js` / `lib/koko.js` | 高校無償化の値の表（支給限度額・単位制・旧制度の水準・都府県の上乗せ。値・出典・確認日）と、自己負担の計算（純粋関数）・入力の正規化・ファイル形式 |
 | `invoice/index.html` / `invoice/app.js` / `invoice/invoice.css` / `invoice/guide.html` | 2割特例の終了後の消費税（3割特例・簡易課税・本則課税の比較）の画面・制御・見た目・使い方ページ |
-| `lib/invoice-values.js` / `lib/invoice.js` | その値の表（みなし仕入率、経過措置の割合、申告期限。値・出典・確認日）と計算（純粋関数。国税庁の2割特例の設例をテストで再現） |
+| `lib/invoice-values.js` / `lib/invoice.js` | その値の表（みなし仕入率、経過措置の割合、申告期限。値・出典・確認日）と計算（純粋関数。国税庁の2割特例の設例と、飲食料品 1% の計算例をテストで再現。飲食料品の欄は入れた人だけに足す） |
 | `shienkin/index.html` / `shienkin/app.js` / `shienkin/shienkin.css` / `shienkin/guide.html` | 子ども・子育て支援金（いくら引かれる）の画面・制御・見た目・使い方ページ |
 | `lib/shienkin-values.js` / `lib/shienkin.js` | その値の表（率 0.23%・上限・国の試算と見込み。値・出典・確認日。等級表は `lib/ikukyu-values.js` を使う）と計算（純粋関数。協会けんぽの額表の支援金の欄を 50 等級すべてテストで再現） |
 | `nenkin-kuriage/index.html` / `app.js` / `kuriage.css` / `guide.html` | 年金の繰上げ・繰下げの計算の画面・制御・見た目（`kuriage.css` は高額療養費の画面も読む）・使い方ページ。広告のスクリプトは読まない（D118） |
@@ -315,7 +323,7 @@ node --test tests/*.test.js
 | `lib/screen-parts.js` | 画面の骨組み（yorozu-plans の SCREEN.md 1.1）の共通部品: 「くわしく入れる」の summary の更新と上端の固定バー。年末調整・住民税・育休の画面で使う（loan-sim の `screen-parts.js` と同じ中身） |
 | `style.css` | 見た目（共通の皮 v2 のトークン、ダークモード対応。全ページ共通。PC は入力を左・結果を右の 2 列） |
 | `tools/extract-kyuyo-table.mjs` | 114.pdf から表を取り出す開発用の道具 |
-| `tools/build-kaitei.mjs` | `lib/kaitei-values.js` から `kaitei/index.html` の一覧を書き出す |
+| `tools/build-kaitei.mjs` | `lib/kaitei-values.js` から `kaitei/index.html` の一覧を、`lib/kaitei-guide-values.js` から最終確認日を書き出す |
 | `tools/build-data.mjs` / `data/` | 同じ値から公開データ（`data/kaitei.json`・`data/kaitei.ics`、CC0。`data/LICENSE`・`data/README.md`）を書き出す。`.ics` の CRLF を保つため `.gitattributes` で `data/*.ics -text` |
 | `tools/build-cite.mjs` | 使い方ページの「リンク・引用・埋め込みのしかた」を画面の h1・canonical・広告の有無から書き出す |
 | `404.html` | ツール配下の存在しない URL で出るページ（サイト共通のもの） |

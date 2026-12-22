@@ -627,6 +627,31 @@ URL:https://yorozu-craft.com/seido-keisan/kaitei/#i-2029-01-sanwari-end
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:kaitei-2029-04-shokuhin@yorozu-craft.com
+DTSTAMP:20261112T000000Z
+DTSTART;VALUE=DATE:20290401
+DTEND;VALUE=DATE:20290402
+SUMMARY:【税】飲食料品の消費税が8%に戻る
+DESCRIPTION:2年間1%だった飲食料品の消費税が8%に戻る。定
+ 期購入と通信販売も、契約した日にかかわらず、この
+ 日から届く分は8%\n対象: 飲食料品を買う人、売る事業
+ 者\nこのサイトのツール: 2割特例の終了後の消費税\n出
+ 典: 租税及び社会保険料による負担の軽減のための飲食
+ 料品に係る消費税率の臨時的な引下げ及び就業者負担
+ 軽減支援金の支給に関する法律（令和8年法律第102号。
+ 令和9年4月1日施行版） https://laws.e-gov.go.jp/law/508AC000000010
+ 2/20270401_000000000000000\n出典: 国税庁 リーフレット「飲食
+ 料品に係る２年間の消費税率引下げについて」（令和
+ ８年12月、PDF） https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/sh
+ ohi/keigenzeiritsu/pdf/0026008-127_leaflet.pdf\n出典: 国税庁「飲食
+ 料品に係る２年間の消費税率引下げに関するＱ＆Ａ」
+ （令和８年12月改訂、PDF） https://www.nta.go.jp/taxes/shiraberu/
+ zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_qa.pdf\n一覧: https://
+ yorozu-craft.com/seido-keisan/kaitei/#i-2029-04-shokuhin
+URL:https://yorozu-craft.com/seido-keisan/kaitei/#i-2029-04-shokuhin
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:kaitei-2029-09-jogen75@yorozu-craft.com
 DTSTAMP:20261112T000000Z
 DTSTART;VALUE=DATE:20290901
