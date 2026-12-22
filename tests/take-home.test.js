@@ -227,3 +227,16 @@ test('所得金額調整控除の問い: 子どもの欄で分からないとき
   for (const x of [y({}), y({ amount: 8500000, choseiFamily: true, kids: { u16: 1 } }), y({ spouse: { has: true, income: 0 } })]) assert.deepEqual(T.calc(x, AUTO), T.calc(x));
   assert.equal(T.fromExportFile(T.toExportFile({ choseiFamily: true })).data.choseiFamily, true);
 });
+
+test('支援金の英語は、こども家庭庁の英語の表記（Child and Child-rearing Support Contribution）でそろえる', () => {
+  const root = path.join(__dirname, '../en');
+  const files = fs.readdirSync(root, { recursive: true }).map(String).filter((f) => /\.(html|js)$/.test(f));
+  assert.ok(files.length >= 12);
+  for (const f of files) {
+    const s = fs.readFileSync(path.join(root, f), 'utf8');
+    assert.doesNotMatch(s, /support\s+lev(y|ies)/i, f);
+  }
+  const count = (f) => fs.readFileSync(path.join(root, 'take-home-pay', f), 'utf8').split('Child and Child-rearing Support Contribution').length - 1;
+  assert.equal(count('index.html'), 4);   // meta description・JSON-LD・冒頭の文・結果の表の行
+  assert.equal(count('guide.html'), 4);   // 計算の順 2・年度・出典
+});

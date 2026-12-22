@@ -159,14 +159,18 @@
     $('bands-checked').setAttribute('datetime', KB.CHECKED);
   })();
 
+  S.setText('chosei-limit', TAX.years[TV.taxYear].fuyoLimit.toLocaleString('en-US'));
+
   function render() {
-    var r = T.calc(state);
+    var r = T.calc(state, { chosei: 'auto' });
     renderBands(r.ready ? r.year.gross : 0);
     var d = r.input;
     page.querySelector('[data-need="amount"]').classList.toggle('is-missing', !d.amount);
     S.setText('r-warn', r.error === 'over' ? 'Yearly pay over ¥20 million is outside this calculator: you file a tax return, and the year-end adjustment does not apply.' : '');
     var tb = $('steps').tBodies[0];
     tb.textContent = '';
+    // 所得金額調整控除の問い: 年収が 850 万円を超え、家族の欄だけでは当たるか分からないときだけ出す
+    $('chosei-field').hidden = !(r.ready && r.gross > TAX.years[TV.taxYear].chosei.from && !r.choseiMaybe);
     if (!r.ready) {
       S.setText('r-big', '—');
       S.setText('r-detail', r.error ? '' : 'Enter your salary to see the result.');
@@ -202,6 +206,7 @@
     // 途中の計算
     var t = r.tax;
     row(tb, 'Employment income (salary after the employment income deduction)', yen(t.kyuyo));
+    if (t.chosei) row(tb, 'Income adjustment deduction', '− ' + yen(t.chosei));
     row(tb, 'Deductions: social insurance, basic' + (t.haigusha ? ', spouse' : '') + (t.fuyo + t.tokutei ? ', dependents' : ''), '− ' + yen(t.kojo));
     row(tb, 'Taxable income (rounded down to ¥1,000)', yen(t.taxable));
     row(tb, 'Income tax' + (t.pct ? ' (top rate ' + t.pct + '%)' : ''), yen(t.sanshutsu));
