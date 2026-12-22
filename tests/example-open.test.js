@@ -419,6 +419,23 @@ test('育休: 1 つ直すと、その印だけ消え、触っていない値は�
   put(p, 'dueDate', '', 'date');
   assert.deepEqual([face(p), p.$('r-big').textContent, p.bar.text], ['出産予定日を入れると計算します', '—', '']);
 });
+test('育休の次の 1 文: 最初の月から最後の振り込みの月までの、受け取りが無い月の数。無ければいちばん少ない月', () => {
+  const at = o => { const p = openPage(IKUKYU, 'ikukyu/app.js', { ikukyu_draft: o }); return [nextLine(p), p.sb.Ikukyu.calc(o, { extend: true }).months]; };
+  const count = ms => { const last = ms.reduce((a, m, i) => (m.receiptTotal ? i : a), -1); return ms.slice(0, last + 1).filter(m => !m.receiptTotal).length; };
+  let [line, ms] = at({ salary: 300000, dueDate: '2027-03-23' });
+  assert.deepEqual([line, count(ms)], ['受け取りが無い月が、8か月ある。', 8]);
+  [line, ms] = at({ role: 'father', salary: 300000, dueDate: '2027-04-10', leaveEnd: '2027-06-10' });
+  assert.deepEqual([line, count(ms)], ['受け取りが無い月が、2か月ある。', 2]);
+  assert.equal(nextLine(openPage(IKUKYU, 'ikukyu/app.js', { ikukyu_draft: { salary: null, dueDate: '2027-04-10' } })), null);
+  // 受け取りの無い月が無い時の枝は、calc の月ごとの行を置き換えて見る
+  const alone = rows => {
+    const src = read('ikukyu/app.js').match(/  function nextLine\(months\) \{[\s\S]*?\n  \}\n/)[0];
+    return new Function('yen', src + 'return nextLine;')(yen)(rows.map((v, i) => ({ mi: 2027 * 12 + i, receiptTotal: v })));
+  };
+  assert.equal(alone([500000, 402000, 0]).join(''), 'いちばん少ない月は、2月の\u00a0402,000円。');
+  assert.equal(alone([402000, 402000]), null);
+  assert.equal(alone([0, 0]), null);
+});
 test('育休: 標準報酬月額を入れたら、例の月給は外れる（混ぜて計算しない）', () => {
   const p = openPage(IKUKYU, 'ikukyu/app.js', {}, 'save');
   put(p, 'hyojun', '500000');

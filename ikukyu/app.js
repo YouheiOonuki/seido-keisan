@@ -176,6 +176,17 @@
 
   var checkedJp = (function () { var c = IV.CHECKED.split('-'); return c[0] + '年' + (+c[1]) + '月' + (+c[2]) + '日'; })();
 
+  // 次の 1 文: 休みの最初の月から最後の振り込みの月までで、受け取りが無い月の数。1 つも無ければ、いちばん少ない月（同じ額の月が並ぶ時は出さない）
+  function nextLine(months) {
+    var got = months.map(function (m) { return m.receiptTotal; });
+    while (got.length && !got[got.length - 1]) got.pop();
+    if (!got.length) return null;
+    var none = got.filter(function (v) { return !v; }).length;
+    if (none) return ['受け取りが無い月が、', none + 'か月', 'ある。'];
+    var min = Math.min.apply(null, got), at = got.indexOf(min);
+    return at === got.lastIndexOf(min) ? ['いちばん少ない月は、' + (months[at].mi % 12 + 1) + '月の\u00a0', yen(min), '。'] : null;
+  }
+
   function render() {
     var r = I.calc(state, { extend: true }), d = r.input;
     var keys = Object.keys(EXAMPLE), exs = keys.filter(function (k) { return ex[k]; }), all = exs.length === keys.length;
@@ -190,6 +201,9 @@
     ['net', 'sched', 'periods', 'steps'].forEach(clearTable);
     $('notes').textContent = ''; $('stage-note').hidden = true;
     $('rows').hidden = !r.ok;
+    var next = r.ok ? nextLine(r.months) : null;
+    $('next').hidden = !next;
+    ['next-pre', 'next-yen', 'next-post'].forEach(function (id, i) { $(id).textContent = next ? next[i] : ''; });
     $('exempt').textContent = ''; $('net-note').textContent = ''; $('jumin-how').textContent = '';
     $('jumin-line').textContent = '休業中も住民税はかかります';
     carry = null;
