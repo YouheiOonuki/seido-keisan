@@ -2,15 +2,15 @@
 // 生年月日と受けた日は保存しない（localStorage も # も使わない）
 (function () {
   'use strict';
-  var Y = window.Yobosesshu, V = window.YobosesshuValues, S = window.ScreenParts;
+  var Y = window.Yobosesshu, V = window.YobosesshuValues, V3 = window.ScreenV3;
   var $ = function (id) { return document.getElementById(id); };
-  var setBar = S.fixbar();
+  var setBar = window.ScreenParts.fixbar({ waitForUser: true });
 
   function todayJst() {
     var d = new Date(Date.now() + 9 * 3600000);
     return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
   }
-  // --- 開いた時の例（yorozu-plans Q-2193。Q-2185 と同じ形）: 生年月日が空の間は、開いた日の 2 か月前に生まれた子の答えを出す。入れたら今の動き ---
+  // --- 開いた時の例（SCREEN 1.1「v3 の頁」、D2024）: 開いた日の 2 か月前の生年月日を欄に入れて開く。人が触ったら印を外し、空に戻しても例は出さない ---
   // 日付は固定しない。2 か月前の同じ日（無い日はその月の末日）
   function exampleBirth(today) {
     var y = +today.slice(0, 4), m = +today.slice(5, 7) - 2, d = +today.slice(8, 10);
@@ -18,13 +18,31 @@
     var last = new Date(Date.UTC(y, m, 0)).getUTCDate();
     return y + '-' + String(m).padStart(2, '0') + '-' + String(Math.min(d, last)).padStart(2, '0');
   }
-  var touched = false;   // 画面で 1 度でも生年月日が動いたら、空に戻っても例は出さない
+  var ex = !$('birth').value;
+  if (ex) $('birth').value = exampleBirth(todayJst());
   var STATUS = { now: 'いま標準の時期', before: 'これから', late: '標準の時期を過ぎた', ended: '期間が終わった', follow: '前の回から', done: '受けた', open: '間隔があいた', ask: '相談' };
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   // girls: 定期接種の対象が女子だけのワクチン（HPV。予防接種法施行令 3 条）
   function label(r) { return r.short + '（' + (r.girls ? '女子・' : '') + r.dose + '）'; }
   function names(rows) { return rows.map(label).join('・'); }
+  function md(s) { return (+s.slice(5, 7)) + '月' + (+s.slice(8, 10)) + '日'; }
+
+  // 答えの面の「次に受けられる日」。まだの回のうち一番早い日と、その日の回
+  //   標準の時期に入っている回・受けた日から間隔があいた回は今日、間隔をあけている回はあける最後の日の次の日、これからの回は標準の時期の最初の日
+  //   real: 定期接種を受けられる最初の日か。標準の時期より前から受けられる回だけの日は false（面の字を「標準の時期の始まり」に替える）
+  function nextDay(s, today) {
+    var all = s.rows.map(function (r) {
+      if (r.next) return r.next.state === 'date' ? { row: r, date: r.next.two && r.next.two.from < r.next.from ? r.next.two.from : r.next.from, real: true } : null;
+      if (r.status === 'now') return { row: r, date: today, real: true };
+      return r.status === 'before' && r.std ? { row: r, date: r.std.from, real: r.std.from === r.target.from } : null;
+    }).filter(Boolean);
+    all.forEach(function (x) { if (x.date < today) x.date = today; });
+    var date = all.map(function (x) { return x.date; }).sort()[0];
+    var hit = all.filter(function (x) { return x.date === date; });
+    return date ? { date: date, real: hit.some(function (x) { return x.real; }), rows: hit.map(function (x) { return x.row; }) } : null;
+  }
+  function doseName(r) { return r.short + (r.girls ? '（女子）' : '') + (r.dose === '1回' ? '' : 'の' + r.dose.replace(' ', '')); }
 
   // 遅れて始める時の回数（受けたかは聞いていないので「まだ受けていなければ」の形）
   function startText(r) {
@@ -89,46 +107,39 @@
 
   function render() {
     var today = todayJst();
-    var ex = !touched && !$('birth').value;
-    var birth = ex ? exampleBirth(today) : $('birth').value;
-    $('r-example').hidden = !ex;
-    $('r-example').textContent = ex ? '例: ' + Y.ja(birth) + '生まれ（2 か月前）の場合' : '';
+    var birth = $('birth').value;
+    V3.example('birth', ex);
     var given = readGiven();
     var known = !ex && !!Y.parse(birth) && birth <= today;
     $('given').hidden = !known;
     if (known) showGiven(birth, today, given);
+    var count = V.VACCINES.reduce(function (n, v) { return n + given[v.id].filter(Boolean).length; }, 0);
+    $('given-state').textContent = count ? count + '回分' : '入力なし';
     var s = Y.schedule(birth, today, known ? given : null);
     var tb = $('sched').tBodies[0];
-    var pre = ex ? '例 ' : '';
-    if (!s || birth > today) {
-      $('r-big').textContent = '—';
-      $('r-detail').textContent = s ? '生年月日が今日より後です。' : '生年月日を入れると出ます。';
-      $('r-late').innerHTML = '';
+    var ok = !!s && birth <= today, n = ok ? nextDay(s, today) : null;
+    // 答えの面: 使った条件・日付 1 つ（無ければ「予定なし」）・その日の回
+    $('r-cond').textContent = ok ? (ex ? '例:\u00a0' : '') + Y.ja(birth) + '生まれなら、' : '';
+    var lead = n && !n.real ? '標準の時期の始まり' : '次に受けられる日';
+    $('r-lead').textContent = !ok ? (s ? '生年月日が今日より後です' : '生年月日を入れると日付が出ます') : lead + (!n ? '' : n.date === today ? '（今日）' : n.date.slice(0, 4) !== today.slice(0, 4) ? '（' + n.date.slice(0, 4) + '年）' : '');
+    V3.word('r-big', !ok ? '—' : n ? md(n.date) : '予定なし');
+    $('next').hidden = !n;
+    $('next-yen').textContent = n ? doseName(n.rows[0]) : '';
+    $('next-post').textContent = !n ? '' : n.rows.length > 1 ? '、ほか' + (n.rows.length - 1) + 'つ。' : '。';
+    setBar(ok ? lead + ' ' + (n ? md(n.date) : '予定なし') : '');
+    $('now').hidden = !ok;
+    if (!ok) {
+      $('r-now').innerHTML = $('r-late').innerHTML = '';
       $('r-next').hidden = true;
       tb.innerHTML = '<tr><td colspan="2">—</td></tr>';
-      setBar('');
       return;
     }
-    if (s.now.length) {
-      $('r-big').textContent = names(s.now);
-      $('r-big').classList.toggle('long', names(s.now).length > 12);
-      $('r-detail').textContent = '今日（' + Y.ja(today) + '）が標準的な時期に入っている回です。' + (s.next ? '次は ' + Y.ja(s.next.date) + ' から ' + names(s.next.rows) + '。' : '');
-      setBar(pre + 'いま: ' + s.now.map(function (r) { return r.short + (r.girls ? '（女子）' : ''); }).join('・'));
-    } else if (s.next) {
-      $('r-big').textContent = Y.ja(s.next.date) + ' から';
-      $('r-big').classList.remove('long');
-      $('r-detail').textContent = '次に標準的な時期に入るのは ' + names(s.next.rows) + ' です。';
-      setBar(pre + '次: ' + Y.short(s.next.date));
-    } else if (s.rows.some(function (r) { return r.next && r.next.state === 'date'; })) {
-      $('r-big').textContent = names(s.rows.filter(function (r) { return r.next && r.next.state === 'date'; }));
-      $('r-big').classList.toggle('long', $('r-big').textContent.length > 12);
-      $('r-detail').textContent = '次の回です。';
-      setBar('');
-    } else {
-      $('r-big').textContent = '標準的な時期はすべて過ぎています';
-      $('r-detail').textContent = '下の一覧で、定期接種の期間の終わりを確かめてください。';
-      setBar('');
-    }
+    // いまの時期: 今日が標準の時期に入っている回と、次に入る日
+    var none = !s.now.length && !s.next;
+    $('r-now').innerHTML = s.now.map(function (r) { return '<li>' + esc(label(r) + ': 標準の時期は ' + Y.short(r.std.to) + 'まで') + '。</li>'; }).join('') +
+      (s.now.length || none ? '' : '<li>標準的な時期に入っている回は、いまはありません。</li>') +
+      (s.next ? '<li>次に標準の時期に入るのは ' + esc(Y.short(s.next.date) + ' の ' + names(s.next.rows)) + '。</li>' : '') +
+      (none && !s.rows.some(function (r) { return r.next && r.next.state === 'date'; }) ? '<li>標準的な時期はすべて過ぎています。下の一覧で、定期接種の期間の終わりを確かめてください。</li>' : '');
     // 受けた日が入ったワクチンは、次の回だけを 1 行ずつ。過ぎた回の並びには入れない
     var nexts = s.rows.filter(function (r) { return r.next; });
     $('r-next').hidden = !nexts.length;
@@ -165,12 +176,12 @@
       var until = f.ends.length ? f.ends.map(function (e) { return e.label + 'は ' + Y.short(e.to) + 'まで'; }).join('、') : Y.short(f.target.to) + 'まで';
       return '<tr class="' + cls + '"><th scope="row">' + esc(f.name) + '<small>定期接種' + (f.girls ? '（女子）' : '') + ' ' + until + '</small><small class="tt">' + esc(f.targetText) + '</small></th><td><ul class="doses">' + lines + '</ul></td></tr>';
     }).join('');
-    $('print-note').textContent = '生年月日 ' + Y.ja(s.birth) + '・' + Y.ja(today) + ' に yorozu-craft.com/seido-keisan/yobosesshu/ で作成。厚生労働省「定期接種実施要領」（' + V.YOURYOU_REVISION + '）と予防接種法施行令による。実際の接種の日は市区町村の案内とかかりつけの医師が決めます。';
-    window.yzUsed?.();
+    $('print-note').textContent = '生年月日 ' + Y.ja(s.birth) + (ex ? '（例）' : '') + '・' + Y.ja(today) + ' に yorozu-craft.com/seido-keisan/yobosesshu/ で作成。厚生労働省「定期接種実施要領」（' + V.YOURYOU_REVISION + '）と予防接種法施行令による。実際の接種の日は市区町村の案内とかかりつけの医師が決めます。';
+    if (!ex) window.yzUsed?.();
   }
 
   $('oos').innerHTML = V.OUT_OF_SCOPE.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
-  function onBirth() { touched = true; render(); }
+  function onBirth() { ex = false; render(); }
   $('given-list').addEventListener('change', render);
   $('given-list').addEventListener('input', render);
   $('birth').addEventListener('change', onBirth);
@@ -190,4 +201,5 @@
     }
   })();
   render();
+  document.documentElement.classList.remove('js-loading');
 })();

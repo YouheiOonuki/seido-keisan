@@ -2,7 +2,6 @@
    引越しの手続きの一覧（hikkoshi）だけの見た目。値は ../style.css のトークンだけを使う
    1 手続き ＝ 1 行（印のチェック・名前と期限・やること・窓口と根拠）。スマホで表は横にはみ出すので並べない
    =========================== */
-.radios { display: flex; flex-wrap: wrap; column-gap: var(--sp-4); }
 .checks { display: grid; gap: 0 var(--sp-3); }
 @media (min-width: 600px) { .checks { grid-template-columns: 1fr 1fr; } }
 .h-group { font-size: var(--fs-m); margin: var(--sp-4) 0 var(--sp-2); }
@@ -31,9 +30,13 @@
 @media print {
   @page { size: A4 portrait; margin: 10mm; }
   .print-only { display: block; }
-  .result-card, form, .badge { display: none !important; }
-  .card { border: 0; padding: 0; margin: 0; }
-  .step { padding: 2px 0; break-inside: avoid; }
+  .v3-tool :is(.v3-out, .v3-in) { display: none !important; }   /* 紙は一覧だけ */
+  html .v3-tool h1 { font-size: 14pt; padding: 0; }
+  html .v3-tool .v3-rest { padding-bottom: 0; }
+  .v3-rest > .v3-sec { margin-top: 6pt; }
+  .v3-rest > .v3-sec .small { font-size: 8pt; line-height: 1.4; }
+  .h-group { margin: 4pt 0 2pt; }
+  .step { padding: 1px 0; break-inside: avoid; }
   .step-head { min-height: 0; }
   .step-body { margin-left: 1.6rem; font-size: 9pt; }
   .step-how { font-size: 8pt; }

@@ -6,9 +6,9 @@
 (function () {
   'use strict';
 
-  var H = window.Hikkoshi, V = window.HikkoshiValues, B = window.Box, S = window.ScreenParts;
+  var H = window.Hikkoshi, V = window.HikkoshiValues, B = window.Box, V3 = window.ScreenV3;
   var $ = function (id) { return document.getElementById(id); };
-  var setBar = S.fixbar();
+  var setBar = window.ScreenParts.fixbar({ waitForUser: true });
 
   function todayJst() {
     var d = new Date(Date.now() + 9 * 3600000);
@@ -23,19 +23,25 @@
   var loaded = H.fromBox(B.load(store).box, TODAY);
   var state = loaded.state, year = loaded.year;
 
+  // --- 開いた時の例（SCREEN 1.1「v3 の頁」、D2024）: 引越しの日が保存に無い間は、開いた日の 14 日後で一覧を出す。
+  // ex は、人が日付を触っていない印。例の日付は端末にもファイルにも書かない（当てはまるもの・済んだ印だけを触った時も）
+  var EXAMPLE_DAYS = 14;
+  function exampleDate() { return new Date(Date.parse(TODAY + 'T00:00:00Z') + EXAMPLE_DAYS * 864e5).toISOString().slice(0, 10); }
+  var ex = !state.moveDate, touched = false;
+  if (ex) state.moveDate = exampleDate();
+  function own() { return ex ? Object.assign({}, state, { moveDate: '' }) : state; }
+
   function save() {
     if (!store) return;
-    var r = H.toBox(B.load(store).box, state, year, TODAY);
+    var r = H.toBox(B.load(store).box, own(), year, TODAY);
     year = r.year;
     B.save(store, r.box);
   }
 
   // --- 入力欄を作る ---
   V.KINDS.forEach(function (k) {
-    var l = document.createElement('label'); l.className = 'inline';
-    var i = document.createElement('input'); i.type = 'radio'; i.name = 'kind'; i.value = k.id; i.dataset.kind = '1';
-    l.appendChild(i); l.appendChild(document.createTextNode(' ' + k.label));
-    $('kinds').appendChild(l);
+    var o = document.createElement('option'); o.value = k.id; o.textContent = k.label;
+    $('kind').appendChild(o);
   });
   V.HAS.forEach(function (h) {
     var l = document.createElement('label'); l.className = 'inline';
@@ -45,13 +51,13 @@
   });
   function fillForm() {
     $('move-date').value = state.moveDate;
-    document.querySelectorAll('[data-kind]').forEach(function (el) { el.checked = el.value === state.kind; });
+    $('kind').value = state.kind;
     document.querySelectorAll('[data-has]').forEach(function (el) { el.checked = !!state.has[el.value]; });
   }
 
   function onField(e) {
     var el = e.target;
-    if (el.id === 'move-date') state.moveDate = el.value;
+    if (el.id === 'move-date') { state.moveDate = el.value; ex = false; }
     else if (el.dataset.kind) state.kind = el.value;
     else if (el.dataset.has) state.has[el.value] = el.checked;
     else if (el.dataset.done) {
@@ -59,6 +65,7 @@
       if (el.checked && i < 0) state.done.push(el.value);
       if (!el.checked && i >= 0) state.done.splice(i, 1);
     } else return;
+    touched = true;
     state = H.normalize(state);
     render();
     save();
@@ -70,16 +77,25 @@
     return basis.map(function (x) { var s = V.SOURCES[x[0]]; return (s.short || s.label) + (x[1] ? ' ' + x[1] : ''); }).join('・');
   }
 
+  // 面の日付。今日から 1 年より離れた日だけ年を付ける
+  function md(s) { return (s < (+TODAY.slice(0, 4) + 1) + TODAY.slice(4) && s > (+TODAY.slice(0, 4) - 1) + TODAY.slice(4) ? '' : +s.slice(0, 4) + '年') + (+s.slice(5, 7)) + '月' + (+s.slice(8, 10)) + '日'; }
+
   function render() {
     var b = H.build(state, TODAY);
-    // 結果
-    $('r-big').textContent = '残り ' + b.left + ' 件';
-    if (!b.left) $('r-detail').textContent = '並んだ手続きに印が付きました。';
-    else if (b.next) $('r-detail').textContent = '次の期限は ' + H.ja(b.next.go) + '（' + b.next.name + '）です。';
-    else $('r-detail').textContent = state.moveDate ? '日付の出る期限は過ぎたか、済んでいます。' : '引越しの日を入れると、期限が日付で出ます。';
-    setBar('残り ' + b.left + ' 件');
+    // 答えの面: 使った条件・残りの件数・いちばん近い期限
+    V3.example('move-date', ex);
+    var kind = V.KINDS.filter(function (k) { return k.id === state.kind; })[0].label;
+    $('r-cond').textContent = (ex ? '例:\u00a0' : '') + (state.moveDate ? md(state.moveDate) + 'に、' : '') + kind + '引越すなら、';
+    $('r-lead').textContent = '残りの手続き';
+    V3.num('r-big', String(b.left), '件');
+    var next = b.left ? b.next : null;
+    $('next').hidden = !next;
+    ['いちばん近い期限は、', next ? md(next.go) : '', next ? 'の' + next.name + '。' : ''].forEach(function (t, i) { $(['next-pre', 'next-yen', 'next-post'][i]).textContent = next ? t : ''; });
+    $('r-detail').textContent = next ? '' : !b.left ? '並んだ手続きに印が付きました。' : state.moveDate ? '日付の出る期限は過ぎたか、済んでいます。' : '引越しの日を入れると、期限が日付で出ます。';
+    $('r-detail').hidden = !!next;
+    setBar('残りの手続き ' + b.left + '件');
     var on = V.HAS.filter(function (h) { return state.has[h.id]; }).length;
-    $('has-state').textContent = V.HAS.length + ' 項目のうち ' + on;
+    $('has-state').textContent = V.HAS.length + '項目のうち' + on;
 
     // 一覧
     var list = $('list');
@@ -124,8 +140,8 @@
       });
       list.appendChild(h); list.appendChild(ol);
     });
-    $('print-note').textContent = (state.moveDate ? '引越しの日 ' + H.ja(state.moveDate) + '・' : '') + H.ja(TODAY) + ' に yorozu-craft.com/seido-keisan/hikkoshi/ で作成。期限と要否は、それぞれの窓口が決めます。';
-    window.yzUsed?.();
+    $('print-note').textContent = (state.moveDate ? '引越しの日 ' + H.ja(state.moveDate) + (ex ? '（例）' : '') + '・' : '') + H.ja(TODAY) + ' に yorozu-craft.com/seido-keisan/hikkoshi/ で作成。期限と要否は、それぞれの窓口が決めます。';
+    if (!ex || touched) window.yzUsed?.();
   }
 
   $('print').addEventListener('click', function () { window.print(); });
@@ -141,7 +157,7 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
   $('export').addEventListener('click', function () {
-    var cur = H.toBox(B.load(store).box, state, year, TODAY).box;
+    var cur = H.toBox(B.load(store).box, own(), year, TODAY).box;
     var name = B.exportFileName();
     download(name, new Blob([JSON.stringify(B.toExportFile(cur), null, 2)], { type: 'application/json' }));
     fileMsg('書き出しました（' + name + '）。同じ箱を使うほかの道具（医療費控除の明細書など）の入力も入っています。');
@@ -162,6 +178,7 @@
       if (store) B.save(store, res.data);
       var l = H.fromBox(res.data, TODAY);
       state = l.state; year = l.year;
+      ex = false;
       fillForm(); render();
       fileMsg('読み込みました（' + f.name + '）。');
     };
@@ -183,4 +200,5 @@
 
   fillForm();
   render();
+  document.documentElement.classList.remove('js-loading');
 })();
