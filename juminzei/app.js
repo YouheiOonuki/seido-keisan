@@ -51,6 +51,9 @@
   function exampleOn() { return !touched && !hasInput(); }
   function viewInput() { return J.normalizeInput(exampleOn() ? EXAMPLE : state); }
 
+  // 画面の計算はすべてこれで呼ぶ（所得金額調整控除を、家族か問いの答えで当たるときに入れる）
+  function calc(d, nendo) { return J.calc(d, nendo, { chosei: 'auto' }); }
+
   function yen(n) { return Math.round(n).toLocaleString('ja-JP') + '円'; }
   function yomi(n) {
     n = Number(n) || 0;
@@ -241,7 +244,7 @@
     return [1, 2, 3].map(function (k) {
       var x = JSON.parse(JSON.stringify(d));
       x.city.kyuchi = k;
-      return J.calc(x, CUR);
+      return calc(x, CUR);
     });
   }
   function drawSplit(rs) {
@@ -256,8 +259,8 @@
   function render() {
     var ex = exampleOn();
     var d = ex ? viewInput() : J.normalizeInput(state);
-    var r = J.calc(d, CUR);
-    var p = J.calc(d, PREV);
+    var r = calc(d, CUR);
+    var p = calc(d, PREV);
     $('r-example').hidden = !ex;
     $('r-example').textContent = ex ? '例: 給与 ' + EXAMPLE.income / 10000 + ' 万円・社会保険料 ' + EXAMPLE.shakai / 10000 + ' 万円の場合' : '';
     var y = r.y;
@@ -291,7 +294,6 @@
       $('r-detail').textContent = '所得割 ' + yen(r.wari) + ' ＋ 均等割 ' + yen(r.prefKinto + r.cityKinto) + ' ＋ 森林環境税 ' + yen(r.shinrin) + (r.wari === 0 ? '（所得割は非課税）' : '');
     }
     if (d.income > 20000000) msgs.push('給与の収入が2,000万円を超えるため、年末調整の対象外です。住民税の計算は給与所得を「収入 − 195万円」として続けていますが、確定申告の内容によって変わります。');
-    if (r.choseiMaybe) msgs.push('給与が850万円を超え、23歳未満の扶養親族か特別障害者がいるため「所得金額調整控除」の対象になる可能性があります。このツールでは計算に入れていないので、実際の税額はこれより少なくなることがあります。');
     if (r.jutaku.note && d.jutaku.amount > 0 && r.jutaku.pref + r.jutaku.city === 0 && r.jutaku.left === 0) msgs.push('住宅ローン控除は所得税から全額引ききれる見込みのため、住民税からは引かれません。');
     if (d.city.custom) msgs.push('税率・均等割は、入力した値（' + d.city.prefRate + '%・' + d.city.cityRate + '%・' + d.city.prefKinto + '円・' + d.city.cityKinto + '円）で計算しています。');
 
@@ -299,6 +301,9 @@
     box.textContent = '';
     msgs.forEach(function (m) { var p0 = document.createElement('p'); p0.textContent = m; box.appendChild(p0); });
     box.hidden = msgs.length === 0;
+
+    // 所得金額調整控除の問い: 給与が 850 万円を超え、入れた家族だけでは当たるか分からないときだけ出す
+    $('chosei-field').hidden = !(d.income > window.TaxValues.years[y.taxYear].chosei.from && !r.choseiMaybe);
 
     // 「くわしく入れる」の summary に今の状態を出す（SCREEN.md 1.1 の 4）
     updateSummaries(J.normalizeInput(state));
@@ -389,15 +394,17 @@
     cb.textContent = '';
     if (has) {
       var diffCell = function (a, b) { var v = a - b; return v === 0 ? '0円' : (v > 0 ? '+' : '−') + yen(Math.abs(v)); };
+      var ch = function (x) { return (x.steps.filter(function (s) { return s.key === 'shotokuChosei'; })[0] || { amount: 0 }).amount; };
       var hk = function (x) { return x.total === 0 ? '非課税' : x.wari === 0 ? '均等割のみ' : '課税'; };
       [
         ['給与所得', r.kyuyoShotoku, p.kyuyoShotoku],
+        ch(r) || ch(p) ? ['所得金額調整控除', ch(r), ch(p)] : null,
         ['所得控除の合計', r.kojo, p.kojo],
         ['課税総所得金額', r.taxable, p.taxable],
         ['所得割', r.wari, p.wari],
         ['均等割＋森林環境税', r.prefKinto + r.cityKinto + r.shinrin, p.prefKinto + p.cityKinto + p.shinrin],
         ['年税額', r.total, p.total],
-      ].forEach(function (c) { row(cb, [c[0], yen(c[1]), yen(c[2]), diffCell(c[1], c[2])], c[0] === '年税額' ? 'total' : ''); });
+      ].filter(Boolean).forEach(function (c) { row(cb, [c[0], yen(c[1]), yen(c[2]), diffCell(c[1], c[2])], c[0] === '年税額' ? 'total' : ''); });
       cb.lastChild.querySelectorAll('td, th').forEach(function (c) { c.style.fontWeight = '700'; });
       row(cb, ['判定', hk(r), hk(p), '']);
       var cap = document.createElement('tr');
@@ -504,7 +511,7 @@
     if (drag) return;
     held = 0;
     var d = viewInput();
-    if (zu) drawZu(J.calc(d, CUR), d, exampleOn() ? d : state);   // 横の端を今の収入に合わせて描き直す（開き直した時と同じ端）
+    if (zu) drawZu(calc(d, CUR), d, exampleOn() ? d : state);   // 横の端を今の収入に合わせて描き直す（開き直した時と同じ端）
   });
   markBtn.addEventListener('pointerdown', function (e) {
     if (e.button !== 0 || !zu) return;
