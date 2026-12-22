@@ -75,7 +75,7 @@
           <div class="v3-stick"><div class="v3-live" aria-live="polite">
             <p class="v3-lead"><span class="v3-cond" id="r-cond"></span><span id="r-lead"></span></p>
             <p class="v3-num" id="result-main"><span id="r-big">—</span><small>円</small></p>
-            <p class="v3-second" id="r-second" hidden></p>
+            <p class="v3-second" id="r-second" hidden><span id="second-pre"></span><b id="second-yen"></b><span id="second-post"></span> <span id="second-other"></span></p>
             <p id="r-detail" hidden></p>
             <p class="v3-next" id="next" hidden><span id="next-if"></span><span><span id="next-pre"></span><b id="next-yen"></b><span id="next-post"></span></span></p>
             <details class="v3-rows" id="rows">
@@ -87,9 +87,9 @@
         <fieldset class="v3-in" id="req">
           <legend class="visually-hidden">令和8年（1〜12月）の医療費と所得</legend>
           <div class="v3-f" data-need="hiyo">
-            <label for="hiyo">支払った<wbr>医療費の<wbr>合計</label>
+            <label for="hiyo">医療費の<wbr>合計</label>
             <span class="v3-v is-yen"><input type="number" id="hiyo" data-k="hiyo" inputmode="numeric" min="0" step="1" placeholder="例：300000" aria-describedby="hiyo-sub"><i>円</i></span>
-            <p class="v3-sub" id="hiyo-sub">家族の分も合わせる。治療のための市販薬も含む。</p>
+            <p class="v3-sub" id="hiyo-sub">1年に支払った額。家族の分も合わせる。治療のための市販薬も含む。</p>
           </div>
           <div class="v3-f">
             <label for="hoten">補てん<wbr>される<wbr>金額</label>
@@ -215,7 +215,7 @@
           <h2 id="h-futari">どちらの名前で申告するか</h2>
           <div class="table-wrap" tabindex="0">
             <table class="cmp" id="futari-table">
-              <thead><tr><th scope="col">申告する人</th><th scope="col">1人目</th><th scope="col">2人目</th></tr></thead>
+              <thead><tr><td></td><th scope="col">1人目</th><th scope="col">2人目</th></tr></thead>
               <tbody></tbody>
             </table>
           </div>
