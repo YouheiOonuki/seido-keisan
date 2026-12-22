@@ -33,11 +33,16 @@ X-WR-CALDESC:制度の改定カレンダー（yorozu-craft）。税・社
  012\nhttps://laws.e-gov.go.jp/law/325AC0000000226/20270101_508AC0000000002
  \nhttps://www.soumu.go.jp/main_content/001063704.pdf\nhttps://www.mhlw.go.
  jp/content/001731743.pdf\nhttps://www.moj.go.jp/MINJI/souzokutouki-gimuka/
- index.html\nhttps://laws.e-gov.go.jp/law/215IO0000000243/20270801_508CO000
- 0000240\nhttps://laws.e-gov.go.jp/law/329AC0000000115/20270901_507AC000000
- 0074\nhttps://laws.e-gov.go.jp/law/329AC0000000115/20271001_507AC000000007
- 4\nhttps://laws.e-gov.go.jp/law/325AC0000000226/20280101_508AC0000000002\n
- https://laws.e-gov.go.jp/law/349AC0000000116/20281001_506AC0000000026
+ index.html\nhttps://laws.e-gov.go.jp/law/508AC0000000102/20270401_00000000
+ 0000000\nhttps://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenze
+ iritsu/zeiritsuhikisage.htm\nhttps://www.nta.go.jp/taxes/shiraberu/zeimoku
+ betsu/shohi/keigenzeiritsu/pdf/0026008-127_leaflet.pdf\nhttps://www.nta.go
+ .jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_qa.p
+ df\nhttps://laws.e-gov.go.jp/law/215IO0000000243/20270801_508CO0000000240\
+ nhttps://laws.e-gov.go.jp/law/329AC0000000115/20270901_507AC0000000074\nht
+ tps://laws.e-gov.go.jp/law/329AC0000000115/20271001_507AC0000000074\nhttps
+ ://laws.e-gov.go.jp/law/325AC0000000226/20280101_508AC0000000002\nhttps://
+ laws.e-gov.go.jp/law/349AC0000000116/20281001_506AC0000000026
 REFRESH-INTERVAL;VALUE=DURATION:P1W
 X-PUBLISHED-TTL:P1W
 BEGIN:VEVENT
@@ -407,6 +412,35 @@ DESCRIPTION:2024年4月1日より前に相続したと知った不動産の
  //www.moj.go.jp/MINJI/souzokutouki-gimuka/index.html\n一覧: https://yoro
  zu-craft.com/seido-keisan/kaitei/#i-2027-03-souzoku
 URL:https://yorozu-craft.com/seido-keisan/kaitei/#i-2027-03-souzoku
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kaitei-2027-04-shokuhin@yorozu-craft.com
+DTSTAMP:20261112T000000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:【税】飲食料品の消費税が2年間だけ1%に
+DESCRIPTION:今8%の飲食料品の消費税が、2029年3月31日まで1%
+ になる。新聞の定期購読は8%、外食と酒は10%のまま。202
+ 7年1月1日より前に契約した定期購入で、4月より前に払
+ った分などは8%\n対象: 飲食料品を買う人、売る事業者\n
+ このサイトのツール: 2割特例の終了後の消費税\n出典: 
+ 租税及び社会保険料による負担の軽減のための飲食料
+ 品に係る消費税率の臨時的な引下げ及び就業者負担軽
+ 減支援金の支給に関する法律（令和8年法律第102号。令
+ 和9年4月1日施行版） https://laws.e-gov.go.jp/law/508AC0000000102/2
+ 0270401_000000000000000\n出典: 国税庁 消費税率引下げ特設サ
+ イト（令和8年9月15日開設） https://www.nta.go.jp/taxes/shiraber
+ u/zeimokubetsu/shohi/keigenzeiritsu/zeiritsuhikisage.htm\n出典: 国税
+ 庁 リーフレット「飲食料品に係る２年間の消費税率引
+ 下げについて」（令和８年12月、PDF） https://www.nta.go.jp/t
+ axes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_leaflet.p
+ df\n出典: 国税庁「飲食料品に係る２年間の消費税率引
+ 下げに関するＱ＆Ａ」（令和８年12月改訂、PDF） https://
+ www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/002600
+ 8-127_qa.pdf\n一覧: https://yorozu-craft.com/seido-keisan/kaitei/#i-2027
+ -04-shokuhin
+URL:https://yorozu-craft.com/seido-keisan/kaitei/#i-2027-04-shokuhin
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT

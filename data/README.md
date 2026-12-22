@@ -31,7 +31,7 @@
 | `items[].url` | カレンダーのページのその行 |
 | `items[].tools` | その改定を扱っているこのサイトの計算機（`note` はその計算機での扱い） |
 | `items[].sources` | 出典（`label`・`url`・`checked`）。日付はこの原文で確かめた |
-| `pending[].status` | 「法案（未成立）」「施行日は政令で決まる」など。施行日が決まるまで `items` と `.ics` に入れない |
+| `pending[].status` | 「施行日は政令で決まる」など。施行日が決まるまで `items` と `.ics` に入れない |
 
 ## 注意
 

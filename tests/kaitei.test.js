@@ -165,3 +165,15 @@ test('2027-01-01 の標準報酬月額の特例（Q-2281）: 出典は厚労省�
   assert.equal((read('data/kaitei.ics').match(/BEGIN:VEVENT/g) || []).length, n);
   assert.equal((read('kaitei/index.html').match(/<li class="kt-item"/g) || []).length, n);
 });
+
+test('飲食料品の消費税 1%（令和8年法律第102号）: 一覧に在り、「法案」「未成立」の字がどこにも残っていない', () => {
+  const it = K.byId('2027-04-shokuhin');
+  assert.equal(it.date, '2027-04-01');
+  assert.match(it.what, /2029年3月31日まで1%/);
+  assert.equal(V.SOURCES.find(s => s.key === it.src[0]).url, 'https://laws.e-gov.go.jp/law/508AC0000000102/20270401_000000000000000');
+  assert.ok(!V.PENDING.some(p => /消費税/.test(p.title)));
+  for (const f of ['kaitei/index.html', 'data/kaitei.json', 'data/kaitei.ics', 'invoice/index.html', 'invoice/guide.html', 'lib/kaitei-values.js', 'lib/invoice-values.js']) {
+    const text = fs.readFileSync(path.join(root, f), 'utf8').replace(/\r\n /g, '');
+    assert.ok(!/未成立|成立していな|成立していません|法案が国会|1%にする案|引下げ案/.test(text), f);
+  }
+});
