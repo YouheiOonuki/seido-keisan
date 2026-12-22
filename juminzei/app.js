@@ -42,8 +42,15 @@
     return Number(c.kyuchi) === 2 || Number(c.kyuchi) === 3;
   }
   var kyuchiSet = kyuchiChosen(store.get(DRAFT, null));
-  function withKyuchi(o) { if (kyuchiSet) o.city.chosen = true; else o.city.kyuchi = ''; return o; }
-  function saveData() { return withKyuchi(J.normalizeInput(state)); }
+  // 配偶者の収入の欄に 0 と入れたか（空と分ける。yorozu-plans D1957）。保存と書き出しでは spouse.zero。印の無い保存は、空として読む
+  function zeroOf(raw) { return !!(raw && raw.spouse && raw.spouse.zero === true); }
+  var spouseZero = zeroOf(store.get(DRAFT, null));
+  function withMarks(o) {
+    if (kyuchiSet) o.city.chosen = true; else o.city.kyuchi = '';
+    if (spouseZero && o.spouse.amount === 0) o.spouse.zero = true;
+    return o;
+  }
+  function saveData() { return withMarks(J.normalizeInput(state)); }
 
   // --- 開いた時の例（Q-1223・D1060）: 入力が何も無い（保存した入力も無い）間は、入力欄の placeholder の例と同じ値で計算した結果を出す。入れたら今の動き ---
   var EXAMPLE = { income: 3000000, shakai: 450000 };
@@ -88,6 +95,7 @@
       else if (el.dataset.k === 'city.kyuchi') el.value = kyuchiSet ? String(v) : '';
       else el.value = String(v);
     });
+    if (spouseZero && !(Number(state.spouse.amount) > 0)) $('sp-amount').value = '0';
     renderRels();
     updateYomi();
     updateUi();
@@ -96,6 +104,7 @@
   function readField(el) {
     var v = el.type === 'checkbox' ? el.checked : el.value;
     if (el.dataset.k === 'city.kyuchi') kyuchiSet = v !== '';
+    if (el.dataset.k === 'spouse.amount') spouseZero = v !== '' && Number(v) === 0;
     setPath(state, el.dataset.k, v);
   }
 
@@ -256,6 +265,40 @@
     });
   }
 
+  // 配偶者の収入を入れた時（0 円も。欄が空の間は出さない）だけ: 2 人とも住民税がかからないかと、そうである本人の給与の上限（lib の futari）。級地を選んでいない間は 3 通り
+  function drawSetai(d) {
+    var list = !d || !(d.spouse.amount > 0 || spouseZero) ? [] : (kyuchiSet ? [d.city.kyuchi] : [1, 2, 3]).map(function (k) {
+      var x = JSON.parse(JSON.stringify(d));
+      x.city.kyuchi = k;
+      var f = J.futari(x, CUR, { chosei: 'auto' });
+      return f && { kyuchi: k, f: f, tag: f.both ? '2人とも非課税' : f.own ? '配偶者が課税' : f.spouse ? '本人が課税' : '2人とも課税' };
+    }).filter(Boolean);
+    $('setai').hidden = !list.length;
+    if (!list.length) return;
+    var tb = $('setai-table').tBodies[0];
+    tb.textContent = '';
+    list.forEach(function (o) {
+      row(tb, [o.kyuchi + '級地', o.f.own ? '非課税' : '課税', o.f.spouse ? '非課税' : '課税', o.f.line < 0 ? 'なし' : yen(o.f.line) + '以下']);
+    });
+    var same = list.every(function (o) { return o.tag === list[0].tag; });
+    $('setai-tag').textContent = same ? list[0].tag : list.some(function (o) { return o.f.both; }) ? '級地による' : '2人とも非課税にはならない';
+    $('setai').classList.toggle('is-hikazei', same && list[0].f.both);
+    var n = list[0].f.count;
+    $('setai-note').textContent = n ? '扶養親族 ' + n + '人は、本人の扶養として数えた場合' : '';
+
+    // 扶養親族を夫婦で分けると 2 人とも非課税になる時だけ 1 行。級地が 3 通りの間は、いちばん多くの級地で当たる分け方（同じなら本人の給与の上限が高いほう）
+    var best = null;
+    for (var k = 1; k <= n; k++) {
+      var hit = list.map(function (o) { var p = o.f.splits.filter(function (x) { return x.toSpouse === k; })[0]; return p && { kyuchi: o.kyuchi, line: p.line }; }).filter(Boolean);
+      if (!hit.length) continue;
+      var line = Math.min.apply(null, hit.map(function (h) { return h.line; }));
+      if (!best || hit.length > best.hit.length || (hit.length === best.hit.length && line > best.line)) best = { k: k, hit: hit, line: line };
+    }
+    var where = best && best.hit.length < list.length ? best.hit.map(function (h) { return h.kyuchi + '級地'; }).join('・') + 'では、' : '';
+    $('setai-split').hidden = !best;
+    $('setai-split').textContent = best ? where + '扶養親族を本人 ' + (n - best.k) + '人・配偶者 ' + best.k + '人に分けると、2人とも非課税（本人の給与 ' + yen(best.line) + '以下の間）' : '';
+  }
+
   function render() {
     var ex = exampleOn();
     var d = ex ? viewInput() : J.normalizeInput(state);
@@ -305,6 +348,8 @@
     // 所得金額調整控除の問い: 給与が 850 万円を超え、入れた家族だけでは当たるか分からないときだけ出す
     $('chosei-field').hidden = !(d.income > window.TaxValues.years[y.taxYear].chosei.from && !r.choseiMaybe);
 
+    updateNext(ex, d, r);
+
     // 「くわしく入れる」の summary に今の状態を出す（SCREEN.md 1.1 の 4）
     updateSummaries(J.normalizeInput(state));
     // 固定バーの文言は結果の大きな数字に名前を付けたもの。例の結果は出さない
@@ -320,6 +365,7 @@
       $('j-kinto').classList.toggle('is-hikazei', !mixed && kh[0]);
     } else judge('j-kinto', r.kintoHikazei, r.reasons.kinto, has);
     judge('j-shotoku', r.shotokuHikazei, r.reasons.shotoku, has);
+    drawSetai(has ? d : null);
     var who = r.count ? '同一生計配偶者・扶養親族 ' + r.count + '人（16歳未満を含む）の場合' : '配偶者・扶養親族がいない場合';
     var ln = function (v) { return v < 0 ? 'なし' : yen(v); };
     $('line-note').textContent = !has ? ''
@@ -539,6 +585,24 @@
   markBtn.addEventListener('pointerup', markUp);
   markBtn.addEventListener('pointercancel', markUp);
 
+  // --- 答えの下の送り（yorozu-plans Q-2321） ---
+  // 給与が、配偶者（特別）控除の対象になる額（合計所得金額 133 万円以下）までの人には、同じ給与のまま社会保険の加入判定と、配偶者の側の控除（年末調整の計算）へ。
+  // それより多い人・例の結果・寡婦とひとり親（配偶者がいない）には、本人の所得税の 1 行。導線は 1 画面に 2 つまで（youheioonuki.github.io の README 21）。
+  // 給与の額は URL に入れない。行き先が、この画面の保存（seido-keisan_juminzei_draft）を読む（#juminzei は、ここから来た印だけ）
+  function updateNext(ex, d, r) {
+    var part = !ex && d.income > 0 && r.goukei <= r.y.haigushaTokubetsuMax;
+    var spouse = part && d.self.kafu === 'none';
+    $('to-shaho').hidden = !part;
+    $('to-haigusha').hidden = !spouse;
+    $('to-nenmatsu').hidden = spouse;
+  }
+  // 保存は入力の 300 ms 後なので、押した時に今の入力を先に保存しておく
+  ['to-shaho', 'to-haigusha'].forEach(function (id) {
+    ['click', 'auxclick'].forEach(function (type) {
+      $(id).addEventListener(type, function () { store.set(DRAFT, saveData()); });
+    });
+  });
+
   // --- 「くわしく入れる」の summary（入力の状態。控除が付くかどうかは結果の「途中の計算」で見る） ---
   var setText = window.ScreenParts.setText, optText = window.ScreenParts.optText;
   function updateSummaries(d) {
@@ -565,7 +629,7 @@
   // 入力欄から離れたときの change でも呼ばれるので、中身が同じなら描き直さない
   var saveTimer = null, lastSig = '';
   function update() {
-    var sig = JSON.stringify(J.normalizeInput(state)) + kyuchiSet;
+    var sig = JSON.stringify(J.normalizeInput(state)) + kyuchiSet + spouseZero;
     if (sig === lastSig) return;
     lastSig = sig;
     touched = true;
@@ -574,7 +638,7 @@
     saveTimer = setTimeout(function () { store.set(DRAFT, saveData()); }, 300);
   }
   function renderNow() {
-    lastSig = JSON.stringify(J.normalizeInput(state)) + kyuchiSet;
+    lastSig = JSON.stringify(J.normalizeInput(state)) + kyuchiSet + spouseZero;
     render();
   }
 
@@ -608,6 +672,7 @@
     if (!nen || !nen.income) { $('nenmatsu-msg').textContent = 'この端末には、年末調整の計算の入力が保存されていません。'; return; }
     if (hasInput() && !window.confirm('今の入力内容を、年末調整の計算の入力で置き換えます（市区町村の設定はそのまま）。よろしいですか？')) return;
     state = J.fromNenmatsu(nen, state);
+    spouseZero = false;
     fillForm();
     update();
     $('nenmatsu-msg').textContent = '年末調整の計算の入力を読み込みました（給与の収入 ' + yomi(state.income) + '）。';
@@ -622,7 +687,7 @@
 
   $('export').addEventListener('click', function () {
     var data = J.toExportFile(state);
-    withKyuchi(data.data);
+    withMarks(data.data);
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     var a = document.createElement('a');
     var dt = new Date();
@@ -650,6 +715,7 @@
       if (hasInput() && !window.confirm('今の入力内容を、ファイルの内容で置き換えます。よろしいですか？')) { fileMsg('読み込みをやめました。'); return; }
       state = res.data;
       kyuchiSet = kyuchiChosen(obj.data);
+      spouseZero = zeroOf(obj.data);
       fillForm();
       update();
       fileMsg('読み込みました（' + f.name + '）。');

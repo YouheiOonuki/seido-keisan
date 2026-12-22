@@ -129,14 +129,14 @@
           <p class="small" id="exempt"></p>
         </details>
         <details class="rels">
-          <summary>月ごとの受け取りの目安</summary>
-          <p class="small">申請がふつうに進んだときの時期で、勤め先の手続きで前後します。</p>
+          <summary>月ごとの受け取りと住民税の目安</summary>
+          <p class="small">申請がふつうに進んだときの時期で、勤め先の手続きで前後します。<span id="jumin-how"></span></p>
           <div class="izu-box" id="izu-box" hidden>
             <div class="izu" id="izu"><button type="button" class="izu-mark" id="izu-mark"><span class="izu-mark-dot" aria-hidden="true"></span><span class="izu-mark-label" id="izu-mark-day" aria-hidden="true"></span></button></div>
           </div>
           <div class="table-wrap" tabindex="0">
             <table class="cmp sched" id="sched">
-              <thead><tr><th scope="col">月</th><th scope="col">休業</th><th scope="col">社会保険料</th><th scope="col">受け取り（目安）</th></tr></thead>
+              <thead><tr><th scope="col">月</th><th scope="col">休業</th><th scope="col">社会保険料</th><th scope="col">住民税（目安）</th><th scope="col">受け取り（目安）</th></tr></thead>
               <tbody></tbody>
             </table>
           </div>
@@ -165,7 +165,7 @@
         </details>
 
         <p class="small">この計算は目安です。実際の額は健康保険とハローワークが決めます。根拠と注意は<a href="./guide.html#basis">使い方ページ</a>に。</p>
-        <p class="small">休業中も住民税はかかります → <a href="../juminzei/">住民税の計算（令和9年度）</a></p>
+        <p class="small"><span id="jumin-line">休業中も住民税はかかります</span> → <a href="../juminzei/" id="to-juminzei">住民税の計算（令和9年度）</a></p>
       </section>
 
       <!-- くわしく入れる（SCREEN.md 1.1 の 4）。summary に今の状態を出す。開いた状態は保存しない -->
@@ -230,7 +230,7 @@
           <div class="field">
             <label for="leaveEnd">育休の終了日</label>
             <input type="date" id="leaveEnd" data-k="leaveEnd">
-            <p class="hint" id="leaveEnd-hint">空なら子が1歳になる前日まで。</p>
+            <p class="hint" id="leaveEnd-hint">空なら子が1歳になる前日まで。保育所に入れないときなどは、1歳6か月、2歳まで延ばせます。</p>
           </div>
         </div>
         </details>
@@ -316,8 +316,13 @@
         <div class="grid2">
           <div class="field">
             <label for="juminzei">毎月の住民税</label>
-            <p class="hint">給与明細の「住民税」の額。</p>
-            <div class="money"><input type="number" id="juminzei" data-k="juminzei" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span></div>
+            <p class="hint">給与明細の「住民税」の額。空なら年収から見立てます。</p>
+            <div class="money"><input type="number" id="juminzei" data-k="juminzei" inputmode="numeric" min="0" step="1" placeholder="自動"><span class="unit">円</span></div>
+          </div>
+          <div class="field">
+            <label for="nenshu">休みに入る前の年の年収（額面）</label>
+            <p class="hint">賞与を含む額。空なら毎月の給与の12か月分。</p>
+            <div class="money"><input type="number" id="nenshu" data-k="nenshu" inputmode="numeric" min="0" step="1" placeholder="自動"><span class="unit">円</span><output class="yomi" for="nenshu"></output></div>
           </div>
           <div class="field">
             <label for="tedori">休業前の毎月の手取り</label>
@@ -362,7 +367,7 @@
       <ul>
       <li>「出産する本人」か「配偶者が出産する」かを選び、毎月の給与（額面。賞与を除く）と出産予定日を入れます。</li>
       <li>標準報酬月額や休業前6か月の給与の合計は、結果の下の「給与明細の額でくわしく入れる」に入れると、より近い額になります。</li>
-      <li>育休の日付や健康保険・住民税も結果の下で入れます。育休の終了日が空なら、子が1歳になる前日までです。</li>
+      <li>育休の日付や健康保険・住民税も結果の下で入れます。育休の終了日が空なら、子が1歳になる前日までです。2歳まで延ばしたときの給付も出ます。</li>
       </ul>
       <h3>計算のしくみ</h3>
       <p>出産手当金は、標準報酬月額 ÷ 30 × 2/3 を1日あたりの額とし、産前・産後の日数を掛けます。育児休業給付金は、休業開始時賃金日額（休業前6か月の給与 ÷ 180）× 30日 × 67%で、通算181日目からは50%です。出生後休業支援給付金は、要件を満たせば最大28日分に13%が上乗せされます。休業中は社会保険料と所得税がかからず、手取りは非課税の給付から住民税を引いて出します。上限額は2026年8月1日からの値（毎年8月1日に改定）です。根拠は健康保険法・雇用保険法などと厚生労働省・協会けんぽの資料で、最終確認日は<span id="about-checked">2026年11月12日</span>です。</p>
@@ -395,8 +400,16 @@
   </footer>
 
   <script src="../used.js"></script>
+  <script src="../lib/kyuyo-table-2026.js"></script>
+  <script src="../lib/kyuyo-table-2025.js"></script>
+  <script src="../lib/tax2026.js"></script>
+  <script src="../lib/nenmatsu.js"></script>
+  <script src="../lib/juminzei-values.js"></script>
+  <script src="../lib/juminzei.js"></script>
+  <script src="../lib/take-home-values.js"></script>
   <script src="../lib/ikukyu-values.js"></script>
   <script src="../lib/ikukyu.js"></script>
+  <script src="../lib/ikukyu-jumin.js"></script>
   <script src="./chart.js"></script>
   <script src="../lib/screen-parts.js"></script>
   <script src="../reset-storage.js"></script>

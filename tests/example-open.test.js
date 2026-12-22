@@ -16,7 +16,7 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 function makeDoc() {
   const els = {};
   function makeEl() {
-    const data = { textContent: '', hidden: false, value: '', dataset: {}, className: '', style: {}, listeners: {},
+    const data = { textContent: '', hidden: false, value: '', dataset: {}, cells: Array.from({ length: 5 }, () => ({ dataset: {}, textContent: '', className: '' })), className: '', style: {}, listeners: {},
       classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } } };
     return new Proxy(function () {}, {
       get(t, p) {
@@ -48,7 +48,7 @@ function makeDoc() {
 }
 
 // 開いた時の画面を作る。saved は localStorage に入っている保存（キー → 値）
-function openPage(libs, appFile, saved, opt) {
+function openPage(libs, appFile, saved, opt, hash) {
   const doc = makeDoc();
   if (typeof opt === 'function') opt(doc);
   else if (opt) doc.documentElement.lang = opt;
@@ -58,6 +58,7 @@ function openPage(libs, appFile, saved, opt) {
   const sb = {
     document: doc,
     localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } },
+    location: { hash: hash || '' },
     performance: { now: () => 0 },
     setTimeout: () => 0, clearTimeout: () => {},
     console,
@@ -68,7 +69,7 @@ function openPage(libs, appFile, saved, opt) {
   sb.ScreenParts = { setText(id, t) { doc.getElementById(id).textContent = t; }, optText() { return ''; }, fixbar() { return t => { bar.text = t; }; } };
   vm.runInContext(read(appFile), sb, { filename: appFile });
   const $ = id => doc.getElementById(id);
-  return { sb, $, bar };
+  return { sb, $, bar, store };
 }
 
 const JUMIN = ['lib/kyuyo-table-2026.js', 'lib/kyuyo-table-2025.js', 'lib/tax2026.js', 'lib/nenmatsu.js', 'lib/juminzei-values.js', 'lib/juminzei.js', 'juminzei/chart.js'];
@@ -258,7 +259,7 @@ const fire = (p, target) => {
 };
 const pad2 = n => (n < 10 ? '0' : '') + n;
 
-const IKUKYU = ['lib/ikukyu-values.js', 'lib/ikukyu.js', 'ikukyu/chart.js'];
+const IKUKYU = ['lib/kyuyo-table-2026.js', 'lib/kyuyo-table-2025.js', 'lib/tax2026.js', 'lib/nenmatsu.js', 'lib/juminzei-values.js', 'lib/juminzei.js', 'lib/take-home-values.js', 'lib/ikukyu-values.js', 'lib/ikukyu.js', 'lib/ikukyu-jumin.js', 'ikukyu/chart.js'];
 test('育休: 開いた時、出産する本人・月給 30 万円・予定日は開いた日の 90 日後の答えが出て、例の 1 行が付く', () => {
   const p = openPage(IKUKYU, 'ikukyu/app.js');
   const I = p.sb.Ikukyu, t = new Date();
@@ -283,6 +284,23 @@ test('育休: 保存した入力がある時は、例を出さない', () => {
   const r = p.sb.Ikukyu.calc({ salary: 250000, dueDate: '2027-05-01' });
   assert.equal(p.$('r-example').hidden, true);
   assert.equal(p.$('r-big').textContent, yen(r.totalWithIchiji));
+});
+
+test('育休: 休む間に払う住民税が、開いた時から 1 行で出る。住民税の計算へ、見立てた年収を持って行く（例の間・行き先に入力がある時は書かない。Q-2324）', () => {
+  const st = { salary: 300000, dueDate: '2027-04-10' };
+  const keep = (o) => { const p = openPage(IKUKYU, 'ikukyu/app.js', o); p.saved = () => JSON.parse(p.sb.localStorage.getItem('seido-keisan_juminzei_draft')); return p; };
+  let p = keep({});
+  assert.match(p.$('jumin-line').textContent, /^休む間に払う住民税の目安: .*約[\d,]+円/);
+  p.$('to-juminzei').fire('click', {});
+  assert.equal(p.saved(), null, '例の年収は持って行かない');
+  p = keep({ ikukyu_draft: st });
+  assert.equal(p.$('jumin-line').textContent, '休む間に払う住民税の目安: 最後の給与からまとめて 約37,500円（2027年2月）、自分で 約150,500円（2027年6月〜2028年1月の4回）');
+  assert.match(p.$('jumin-how').textContent, /^ 住民税は、2月に休みに入ると、5月分までを最後の給与から/);
+  p.$('to-juminzei').fire('click', {});
+  assert.deepEqual(p.saved(), { income: 3600000, shakai: 528840 });
+  p = keep({ ikukyu_draft: st, juminzei_draft: { income: 1200000 } });
+  p.$('to-juminzei').fire('click', {});
+  assert.deepEqual(p.saved(), { income: 1200000 });
 });
 
 const IRYOHI = ['lib/kyuyo-table-2026.js', 'lib/tax2026.js', 'lib/nenmatsu.js', 'lib/juminzei-values.js', 'lib/juminzei.js', 'lib/iryohi-values.js', 'lib/iryohi.js'];
@@ -419,6 +437,17 @@ test('支援金: 画面の額は整数の円（98,000円、150万円・賞与600
   t = at({ amount: 1500000, bonus: 6000000 });
   assert.deepEqual(['r-big', 't-month', 't-bonus', 't-year', 't-2026'].map(t), ['1,598円', '1,598円', '6,589円', '25,765円', '19,373円']);
 });
+test('支援金: 会社が払う分と任意継続の額は「約」と整数の円（Q-2319。D1954）', () => {
+  const at = draft => { const p = openPage(SHIENKIN, 'shienkin/app.js', { shienkin_draft: draft }); return { t: id => p.$(id).textContent, bar: p.bar.text }; };
+  let p = at({ mode: 'hyojun', amount: 142000 });
+  assert.deepEqual(['r-big', 't-month', 't-year', 't-employer'].map(p.t), ['163円', '163円', '1,956円', '約163円']);
+  p = at({ amount: 98000 });
+  assert.equal(p.t('t-employer'), '約113円');
+  assert.match(p.t('ref2028'), /この率なら、あなたの毎月は 約196円です（決まった率ではありません）。$/);   // Q-2331
+  p = at({ kind: 'ninkei', mode: 'hyojun', amount: 142000 });
+  assert.deepEqual(['r-big', 't-month', 't-year', 't-2026'].map(p.t), ['約326円', '約326円', '約3,912円', '約2,934円']);
+  assert.equal(p.bar, '毎月 約326円');
+});
 test('支援金: 保存した入力がある時は、例を出さない', () => {
   const p = openPage(SHIENKIN, 'shienkin/app.js', { shienkin_draft: { amount: 500000 } });
   const C = p.sb.Shienkin;
@@ -513,7 +542,7 @@ test('高額療養費: 区分ウ・窓口 92,940 円・3割を入れると、答
   assert.equal(p.$('r-big').textContent, '92,940円');
 });
 
-test('高額療養費: 区分ウ・窓口 300,000 円・3割は、上限まで払っていた時の 10 割が 1,000 万円を超えるので答えは 1 つ（戻る 207,060 円）。上限まで払っていた時は下の 1 行。182,940 円までは 2 つ、182,941 円からは 1 つ（Q-2197・D1877）', () => {
+test('高額療養費: 区分ウ・窓口 300,000 円・3割は、上限まで払っていた時の 10 割が 1,000 万円を超えるので答えは 1 つ（戻る 207,060 円）。182,940 円までは 2 つ、182,941 円からは 1 つ（Q-2197・D1877・Q-2333）', () => {
   const p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', { kogaku_draft: { cat: 'u', period: 'r8' } });
   p.$('paid0').value = '300000';
   p.$('paid0').fire('input', {});
@@ -522,20 +551,43 @@ test('高額療養費: 区分ウ・窓口 300,000 円・3割は、上限まで�
   assert.equal(p.$('r-big').textContent, '207,060円');
   assert.equal(p.$('r-detail').textContent, 'この月の自己負担 92,940円（マイナ保険証なら窓口で上限まで）。');
   assert.equal(p.$('t-refund').textContent, '207,060円');
-  assert.equal(p.$('r-cap').hidden, false);
-  assert.match(p.$('r-cap').textContent, /^窓口で上限まで払っていた時は、戻る 0円・10割 [0-9,]+円$/);
   p.$('paid0').value = '182940';
   p.$('paid0').fire('input', {});
   assert.equal(p.$('r-two').hidden, false);
-  assert.equal(p.$('r-cap').hidden, true);
   assert.equal(p.$('r-two-b-sub').textContent, '自己負担 182,940円・10割 10,000,000円');
   p.$('paid0').value = '182941';
   p.$('paid0').fire('input', {});
   assert.equal(p.$('r-two').hidden, true);
-  assert.equal(p.$('r-cap').hidden, false);
-  p.$('cost0').value = '1000000';
-  p.$('cost0').fire('input', {});
-  assert.equal(p.$('r-cap').hidden, true);
+  assert.doesNotMatch(read('kogaku-ryoyohi/index.html') + read('kogaku-ryoyohi/app.js'), /r-cap/);
+});
+
+test('高額療養費: 70歳以上の外来は、外来の上限の額と名前が結果の表に出る（75歳以上・一般・1割・窓口 30,000 円 → 22,000 円。Q-2333）', () => {
+  const kouki = rows => ({ kogaku_draft: { plan: 'kouki', period: 'r8', cat: 'e', rows } });
+  const out = { age: 'o70', place: 'out', rate: 0.1 };
+  let p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', kouki([{ ...out, paid: 30000 }]));
+  assert.equal(p.$('r-big').textContent, '8,000円');
+  assert.equal(p.$('row-gairai').hidden, false);
+  assert.equal(p.$('t-gairai').textContent, '22,000円（一般）');
+  assert.equal(p.$('row-formula').hidden, true, '効いていない世帯の式は出さない');
+  // 上限に届かない外来も同じ行
+  p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', kouki([{ ...out, paid: 10000 }]));
+  assert.equal(p.$('t-gairai').textContent, '22,000円（一般）');
+  assert.equal(p.$('row-formula').hidden, true);
+  // 外来の後に世帯の上限も効く時（22,000 × 3 人 ＝ 66,000 円 → 61,500 円）は両方
+  p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', kouki(['self', 'f1', 'f2'].map(who => ({ ...out, who, cost: 300000 }))));
+  assert.equal(p.$('row-gairai').hidden, false);
+  assert.equal(p.$('row-formula').hidden, false);
+  assert.equal(p.$('t-formula').textContent, '61,500円 ＝ 61,500円');
+  // 入院・現役並み（外来の上限なし）・70歳未満の外来は、上限額の式だけ
+  [
+    { plan: 'kouki', period: 'r8', cat: 'e', rows: [{ ...out, place: 'in', cost: 1000000 }] },
+    { plan: 'kouki', period: 'r8', cat: 'u', rows: [{ ...out, rate: 0.3, cost: 1000000 }] },
+    { period: 'r8', cat: 'e', rows: [{ age: 'u70', place: 'out', rate: 0.3, cost: 1000000 }] },
+  ].forEach(d => {
+    p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', { kogaku_draft: d });
+    assert.equal(p.$('row-gairai').hidden, true);
+    assert.equal(p.$('row-formula').hidden, false);
+  });
 });
 
 test('高額療養費: 窓口の額から入れた時は、見出し・大きい数字・固定バーが戻る額（30 万・3割 → 207,060 円、自己負担 92,940 円は下の行）。10 割の 100 万から入れ直すと自己負担 92,940 円に戻る（Q-2197・D1887）', () => {
@@ -626,4 +678,117 @@ test('住民税（Q-2288）: 所得金額調整控除の問いは、850 万円�
     if (big) assert.equal(p.$('r-big').textContent, big);
   }
   assert.equal(openPage(JUMIN, 'juminzei/app.js', {}).$('chosei-field').hidden, true);
+});
+
+// --- 住民税の答えの下の送り（yorozu-plans Q-2321） ---
+const jumin = (o) => openPage(JUMIN, 'juminzei/app.js', { juminzei_draft: { city: { kyuchi: 1, chosen: true }, ...o } });
+const nextOf = (p) => ['to-shaho', 'to-haigusha', 'to-nenmatsu'].map((id) => !p.$(id).hidden);
+
+test('住民税の送り: 配偶者（特別）控除の対象になる給与までは社会保険と配偶者の側の 2 つ、超えると本人の所得税の 1 つ。例・寡婦とひとり親も', () => {
+  const p = jumin({ income: 1200000 });
+  const J = p.sb.Juminzei, V = p.sb.JuminzeiValues, max = V.nendo[V.CURRENT].haigushaTokubetsuMax;
+  const line = J.incomeLine(max, V.CURRENT);
+  assert.deepEqual(nextOf(p), [true, true, false]);
+  assert.deepEqual(nextOf(jumin({ income: line })), [true, true, false]);
+  assert.deepEqual(nextOf(jumin({ income: line + 4000 })), [false, false, true]);
+  assert.deepEqual(nextOf(jumin({ income: 1200000, self: { kafu: 'hitorioya' } })), [true, false, true]);
+  assert.deepEqual(nextOf(jumin({ income: 0, self: { seikatsuhogo: true } })), [false, false, true]);
+  assert.deepEqual(nextOf(openPage(JUMIN, 'juminzei/app.js')), [false, false, true]);
+});
+
+test('住民税の送り: 額は URL に無く、押した時に今の入力が保存される', () => {
+  const html = read('juminzei/index.html');
+  assert.match(html, /id="to-shaho" hidden>[^<]*<a href="\.\.\/\.\.\/shaho-check\/#juminzei">/);
+  assert.match(html, /id="to-haigusha" hidden>[^<]*<a href="\.\.\/nenmatsu\/#juminzei">/);
+  assert.ok(!/href\s*=[^=]/.test(read('juminzei/app.js').replace(/a\.href = URL\.createObjectURL/g, '')), '画面の js が送りの href を書き換えない');
+  const p = openPage(JUMIN, 'juminzei/app.js');
+  p.$('form').fire('input', { target: { dataset: { k: 'income' }, type: 'number', value: '1200000', id: 'income' } });
+  assert.equal(p.store['seido-keisan_juminzei_draft'], undefined);
+  p.$('to-haigusha').fire('click', {});
+  assert.equal(JSON.parse(p.store['seido-keisan_juminzei_draft']).income, 1200000);
+});
+
+test('年末調整: 住民税から来ると、開いた時点で、その給与の配偶者の控除の額が出る（保存はまだ書かない）', () => {
+  const p = openPage(NENMATSU, 'nenmatsu/app.js', { juminzei_draft: { income: 1200000 } }, undefined, '#juminzei');
+  const N = p.sb.Nenmatsu, V = p.sb.TaxValues;
+  const r = N.calc(N.normalizeInput({ income: 5000000, withheld: 120000, shakai: 720000, spouse: { has: true, amount: 1200000 } }), V.CURRENT, { chosei: 'auto' });
+  assert.equal(p.$('r-example').textContent, '例: 給与 500 万円・源泉徴収 12 万円・社会保険料 72 万円・配偶者の給与 120万円の場合');
+  assert.equal(p.$('r-big').textContent, (r.diff > 0 ? '戻る見込み ' : '足りない見込み ') + yen(Math.abs(r.diff)));
+  assert.equal(r.steps.find((s) => s.key === 'haigusha').amount, 380000);
+  assert.equal(p.$('r-haigusha').textContent, '配偶者の給与 120万円 → 配偶者控除 380,000円');
+  assert.equal(p.$('r-haigusha').hidden, false);
+  assert.equal(p.$('relay').hidden, true);
+  assert.equal(p.store['seido-keisan_nenmatsu_draft'], undefined);
+  // 自分（配偶者の側）の給与を入れると例が消え、持ってきた配偶者の給与のまま計算する
+  p.$('form').fire('input', { target: { dataset: { k: 'income' }, type: 'number', value: '12000000', id: 'income', closest: () => null } });
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('r-haigusha').textContent, '配偶者の給与 120万円 → 配偶者控除 0円');
+});
+
+test('年末調整: 自分の入力の保存が在る時は書き換えず、入れるボタンを出す。押すと入る', () => {
+  const mine = { income: 6000000, withheld: 150000, shakai: 900000, spouse: { has: true, amount: 900000 } };
+  const p = openPage(NENMATSU, 'nenmatsu/app.js', { nenmatsu_draft: mine, juminzei_draft: { income: 1700000 } }, undefined, '#juminzei');
+  const plain = openPage(NENMATSU, 'nenmatsu/app.js', { nenmatsu_draft: mine });
+  assert.equal(p.$('r-big').textContent, plain.$('r-big').textContent);
+  assert.equal(p.$('r-haigusha').hidden, true);
+  assert.equal(p.$('relay').hidden, false);
+  assert.equal(p.$('relay-use').textContent, '配偶者の給与を、住民税の計算で入れた 170万円 にする');
+  assert.deepEqual(JSON.parse(p.store['seido-keisan_nenmatsu_draft']), mine);
+  p.$('relay-use').fire('click', {});
+  assert.equal(p.$('relay').hidden, true);
+  assert.match(p.$('r-haigusha').textContent, /^配偶者の給与 170万円 → 配偶者特別控除 [\d,]+円$/);
+});
+
+test('年末調整: 印が無い・住民税の保存が無い時は、ふつうの例で開く', () => {
+  [[{ juminzei_draft: { income: 1200000 } }, ''], [{}, '#juminzei'], [{ juminzei_draft: { income: 0 } }, '#juminzei']].forEach(([saved, hash]) => {
+    const p = openPage(NENMATSU, 'nenmatsu/app.js', saved, undefined, hash);
+    assert.equal(p.$('r-example').textContent, '例: 給与 500 万円・源泉徴収 12 万円・社会保険料 72 万円の場合');
+    assert.equal(p.$('r-haigusha').hidden, true);
+    assert.equal(p.$('relay').hidden, true);
+  });
+});
+
+test('住民税: 配偶者の収入を入れると、2 人とも非課税かが出る。無い・0 円の時は出ない。扶養親族がいれば数え方が付く（Q-2320）', () => {
+  const sp = (amount) => ({ has: true, incomeType: 'kyuyo', amount });
+  assert.equal(jumin({ income: 1150000 }).$('setai').hidden, true);
+  assert.equal(jumin({ income: 1150000, spouse: sp(0) }).$('setai').hidden, true);
+  assert.equal(openPage(JUMIN, 'juminzei/app.js').$('setai').hidden, true);
+  const tag = (o) => { const p = jumin(o); assert.equal(p.$('setai').hidden, false); return [p.$('setai-tag').textContent, p.$('setai-note').textContent]; };
+  assert.deepEqual(tag({ income: 1150000, spouse: sp(1300000) }), ['2人とも非課税', '']);
+  assert.deepEqual(tag({ income: 1150000, spouse: sp(3000000) }), ['配偶者が課税', '']);
+  assert.deepEqual(tag({ income: 1800000, spouse: sp(1000000) }), ['本人が課税', '']);
+  assert.deepEqual(tag({ income: 1800000, spouse: sp(1300000) }), ['2人とも課税', '']);
+  assert.deepEqual(tag({ income: 2000000, spouse: sp(1000000), relatives: [{ age: 'u16' }, { age: 'u16' }] }), ['2人とも非課税', '扶養親族 2人は、本人の扶養として数えた場合']);
+  // 級地を選んでいない間: 本人 160 万（所得 86 万）は 1 級地 101 万・2 級地 91.9 万の内、3 級地 82.8 万の外
+  assert.deepEqual(tag({ income: 1600000, spouse: sp(1000000), city: { kyuchi: '' } }), ['級地による', '']);
+});
+
+test('住民税: 扶養親族を夫婦で分けると 2 人とも非課税になる時だけ、その分け方が 1 行出る（D1957）', () => {
+  const kid = { age: 'u16' }, sp = (amount) => ({ has: true, incomeType: 'kyuyo', amount });
+  const line = (o) => { const p = jumin(o); return p.$('setai-split').hidden ? '' : p.$('setai-split').textContent; };
+  assert.equal(line({ income: 2000000, spouse: sp(1300000), relatives: [kid, kid] }), '扶養親族を本人 1人・配偶者 1人に分けると、2人とも非課税（本人の給与 2,100,000円以下の間）');
+  assert.equal(line({ income: 1150000, spouse: sp(1300000), relatives: [kid, kid] }), '');   // もう 2 人とも非課税
+  assert.equal(line({ income: 2000000, spouse: sp(3000000), relatives: [kid, kid] }), '');   // 分けても変わらない
+  assert.equal(line({ income: 2000000, spouse: sp(1300000) }), '');
+  // 級地を選んでいない間: 当たる級地だけを頭に付ける（本人 132 万 は 2 級地の 123.4 万より上）
+  assert.equal(line({ income: 2000000, spouse: sp(1300000), relatives: [kid, kid], city: { kyuchi: '' } }), '1級地では、扶養親族を本人 1人・配偶者 1人に分けると、2人とも非課税（本人の給与 2,100,000円以下の間）');
+});
+
+test('住民税: 配偶者の収入に 0 と入れると箱が出て、開き直しても残る。空なら出ない。印の無い保存は今までどおり（D1957）', () => {
+  const p = jumin({ income: 1150000, spouse: { has: true, amount: 0 } });
+  assert.equal(p.$('setai').hidden, true);
+  const type = (v) => p.$('form').fire('input', { target: { dataset: { k: 'spouse.amount' }, type: 'number', value: v, id: 'sp-amount' } });
+  type('0');
+  assert.equal(p.$('setai').hidden, false);
+  assert.equal(p.$('setai-tag').textContent, '2人とも非課税');
+  p.$('to-shaho').fire('click', {});
+  const saved = JSON.parse(p.store['seido-keisan_juminzei_draft']);
+  assert.equal(saved.spouse.zero, true);
+  const again = openPage(JUMIN, 'juminzei/app.js', { juminzei_draft: saved });
+  assert.equal(again.$('setai').hidden, false);
+  assert.equal(again.$('sp-amount').value, '0');
+  type('');
+  assert.equal(p.$('setai').hidden, true);
+  p.$('to-shaho').fire('click', {});
+  assert.equal('zero' in JSON.parse(p.store['seido-keisan_juminzei_draft']).spouse, false);
 });

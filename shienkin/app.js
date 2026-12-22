@@ -45,7 +45,7 @@
     var m = Math.floor(n / 10000), r = n % 10000;
     return m.toLocaleString('ja-JP') + '万' + (r ? r.toLocaleString('ja-JP') : '') + '円';
   }
-  // 銭 → 円。円未満があれば 0.1円まで（途中の計算と、会社が払う分）
+  // 銭 → 円。円未満があれば 0.1円まで（途中の計算）
   var y1 = C.yenAuto;
 
   function fields() { return page.querySelectorAll('[data-k]'); }
@@ -133,17 +133,20 @@
 
     var ninkei = d.kind === 'ninkei';
     $('r-lead').textContent = ninkei ? '毎月の保険料に（全額を本人が負担）' : '毎月の給与から';
-    $('r-big').textContent = yen(r.deductYen);
+    // 任意継続の額と会社が払う分は、1 人分の円の決まりが原文に無いので「約」
+    var about = function (s) { return '約' + s; };
+    var own = ninkei ? about : function (s) { return s; };
+    $('r-big').textContent = own(yen(r.deductYen));
     $('r-detail').textContent = '標準報酬月額 ' + yen(r.hyojun) + ' × ' + V.rate + '%' + (ninkei ? '' : ' の半分');
-    $('t-month').textContent = yen(r.deductYen);
+    $('t-month').textContent = own(yen(r.deductYen));
     $('row-bonus').hidden = ninkei;
     $('t-bonus').textContent = r.bonusStd ? yen(r.bonusDeductYen) : 'なし';
     $('th-year').textContent = '1年分（12か月' + (r.bonusStd ? '＋賞与' : '') + '）';
-    $('t-year').textContent = y1(r.yearSen);
+    $('t-year').textContent = own(y1(r.yearSen));
     $('th-2026').textContent = '2026年に' + (ninkei ? '納める' : '引かれる') + '分（' + (ninkei ? '4〜12月分' : '5〜12月の給与' + (r.bonusStd ? '＋賞与' : '')) + '）';
-    $('t-2026').textContent = y1(r.y2026Sen);
+    $('t-2026').textContent = own(y1(r.y2026Sen));
     $('row-employer').hidden = ninkei;
-    $('t-employer').textContent = y1(r.employerSen);
+    $('t-employer').textContent = about(yen(r.employerYen));
 
     if (r.regraded) msg('入れた額は標準報酬月額の等級にないので、月給として等級（' + yen(r.hyojun) + '）に直しました。');
     if (r.capped) msg('任意継続の標準報酬月額は協会けんぽでは' + yen(V.ninkeiMax) + 'が上限です（令和8年度）。健保組合は組合ごとに違います。');
@@ -164,20 +167,20 @@
     if (d.mode === 'salary') row('月給 → 標準報酬月額（等級）', yen(d.amount) + ' → ' + yen(r.hyojun));
     row('標準報酬月額 × ' + V.rate + '%（全額）', y1(r.fullSen));
     // 円未満があれば、丸める前の額 → 円
-    function toYen(sen, y) { return y1(sen) + (sen % 100 === 0 ? '' : ' → ' + yen(y)); }
+    function toYen(sen, y) { return y1(sen) + (sen % 100 === 0 ? '' : ' → ' + own(yen(y))); }
     row(ninkei ? '本人負担（全額）' : '本人負担（半分）', toYen(r.selfSen, r.deductYen));
     if (r.bonusStd) {
       row('賞与 → 標準賞与額（1,000円未満切り捨て）', yen(d.bonus) + ' → ' + yen(r.bonusStd));
       row('標準賞与額 × ' + V.rate + '% の半分', toYen(r.bonusSelfSen, r.bonusDeductYen));
     }
-    row('1年分 ＝ 毎月 × 12' + (r.bonusStd ? ' ＋ 賞与分' : ''), y1(r.yearSen));
-    row('2026年分 ＝ 毎月 × ' + r.months2026 + (r.bonusStd ? ' ＋ 賞与分' : ''), y1(r.y2026Sen));
+    row('1年分 ＝ 毎月 × 12' + (r.bonusStd ? ' ＋ 賞与分' : ''), own(y1(r.yearSen)));
+    row('2026年分 ＝ 毎月 × ' + r.months2026 + (r.bonusStd ? ' ＋ 賞与分' : ''), own(y1(r.y2026Sen)));
     t.appendChild(tb2); box.appendChild(t);
 
-    if (!ninkei && !ex) setRef('この率なら、あなたの毎月は ' + y1(r.ref2028Sen) + 'です（決まった率ではありません）。');
+    if (!ninkei && !ex) setRef('この率なら、あなたの毎月は ' + about(yen(r.ref2028Yen)) + 'です（決まった率ではありません）。');
 
     // 例の答えは固定バーに出さない
-    setBar(ex ? '' : '毎月 ' + yen(r.deductYen));
+    setBar(ex ? '' : '毎月 ' + own(yen(r.deductYen)));
     if (!ex) window.yzUsed?.();
   }
 
