@@ -11,7 +11,7 @@
       }
     },
     "koko-mushoka/guide.html": { "values": ["lib/koko-values.js"], "drawn": "sources" },
-    "nenkin-kuriage/guide.html": { "values": ["lib/kuriage-values.js"] },
+    "nenkin-kuriage/guide.html": { "values": ["lib/kuriage-values.js", "lib/nenkin-tax-values.js"] },
     "nenmatsu/hoken/guide.html": { "values": ["lib/hoken-guide-values.js"] },
     "nenmatsu/jishin/guide.html": { "values": ["lib/hoken-guide-values.js"] },
     "nenmatsu/kojin-nenkin/guide.html": { "values": ["lib/kojin-nenkin-values.js"] }

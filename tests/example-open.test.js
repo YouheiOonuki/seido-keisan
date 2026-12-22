@@ -462,7 +462,7 @@ test('6 枚とも、例の 1 行の入れ物が結果の見出しの横にある
 });
 
 // --- 原点 第 2 回の 5 枚（Q-2193）: 例の答えは、同じ値を lib に渡した答えと同じ。保存した入力がある時は例を出さない ---
-const KURIAGE = ['lib/kuriage-values.js', 'lib/kuriage.js', 'nenkin-kuriage/chart.js'];
+const KURIAGE = ['lib/kuriage-values.js', 'lib/kuriage.js', 'lib/tax2026.js', 'lib/nenmatsu.js', 'lib/sokusan.js', 'lib/juminzei-values.js', 'lib/juminzei.js', 'lib/nenkin-tax-values.js', 'lib/nenkin-tax.js', 'nenkin-kuriage/chart.js'];
 const KOGAKU = ['lib/kogaku-values.js', 'lib/kogaku.js', 'kogaku-ryoyohi/chart.js'];
 const YOBO = ['lib/yobosesshu-values.js', 'lib/yobosesshu.js'];
 const GENSEN = ['lib/kyuyo-table-2026.js', 'lib/kyuyo-table-2025.js', 'lib/tax2026.js', 'lib/nenmatsu.js', 'lib/juminzei-values.js', 'lib/juminzei.js', 'lib/gensen.js'];

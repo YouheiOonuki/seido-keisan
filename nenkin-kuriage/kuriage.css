@@ -33,5 +33,7 @@
 .zu-pick { stroke: var(--muted); stroke-width: 1.5; }
 .zu-box input[type="range"] { width: 100%; min-height: var(--tap); margin: 0; }
 .zu-line { margin: 0; font-variant-numeric: tabular-nums; }
+/* 税を引いた後の額の下に、引いていない保険料を 1 行 */
+.tax-note { display: block; }
 /* 加給年金を入れた比べ方（4 列）: 幅 390 で横に流れないよう、見出し・名前・損益分岐の列は折り返す */
 .kakyu-cmp th, .tbl.kakyu-cmp td:last-child { white-space: normal; }

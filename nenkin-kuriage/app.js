@@ -9,6 +9,7 @@
   var V = window.KuriageValues;
   var S = window.ScreenParts;
   var KC = window.KuriageChart;
+  var T = window.NenkinTax;
 
   // --- ブラウザへの保存（README「ツールを追加するとき」12）。キーは必ず "seido-keisan_" で始める ---
   var KEY_PREFIX = 'seido-keisan_';
@@ -23,7 +24,13 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var page = document.querySelector('main');
-  var state = C.normalizeInput(store.get(DRAFT, {}));
+  // 級地は税の計算（../lib/nenkin-tax.js）だけが使うので、選んだ人だけ年金の入力に足して保存する
+  function norm(raw) {
+    var d = C.normalizeInput(raw), k = Number(raw && raw.kyuchi);
+    if (k === 1 || k === 2 || k === 3) d.kyuchi = k;
+    return d;
+  }
+  var state = norm(store.get(DRAFT, {}));
   var setBar = S.fixbar();
   var now = new Date();
   var todayYm = now.getFullYear() + '-' + (now.getMonth() < 9 ? '0' : '') + (now.getMonth() + 1);
@@ -68,7 +75,7 @@
     fields().forEach(function (el) {
       var v = state[el.dataset.k];
       if (el.type === 'checkbox') el.checked = !!v;
-      else if (el.tagName === 'SELECT') el.value = String(v);
+      else if (el.tagName === 'SELECT') el.value = v === undefined ? '' : String(v);
       else el.value = v === undefined || v === null || v === 0 ? '' : String(v);
     });
     updateYomi();
@@ -126,6 +133,27 @@
     });
   }
 
+  // 所得税・住民税を引いた後の額と損益分岐（lib/nenkin-tax.js）
+  function drawTax(r, t) {
+    $('tax-row-net').hidden = r.ready && !t;
+    $('tax-row-be').hidden = r.ready && !t;
+    $('s-tax').textContent = state.kyuchi ? state.kyuchi + '級地' : '級地は選んでいない';
+    if (!t) { $('t-net').textContent = '—'; $('t-net-be').textContent = '—'; return; }
+    var same = r.k1 === 0 && r.k2 === 0;
+    $('t-net').textContent = yen(t.sel.net) + (t.early && t.early.net !== t.sel.net ? '（65歳になる前の年までは ' + yen(t.early.net) + '）' : '') + (same ? '' : '。65歳からなら ' + yen(t.base.net));
+    var be = t.breakEven;
+    $('t-net-be').textContent = !be ? '—（65歳から）' : be.never ? '100歳までに逆転しない'
+      : ageStr(be.age) + (Math.max(r.k1, r.k2) > 0 ? 'で65歳からに追いつく' : 'で65歳からに追いつかれる') + '（' + ymStr(be.ym) + '）';
+  }
+  // 65歳からなら住民税がかからず、選んだ年齢だとかかる人の 1 行。級地で変わる時は、当たる級地と境目を並べる
+  function crossLine(r, t) {
+    var all = t.chosen ? 1 : 3, list = t.cross;
+    var lines = list.map(function (x) { return man(x.line) + '（' + x.kyuchi + '級地）'; }).join('・');
+    var a = r.k1 === r.k2 ? ageStr(C.ageOf(r.k1)) + 'から' : 'この受け取り方';
+    return (list.length < all ? list.map(function (x) { return x.kyuchi + '級地'; }).join('・') + 'では、' : '') +
+      '65歳から（年' + man(r.baseTotal) + '）なら' + (t.crossKakyu ? '、加給年金が付く間を除いて' : '') + '住民税はかかりません。' + a + '（年' + man(r.total) + '）だと年' + yen(T.year(r.total, true, list[0].kyuchi).juminzei) + 'かかります。かかり始める境目は、年金が年' + lines + 'を超えた時です。';
+  }
+
   function render() {
     var ex = exampleOn();
     var r = C.calc(ex ? EXAMPLE : state, todayYm);
@@ -153,6 +181,7 @@
       $('work-note').textContent = '';
       $('zu').textContent = '';
       drawKakyu(r);
+      drawTax(r, null);
       zu = null;
       setBar('');
       return;
@@ -179,6 +208,10 @@
     $('t-base').textContent = yen(r.baseTotal);
     $('t-start').textContent = ymStr(r.startYm) + '分（' + ageStr(startAge) + 'の翌月）';
 
+    var tax = T.calc(r, ex ? 0 : Number(state.kyuchi));
+    drawTax(r, tax);
+    if (tax && tax.cross.length) msg(crossLine(r, tax));
+    if (d.wage) msg('税を引いた後の額は、年金のほかに所得がない時だけ出します（賃金の欄が空の時）。');
     drawKakyu(r);
     if (d.spouse && !d.kosei) msg('加給年金は老齢厚生年金に付くので、老齢厚生年金の額を入れると出ます。');
     else if (r.kakyu && !r.kakyu.months) msg('あなたが65歳になる月までに配偶者も65歳になるので、加給年金を受け取る月はありません。');
@@ -217,6 +250,12 @@
       tr(tb2, ['平均支給率', (Math.round(r.avg * 10000) / 100) + '%']);
     }
     tr(tb2, ['年額（1円未満は四捨五入）', yen(r.kiso) + ' ＋ ' + yen(r.kosei) + ' ＝ ' + yen(r.total)]);
+    if (tax) {
+      tr(tb2, ['公的年金等に係る雑所得', yen(tax.sel.zatsu)]);
+      tr(tb2, ['所得税（復興特別所得税を含む）', yen(tax.sel.shotokuzei)]);
+      tr(tb2, ['住民税（' + tax.kyuchi + '級地の基準）', yen(tax.sel.juminzei)]);
+      tr(tb2, ['税を引いた後の年額', yen(r.total) + ' − ' + yen(tax.sel.shotokuzei + tax.sel.juminzei) + ' ＝ ' + yen(tax.sel.net)]);
+    }
     t.appendChild(tb2); box.appendChild(t);
 
     // 年齢ごとの比較
@@ -300,15 +339,15 @@
 
   var saveTimer = null, lastSig = '';
   function update() {
-    var sig = JSON.stringify(C.normalizeInput(state));
+    var sig = JSON.stringify(norm(state));
     if (sig === lastSig) return;
     touched = true;
     lastSig = sig;
     render();
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () { store.set(DRAFT, C.normalizeInput(state)); }, 300);
+    saveTimer = setTimeout(function () { store.set(DRAFT, norm(state)); }, 300);
   }
-  function renderNow() { lastSig = JSON.stringify(C.normalizeInput(state)); render(); }
+  function renderNow() { lastSig = JSON.stringify(norm(state)); render(); }
 
   page.addEventListener('input', function (e) {
     if (!e.target.dataset || !e.target.dataset.k) return;
@@ -320,10 +359,11 @@
   });
 
   // --- ファイルへの書き出し・読み込み（D31） ---
-  function hasInput() { return JSON.stringify(C.normalizeInput(state)) !== JSON.stringify(C.normalizeInput({})); }
+  function hasInput() { return JSON.stringify(norm(state)) !== JSON.stringify(norm({})); }
   function fileMsg(t) { $('file-msg').textContent = t; }
   $('export').addEventListener('click', function () {
     var data = C.toExportFile(state);
+    data.data = norm(state);
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     var a = document.createElement('a');
     var pad = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -347,7 +387,7 @@
       var res = C.fromExportFile(obj);
       if (!res.ok) { fileMsg(res.message); return; }
       if (hasInput() && !window.confirm('今の入力内容を、ファイルの内容で置き換えます。よろしいですか？')) { fileMsg('読み込みをやめました。'); return; }
-      state = res.data;
+      state = norm(obj.data);
       fillForm();
       update();
       fileMsg('読み込みました（' + f.name + '）。');
@@ -368,6 +408,9 @@
       $('asof').appendChild(document.createTextNode('。' + (todayYm >= fyEnd ? '在職老齢年金の基準額（' + V.zairo.fiscalYear + ' ' + man(V.zairo.base) + '）は新しい年度の額を反映していません' : '確認日から時間がたっています') + '。最新は日本年金機構の案内をご確認ください'));
     }
   })();
+
+  $('tax-year').textContent = window.TaxValues.years[window.TaxValues.CURRENT].label;
+  $('tax-nendo').textContent = window.JuminzeiValues.nendo[window.JuminzeiValues.CURRENT].label;
 
   fillForm();
   renderNow();
