@@ -134,6 +134,7 @@
     if (rule) { var s = document.createElement('span'); s.className = 'rule'; s.textContent = rule; th.appendChild(s); }
     var td = document.createElement('td'); td.textContent = amount;
     tr.appendChild(th); tr.appendChild(td); tb.appendChild(tr);
+    return tr;
   }
   var PREF_WHY = {
     none: '都道府県が未選択', other: 'この道府県は計算しない', public: '私立だけ計算', notype: 'この学校の種類は対象外',
@@ -189,6 +190,16 @@
     if (s.aid) tr(s.aid.name + 'の分', 'どの形でも', '—', [], yen(s.aid.amount) + AID_LATER[s.aid.key]);
   }
 
+  // 申請の月と、遅れた時に受け取れなくなる額（Q-2323）。額は K.shinsei、字は V.SHINSEI
+  function renderShinsei(r) {
+    var s = K.shinsei(r), tb = $('shinsei').tBodies[0];
+    tb.textContent = '';
+    $('shinsei-box').hidden = !s;
+    if (!s) return;
+    $('shinsei-per').textContent = '締め切りは学校ごと。1か月遅れるごとに ' + yen(s.perMonth) + ' 少なくなる' + (r.input.feeMode === 'unit' ? '（12か月で履修する科目の時）' : '');
+    s.rows.forEach(function (x) { var tr = row(tb, x.month + '月', yen(x.get)), td = document.createElement('td'); td.textContent = yen(x.lost); tr.appendChild(td); });
+  }
+
   function render() {
     var ex = exampleOn();
     var r = K.calc(ex ? EXAMPLE : state);
@@ -210,7 +221,7 @@
       setBar('');
       $('r-note').textContent = '';
       $('r-pay').textContent = '';
-      renderSpring(r);
+      renderSpring(r); renderShinsei(r);
       return;
     }
     var f = r.first, p = f.pref;
@@ -250,6 +261,7 @@
     if (f.selfFee > 0) note.push('授業料が支援の上限を超える分が自己負担です。');
     $('r-note').textContent = note.join(' ');
     renderSpring(r);
+    renderShinsei(r);
     // 誰に・いつ払われるか（Q-2207）
     var pay = $('r-pay');
     pay.textContent = '';
@@ -280,6 +292,9 @@
     readField(e.target); updateUi(); update();
   });
 
+  $('shinsei-cap').textContent = V.SHINSEI.first;
+  $('shinsei-later').textContent = V.SHINSEI.later;
+  $('shinsei-yamu').textContent = V.SHINSEI.yamuwoenai;
   $('r-nendo-koritsu').textContent = yen(V.GAISAN.koritsu);
   $('r-nendo-shiritsu').textContent = yen(V.GAISAN.shiritsu);
 
