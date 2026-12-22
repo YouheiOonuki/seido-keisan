@@ -112,7 +112,7 @@
     if (d.pref && !key) msg = K.otherPrefMsg(d);
     else if (key === 'aichi') msg = '愛知県の2026年度の授業料の補助は、国の就学支援金と同じ上限（全日制 457,200円）です。県独自の分は入学納付金（全日制 200,000円まで）。';
     else if (key === 'hyogo') msg = '兵庫県の2026年度の授業料の支援は、国の就学支援金と同じ上限（全日制 457,200円）です。入学金支援は条件のある世帯だけ。';
-    else if (key === 'saitama') msg = '埼玉県は、授業料の上乗せは生活保護・家計急変の世帯だけで、基準①・②は施設費等と入学金の補助です（入学金・施設費は「入学金・施設費」に入れると引きます）。';
+    else if (key === 'saitama') msg = '埼玉県は、授業料の上乗せは生活保護・家計急変の世帯だけで、基準①・②は施設費等と入学金の補助です（入学金・施設費は「入学金・施設費」に入力すると差し引きます）。';
     else if (key === 'tokyo') msg = '東京都は、生徒と保護者が都内に住んでいれば都外の学校も対象です（通信制は都認可のみで、上乗せなし）。';
     else if (!d.pref) msg = '住んでいる都道府県を選ぶと、ここに条件が出ます。';
     $('pref-msg').textContent = msg;
@@ -216,7 +216,7 @@
     $('r-cond').textContent = !r.ready ? '' : (allEx ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '')
       + [K.SETCHI_LABEL[d.setchi] + 'の' + K.TYPE_LABEL[d.type].replace('（全日制）', ''), unit ? '1単位' + yen(d.unitFee) + '×' + d.units + '単位' : '授業料' + man(d.fee), d.pref].filter(Boolean).join('・') + 'なら、';
     var need = { fee: '授業料', unitFee: '1単位の授業料', units: '1年の単位数' }[r.missing[0]];
-    $('r-lead').textContent = r.ready ? '授業料の自己負担、年に' : need ? need + 'を入れると計算します' : 'この条件は計算しません';
+    $('r-lead').textContent = r.ready ? '授業料の自己負担、年に' : need ? need + 'を入力すると計算します' : 'この条件は計算しません';
     $('r-why').textContent = r.ready ? '' : r.why || '';
     $('r-why').hidden = !$('r-why').textContent;
     $('rows').hidden = $('years-box').hidden = !r.ready;
@@ -240,7 +240,7 @@
     if (max && !(max.now > 0)) max = null;
     var nyu = d.nyugaku !== null, many = !!max && spring.rows.length > 1;
     $('next').hidden = !max;
-    $('next-pre').textContent = !max ? '' : (nyu ? '入学の春に用意する額は、' : '春に先に集める学校なら、') + (many ? '多くて\u00a0' : '');
+    $('next-pre').textContent = !max ? '' : (nyu ? '入学の春に用意する額は、' : '授業料を春にまとめて払う学校なら、') + (many ? '多くて\u00a0' : '');
     $('next-yen').textContent = max ? yen(max.now) : '';
     $('next-post').textContent = !max ? '' : nyu ? '。' : '（入学金は別）。';
     $('next-back').textContent = max && nyu && max.back > 0 ? 'うち' + yen(max.back) + 'は後で戻る。' : '';
@@ -269,7 +269,7 @@
         + (r.nyugakuAid > 0 ? '・入学金 ' + yen(r.nyugaku) + ' − ' + p.name + 'の補助 ' + yen(r.nyugakuAid) : '・入学金 ' + yen(r.nyugaku));
       row(sum, '入学金・施設費を含む（' + d.years + '年間）', yen(r.total), '施設費など ' + yen(r.sum.selfShisetsu) + aidNote, 'total');
     } else if (p.status === 'ok' && (p.nyugakuCap || p.shisetsuAid !== undefined && V.PREF.saitama.kubun[d.saitamaKubun].shisetsu)) {
-      note.push(p.name + 'の入学金・施設費の補助は、「入学金・施設費」に額を入れると引きます。');
+      note.push(p.name + 'の入学金・施設費の補助は、「入学金・施設費」に額を入力すると差し引きます。');
     }
 
     r.years.forEach(function (y) {
@@ -285,7 +285,7 @@
     if (p.status === 'notype' && p.key === 'tokyo' && d.type === 'tsu') note.push('東京都の上乗せは通信制にはありません（都認可の通信制は国の支援の上限まで）。');
     if (d.years > r.supportYears) note.push('国の支援は' + V.MONTHS[d.type] + 'か月までです。');
     if (d.status === 'gai') note.push('新制度の対象外の生徒は、旧制度と同じ水準の支援（年収の目安で判定）で計算しています。');
-    if (f.selfFee > 0) note.push('授業料が支援の上限を超える分が自己負担です。');
+    $('sum-note').hidden = !(f.selfFee > 0);
     $('r-note').textContent = note.join(' ');
     renderSpring(r);
     renderShinsei(r);

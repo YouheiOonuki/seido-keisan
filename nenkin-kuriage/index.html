@@ -144,7 +144,7 @@
             <p class="small" id="work-note"></p>
           </details>
           <details class="v3-opt" id="d-tax">
-            <summary>税を引いた後の額の前提 <span class="opt-state" id="s-tax">級地は選んでいない</span></summary>
+            <summary>税を引く時の前提 <span class="opt-state" id="s-tax">級地は選んでいない</span></summary>
             <div class="field">
               <label for="kyuchi">生活保護の級地（均等割の非課税の基準）</label>
               <select id="kyuchi" data-k="kyuchi">
@@ -153,7 +153,7 @@
                 <option value="2">2級地（県庁所在市・一部の市など）</option>
                 <option value="3">3級地（一般の市・町村）</option>
               </select>
-              <p class="hint">お住まいの市区町村の「均等割の非課税」の案内で確かめられます。選ばない間は1級地で計算。</p>
+              <p class="hint">お住まいの市区町村の「均等割の非課税」の案内で確かめられます。未選択なら1級地で計算。</p>
             </div>
             <ul class="small">
               <li>年金のほかに所得がなく、扶養する人がいない。</li>
@@ -164,7 +164,8 @@
 
         <!-- 声で入力（yorozu-plans ROADMAP 7.37.1 K148）。対応しないブラウザでは出さない（lib/voice-input.js） -->
         <div class="voice-box" data-voice-form="kuriage" hidden>
-                <button type="button" class="btn voice-btn">声で入れる（声はサーバーへ・保存しない）</button>
+                <button type="button" class="btn voice-btn">音声で入力</button>
+                <p>音声はサーバーで文字にします。保存しません。</p>
                 <p class="voice-status" aria-live="polite"></p>
               </div>
 
@@ -201,7 +202,7 @@
 
         <div class="v3-opts">
           <details class="v3-opt" id="kurabe">
-            <summary><span id="h-kurabe">65歳からとの比べ</span></summary>
+            <summary><span id="h-kurabe">65歳から受け取る場合との比較</span></summary>
             <div class="table-wrap" tabindex="0">
               <table class="tbl num" id="sum">
                 <thead><tr><td></td><th scope="col">この<wbr>受け取り方</th><th scope="col">65歳から</th></tr></thead>
@@ -217,11 +218,11 @@
             <table class="cmp" id="be-table">
               <thead><tr><th scope="col" id="th-be">損益分岐</th><th scope="col" id="be-head">追いつく年齢</th></tr></thead>
               <tbody>
-                <tr><th scope="row">税を引く前</th><td id="t-be">—</td></tr>
-                <tr id="tax-row-be"><th scope="row">税を引いた後</th><td id="t-net-be">—</td></tr>
+                <tr><th scope="row">税引き前</th><td id="t-be">—</td></tr>
+                <tr id="tax-row-be"><th scope="row">税引き後</th><td id="t-net-be">—</td></tr>
               </tbody>
             </table>
-            <p class="small" id="be-note" hidden>加給年金を入れて比べた年齢です。</p>
+            <p class="small" id="be-note" hidden>加給年金を含めて比べた年齢です。</p>
           </details>
           <details class="v3-opt" id="totals-box">
             <summary><span>年齢ごとの累計<wbr>（65歳からとの差）</span></summary>
@@ -235,7 +236,7 @@
           </details>
           <details class="v3-opt" id="d-compare">
             <summary>受け取り始める年齢ごとの比較</summary>
-            <p class="small">今の額で、基礎と厚生を同じ年齢で受け取り始めた場合です。<span id="cmp-note" hidden>損益分岐は、加給年金を入れて比べた年齢です。</span></p>
+            <p class="small">今の額で、基礎と厚生を同じ年齢で受け取り始めた場合です。<span id="cmp-note" hidden>損益分岐は、加給年金を含めて比べた年齢です。</span></p>
             <div class="table-wrap" tabindex="0">
               <table class="tbl num" id="compare">
                 <thead><tr><th scope="col">開始</th><th scope="col">増減</th><th scope="col">年額</th><th scope="col">損益分岐</th></tr></thead>
@@ -250,8 +251,8 @@
           <details class="v3-opt">
             <summary><span>税・保険料・加給年金など、<wbr>額のほかの注意</span></summary>
             <ul class="small">
-              <li>年金が増えると、介護保険料、国民健康保険料（後期高齢者医療の保険料）も増えることがあります。市区町村で違うので、この計算には入れていません。</li>
-              <li>加給年金額と振替加算は増えず、繰下げの待機中は受け取れません。加給年金の額は「年下の配偶者がいる」の欄で出ます。</li>
+              <li>年金が増えると、介護保険料、国民健康保険料（後期高齢者医療の保険料）も増えることがあります。市区町村で違うので、この計算には含めていません。</li>
+              <li>加給年金額と振替加算は増えず、繰下げの待機中は受け取れません。加給年金の額は「年下の配偶者がいる」の欄で計算できます。</li>
               <li>繰上げは取り消せません。事後重症などの障害年金を請求できない、寡婦年金を受けられないなどの制限があります。</li>
               <li>繰下げの待機中に亡くなると、未支給年金は65歳の額で計算され、5年より前の分は時効で受け取れません。</li>
             </ul>
@@ -267,7 +268,7 @@
           </details>
           <details class="v3-opt no-print" id="d-file">
             <summary>入力の保存・書き出し</summary>
-            <p class="small">入力内容はこの端末のブラウザにだけ保存されます。「声で入れる」を使った時だけ、録った声を文字にするためにサーバーへ送ります。サーバーは、声も文字も保存しません。書き出し・読み込み・消去はこの画面のボタンから。</p>
+            <p class="small">入力内容はこの端末のブラウザにだけ保存されます。「音声で入力」を使った時だけ、録音した音声を文字にするためにサーバーへ送信します。サーバーは、音声も文字も保存しません。書き出し・読み込み・消去は下のボタンから。</p>
             <div class="btn-row">
               <button type="button" class="btn" id="export">ファイルに書き出す</button>
               <button type="button" class="btn" id="import">ファイルから読み込む</button>
@@ -290,7 +291,7 @@
             <h3>計算のしくみ</h3>
             <p>繰上げは1か月0.4%減（昭和37年4月1日以前生まれは0.5%）、繰下げは1か月0.7%増で、率は一生変わりません。逆転する年齢は額によらず決まります。日本年金機構の早見表の全月をテストで再現しています。</p>
             <h3>注意</h3>
-            <p>年額は今の額のままで、毎年の改定と保険料は入れていません。特別支給の老齢厚生年金を受けられる人の繰上げは対象外です。</p>
+            <p>年額は今の額のままで、毎年の改定と保険料は含めていません。特別支給の老齢厚生年金を受けられる人の繰上げは対象外です。</p>
           </details>
           <!-- /about-tool -->
         </div>

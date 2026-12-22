@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>2割特例 終了後の消費税 計算 3割特例・簡易課税と比較｜無料・登録不要｜yorozu-craft</title>
-  <meta name="description" content="事業者が売上・業種・仕入れを入れると、インボイスの2割特例が終わったあと（令和9年分〜令和11年分）の消費税を、3割特例・簡易課税・本則課税で比べた額と簡易課税の届出の期限がわかります。飲食料品（8%・1%）にも対応。結果は目安です。">
+  <meta name="description" content="事業者が売上・業種・仕入れを入力すると、インボイスの2割特例が終わったあと（令和9年分〜令和11年分）の消費税を、3割特例・簡易課税・本則課税で比べた額と簡易課税の届出の期限がわかります。飲食料品（8%・1%）にも対応。結果は目安です。">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://yorozu-craft.com/seido-keisan/invoice/">
 
   <meta property="og:title" content="2割特例 終了後の消費税 計算 3割特例・簡易課税と比較｜無料・登録不要｜yorozu-craft">
-  <meta property="og:description" content="事業者が売上・業種・仕入れを入れると、インボイスの2割特例が終わったあと（令和9年分〜令和11年分）の消費税を、3割特例・簡易課税・本則課税で比べた額と簡易課税の届出の期限がわかります。飲食料品（8%・1%）にも対応。結果は目安です。">
+  <meta property="og:description" content="事業者が売上・業種・仕入れを入力すると、インボイスの2割特例が終わったあと（令和9年分〜令和11年分）の消費税を、3割特例・簡易課税・本則課税で比べた額と簡易課税の届出の期限がわかります。飲食料品（8%・1%）にも対応。結果は目安です。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://yorozu-craft.com/seido-keisan/invoice/">
   <meta property="og:site_name" content="yorozu-craft">
@@ -26,7 +26,7 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "2割特例の終了後の消費税",
-    "description": "事業者が売上・業種・仕入れを入れると、インボイスの2割特例が終わったあと（令和9年分〜令和11年分）の消費税を、3割特例・簡易課税・本則課税で比べた額と簡易課税の届出の期限がわかります。飲食料品（8%・1%）にも対応。結果は目安です。",
+    "description": "事業者が売上・業種・仕入れを入力すると、インボイスの2割特例が終わったあと（令和9年分〜令和11年分）の消費税を、3割特例・簡易課税・本則課税で比べた額と簡易課税の届出の期限がわかります。飲食料品（8%・1%）にも対応。結果は目安です。",
     "url": "https://yorozu-craft.com/seido-keisan/invoice/",
     "applicationCategory": "FinanceApplication",
     "operatingSystem": "All",
@@ -141,7 +141,7 @@
             <summary>飲食料品の売上・仕入れ <span class="opt-state" id="st-shoku">なし</span></summary>
             <div class="field">
               <label for="shokuUri">飲食料品の売上（税込）</label>
-              <p class="hint">外食と酒は10%の欄へ。返品・値引きは引いた額。</p>
+              <p class="hint">外食と酒は10%の欄へ。返品・値引きは差し引いた額。</p>
               <div class="money"><input type="number" id="shokuUri" data-k="shokuUri" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span><output class="yomi" for="shokuUri"></output></div>
             </div>
             <div class="field">
@@ -214,7 +214,7 @@
           </details>
           <details class="v3-opt no-print" id="d-file">
             <summary>入力の保存・書き出し</summary>
-            <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去はこの画面のボタンから。</p>
+            <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去は下のボタンから。</p>
             <div class="btn-row">
               <button type="button" class="btn" id="export">ファイルに書き出す</button>
               <button type="button" class="btn" id="import">ファイルから読み込む</button>
@@ -227,7 +227,7 @@
           <!-- about-tool: 道具の説明（使い方ページの要約） -->
           <details class="about-tool v3-opt no-print" id="about-tool">
             <summary>この道具について（使い方・計算のしくみ・注意）</summary>
-            <h3>2割特例の終了後の消費税でわかること</h3>
+            <h3>インボイスの消費税（2割特例の後）でわかること</h3>
             <p>インボイスの登録で課税事業者になった個人事業者が、令和9年分〜令和11年分を3割特例・簡易課税・本則課税のどれで申告すると納める消費税が少ないかを、同じ売上で並べて比べます。個人事業者の2割特例は令和8年分が最後なので、次の方式と届出の期限を決めるときに使います。</p>
             <h3>使い方の要点</h3>
             <ul>
@@ -236,10 +236,10 @@
               <li>2年前の課税売上高を選び、結果の表と届出の期限を見ます。</li>
             </ul>
             <h3>計算のしくみ</h3>
-            <p>税込の売上 × 100/110 を課税標準額（1,000円未満切り捨て）とし、その7.8%が売上税額です。控除する税額は、3割特例なら売上税額の70%、簡易課税ならみなし仕入率（第1種90%〜第6種40%）を掛けた額、本則課税なら仕入れ × 7.8/110 です。差引税額（100円未満切り捨て）に、地方消費税としてその22/78を足したものが納付税額です。インボイスのない仕入れは、2026年10月〜2028年9月の分なら70%を控除します。飲食料品は税率ごと（8%、2027年4月〜2029年3月は1%）に同じ手順で計算し、1%の売上の税額は、3割特例と簡易課税では同じ額を控除します。根拠は消費税法・平成28年改正法附則（令和8年法律第12号による改正後）・令和8年法律第102号・地方税法と国税庁の資料で、最終確認日は<span id="about-checked">2026年11月12日</span>です。</p>
+            <p>税込の売上 × 100/110 を課税標準額（1,000円未満切り捨て）とし、その7.8%が売上税額です。控除する税額は、3割特例なら売上税額の70%、簡易課税ならみなし仕入率（第1種90%〜第6種40%）を掛けた額、本則課税なら仕入れ × 7.8/110 です。差引税額（100円未満切り捨て）に、地方消費税としてその22/78を加えた額が納付税額です。インボイスのない仕入れは、2026年10月〜2028年9月の分なら70%を控除します。飲食料品は税率ごと（8%、2027年4月〜2029年3月は1%）に同じ手順で計算し、1%の売上の税額は、3割特例と簡易課税では同じ額を控除します。根拠は消費税法・平成28年改正法附則（令和8年法律第12号による改正後）・令和8年法律第102号・地方税法と国税庁の資料で、最終確認日は<span id="about-checked">2026年11月12日</span>です。</p>
             <h3>注意</h3>
             <p>新聞の取引、2種類以上の事業の兼業、法人は計算しません。税の助言ではありません。</p>
-            <p>簡易課税の届出の期限などの質問は<a href="./guide.html">2割特例の終了後の消費税の使い方</a>に。</p>
+            <p>簡易課税の届出の期限などの質問は<a href="./guide.html">インボイスの消費税（2割特例の後）の使い方</a>に。</p>
           </details>
           <!-- /about-tool -->
         </div>
@@ -259,7 +259,7 @@
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
         <li><a href="../">制度の計算機</a></li>
-        <li><a href="./" aria-current="page">2割特例の終了後の消費税</a></li>
+        <li><a href="./" aria-current="page">インボイスの消費税（2割特例の後）</a></li>
         <li><a href="../kaitei/">制度の改定カレンダー</a></li>
         <li><a href="./guide.html">使い方・よくある質問</a></li>
         <li><a href="../../about.html">運営者情報</a></li>

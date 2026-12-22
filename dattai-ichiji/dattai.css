@@ -14,7 +14,7 @@
 #other-row { margin-top: var(--sp-2); }   /* 上の「還付の目安を出す」のチェックとの間 8px（押す所の間。Q-488） */
 
 /* --- 日本語の頁（v3 の皮）だけ --- */
-#next-end { display: inline-block; }
+:is(#next-end, #r-agent) { display: inline-block; }
 .v3-rest .refund { font-weight: 400; color: inherit; text-align: left; }
 #steps :is(th, td) { word-break: keep-all; }
 @media (max-width: 374px) { #steps :is(th, td) { word-break: normal; word-break: auto-phrase; } }   /* 狭い幅: 額は折らず、名前の側を折る */

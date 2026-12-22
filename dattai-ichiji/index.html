@@ -117,7 +117,7 @@
           <div class="v3-f">
             <label for="left">日本を<wbr>出る日</label>
             <span class="v3-v is-date"><input type="date" id="left" data-k="left" aria-describedby="left-sub"><i></i></span>
-            <p class="v3-sub" id="left-sub">住民票を抜く日。予定でもよい。</p>
+            <p class="v3-sub" id="left-sub">住民票を抜く日。予定でも可。</p>
           </div>
         </fieldset>
       </section>
@@ -138,7 +138,7 @@
             </div>
             <div class="field">
               <label for="ep-avg">平均標準報酬額（わかる人）</label>
-              <p class="hint">加入中の月給と賞与を合わせて、月数で割った額。入れると月給・賞与より優先。</p>
+              <p class="hint">加入中の月給と賞与を合わせて、月数で割った額。入力すると月給・賞与より優先。</p>
               <div class="money"><input type="number" id="ep-avg" data-k="ep.avg" inputmode="numeric" min="0" step="1" placeholder="例：320000"><span class="unit">円</span></div>
             </div>
             <p class="small">月給は、年金の計算に使う区切りのよい額（標準報酬月額。88,000円〜650,000円）に直し、全部の月で同じとみなします。</p>
@@ -163,23 +163,23 @@
             <summary>請求できるかの確認 <span class="opt-state" id="st-check">該当なし</span></summary>
             <label class="inline"><input type="checkbox" data-k="japanese"> 日本国籍がある</label>
             <label class="inline"><input type="checkbox" data-k="disability"> 障害年金など（障害手当金を含む）を受ける権利を持ったことがある</label>
-            <p class="small">加入期間などが合わせて120か月以上ある人も請求できません（入れた月数で判定します）。</p>
+            <p class="small">加入期間などが合わせて120か月以上ある人も請求できません（入力した月数で判定します）。</p>
           </details>
           <details class="v3-opt" id="d-country">
             <summary>出身国<wbr>（社会保障協定） <span class="opt-state" id="st-country">入力なし</span></summary>
             <div class="field">
               <label for="country">年金に加入していた国</label>
               <p class="hint">国どうしの年金の取り決め（社会保障協定）の注意だけに使います。額は変わりません。</p>
-              <select id="country" data-k="country"><option value="">一覧にない・入れない</option></select>
+              <select id="country" data-k="country"><option value="">一覧にない・選択しない</option></select>
             </div>
           </details>
           <details class="v3-opt" id="d-tax">
-            <summary>税金の還付の目安 <span class="opt-state" id="st-tax">出す</span></summary>
-            <label class="inline"><input type="checkbox" data-k="refund"> 還付の目安を出す</label>
+            <summary>税金の還付の目安 <span class="opt-state" id="st-tax">表示する</span></summary>
+            <label class="inline"><input type="checkbox" data-k="refund"> 還付の目安を表示する</label>
             <div id="other-row">
               <label class="inline"><input type="checkbox" data-k="otherRetirement"> 同じ年に会社の退職金なども受けた</label>
             </div>
-            <p class="small">戻すには、退職金と同じ計算で税を出し直す申告（退職所得の選択課税）と、税金の手続きを代わりにする人（納税管理人）が要ります。</p>
+            <p class="small">還付には、退職金と同じ計算で税を計算し直す申告（退職所得の選択課税）と、税金の手続きを代わりにする人（納税管理人）が必要です。</p>
           </details>
         </div>
 
@@ -190,12 +190,12 @@
           <ol class="order" id="order">
                     <li id="o-agent">
                       <p><strong>出国の日まで:</strong> 税金の手続きを代わりにする人（納税管理人）の届出を、最後の住所地の税務署へ。<span id="r-agent"></span></p>
-                      <p class="small link-row" id="agent-link"><a href="https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/shinkoku/annai/07.htm" target="_blank" rel="noopener noreferrer">納税管理人の届出書と出す先（国税庁）</a></p>
+                      <p class="small link-row" id="agent-link"><a href="https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/shinkoku/annai/07.htm" target="_blank" rel="noopener noreferrer">納税管理人の届出書と提出先（国税庁）</a></p>
                     </li>
                     <li id="o-claim" class="deadline">
                       <p><strong>請求の期限:</strong> 日本を出た日（住民票を抜いた日）から2年以内。<span id="r-deadline"></span></p>
                       <p class="small link-row" id="claim-form"><a href="https://www.nenkin.go.jp/international/english/japanese-system/benefit/payment.html" target="_blank" rel="noopener noreferrer">脱退一時金請求書（各国語。日本年金機構）</a></p>
-                      <p class="small link-row" id="claim-where"><a href="https://www.nenkin.go.jp/service/jukyu/tetsuduki/sonota-kyufu/20140710.html" target="_blank" rel="noopener noreferrer">出す先と添える書類（日本年金機構）</a></p>
+                      <p class="small link-row" id="claim-where"><a href="https://www.nenkin.go.jp/service/jukyu/tetsuduki/sonota-kyufu/20140710.html" target="_blank" rel="noopener noreferrer">提出先と添付書類（日本年金機構）</a></p>
                     </li>
                     <li id="o-pay">
                       <p><strong>振り込み:</strong> 請求書の受付後、およそ4か月後。<span id="r-pay"></span><span id="r-notice">一緒に届く支給決定通知書の原本を、納税管理人へ送る。</span></p>
@@ -203,7 +203,7 @@
                     </li>
                     <li id="o-tax">
                       <p><strong>税の還付の申告:</strong> 納税管理人が税務署へ。</p>
-                      <p class="small link-row" id="tax-link"><a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/kisairei/pdf/taisyokusentaku.pdf" target="_blank" rel="noopener noreferrer">申告書を出せる時期と記載例（国税庁、PDF）</a></p>
+                      <p class="small link-row" id="tax-link"><a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/kisairei/pdf/taisyokusentaku.pdf" target="_blank" rel="noopener noreferrer">申告書を提出できる時期と記載例（国税庁、PDF）</a></p>
                     </li>
                   </ol>
           <p class="refund" id="r-refund"></p>
@@ -227,7 +227,7 @@
           </details>
           <details class="v3-opt no-print" id="d-file">
             <summary>入力の保存・書き出し</summary>
-            <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去はこの画面のボタンから。</p>
+            <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去は下のボタンから。</p>
             <div class="btn-row">
               <button type="button" class="btn" id="export">ファイルに書き出す</button>
               <button type="button" class="btn" id="import">ファイルから読み込む</button>
@@ -244,8 +244,8 @@
             <p>日本で年金に入っていた外国籍の人が、出国後に請求する脱退一時金の額の目安を、国民年金と厚生年金に分けて出します。厚生年金の分から引かれる20.42%の税（源泉徴収）と、申告で戻る額の目安も出します。</p>
             <h3>使い方の要点</h3>
             <ul>
-              <li>厚生年金の月数と最後の月、平均の月給（額面・手当込み）を入れます。</li>
-              <li>国民年金を納めた月数と最後に納めた月、日本を出る日（住民票を抜く日）を入れます。</li>
+              <li>厚生年金の月数と最後の月、平均の月給（額面・手当込み）を入力します。</li>
+              <li>国民年金を納めた月数と最後に納めた月、日本を出る日（住民票を抜く日）を入力します。</li>
             </ul>
             <h3>計算のしくみ</h3>
             <p>国民年金と厚生年金は別々に判定し、それぞれ6か月以上が必要です。国民年金は最後に納めた月の年度の表の額、厚生年金は平均標準報酬額に支給率を掛けた額です。上限は最後の月が2021年4月以降なら60か月です。</p>

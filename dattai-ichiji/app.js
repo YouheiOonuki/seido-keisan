@@ -183,7 +183,7 @@
 
     // 出国の前から税が戻るまで。税の 2 つ（納税管理人・還付の申告）は、源泉徴収のない国民年金だけの人には出さない
     var o = P.schedule(d.left);
-    S.setText('r-agent', o ? T.agent(o.left) : '');
+    S.setText('r-agent', o ? T.agent(o.left, o.left < today()).replace(/([年月])(?=\d)/g, '$1\u2060') : '');   // 日付は途中で折らない
     S.setText('r-deadline', r.deadline ? T.deadline(r.deadline.from, r.deadline.to) + (late ? (LANG === 'en' ? ' ' : '') + T.deadlineLate : '') : '');
     S.setText('r-pay', o && !late ? T.pay(o.left, o.payYm) : '');
     var tax = !r.ready || r.payable && epOk;
@@ -222,17 +222,21 @@
 
   // --- 面（日本語の頁）: 使った条件と、振り込まれる額。次の 1 文は、還付の目安が出せる時だけ ---
   function man(n) { var m = Math.floor(n / 10000), r = n % 10000; return (m ? m.toLocaleString('ja-JP') + '万' : '') + (r ? r.toLocaleString('ja-JP') : m ? '' : '0') + '円'; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function today() {
+    var t = new Date();
+    return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+  }
   // 請求の期限（日本を出た日から 2 年）を過ぎたか。日本を出た後まで厚生年金に入っていた人は、やめた日から 2 年なので、最終月の翌月 1 日から数えて残っていれば過ぎた扱いにしない
   function isLate(r) {
     if (!r.deadline || r.blocked.length || r.ready && !r.payable) return false;
-    var t = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
-    var today = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
-    if (today <= r.deadline.to) return false;
+    var now = today();
+    if (now <= r.deadline.to) return false;
     var last = r.input.ep.months && !ex['ep.last'] ? r.input.ep.last : null;
     if (!last || last < r.deadline.from.slice(0, 7)) return true;
     var y = +last.slice(0, 4), m = +last.slice(5) + 1;
     if (m > 12) { y += 1; m = 1; }
-    return today > P.addYears(y + '-' + pad(m) + '-01', V.deadlineYears);
+    return now > P.addYears(y + '-' + pad(m) + '-01', V.deadlineYears);
   }
   function drawFace(r, showNums, epOk, npOk, late) {
     var d = r.input, ep = r.ep, np = r.np;
@@ -245,11 +249,11 @@
     else if (showNums) why = [epOk && ep.overCap ? T.overCap(T.epName, ep.cap, ep.months) : '', npOk && np.overCap ? T.overCap(T.npName, np.cap, np.months) : ''].join('');
     $('r-detail').textContent = why;
     $('r-detail').hidden = !why;
-    $('r-cond').textContent = late ? '日本を出た日が' + T.date(r.deadline.from) + 'なら、' : !r.ready ? '' : (exs.length === used.length && exs.length ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [
+    $('r-cond').textContent = late ? T.date(r.deadline.from) + 'に日本を出たなら、' : !r.ready ? '' : (exs.length === used.length && exs.length ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [
       d.ep.months ? '厚生年金' + d.ep.months + 'か月' + (d.ep.last ? '（' + T.month(d.ep.last) + 'まで）' : '') + '・' + (byAvg ? '平均標準報酬額' + man(d.ep.avg) : '月給' + man(d.ep.salary || 0)) : '',
       np.months ? '国民年金' + np.months + 'か月' : ''].filter(Boolean).join('・') + 'なら、';
     var miss = { any: '厚生年金か国民年金の月数', 'ep.last': '厚生年金の最後の月', 'ep.salary': '平均の月給', 'np.last': '国民年金を最後に納めた月' };
-    $('r-lead').textContent = late ? T.leadLate(r.deadline.to) : !r.ready ? miss[r.missing[0]] + 'を入れると計算します' : r.payable ? T.leadPaid : '脱退一時金は';
+    $('r-lead').textContent = late ? T.leadLate(r.deadline.to) : !r.ready ? miss[r.missing[0]] + 'を入力すると計算します' : r.payable ? T.leadPaid : '脱退一時金は';
     V3.num('r-big', late ? '過ぎています' : !r.ready ? '—' : r.payable ? Math.round(r.total).toLocaleString('ja-JP') : 'なし', '円');
     var t = showNums && !late && epOk && r.tax && r.tax.refundMin > 0 ? r.tax : null;
     $('next').hidden = !t;

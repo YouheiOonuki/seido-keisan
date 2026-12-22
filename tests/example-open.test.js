@@ -617,7 +617,7 @@ test('脱退一時金: 1 つ直すとその印だけ消え、触っていない�
   const q = openDattai(saved);
   assert.deepEqual([q.marks, face(q), q.$('r-big').textContent], [p.marks, face(p), p.$('r-big').textContent]);
   put(p, 'ep.months', '');
-  assert.deepEqual([face(p), p.$('r-big').textContent, dattaiNext(p), p.bar.text], ['厚生年金か国民年金の月数を入れると計算します', '—', null, '']);
+  assert.deepEqual([face(p), p.$('r-big').textContent, dattaiNext(p), p.bar.text], ['厚生年金か国民年金の月数を入力すると計算します', '—', null, '']);
 });
 test('脱退一時金: 保存した入力は触った値。全部が空の保存は例で開く。国民年金だけの人に厚生年金の例は出さない。英語の頁は例を出さない', () => {
   const none = { 'ep-months': false, 'ep-last': false, 'ep-salary': false };
@@ -668,10 +668,11 @@ test('脱退一時金: 順の日付は転出の日から出る。国民年金だ
 test('脱退一時金: 請求の期限を過ぎた人には、日本語でも英語でも額を主役にしない。日本を出た後まで厚生年金に入っていた人は、やめた月から数える', () => {
   const late = { ep: { months: '36', salary: '200000', last: '2020-12' }, left: '2021-01-10' };
   let p = openDattai(late);
-  assert.equal(face(p) + p.$('r-big').textContent, '日本を出た日が2021年1月10日なら、請求の期限（2023年1月10日）を過ぎています');
+  assert.equal(face(p) + p.$('r-big').textContent, '2021年1月10日に日本を出たなら、請求の期限（2023年1月10日）を過ぎています');
   assert.deepEqual([dattaiNext(p), p.$('rows').hidden, p.bar.text, p.$('r-pay').textContent], [null, true, '請求の期限を過ぎています', '']);
   assert.match(p.$('r-deadline').textContent, /2023年1月10日です。過ぎています。$/);
   assert.equal(p.$('o-tax').hidden, false, '税の還付の申告は残す');
+  assert.equal(p.$('r-agent').textContent.replace(/\u2060/g, ''), '日本を出た日は2021年1月10日です。');
   p = openPage(DATTAI, 'dattai-ichiji/app.js', { dattai_draft: late }, 'en');
   assert.deepEqual([p.$('r-lead').textContent, p.$('r-big').textContent, p.$('r-refund').textContent, p.bar.text], ['The two years to claim ended on January 10, 2023.', 'Claim deadline has passed', '', 'Claim deadline has passed']);
   const y = new Date().getFullYear() - 1;
@@ -699,6 +700,11 @@ test('インボイス: 開いた時、課税売上 770 万・第 5 種・仕入�
   assert.deepEqual(p.marks, { uriage: true, kubun: true, shiire: true });
   assert.equal(draft(p, 'invoice'), undefined);
 });
+test('インボイス: 業種で決まらない答え（本則課税・還付）には、業種の番号を出さない', () => {
+  const lead = (shiire) => { const p = openInv(); put(p, 'shiire', shiire); return [p.$('r-detail').textContent, p.$('r-lead').textContent]; };
+  assert.deepEqual(lead('6000000'), ['本則課税（令和9年分）', 'いちばん少ない納付税額']);
+  assert.deepEqual(lead('9900000'), ['本則課税（令和9年分）', '還付される額']);
+});
 test('インボイス: 1 つ直すとその印だけ消え、触っていない値は保存しない。次に開いても例のまま。空にすると答えは出ない', () => {
   const p = openInv();
   put(p, 'shiire', '1000000');
@@ -711,7 +717,7 @@ test('インボイス: 1 つ直すとその印だけ消え、触っていない�
   const q = openInv(saved);
   assert.deepEqual([q.marks, face(q), q.$('r-big').textContent], [p.marks, face(p), p.$('r-big').textContent]);
   put(p, 'uriage', '');
-  assert.deepEqual([face(p), p.$('r-big').textContent, nextLine(p), p.bar.text], ['課税売上を入れると計算します', '—', null, '']);
+  assert.deepEqual([face(p), p.$('r-big').textContent, nextLine(p), p.bar.text], ['課税売上を入力すると計算します', '—', null, '']);
 });
 test('インボイス: 前の形の保存（全部の欄が在る）は触った値。全部が空の保存は例で開く。同じ額の方式は並べる', () => {
   const I = require('../lib/invoice.js');
@@ -734,7 +740,7 @@ test('高校無償化: 開いた時、私立の全日制・授業料 60 万円�
   assert.equal(p.$('r-big').textContent, '142,800');
   assert.deepEqual(['s-fee', 's-kuni', 's-total'].map(id => p.$(id).textContent), ['600,000円', '−457,200円', '428,400円']);
   assert.equal(p.$('s-pref').hidden, true);
-  assert.equal(kokoNext(p), '春に先に集める学校なら、多くて\u00a0600,000円（入学金は別）。');
+  assert.equal(kokoNext(p), '授業料を春にまとめて払う学校なら、多くて\u00a0600,000円（入学金は別）。');
   assert.equal(p.bar.text, '自己負担 年 142,800円');
   assert.deepEqual(p.marks, { setchi: true, type: true, fee: true });
   assert.equal(draft(p, 'koko'), undefined);
@@ -752,7 +758,7 @@ test('高校無償化: 1 つ直すとその印だけ消え、触っていない�
   const q = openKoko(saved);
   assert.deepEqual([q.marks, face(q), q.$('r-big').textContent], [p.marks, face(p), p.$('r-big').textContent]);
   put(p, 'fee', '');
-  assert.deepEqual([face(p), p.$('r-big').textContent, kokoNext(p), p.bar.text], ['授業料を入れると計算します', '—', null, '']);
+  assert.deepEqual([face(p), p.$('r-big').textContent, kokoNext(p), p.bar.text], ['授業料を入力すると計算します', '—', null, '']);
 });
 test('高校無償化: 前の形の保存（全部の欄が在る）は触った値。全部が空の保存は例で開く。単位制は授業料の例を使わない', () => {
   const K = require('../lib/koko.js');
@@ -885,7 +891,7 @@ test('繰上げ繰下げ: 1 つ直すとその印だけ消え、触っていな�
   const q = openKuriage(saved);
   assert.deepEqual([q.marks, face(q), q.$('r-big').textContent], [p.marks, face(p), p.$('r-big').textContent]);
   put(p, 'birth', '');
-  assert.deepEqual([face(p), p.$('r-big').textContent, nextLine(p), p.bar.text], ['生年月日を入れると計算します', '—', null, '']);
+  assert.deepEqual([face(p), p.$('r-big').textContent, nextLine(p), p.bar.text], ['生年月日を入力すると計算します', '—', null, '']);
 });
 test('繰上げ繰下げ: 前の形の保存（全部の欄が在る）は触った値。全部が空の保存は例で開く', () => {
   const C = require('../lib/kuriage.js');
@@ -1059,7 +1065,7 @@ test('予防接種: 開いた時、開いた日の 2 か月前の生年月日が
   assert.equal(p.$('given').hidden, false);
   p.$('birth').value = '';
   p.$('birth').fire('input', {});
-  assert.deepEqual([face(p), p.$('r-big').textContent, nextLine(p), p.bar.text], ['生年月日を入れると日付が出ます', '—', null, '']);
+  assert.deepEqual([face(p), p.$('r-big').textContent, nextLine(p), p.bar.text], ['生年月日を入力すると日付が出ます', '—', null, '']);
 });
 
 // 引越し（Q-2401）: 例は開いた日の 14 日後。日付は box の区画 hikkoshi に、触った時だけ書く
@@ -1079,7 +1085,7 @@ test('引越し: 開いた時、14 日後の引越しの残りの件数といち
   const b = H.build({ moveDate: move }, p.today);
   assert.equal(p.$('move-date').value, move);
   assert.deepEqual(p.marks, { 'move-date': true });
-  assert.match(face(p), /^例:\u00a0\d+月\d+日に、ほかの市区町村へ引越すなら、残りの手続き$/);
+  assert.match(face(p), /^例:\u00a0\d+月\d+日・ほかの市区町村への引越し残りの手続き$/);
   assert.equal(p.$('r-big').textContent, String(b.left));
   assert.equal(nextLine(p), 'いちばん近い期限は、' + (+b.next.go.slice(5, 7)) + '月' + (+b.next.go.slice(8)) + '日' + (b.next.id === 'yubin' ? '（目安）' : '') + 'の' + b.next.name + '。');
   assert.equal(p.bar.text, '残りの手続き ' + b.left + '件');
@@ -1097,12 +1103,12 @@ test('引越し: 済んだ印だけを付けた時は、例の日付を保存し
   assert.deepEqual([p.marks, p.saved().moveDate], [{ 'move-date': false }, p.today]);
   assert.ok(!face(p).startsWith('例'));
   p.set({ id: 'move-date', value: '' });
-  assert.deepEqual([face(p), nextLine(p), p.$('r-detail').textContent], ['ほかの市区町村へ引越すなら、残りの手続き', null, '引越しの日を入れると、期限が日付で出ます。']);
+  assert.deepEqual([face(p), nextLine(p), p.$('r-detail').textContent], ['ほかの市区町村への引越し残りの手続き', null, '引越しの日を入力すると、期限が日付で出ます。']);
 });
 test('引越し: 保存に日付が在る人には、例の印を付けない。1 年より離れた日には年が付く', () => {
   const p = openHikkoshi({ moveDate: '2024-03-01', kind: 'same', has: {}, done: [] });
   assert.deepEqual(p.marks, { 'move-date': false });
-  assert.equal(face(p), '2024年3月1日に、同じ市区町村の中で引越すなら、残りの手続き');
+  assert.equal(face(p), '2024年3月1日・同じ市区町村の中での引越し残りの手続き');
   assert.deepEqual([nextLine(p), p.$('r-detail').textContent], [null, '期限を過ぎた手続きが 6件ある。']);
 });
 test('答えが額でない頁（Q-2401）: 語・日付は全角 5 字の幅まで数字と同じ大きさ。全角 8 字まで', () => {

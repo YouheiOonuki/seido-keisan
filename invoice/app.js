@@ -105,7 +105,7 @@
     ['rows', 'hikaku', 'todoke', 'steps-box'].forEach(function (id) { $(id).hidden = !r.ready; });
     if (!r.ready) {
       $('r-cond').textContent = '';
-      $('r-lead').textContent = '課税売上を入れると計算します';
+      $('r-lead').textContent = '課税売上を入力すると計算します';
       V3.num('r-big', '—', '円');
       $('r-detail').hidden = true;
       nextText('', '', '');
@@ -132,7 +132,7 @@
     $('rows').hidden = !best;
     $('r-cond').textContent = !best ? '' : (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [
       d.uriage ? '売上' + yomi(d.uriage) : '', d.shokuUri ? '飲食料品の売上' + yomi(d.shokuUri) : '', d.shiire ? '仕入れ' + yomi(d.shiire) : ''].filter(Boolean).join('・') + 'なら、';
-    $('r-lead').textContent = !best ? '仕入れ・経費を入れると計算します' : '第' + d.kubun + '種で、' + (refund ? '還付される額' : 'いちばん少ない納付税額');
+    $('r-lead').textContent = !best ? '仕入れ・経費を入力すると計算します' : refund ? '還付される額' : (r.best === 'honsoku' ? '' : '第' + d.kubun + '種で、') + 'いちばん少ない納付税額';
     V3.num('r-big', best ? Math.abs(best.r.total).toLocaleString('ja-JP') : '—', '円');
     $('r-detail').hidden = !best;
     if (best) $('r-detail').textContent = [best].concat(r.ties.map(function (k) { return m[k]; })).map(shortName).join('・') + '（' + r.yearLabel + '）';
@@ -140,7 +140,7 @@
     nextText('2割特例のときより、', up > 0 ? '年\u00a0' + yen(up) : '', '増える。');
 
     if (up !== null && up <= 0) msg('同じ売上なら、2割特例（令和8年分まで）と比べて増えません。');
-    if (!m.honsoku.shiireEntered) msg('本則課税は、仕入れ・経費を入れると比べます。');
+    if (!m.honsoku.shiireEntered) msg('本則課税は、仕入れ・経費を入力すると比べます。');
     if (m.honsoku.r.refund) msg('本則課税では仕入れの税額が売上の税額より多く、還付になります。簡易課税・3割特例では還付はありません。');
 
     // 簡易課税の届出の期限
@@ -148,7 +148,7 @@
     $('t-tokurei').textContent = jpDate(dl.tokurei) + 'まで';
     $('t-normal').textContent = jpDate(dl.normal) + 'まで';
     var yame = d.shokuUri ? I.shokuYameDeadline(d.year) : null;
-    $('r-deadline').textContent = r.yearLabel + 'から簡易課税にする時に出すのは「消費税簡易課税制度選択届出書」。簡易課税は2年間続けます。' + (yame
+    $('r-deadline').textContent = r.yearLabel + 'から簡易課税にする時に提出するのは「消費税簡易課税制度選択届出書」。簡易課税は2年間続けます。' + (yame
       ? '飲食料品を売る人は、' + r.yearLabel + 'に限り2年たたなくてもやめられ、「消費税簡易課税制度選択不適用届出書」を' + jpDate(yame) + 'までに出します。' : '');
 
     // 途中の計算（方式ごと）

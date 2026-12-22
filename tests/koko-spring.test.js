@@ -73,7 +73,7 @@ test('3 つの形の出典は SOURCES に在り、画面は lib の spring と V
   const keys = new Set(V.SOURCES.map(s => s.key));
   Object.values(V.ATSUME).forEach(a => a.src.forEach(s => assert.ok(keys.has(s), s)));
   assert.match(V.SOURCES.find(s => s.key === 'youryo').where, /差し引いて請求/);
-  assert.match(V.PAY.kuni.text, /戻る月は、国の決まりが無く、学校ごとに違います/);
+  assert.match(V.PAY.kuni.text, /戻る月は、国の決まりがなく、学校ごとに違います/);
   const html = fs.readFileSync(path.join(__dirname, '..', 'koko-mushoka', 'index.html'), 'utf8');
   const app = fs.readFileSync(path.join(__dirname, '..', 'koko-mushoka', 'app.js'), 'utf8');
   assert.ok(html.indexOf('id="sum"') < html.indexOf('id="haru"') && html.indexOf('id="haru"') < html.indexOf('id="r-pay"'));

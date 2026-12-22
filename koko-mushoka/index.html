@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>高校無償化 計算（2026年度）授業料の自己負担｜無料・登録不要｜yorozu-craft</title>
-  <meta name="description" content="授業料と住んでいる都道府県を入れると、2026年度の高校無償化（就学支援金・私立45万7,200円・所得制限なし）と都府県の上乗せを引いた授業料の自己負担が、年額と3年間でわかります。結果は目安です。">
+  <meta name="description" content="授業料と住んでいる都道府県を入力すると、2026年度の高校無償化（就学支援金・私立45万7,200円・所得制限なし）と都府県の上乗せを引いた授業料の自己負担が、年額と3年間でわかります。結果は目安です。">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://yorozu-craft.com/seido-keisan/koko-mushoka/">
 
   <meta property="og:title" content="高校無償化 計算（2026年度）授業料の自己負担｜無料・登録不要｜yorozu-craft">
-  <meta property="og:description" content="授業料と住んでいる都道府県を入れると、2026年度の高校無償化（就学支援金・私立45万7,200円・所得制限なし）と都府県の上乗せを引いた授業料の自己負担が、年額と3年間でわかります。結果は目安です。">
+  <meta property="og:description" content="授業料と住んでいる都道府県を入力すると、2026年度の高校無償化（就学支援金・私立45万7,200円・所得制限なし）と都府県の上乗せを引いた授業料の自己負担が、年額と3年間でわかります。結果は目安です。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://yorozu-craft.com/seido-keisan/koko-mushoka/">
   <meta property="og:site_name" content="yorozu-craft">
@@ -26,7 +26,7 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "高校無償化の計算（2026年度）",
-    "description": "授業料と住んでいる都道府県を入れると、2026年度の高校無償化（就学支援金・私立45万7,200円・所得制限なし）と都府県の上乗せを引いた授業料の自己負担が、年額と3年間でわかります。結果は目安です。",
+    "description": "授業料と住んでいる都道府県を入力すると、2026年度の高校無償化（就学支援金・私立45万7,200円・所得制限なし）と都府県の上乗せを引いた授業料の自己負担が、年額と3年間でわかります。結果は目安です。",
     "url": "https://yorozu-craft.com/seido-keisan/koko-mushoka/",
     "applicationCategory": "FinanceApplication",
     "operatingSystem": "All",
@@ -86,7 +86,7 @@
         <fieldset class="v3-in" id="req">
           <legend class="visually-hidden">学校と授業料</legend>
           <div class="v3-f">
-            <label for="setchi">学校の設置者</label>
+            <label for="setchi">公立・私立</label>
             <span class="v3-v is-sel"><select id="setchi" data-k="setchi">
               <option value="shiritsu">私立</option>
               <option value="koritsu">公立（都道府県立・市立など）</option>
@@ -202,7 +202,7 @@
               <label for="nyugaku">入学金</label>
               <div class="money"><input type="number" id="nyugaku" data-k="nyugaku" inputmode="numeric" min="0" step="1" placeholder="例：250000"><span class="unit">円</span><output class="yomi" for="nyugaku"></output></div>
             </div>
-            <p class="small">入れると卒業までの合計に足します。</p>
+            <p class="small">入力すると卒業までの合計に含めます。</p>
           </details>
           <details class="v3-opt" id="d-years">
             <summary>在学する年数 <span class="opt-state" id="st-years">3年</span></summary>
@@ -211,10 +211,10 @@
             <p class="small">支援は36か月（定時制・通信制は48か月）まで。</p>
           </details>
           <details class="v3-opt no-print" id="d-cmp">
-            <summary>ほかの学校と比べる <span class="opt-state" id="st-cmp">1校</span></summary>
+            <summary>ほかの学校と比較 <span class="opt-state" id="st-cmp">1校</span></summary>
             <div class="btn-row">
-              <button type="button" class="btn" id="cmp-add" disabled>この学校を残して、次の学校を入れる</button>
-              <button type="button" class="btn" id="cmp-clear" hidden>残した学校を外す</button>
+              <button type="button" class="btn" id="cmp-add" disabled>この学校を比較に追加</button>
+              <button type="button" class="btn" id="cmp-clear" hidden>比較をリセット</button>
             </div>
           </details>
         </div>
@@ -235,6 +235,7 @@
             <div class="table-wrap" tabindex="0">
               <table class="steps sum" id="sum"><tbody></tbody></table>
             </div>
+            <p class="small" id="sum-note">授業料が支援の上限を超える分が自己負担です。</p>
             <h3>学年ごとの内訳</h3>
             <div class="table-wrap" tabindex="0">
               <table class="steps" id="years"><tbody></tbody></table>
@@ -281,7 +282,7 @@
           <details class="v3-opt">
             <summary>この計算機の対象外</summary>
             <ul class="small">
-              <li>教材費・修学旅行費など。入学金・施設費は、「入学金・施設費」に入れると合計に足します（大阪府の推進校の施設整備費等は、授業料と合わせて計算します）。</li>
+              <li>教材費・修学旅行費など。入学金・施設費は、「入学金・施設費」に入力すると合計に含めます（大阪府の推進校の施設整備費等は、授業料と合わせて計算します）。</li>
               <li>東京都・大阪府・神奈川県・埼玉県・愛知県・兵庫県以外の道府県の上乗せ。埼玉県の通信制・高等専修学校、愛知県の通信制併修の上乗せ、3県の外国籍の生徒の補助。<a href="https://www.mext.go.jp/a_menu/shotou/mushouka/1292214.htm" target="_blank" rel="noopener noreferrer">都道府県の問合せ先（文部科学省）</a>へ。</li>
               <li>公立高校の都道府県ごとの減免、高校生等奨学給付金（教科書代などの支援）、埼玉県・愛知県・兵庫県以外の入学金の補助。</li>
               <li>高専の4・5年、専攻科、サポート校の費用。</li>
@@ -289,7 +290,7 @@
           </details>
           <details class="v3-opt no-print" id="d-file">
             <summary>入力の保存・書き出し</summary>
-            <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去はこの画面のボタンから。</p>
+            <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去は下のボタンから。</p>
             <div class="btn-row">
               <button type="button" class="btn" id="export">ファイルに書き出す</button>
               <button type="button" class="btn" id="import">ファイルから読み込む</button>
@@ -303,16 +304,16 @@
           <details class="about-tool v3-opt no-print" id="about-tool">
             <summary>この道具について（使い方・計算のしくみ・注意）</summary>
             <h3>高校無償化の計算でわかること</h3>
-            <p>授業料と住んでいる都道府県を入れると、2026年度の高校無償化（国の就学支援金と都府県の上乗せ）を引いた授業料の自己負担が、年額と3年間で出ます。</p>
+            <p>授業料と住んでいる都道府県を入力すると、2026年度の高校無償化（国の就学支援金と都府県の上乗せ）を引いた授業料の自己負担が、年額と3年間で出ます。</p>
             <p>2026年4月からの高等学校等就学支援金（所得制限なし）と都府県の上乗せを当てはめて、授業料の自己負担と卒業までの合計の目安を出します。募集要項の金額から実際の負担を比べたい保護者や生徒向けです。</p>
             <h3>使い方の要点</h3>
             <ul>
-              <li>学校の設置者（私立・公立・国立）と種類を選び、募集要項の授業料（年額）を入れます。単位制なら1単位の額と単位数です。</li>
+              <li>公立・私立・国立と、学校の種類を選び、募集要項の授業料（年額）を入力します。単位制なら1単位の額と単位数です。</li>
               <li>生徒と保護者が住んでいる都道府県を選びます。大阪府・神奈川県・埼玉県・愛知県・兵庫県は、結果の下の「上乗せの条件」で学校と区分を確かめます。</li>
-              <li>入学金・施設費を入れると、卒業までの合計に足します。</li>
+              <li>入学金・施設費を入力すると、卒業までの合計に含めます。</li>
             </ul>
             <h3>計算のしくみ</h3>
-            <p>国の支援は、授業料と支給限度額の少ないほうです。2026年度の上限（年額）は、全日制の高校で公立118,800円・私立457,200円、私立の通信制は337,200円です。都府県の上乗せは、東京都・大阪府・神奈川県・埼玉県・愛知県・兵庫県の私立だけを計算します。同じ授業料が毎年続く前提で学年ごとに計算して足し、支援は36か月（定時制・通信制は48か月）までとして、その後の年は授業料どおりです。根拠は高等学校等就学支援金の支給に関する法律・施行令（2026年4月1日施行）と、文部科学省・各都府県の令和8年度の案内で、最終確認日は<span id="about-checked">2026年11月12日</span>です。</p>
+            <p>国の支援は、授業料と支給限度額の少ないほうです。2026年度の上限（年額）は、全日制の高校で公立118,800円・私立457,200円、私立の通信制は337,200円です。都府県の上乗せは、東京都・大阪府・神奈川県・埼玉県・愛知県・兵庫県の私立だけを計算します。同じ授業料が毎年続く前提で学年ごとに計算して合計し、支援は36か月（定時制・通信制は48か月）までとして、その後の年は授業料どおりです。根拠は高等学校等就学支援金の支給に関する法律・施行令（2026年4月1日施行）と、文部科学省・各都府県の令和8年度の案内で、最終確認日は<span id="about-checked">2026年11月12日</span>です。</p>
             <h3>注意</h3>
             <p>ほかの道府県の上乗せ、公立の減免、高校生等奨学給付金、サポート校の費用は対象外です。</p>
             <p>都府県の上乗せの表と、所得制限・通信制・手続きの時期の質問は<a href="./guide.html">高校無償化の計算の使い方</a>に。</p>

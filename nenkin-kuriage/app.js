@@ -112,7 +112,7 @@
     max: '繰下げは75歳（昭和27年4月1日以前生まれは70歳）までです。上限の月数で計算しました。',
     min: '繰上げは60歳からです。',
     together: '繰上げは老齢基礎年金と老齢厚生年金を同時に請求します。厚生年金も同じ年齢で計算しました。',
-    workEarly: '65歳前から受け取る場合の在職老齢年金はこの計算に入れていません（働く人の欄は使いません）。',
+    workEarly: '65歳前から受け取る場合の在職老齢年金はこの計算に含めていません（働く人の欄は使いません）。',
     past: '繰上げは、さかのぼって請求できません。',
   };
 
@@ -148,7 +148,7 @@
     });
   }
 
-  // 所得税・住民税を引いた後の額と損益分岐（lib/nenkin-tax.js）
+  // 所得税・住民税引き後の額と損益分岐（lib/nenkin-tax.js）
   function drawTax(r, t) {
     $('tax-row-net').hidden = r.ready && !t;
     $('tax-row-be').hidden = r.ready && !t;
@@ -156,11 +156,11 @@
     $('tax-note').hidden = !t;
     var turn = t && t.breakEven;
     $('tax-turn').hidden = !turn;
-    $('tax-turn').textContent = !turn ? '' : '税を引いた後は、' + (turn.never ? '100歳までに逆転しない。' : ageStr(turn.age) + (Math.max(r.k1, r.k2) > 0 ? 'で65歳からの場合を追い越す。' : 'で65歳からの場合に追い越される。'));
+    $('tax-turn').textContent = !turn ? '' : '税引き後は、' + (turn.never ? '100歳までに逆転しない。' : ageStr(turn.age) + (Math.max(r.k1, r.k2) > 0 ? 'で65歳からの場合を追い越す。' : 'で65歳からの場合に追い越される。'));
     if (!t) return;
     $('t-net').textContent = yen(t.sel.net);
     $('t-base-net').textContent = yen(t.base.net);
-    $('tax-early').textContent = t.early && t.early.net !== t.sel.net ? '税を引いた後の額は、65歳になる前の年までは ' + yen(t.early.net) + '。' : '';
+    $('tax-early').textContent = t.early && t.early.net !== t.sel.net ? '税引き後の額は、65歳になる前の年までは ' + yen(t.early.net) + '。' : '';
     if (t.breakEven) $('t-net-be').textContent = beText(t.breakEven);
   }
   function beText(be) { return be.never ? '100歳までに逆転しない' : ageStr(be.age) + '（' + ymStr(be.ym) + '）'; }
@@ -170,7 +170,7 @@
     var lines = list.map(function (x) { return man(x.line) + '（' + x.kyuchi + '級地）'; }).join('・');
     var a = r.k1 === r.k2 ? ageStr(C.ageOf(r.k1)) + 'から' : 'この受け取り方';
     return (list.length < all ? list.map(function (x) { return x.kyuchi + '級地'; }).join('・') + 'では、' : '') +
-      '65歳から（年' + man(r.baseTotal) + '）なら' + (t.crossKakyu ? '、加給年金が付く間を除いて' : '') + '住民税はかかりません。' + a + '（年' + man(r.total) + '）だと年' + yen(T.year(r.total, true, list[0].kyuchi).juminzei) + 'かかります。かかり始める境目は、年金が年' + lines + 'を超えた時です。';
+      '65歳から（年\u2060' + man(r.baseTotal) + '）なら' + (t.crossKakyu ? '、加給年金が付く間を除いて' : '') + '住民税はかかりません。' + a + '（年\u2060' + man(r.total) + '）だと\u200b年\u2060' + yen(T.year(r.total, true, list[0].kyuchi).juminzei) + 'かかります。かかり始める境目は、年金が年' + lines + 'を超えた時です。';
   }
 
   function render() {
@@ -192,7 +192,7 @@
 
     if (!r.ready) {
       $('r-cond').textContent = '';
-      $('r-lead').textContent = (d.birth ? '年金の額' : '生年月日') + 'を入れると計算します';
+      $('r-lead').textContent = (d.birth ? '年金の額' : '生年月日') + 'を入力すると計算します';
       V3.num('r-big', '—', '円');
       nextText('', '', '');
       $('work-note').textContent = '';
@@ -223,7 +223,7 @@
     $('dt-base').hidden = $('s-base').hidden = plain;
 
     // 65歳から受け取る場合との比べ
-    $('h-kurabe').textContent = plain ? '65歳から受け取る額' : '65歳からとの比べ';
+    $('h-kurabe').textContent = plain ? '65歳から受け取る額' : '65歳から受け取る場合との比較';
     $('sum').classList.toggle('is-plain', plain);
     $('be-table').hidden = plain;
     $('t-total').textContent = yen(r.total);
@@ -238,9 +238,9 @@
     var tax = T.calc(r, Number(state.kyuchi));
     drawTax(r, tax);
     if (tax && tax.cross.length) msg(crossLine(r, tax));
-    if (d.wage) msg('税を引いた後の額は、年金のほかに所得がない時だけ出します（賃金の欄が空の時）。');
+    if (d.wage) msg('税引き後の額は、年金のほかに所得がない時だけ出します（賃金の欄が空の時）。');
     drawKakyu(r);
-    if (d.spouse && !d.kosei) msg('加給年金は老齢厚生年金に付くので、老齢厚生年金の額を入れると出ます。');
+    if (d.spouse && !d.kosei) msg('加給年金は老齢厚生年金に付くので、老齢厚生年金の額を入力すると出ます。');
     else if (r.kakyu && !r.kakyu.months) msg('あなたが65歳になる月までに配偶者も65歳になるので、加給年金を受け取る月はありません。');
 
     r.msgs.forEach(function (m) {
@@ -283,7 +283,7 @@
       tr(tb2, ['公的年金等に係る雑所得', yen(tax.sel.zatsu)]);
       tr(tb2, ['所得税（復興特別所得税を含む）', yen(tax.sel.shotokuzei)]);
       tr(tb2, ['住民税（' + tax.kyuchi + '級地の基準）', yen(tax.sel.juminzei)]);
-      tr(tb2, ['税を引いた後の年額', yen(r.total) + ' − ' + yen(tax.sel.shotokuzei + tax.sel.juminzei) + ' ＝ ' + yen(tax.sel.net)]);
+      tr(tb2, ['税引き後の年額', yen(r.total) + ' − ' + yen(tax.sel.shotokuzei + tax.sel.juminzei) + ' ＝ ' + yen(tax.sel.net)]);
     }
     t.appendChild(tb2); box.appendChild(t);
 

@@ -1,7 +1,7 @@
 // ===========================
 // 引越しの手続きの一覧（/seido-keisan/hikkoshi/）— 画面の制御
 // 並びと期限は ../lib/hikkoshi.js、項目の文・日数・出典は ../lib/hikkoshi-values.js、窓口の休みは ../lib/holidays-values.js、保存は ../lib/box.js（区画 hikkoshi）。
-// 保存するのは引越しの日・引越しの先・当てはまるもの・済んだ印だけ（自由な文字は無い）。サーバーには何も送らない
+// 保存するのは引越しの日・引越し先・当てはまるもの・済んだ印だけ（自由な文字は無い）。サーバーには何も送らない
 // ===========================
 (function () {
   'use strict';
@@ -113,7 +113,7 @@
       box.appendChild(el('h3', 'h-group', k.label + ' ' + k.items.length + '件'));
       var dl = el('dl', 'desk-more');
       var row = function (t, v) { if (!v) return; dl.appendChild(el('dt', '', t)); var dd = el('dd'); put(dd, v); dl.appendChild(dd); };
-      row('出すもの', k.items.map(function (x) { return x.name + (x.when ? '（' + x.when + '）' : ''); }).join('・'));
+      row('手続き', k.items.map(function (x) { return x.name + (x.when ? '（' + x.when + '）' : ''); }).join('・'));
       if (k.first) row('いちばん早い期限', when + '（' + names(k.first.items) + '）');
       row('代理人も可', names(k.items.filter(function (x) { return x.proxy; })));
       row('オンラインも可', k.items.filter(function (x) { return x.net === 'some'; }).map(function (x) { return x.name + '（市区町村による）'; }).concat(k.online.map(function (x) { return x.name + '（' + x.text + '）'; })).join('・'));
@@ -126,7 +126,7 @@
     // 答えの面: 使った条件・残りの件数・いちばん近い期限
     V3.example('move-date', ex);
     var kind = V.KINDS.filter(function (k) { return k.id === state.kind; })[0].label;
-    $('r-cond').textContent = (ex ? '例:\u00a0' : '') + (state.moveDate ? md(state.moveDate) + 'に、' : '') + kind + '引越すなら、';
+    $('r-cond').textContent = (ex ? '例:\u00a0' : '') + (state.moveDate ? md(state.moveDate) + '・' : '') + kind + 'の引越し';
     $('r-lead').textContent = '残りの手続き';
     V3.num('r-big', String(b.left), '件');
     var next = b.left ? b.next : null;
@@ -134,7 +134,7 @@
     ['いちばん近い期限は、', next ? md(next.go) : '', next ? (/目安/.test(next.deadlineText) ? '（目安）' : '') + 'の' + next.name + '。' : ''].forEach(function (t, i) { $(['next-pre', 'next-yen', 'next-post'][i]).textContent = next ? t : ''; });
     // 期限を過ぎて、まだ印の無い手続きの数
     var over = b.groups.reduce(function (n, g) { return n + g.items.filter(function (it) { return it.overdue; }).length; }, 0);
-    $('r-detail').textContent = over ? '期限を過ぎた手続きが ' + over + '件ある。' : next ? '' : !b.left ? '並んだ手続きは、どれも済みました。' : state.moveDate ? '日付の出る期限は過ぎたか、済んでいます。' : '引越しの日を入れると、期限が日付で出ます。';
+    $('r-detail').textContent = over ? '期限を過ぎた手続きが ' + over + '件ある。' : next ? '' : !b.left ? '並んだ手続きは、どれも済みました。' : state.moveDate ? '日付の出る期限は過ぎたか、済んでいます。' : '引越しの日を入力すると、期限が日付で出ます。';
     $('r-detail').hidden = !!next && !over;
     drawDesks(b);
     setBar('残りの手続き ' + b.left + '件');
@@ -219,7 +219,7 @@
     var cur = H.toBox(B.load(store).box, own(), year, TODAY).box;
     var name = B.exportFileName();
     download(name, new Blob([JSON.stringify(B.toExportFile(cur), null, 2)], { type: 'application/json' }));
-    fileMsg('書き出しました（' + name + '）。同じ箱を使うほかの道具（医療費控除の明細書など）の入力も入っています。');
+    fileMsg('書き出しました（' + name + '）。同じ保存データを使うほかの道具（医療費控除の明細書など）の入力も含まれます。');
   });
   $('import').addEventListener('click', function () { $('import-file').click(); });
   $('import-file').addEventListener('change', function (e) {
