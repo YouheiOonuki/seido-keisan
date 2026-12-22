@@ -837,7 +837,7 @@ test('源泉徴収票: 開いた時、国税庁の記載例 2（支払金額 5,8
   assert.equal(nextLine(p), '税と社会保険料で、年 918,610円 引かれている。');
   assert.deepEqual(['g-tax', 'g-shakai', 'g-jumin', 'g-rate'].map(id => p.$(id).textContent), ['82,500円', '836,110円', '入れていない', '84.4%']);
   assert.deepEqual(p.marks, { shiharai: true, gensen: true, shakai: true });
-  assert.equal(p.bar.text, '手取り（住民税前） 4,951,390円');
+  assert.equal(p.bar.text, '住民税前 4,951,390円');
   assert.equal(draft(p, 'gensen'), undefined);
 });
 test('源泉徴収票: 1 つ直すと、その印だけ消え、触っていない値は保存しない。住民税の月額を入れると、引いた額になる', () => {
