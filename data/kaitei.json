@@ -9,7 +9,7 @@
   "repository": "https://github.com/YouheiOonuki/seido-keisan",
   "generated_from": "lib/kaitei-values.js（tools/build-data.mjs で書き出し）",
   "checked": "2026-11-12",
-  "generated": "2026-11-12",
+  "generated": "2026-12-22",
   "source": [
     "https://www.nta.go.jp/publication/pamph/gensen/0025005-051.pdf",
     "https://www.nta.go.jp/users/gensen/2026kiso/pdf/0026005-024.pdf",
@@ -40,6 +40,7 @@
     "https://laws.e-gov.go.jp/law/215IO0000000243/20270801_508CO0000000240",
     "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/juuyou/kougakuiryou/index.html",
     "https://www.mhlw.go.jp/content/12500000/001537487.pdf",
+    "https://www.mhlw.go.jp/content/001731743.pdf",
     "https://www.moj.go.jp/MINJI/souzokutouki-gimuka/index.html",
     "https://www.moj.go.jp/MINJI/minji05_00693.html",
     "https://www.nenkin.go.jp/service/kokunen/hokenryo/hokenryo.html",
@@ -267,6 +268,13 @@
       "url": "https://www.mhlw.go.jp/content/12500000/001537487.pdf",
       "where": "脱退一時金の支給上限 5年→8年。施行は公布から4年以内の政令で定める日",
       "checked": "2026-11-12"
+    },
+    {
+      "key": "mhlwKyugen",
+      "label": "厚生労働省「療養、育児又は介護により報酬が急減した者についての健康保険法及び厚生年金保険法の標準報酬月額の保険者算定の特例について」（令和8年7月31日の通知、PDF）",
+      "url": "https://www.mhlw.go.jp/content/001731743.pdf",
+      "where": "「報酬が減少した月の翌月から標準報酬月額を改定できるものとする」。2等級以上低下し3か月以上続く見込み、本人の書面の同意。育児は小学校に入る前の子。3 適用期日「令和９年１月１日から適用する」",
+      "checked": "2026-12-22"
     },
     {
       "key": "mojSouzoku",
@@ -784,6 +792,24 @@
           "label": "地方税法（令和9年1月1日施行版。令和8年法律第2号による改正後）",
           "url": "https://laws.e-gov.go.jp/law/325AC0000000226/20270101_508AC0000000002",
           "checked": "2026-11-12"
+        }
+      ]
+    },
+    {
+      "id": "2027-01-kyugen",
+      "date": "2027-01-01",
+      "category": "shaho",
+      "category_label": "社保・年金",
+      "title": "療養・育児・介護で給与が急に減った人の標準報酬月額の特例",
+      "what": "勤務時間を減らして標準報酬月額が2等級以上下がり、3か月以上続く見込みなら、給与が減った月の翌月から社会保険料を下げられる（通常は3か月かかる）。会社が届け出て、本人の書面での同意が要る。将来の年金が減り、傷病手当金・出産手当金にも影響する",
+      "who": "療養・育児（小学校に入る前の子）・介護のために勤務時間を減らした、健康保険・厚生年金に入っている人",
+      "url": "https://yorozu-craft.com/seido-keisan/kaitei/#i-2027-01-kyugen",
+      "tools": [],
+      "sources": [
+        {
+          "label": "厚生労働省「療養、育児又は介護により報酬が急減した者についての健康保険法及び厚生年金保険法の標準報酬月額の保険者算定の特例について」（令和8年7月31日の通知、PDF）",
+          "url": "https://www.mhlw.go.jp/content/001731743.pdf",
+          "checked": "2026-12-22"
         }
       ]
     },

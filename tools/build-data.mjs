@@ -30,6 +30,9 @@ export function sourceUrls() {
   return [...new Set(V.SOURCES.map(s => s.url))];
 }
 
+// 出典を確かめた日。後から足した出典は自分の checked、ほかは CHECKED
+const checkedOf = s => s.checked || V.CHECKED;
+
 export function buildJson(generated = today()) {
   const srcByKey = Object.fromEntries(V.SOURCES.map(s => [s.key, s]));
   const cat = Object.fromEntries(V.CATS.map(c => [c.key, c.label]));
@@ -50,7 +53,7 @@ export function buildJson(generated = today()) {
     source: sourceUrls(),
     note: '日付と内容は各行の sources の原文で checked の日に確かめたもの。施行日が決まっていないもの・法律になっていないものは items に入れず pending に置く。制度の解釈や個別の判断には使わず、原文を確かめること。',
     categories: V.CATS.map(c => ({ key: c.key, label: c.label })),
-    sources: V.SOURCES.map(s => ({ key: s.key, label: s.label, url: s.url, where: s.where, checked: V.CHECKED })),
+    sources: V.SOURCES.map(s => ({ key: s.key, label: s.label, url: s.url, where: s.where, checked: checkedOf(s) })),
     items: items.map(it => ({
       id: it.id,
       date: it.date,
@@ -61,17 +64,17 @@ export function buildJson(generated = today()) {
       who: it.who,
       url: V.SITE + '#i-' + it.id,
       tools: it.tools.map(tool),
-      sources: it.src.map(k => ({ label: srcByKey[k].label, url: srcByKey[k].url, checked: V.CHECKED })),
+      sources: it.src.map(k => ({ label: srcByKey[k].label, url: srcByKey[k].url, checked: checkedOf(srcByKey[k]) })),
     })),
     yearly: V.YEARLY.map(y => ({
       when: y.when, category: y.cat, title: y.title,
       tools: y.tools.map(tool),
-      sources: y.src.map(k => ({ label: srcByKey[k].label, url: srcByKey[k].url, checked: V.CHECKED })),
+      sources: y.src.map(k => ({ label: srcByKey[k].label, url: srcByKey[k].url, checked: checkedOf(srcByKey[k]) })),
     })),
     pending: V.PENDING.map(p => ({
       status: p.status, category: p.cat, title: p.title, what: p.what,
       tools: p.tools.map(tool),
-      sources: p.src.map(k => ({ label: srcByKey[k].label, url: srcByKey[k].url, checked: V.CHECKED })),
+      sources: p.src.map(k => ({ label: srcByKey[k].label, url: srcByKey[k].url, checked: checkedOf(srcByKey[k]) })),
     })),
   };
   return JSON.stringify(data, null, 2) + '\n';

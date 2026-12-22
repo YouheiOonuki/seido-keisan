@@ -10,7 +10,7 @@ X-WR-CALDESC:制度の改定カレンダー（yorozu-craft）。税・社
  センス: CC0 1.0（パブリック・ドメイン提供） https://creat
  ivecommons.org/publicdomain/zero/1.0/deed.ja\n確認日: 2026-11-12（日
  付と内容は出典の原文で確かめた。制度の判断には原
- 文を確かめること）\n生成日: 2026-11-12（このファイルの
+ 文を確かめること）\n生成日: 2026-12-22（このファイルの
  中身が変わった日）\nページ: https://yorozu-craft.com/seido-kei
  san/kaitei/\n出典（各予定の説明欄にも）:\nhttps://www.nta.go.
  jp/publication/pamph/gensen/0025005-051.pdf\nhttps://www.cfa.go.jp/policie
@@ -31,13 +31,13 @@ X-WR-CALDESC:制度の改定カレンダー（yorozu-craft）。税・社
  24_02.pdf\nhttps://laws.e-gov.go.jp/law/340AC0000000033/20270101_508AC0000
  000012\nhttps://laws.e-gov.go.jp/law/332AC0000000026/20270101_508AC0000000
  012\nhttps://laws.e-gov.go.jp/law/325AC0000000226/20270101_508AC0000000002
- \nhttps://www.soumu.go.jp/main_content/001063704.pdf\nhttps://www.moj.go.j
- p/MINJI/souzokutouki-gimuka/index.html\nhttps://laws.e-gov.go.jp/law/215IO
- 0000000243/20270801_508CO0000000240\nhttps://laws.e-gov.go.jp/law/329AC000
- 0000115/20270901_507AC0000000074\nhttps://laws.e-gov.go.jp/law/329AC000000
- 0115/20271001_507AC0000000074\nhttps://laws.e-gov.go.jp/law/325AC000000022
- 6/20280101_508AC0000000002\nhttps://laws.e-gov.go.jp/law/349AC0000000116/2
- 0281001_506AC0000000026
+ \nhttps://www.soumu.go.jp/main_content/001063704.pdf\nhttps://www.mhlw.go.
+ jp/content/001731743.pdf\nhttps://www.moj.go.jp/MINJI/souzokutouki-gimuka/
+ index.html\nhttps://laws.e-gov.go.jp/law/215IO0000000243/20270801_508CO000
+ 0000240\nhttps://laws.e-gov.go.jp/law/329AC0000000115/20270901_507AC000000
+ 0074\nhttps://laws.e-gov.go.jp/law/329AC0000000115/20271001_507AC000000007
+ 4\nhttps://laws.e-gov.go.jp/law/325AC0000000226/20280101_508AC0000000002\n
+ https://laws.e-gov.go.jp/law/349AC0000000116/20281001_506AC0000000026
 REFRESH-INTERVAL;VALUE=DURATION:P1W
 X-PUBLISHED-TTL:P1W
 BEGIN:VEVENT
@@ -369,6 +369,29 @@ DESCRIPTION:ふるさと納税で住民税から引かれる特例控除に
  70101_508AC0000000002\n一覧: https://yorozu-craft.com/seido-keisan/kaite
  i/#i-2027-01-furusato
 URL:https://yorozu-craft.com/seido-keisan/kaitei/#i-2027-01-furusato
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kaitei-2027-01-kyugen@yorozu-craft.com
+DTSTAMP:20261112T000000Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:【社保・年金】療養・育児・介護で給与が急に減
+ った人の標準報酬月額の特例
+DESCRIPTION:勤務時間を減らして標準報酬月額が2等級以上
+ 下がり、3か月以上続く見込みなら、給与が減った月の
+ 翌月から社会保険料を下げられる（通常は3か月かかる
+ ）。会社が届け出て、本人の書面での同意が要る。将
+ 来の年金が減り、傷病手当金・出産手当金にも影響す
+ る\n対象: 療養・育児（小学校に入る前の子）・介護の
+ ために勤務時間を減らした、健康保険・厚生年金に入
+ っている人\n出典: 厚生労働省「療養、育児又は介護に
+ より報酬が急減した者についての健康保険法及び厚生
+ 年金保険法の標準報酬月額の保険者算定の特例につい
+ て」（令和8年7月31日の通知、PDF） https://www.mhlw.go.jp/cont
+ ent/001731743.pdf\n一覧: https://yorozu-craft.com/seido-keisan/kaitei/#i
+ -2027-01-kyugen
+URL:https://yorozu-craft.com/seido-keisan/kaitei/#i-2027-01-kyugen
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT

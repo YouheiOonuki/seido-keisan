@@ -145,3 +145,23 @@ test('次の施行日・日数・確認日からの月数・絞り込み', () =>
   const zei = K.filterCats(V.ITEMS, ['zei']);
   assert.ok(zei.length > 0 && zei.every(i => i.cat === 'zei'));
 });
+
+test('2027-01-01 の標準報酬月額の特例（Q-2281）: 出典は厚労省の通知。頁・json・.ics の件数が同じ', () => {
+  const it = K.byId('2027-01-kyugen');
+  assert.equal(it.date, '2027-01-01');
+  assert.equal(it.cat, 'shaho');
+  const src = V.SOURCES.find(s => s.key === it.src[0]);
+  assert.equal(src.url, 'https://www.mhlw.go.jp/content/001731743.pdf');
+  assert.match(src.where, /令和９年１月１日から適用する/);
+  // 後から足した出典は、表の確認日より後の自分の確認日を持つ
+  assert.ok(src.checked > V.CHECKED);
+  const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
+  const json = JSON.parse(read('data/kaitei.json'));
+  const row = json.items.find(i => i.id === it.id);
+  assert.equal(row.date, it.date);
+  assert.deepEqual(row.sources.map(s => [s.url, s.checked]), [[src.url, src.checked]]);
+  const n = K.inRange(V.ITEMS, V.RANGE).length;
+  assert.equal(json.items.length, n);
+  assert.equal((read('data/kaitei.ics').match(/BEGIN:VEVENT/g) || []).length, n);
+  assert.equal((read('kaitei/index.html').match(/<li class="kt-item"/g) || []).length, n);
+});
