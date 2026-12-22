@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-field="kyufu">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,7 +18,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -42,6 +42,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
   <link rel="stylesheet" href="./koko.css">
   <!-- 結果は app.js で描くので、描き終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
   <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
@@ -49,244 +50,286 @@
 
 <body>
 
-  <header class="app-header">
-    <h1>高校無償化の計算（2026年度）</h1>
-    <p class="subtitle">授業料から国の就学支援金と都府県の上乗せを引いた、自己負担の目安を出します。</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.1・D59）: 見出しの下に場所を取り、開いた時から例の答え（「例」付き）を出す。下へ送ると上端に貼り付き、結果が見えている間は消える（Q-2191） -->
-  <div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="fixbar" role="status">
-    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span> ▸ 結果へ</a>
+  <!-- 答えの数字が画面の外にある間、上端に出す 1 行（SCREEN.md 1.1「v3 の頁」）。読み込み時は無い（CLS を出さない） -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span></a>
   </div>
 
-  <main class="app-main layout-2col">
-
-    <p>授業料と住んでいる都道府県を入れると、2026年度の高校無償化（国の就学支援金と都府県の上乗せ）を引いた授業料の自己負担が、年額と3年間で出ます。</p>
-    <p class="badge" id="asof">2026年4月からの新制度（所得制限なし）・確認日 <span id="asof-date">2026年11月12日</span></p>
-
+  <main class="v3-tool">
     <form id="form" autocomplete="off" onsubmit="return false">
-      <fieldset class="card req" id="req">
-        <legend>学校と授業料</legend>
-        <div class="field">
-          <label for="setchi">学校の設置者</label>
-          <select id="setchi" data-k="setchi">
-            <option value="shiritsu">私立</option>
-            <option value="koritsu">公立（都道府県立・市立など）</option>
-            <option value="kokuritsu">国立</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="type">学校の種類</label>
-          <select id="type" data-k="type">
-            <option value="zen">高校（全日制・中等教育学校）</option>
-            <option value="tei">高校（定時制）</option>
-            <option value="tsu">高校（通信制）</option>
-            <option value="toku">特別支援学校（高等部）</option>
-            <option value="kosen">高専（1〜3年）</option>
-            <option value="senshu">専修学校（高等課程）</option>
-            <option value="senshu_tsu">専修学校（高等課程・通信制）</option>
-          </select>
-        </div>
-        <div class="field" id="feemode-field">
-          <label for="feeMode">授業料の決め方</label>
-          <select id="feeMode" data-k="feeMode">
-            <option value="year">年額（月額×12）</option>
-            <option value="unit">1単位あたり（単位制）</option>
-          </select>
-        </div>
-        <div class="field mode-year" data-need="fee">
-          <label for="fee">授業料（年額）</label>
-          <p class="hint">学校の募集要項の授業料だけ。入学金・施設費は含めない。</p>
-          <div class="money"><input type="number" id="fee" data-k="fee" inputmode="numeric" min="0" step="1" placeholder="例：480000"><span class="unit">円</span><output class="yomi" for="fee"></output></div>
-        </div>
-        <div class="field mode-unit" data-need="unitFee" hidden>
-          <label for="unitFee">1単位あたりの授業料</label>
-          <div class="money"><input type="number" id="unitFee" data-k="unitFee" inputmode="numeric" min="0" step="1" placeholder="例：12000"><span class="unit">円</span><output class="yomi" for="unitFee"></output></div>
-        </div>
-        <div class="field mode-unit" data-need="units" hidden>
-          <label for="units">1年に履修する単位数</label>
-          <p class="hint">支援は年30単位・通算74単位まで。</p>
-          <div class="money"><input type="number" id="units" data-k="units" inputmode="numeric" min="0" step="1" placeholder="例：25"><span class="unit">単位</span></div>
-        </div>
-        <div class="field">
-          <label for="pref">住んでいる都道府県（生徒と保護者）</label>
-          <select id="pref" data-k="pref"><option value="">（都道府県）</option></select>
-          <p class="hint">上乗せは東京都・大阪府・神奈川県・埼玉県・愛知県・兵庫県の私立だけ計算します。</p>
-        </div>
-      </fieldset>
 
-      <section class="card result-card" aria-labelledby="h-result" id="result-card" tabindex="-1">
-        <div class="result-head"><h2 id="h-result">授業料の自己負担の目安</h2><p class="example-line" id="r-example" hidden></p></div>
-        <div class="result-main" id="result-main" aria-live="polite">
-          <p class="lead" id="r-lead">1年あたり（授業料 − 国の就学支援金 − 都府県の上乗せ）</p>
-          <p class="big" id="r-big">—</p>
-          <p class="detail" id="r-detail">授業料を入れると出ます。</p>
+      <section class="v3-first" aria-labelledby="h-tool">
+        <h1 id="h-tool">高校無償化の計算（2026年度）</h1>
+        <div class="v3-out" id="result-card" tabindex="-1">
+          <div class="v3-stick"><div class="v3-live" aria-live="polite">
+            <p class="v3-lead"><span class="v3-cond" id="r-cond"></span><span id="r-lead"></span></p>
+            <p class="v3-num" id="result-main"><span id="r-big">—</span><small>円</small></p>
+            <p id="r-why" hidden></p>
+            <p class="v3-next" id="next" hidden><span id="next-pre"></span><span class="next-back"><b id="next-yen"></b>。</span></p>
+            <details class="v3-rows" id="rows">
+              <summary>内訳</summary>
+              <dl><dt id="dt-fee">授業料</dt><dd id="s-fee">—</dd><dt id="dt-kuni">国の就学支援金</dt><dd id="s-kuni">—</dd><dt id="dt-pref">都府県の上乗せ</dt><dd id="s-pref">—</dd><dt id="dt-total">3年間の自己負担</dt><dd id="s-total">—</dd></dl>
+            </details>
+          </div></div>
         </div>
-        <div class="table-wrap" tabindex="0">
-          <table class="steps sum" id="sum"><tbody></tbody></table>
-        </div>
-        <div class="table-wrap" tabindex="0" id="cmp-box" hidden>
-          <table class="steps cmp" id="cmp">
-            <thead><tr><th scope="col">学校</th><th scope="col">1年</th><th scope="col">卒業まで</th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <div class="table-wrap" tabindex="0" id="haru-box" hidden>
-          <table class="steps cmp" id="haru">
-            <caption>春に払う額と、後で戻る額<span class="rule" id="haru-cap"></span></caption>
-            <thead><tr><th scope="col">集め方</th><th scope="col">春に払う<span class="rule">年1回の学校</span></th><th scope="col">後で<span class="rule">年1回の学校</span></th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <p class="small" id="haru-ask"></p>
-        <div class="table-wrap" tabindex="0" id="shinsei-box" hidden>
-          <table class="steps cmp" id="shinsei">
-            <caption><span id="shinsei-cap"></span><span class="rule" id="shinsei-per"></span></caption>
-            <thead><tr><th scope="col">申請した月</th><th scope="col">受け取れる<span class="rule">1年目</span></th><th scope="col">受け取れない<span class="rule">1年目</span></th></tr></thead>
-            <tbody></tbody>
-          </table>
-          <p class="small" id="shinsei-later"></p>
-          <p class="small" id="shinsei-yamu"></p>
-        </div>
-        <ul class="small pay" id="r-pay"></ul>
-        <p class="small note" id="r-note"></p>
-        <p class="small" id="r-nendo">2027年4月の入学なら1年目は令和9年度の制度で、国の上限（公立<span id="r-nendo-koritsu"></span>・私立<span id="r-nendo-shiritsu"></span>）は<a id="r-nendo-src" href="https://www.mext.go.jp/content/20260901-mxt_shuukyo03-100002595_7.pdf" target="_blank" rel="noopener noreferrer">令和9年度の概算要求</a>でも同じ額です（予算は未成立）。都府県の上乗せは令和8年度の額で計算しています。</p>
-        <details class="rels" id="years-box">
-          <summary>学年ごとの内訳と計算の根拠</summary>
-          <table class="steps" id="years"><tbody></tbody></table>
-        </details>
-        <p class="small">入学金・施設費・教材費・修学旅行費などは含みません（大阪府の施設整備費等を除く。入学金・施設費は下で入れると合計に足します）。</p>
-        <p class="small">この計算は目安です。実際の額は都道府県と学校が決めます。根拠と注意は<a href="./guide.html#basis">使い方ページ</a>に。</p>
+        <fieldset class="v3-in" id="req">
+          <legend class="visually-hidden">学校と授業料</legend>
+          <div class="v3-f">
+            <label for="setchi">学校の設置者</label>
+            <span class="v3-v is-sel"><select id="setchi" data-k="setchi">
+              <option value="shiritsu">私立</option>
+              <option value="koritsu">公立（都道府県立・市立など）</option>
+              <option value="kokuritsu">国立</option>
+            </select><i></i></span>
+          </div>
+          <div class="v3-f mode-year">
+            <label for="fee">授業料<wbr>（年額）</label>
+            <span class="v3-v is-yen"><input type="number" id="fee" data-k="fee" inputmode="numeric" min="0" step="1" placeholder="例：600000" aria-describedby="fee-sub"><i>円</i></span>
+            <p class="v3-sub" id="fee-sub">募集要項の授業料だけ。入学金・施設費は含めない。</p>
+          </div>
+          <div class="v3-f">
+            <label for="pref">住んでいる都道府県（生徒と保護者）</label>
+            <span class="v3-v is-sel"><select id="pref" data-k="pref" aria-describedby="pref-sub">
+              <option value="">（都道府県）</option>
+            </select><i></i></span>
+            <p class="v3-sub" id="pref-sub">上乗せは東京都・大阪府・神奈川県・埼玉県・愛知県・兵庫県の私立だけ計算します。</p>
+          </div>
+          <div class="v3-f">
+            <label for="type">学校の種類</label>
+            <span class="v3-v is-sel"><select id="type" data-k="type">
+              <option value="zen">高校（全日制・中等教育学校）</option>
+              <option value="tei">高校（定時制）</option>
+              <option value="tsu">高校（通信制）</option>
+              <option value="toku">特別支援学校（高等部）</option>
+              <option value="kosen">高専（1〜3年）</option>
+              <option value="senshu">専修学校（高等課程）</option>
+              <option value="senshu_tsu">専修学校（高等課程・通信制）</option>
+            </select><i></i></span>
+          </div>
+          <div class="v3-f" id="feemode-field">
+            <label for="feeMode">授業料の決め方</label>
+            <span class="v3-v is-sel"><select id="feeMode" data-k="feeMode">
+              <option value="year">年額（月額×12）</option>
+              <option value="unit">1単位あたり（単位制）</option>
+            </select><i></i></span>
+          </div>
+          <div class="v3-f mode-unit" hidden>
+            <label for="unitFee">1単位の<wbr>授業料</label>
+            <span class="v3-v is-yen"><input type="number" id="unitFee" data-k="unitFee" inputmode="numeric" min="0" step="1" placeholder="例：12000"><i>円</i></span>
+          </div>
+          <div class="v3-f mode-unit" hidden>
+            <label for="units">1年の<wbr>単位数</label>
+            <span class="v3-v"><input type="number" id="units" data-k="units" inputmode="numeric" min="0" step="1" placeholder="例：25" aria-describedby="units-sub"><i>単位</i></span>
+            <p class="v3-sub" id="units-sub">支援は年30単位・通算74単位まで。</p>
+          </div>
+        </fieldset>
       </section>
 
-      <details class="card opt" id="d-cmp">
-        <summary>ほかの学校と比べる: <span class="opt-state">1校</span></summary>
-        <div class="btn-row">
-          <button type="button" class="btn" id="cmp-add" disabled>この学校を残して、次の学校を入れる</button>
-          <button type="button" class="btn" id="cmp-clear" hidden>残した学校を外す</button>
+      <div class="v3-rest">
+        <!-- くわしく入れる（SCREEN.md 1.1 の 4）。summary に今の状態を出す。開いた状態は保存しない -->
+        <div class="v3-opts" id="opts">
+          <details class="v3-opt" id="d-pref">
+            <summary>上乗せの条件 <span class="opt-state" id="st-pref">—</span></summary>
+            <div id="pref-osaka" hidden>
+              <label class="inline"><input type="checkbox" id="osakaSuishin" data-k="osakaSuishin"> 大阪府の「就学支援推進校」に通う</label>
+              <p class="small">近畿2府4県の私立で、府が指定した学校です。<a href="https://www.pref.osaka.lg.jp/o180160/shigaku/shigakumushouka/suishinkou_koukou_r8.html" target="_blank" rel="noopener noreferrer">令和8年度の一覧（大阪府）</a></p>
+            </div>
+            <div id="pref-kanagawa" hidden>
+              <label class="inline"><input type="checkbox" id="kanagawaIn" data-k="kanagawaIn"> 神奈川県内の私立学校に通う（通信制は本部校が県内）</label>
+              <p class="small link-row"><a href="https://www.pref.kanagawa.jp/documents/8836/gakuhihojo_taishoukour80401.pdf" target="_blank" rel="noopener noreferrer">学費補助金の対象校（神奈川県・PDF）</a></p>
+            </div>
+            <div id="pref-saitama" hidden>
+              <label class="inline"><input type="checkbox" id="saitamaIn" data-k="saitamaIn"> 埼玉県が認可した私立の全日制高校に通う</label>
+              <div class="field">
+                <label for="saitamaKubun">埼玉県の補助区分</label>
+                <select id="saitamaKubun" data-k="saitamaKubun">
+                  <option value="none">それ以外（国の就学支援金のみ）</option>
+                  <option value="k2">基準②（目安年収 約609万円未満）</option>
+                  <option value="k1">基準①（目安年収 約500万円未満）</option>
+                  <option value="hogo">生活保護・家計急変</option>
+                </select>
+                <p class="hint">判定額（課税標準額×6%−調整控除、保護者2人分）が基準①は113,700円未満（扶養の人数で上がる）、基準②は162,300円未満。<a href="https://www.pref.saitama.lg.jp/a0204/fubofutan2.html" target="_blank" rel="noopener noreferrer">埼玉県の案内</a></p>
+              </div>
+            </div>
+            <div id="pref-aichi" hidden>
+              <label class="inline"><input type="checkbox" id="aichiIn" data-k="aichiIn"> 愛知県内の私立高校等に通う</label>
+              <p class="small">2026年度から県内に住んでいなくても対象です。<a href="https://www.pref.aichi.jp/soshiki/shigaku/koukoujugyouryoutou-oshirase.html" target="_blank" rel="noopener noreferrer">愛知県の案内</a></p>
+            </div>
+            <div id="pref-hyogo" hidden>
+              <label class="inline"><input type="checkbox" id="hyogoIn" data-k="hyogoIn"> 兵庫県内の私立の全日制高校（専修学校高等課程）に通う新入生</label>
+              <label class="inline"><input type="checkbox" id="hyogoHikazei" data-k="hyogoHikazei"> 生活保護（生業扶助）か、住民税の所得割が0円の世帯</label>
+              <p class="small link-row"><a href="https://web.pref.hyogo.lg.jp/kk35/pa15_000000008.html" target="_blank" rel="noopener noreferrer">兵庫県の案内</a></p>
+            </div>
+            <p class="small" id="pref-msg"></p>
+          </details>
+          <details class="v3-opt" id="d-status">
+            <summary>国籍・在留資格 <span class="opt-state" id="st-status">新制度の対象</span></summary>
+            <label class="inline"><input type="radio" name="status" value="shin" data-k="status"> 日本国籍・永住者・特別永住者・日本人の配偶者等 など（新制度の対象）</label>
+            <label class="inline"><input type="radio" name="status" value="gai" data-k="status"> それ以外（留学・一部の定住者や家族滞在など）</label>
+            <div class="sub-block" id="gai-block" hidden>
+              <div class="field">
+                <label for="gai-kubun">世帯の年収の目安</label>
+                <select id="gai-kubun" data-k="gai.kubun">
+                  <option value="c">約590万円未満</option>
+                  <option value="b">約590万〜910万円</option>
+                  <option value="a">約910万円以上</option>
+                </select>
+                <p class="hint">実際は住民税の課税標準額などで判定されます。</p>
+              </div>
+              <label class="inline"><input type="checkbox" id="gai-zaiko" data-k="gai.zaiko"> 2026年3月31日より前から在学している</label>
+              <label class="inline"><input type="checkbox" id="gai-ryugaku" data-k="gai.ryugaku"> 在留資格が「留学」</label>
+            </div>
+          </details>
+          <details class="v3-opt" id="d-other">
+            <summary>入学金・施設費 <span class="opt-state" id="st-other">入力なし</span></summary>
+            <div class="field">
+              <label for="shisetsu">施設費など、毎年納めるもの（年額）</label>
+              <p class="hint">施設設備費・維持費など全員が納めるもの。</p>
+              <div class="money"><input type="number" id="shisetsu" data-k="shisetsu" inputmode="numeric" min="0" step="1" placeholder="例：120000"><span class="unit">円</span><output class="yomi" for="shisetsu"></output></div>
+            </div>
+            <div class="field">
+              <label for="nyugaku">入学金</label>
+              <div class="money"><input type="number" id="nyugaku" data-k="nyugaku" inputmode="numeric" min="0" step="1" placeholder="例：250000"><span class="unit">円</span><output class="yomi" for="nyugaku"></output></div>
+            </div>
+            <p class="small">入れると卒業までの合計に足します。</p>
+          </details>
+          <details class="v3-opt" id="d-years">
+            <summary>在学する年数 <span class="opt-state" id="st-years">3年</span></summary>
+            <label class="inline"><input type="radio" name="years" value="3" data-k="years"> 3年</label>
+            <label class="inline"><input type="radio" name="years" value="4" data-k="years"> 4年（定時制・通信制など）</label>
+            <p class="small">支援は36か月（定時制・通信制は48か月）まで。</p>
+          </details>
+          <details class="v3-opt no-print" id="d-cmp">
+            <summary>ほかの学校と比べる <span class="opt-state" id="st-cmp">1校</span></summary>
+            <div class="btn-row">
+              <button type="button" class="btn" id="cmp-add" disabled>この学校を残して、次の学校を入れる</button>
+              <button type="button" class="btn" id="cmp-clear" hidden>残した学校を外す</button>
+            </div>
+          </details>
         </div>
-      </details>
 
-      <details class="card opt" id="d-pref">
-        <summary>上乗せの条件: <span class="opt-state">—</span></summary>
-        <div id="pref-osaka" hidden>
-          <label class="inline"><input type="checkbox" id="osakaSuishin" data-k="osakaSuishin"> 大阪府の「就学支援推進校」に通う</label>
-          <p class="small">近畿2府4県の私立で、府が指定した学校です。<a href="https://www.pref.osaka.lg.jp/o180160/shigaku/shigakumushouka/suishinkou_koukou_r8.html" target="_blank" rel="noopener noreferrer">令和8年度の一覧（大阪府）</a></p>
-        </div>
-        <div id="pref-kanagawa" hidden>
-          <label class="inline"><input type="checkbox" id="kanagawaIn" data-k="kanagawaIn"> 神奈川県内の私立学校に通う（通信制は本部校が県内）</label>
-          <p class="small link-row"><a href="https://www.pref.kanagawa.jp/documents/8836/gakuhihojo_taishoukour80401.pdf" target="_blank" rel="noopener noreferrer">学費補助金の対象校（神奈川県・PDF）</a></p>
-        </div>
-        <div id="pref-saitama" hidden>
-          <label class="inline"><input type="checkbox" id="saitamaIn" data-k="saitamaIn"> 埼玉県が認可した私立の全日制高校に通う</label>
-          <div class="field">
-            <label for="saitamaKubun">埼玉県の補助区分</label>
-            <select id="saitamaKubun" data-k="saitamaKubun">
-              <option value="none">それ以外（国の就学支援金のみ）</option>
-              <option value="k2">基準②（目安年収 約609万円未満）</option>
-              <option value="k1">基準①（目安年収 約500万円未満）</option>
-              <option value="hogo">生活保護・家計急変</option>
-            </select>
-            <p class="hint">判定額（課税標準額×6%−調整控除、保護者2人分）が基準①は113,700円未満（扶養の人数で上がる）、基準②は162,300円未満。<a href="https://www.pref.saitama.lg.jp/a0204/fubofutan2.html" target="_blank" rel="noopener noreferrer">埼玉県の案内</a></p>
+        <section class="v3-sec" id="cmp-box" aria-labelledby="h-cmp" hidden>
+          <h2 id="h-cmp">学校ごとの自己負担</h2>
+          <div class="table-wrap" tabindex="0">
+            <table class="steps cmp" id="cmp">
+                        <thead><tr><th scope="col">学校</th><th scope="col">1年</th><th scope="col">卒業まで</th></tr></thead>
+                        <tbody></tbody>
+                      </table>
           </div>
-        </div>
-        <div id="pref-aichi" hidden>
-          <label class="inline"><input type="checkbox" id="aichiIn" data-k="aichiIn"> 愛知県内の私立高校等に通う</label>
-          <p class="small">2026年度から県内に住んでいなくても対象です。<a href="https://www.pref.aichi.jp/soshiki/shigaku/koukoujugyouryoutou-oshirase.html" target="_blank" rel="noopener noreferrer">愛知県の案内</a></p>
-        </div>
-        <div id="pref-hyogo" hidden>
-          <label class="inline"><input type="checkbox" id="hyogoIn" data-k="hyogoIn"> 兵庫県内の私立の全日制高校（専修学校高等課程）に通う新入生</label>
-          <label class="inline"><input type="checkbox" id="hyogoHikazei" data-k="hyogoHikazei"> 生活保護（生業扶助）か、住民税の所得割が0円の世帯</label>
-          <p class="small link-row"><a href="https://web.pref.hyogo.lg.jp/kk35/pa15_000000008.html" target="_blank" rel="noopener noreferrer">兵庫県の案内</a></p>
-        </div>
-        <p class="small" id="pref-msg"></p>
-      </details>
+        </section>
 
-      <details class="card opt" id="d-status">
-        <summary>国籍・在留資格: <span class="opt-state">新制度の対象</span></summary>
-        <label class="inline"><input type="radio" name="status" value="shin" data-k="status"> 日本国籍・永住者・特別永住者・日本人の配偶者等 など（新制度の対象）</label>
-        <label class="inline"><input type="radio" name="status" value="gai" data-k="status"> それ以外（留学・一部の定住者や家族滞在など）</label>
-        <div class="sub-block" id="gai-block" hidden>
-          <div class="field">
-            <label for="gai-kubun">世帯の年収の目安</label>
-            <select id="gai-kubun" data-k="gai.kubun">
-              <option value="c">約590万円未満</option>
-              <option value="b">約590万〜910万円</option>
-              <option value="a">約910万円以上</option>
-            </select>
-            <p class="hint">実際は住民税の課税標準額などで判定されます。</p>
+        <div class="v3-opts v3-sec">
+          <details class="v3-opt" id="years-box">
+            <summary>途中の計算</summary>
+            <div class="table-wrap" tabindex="0">
+              <table class="steps sum" id="sum"><tbody></tbody></table>
+            </div>
+            <h3>学年ごとの内訳</h3>
+            <div class="table-wrap" tabindex="0">
+              <table class="steps" id="years"><tbody></tbody></table>
+            </div>
+          </details>
+        </div>
+        <p class="small" id="r-nendo">2027年4月の入学なら1年目は令和9年度の制度で、国の上限（公立<span id="r-nendo-koritsu"></span>・私立<span id="r-nendo-shiritsu"></span>）は<a id="r-nendo-src" href="https://www.mext.go.jp/content/20260901-mxt_shuukyo03-100002595_7.pdf" target="_blank" rel="noopener noreferrer">令和9年度の概算要求</a>でも同じ額です（予算は未成立）。都府県の上乗せは令和8年度の額で計算しています。</p>
+
+        <section class="v3-sec" id="haru-box" aria-labelledby="h-haru" hidden>
+          <h2 id="h-haru">春に払う額と、<span class="v3-nb">後で戻る額</span></h2>
+          <div class="table-wrap" tabindex="0">
+            <table class="steps cmp" id="haru">
+                        <caption id="haru-cap"></caption>
+                        <thead><tr><th scope="col">集め方</th><th scope="col">春に払う<span class="rule">年1回の学校</span></th><th scope="col">後で<span class="rule">年1回の学校</span></th></tr></thead>
+                        <tbody></tbody>
+                      </table>
           </div>
-          <label class="inline"><input type="checkbox" id="gai-zaiko" data-k="gai.zaiko"> 2026年3月31日より前から在学している</label>
-          <label class="inline"><input type="checkbox" id="gai-ryugaku" data-k="gai.ryugaku"> 在留資格が「留学」</label>
+          <p class="small" id="haru-ask"></p>
+        </section>
+
+        <section class="v3-sec" id="shinsei-box" aria-labelledby="shinsei-cap" hidden>
+          <h2 id="shinsei-cap"></h2>
+          <div class="table-wrap" tabindex="0">
+            <table class="steps cmp" id="shinsei">
+                        <caption id="shinsei-per"></caption>
+                        <thead><tr><th scope="col">申請した月</th><th scope="col">受け取れる<span class="rule">1年目</span></th><th scope="col">受け取れない<span class="rule">1年目</span></th></tr></thead>
+                        <tbody></tbody>
+                      </table>
+          </div>
+        </section>
+
+        <div class="v3-opts v3-sec">
+          <details class="v3-opt" id="pay-box">
+            <summary>申請の後と、支援の受け取り方</summary>
+            <p class="small" id="shinsei-later"></p>
+            <p class="small" id="shinsei-yamu"></p>
+            <ul class="small pay" id="r-pay"></ul>
+          </details>
         </div>
-      </details>
+        <p class="small note" id="r-note"></p>
 
-      <details class="card opt" id="d-other">
-        <summary>入学金・施設費: <span class="opt-state">入力なし</span></summary>
-        <div class="field">
-          <label for="shisetsu">施設費など、毎年納めるもの（年額）</label>
-          <p class="hint">施設設備費・維持費など全員が納めるもの。</p>
-          <div class="money"><input type="number" id="shisetsu" data-k="shisetsu" inputmode="numeric" min="0" step="1" placeholder="例：120000"><span class="unit">円</span><output class="yomi" for="shisetsu"></output></div>
+        <div class="v3-opts v3-sec">
+          <details class="v3-opt">
+            <summary>この計算機の対象外</summary>
+            <ul class="small">
+              <li>東京都・大阪府・神奈川県・埼玉県・愛知県・兵庫県以外の道府県の上乗せ。埼玉県の通信制・高等専修学校、愛知県の通信制併修の上乗せ、3県の外国籍の生徒の補助。<a href="https://www.mext.go.jp/a_menu/shotou/mushouka/1292214.htm" target="_blank" rel="noopener noreferrer">都道府県の問合せ先（文部科学省）</a>へ。</li>
+              <li>公立高校の都道府県ごとの減免、高校生等奨学給付金（教科書代などの支援）、埼玉県・愛知県・兵庫県以外の入学金の補助。</li>
+              <li>高専の4・5年、専攻科、サポート校の費用。</li>
+            </ul>
+          </details>
+          <details class="v3-opt no-print" id="d-file">
+            <summary>入力の保存・書き出し</summary>
+            <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去はこの画面のボタンから。</p>
+            <div class="btn-row">
+              <button type="button" class="btn" id="export">ファイルに書き出す</button>
+              <button type="button" class="btn" id="import">ファイルから読み込む</button>
+              <button type="button" class="btn" data-reset-storage="seido-keisan_koko_draft">保存した内容をすべて消す（初期状態に戻す）</button>
+              <input type="file" id="import-file" accept="application/json,.json" hidden>
+            </div>
+            <p class="small" id="file-msg" role="status"></p>
+          </details>
+
+          <!-- about-tool: 道具の説明（使い方ページの要約） -->
+          <details class="about-tool v3-opt no-print" id="about-tool">
+            <summary>この道具について（使い方・計算のしくみ・注意）</summary>
+            <h3>高校無償化の計算でわかること</h3>
+            <p>2026年4月からの高等学校等就学支援金（所得制限なし）と都府県の上乗せを当てはめて、授業料の自己負担と卒業までの合計の目安を出します。募集要項の金額から実際の負担を比べたい保護者や生徒向けです。</p>
+            <h3>使い方の要点</h3>
+            <ul>
+              <li>学校の設置者（私立・公立・国立）と種類を選び、募集要項の授業料（年額）を入れます。単位制なら1単位の額と単位数です。</li>
+              <li>生徒と保護者が住んでいる都道府県を選びます。大阪府・神奈川県・埼玉県・愛知県・兵庫県は、結果の下の「上乗せの条件」で学校と区分を確かめます。</li>
+              <li>入学金・施設費を入れると、卒業までの合計に足します。</li>
+            </ul>
+            <h3>計算のしくみ</h3>
+            <p>国の支援は、授業料と支給限度額の少ないほうです。2026年度の上限（年額）は、全日制の高校で公立118,800円・私立457,200円、私立の通信制は337,200円です。都府県の上乗せは、東京都・大阪府・神奈川県・埼玉県・愛知県・兵庫県の私立だけを計算します。同じ授業料が毎年続く前提で学年ごとに計算して足し、支援は36か月（定時制・通信制は48か月）までとして、その後の年は授業料どおりです。根拠は高等学校等就学支援金の支給に関する法律・施行令（2026年4月1日施行）と、文部科学省・各都府県の令和8年度の案内で、最終確認日は<span id="about-checked">2026年11月12日</span>です。</p>
+            <h3>注意</h3>
+            <p>ほかの道府県の上乗せ、公立の減免、高校生等奨学給付金、サポート校の費用は対象外です。</p>
+            <p>都府県の上乗せの表と、所得制限・通信制・手続きの時期の質問は<a href="./guide.html">高校無償化の計算の使い方</a>に。</p>
+          </details>
+          <!-- /about-tool -->
         </div>
-        <div class="field">
-          <label for="nyugaku">入学金</label>
-          <div class="money"><input type="number" id="nyugaku" data-k="nyugaku" inputmode="numeric" min="0" step="1" placeholder="例：250000"><span class="unit">円</span><output class="yomi" for="nyugaku"></output></div>
+
+        <div class="v3-end">
+          <p>授業料と住んでいる都道府県を入れると、2026年度の高校無償化（国の就学支援金と都府県の上乗せ）を引いた授業料の自己負担が、年額と3年間で出ます。</p>
+          <p class="small">入学金・施設費・教材費・修学旅行費などは含みません（大阪府の施設整備費等を除く。入学金・施設費は「入学金・施設費」に入れると合計に足します）。</p>
+          <p class="small">この計算は目安です。実際の額は都道府県と学校が決めます。根拠と注意は<a href="./guide.html#basis">使い方ページ</a>に。</p>
+          <p class="badge" id="asof">2026年4月からの新制度（所得制限なし）・確認日 <span id="asof-date">2026年11月12日</span></p>
+          <p class="link-row"><a href="./guide.html">使い方・根拠・よくある質問（所得制限・通信制・手続きの時期）</a></p>
         </div>
-        <p class="small">入れると卒業までの合計に足します。</p>
-      </details>
+      </div>
 
-      <details class="card opt" id="d-years">
-        <summary>在学する年数: <span class="opt-state">3年</span></summary>
-        <label class="inline"><input type="radio" name="years" value="3" data-k="years"> 3年</label>
-        <label class="inline"><input type="radio" name="years" value="4" data-k="years"> 4年（定時制・通信制など）</label>
-        <p class="small">支援は36か月（定時制・通信制は48か月）まで。</p>
-      </details>
-
-      <details class="card opt">
-        <summary>このツールで計算しないこと</summary>
-        <ul class="small">
-          <li>東京都・大阪府・神奈川県・埼玉県・愛知県・兵庫県以外の道府県の上乗せ。埼玉県の通信制・高等専修学校、愛知県の通信制併修の上乗せ、3県の外国籍の生徒の補助。<a href="https://www.mext.go.jp/a_menu/shotou/mushouka/1292214.htm" target="_blank" rel="noopener noreferrer">都道府県の問合せ先（文部科学省）</a>へ。</li>
-          <li>公立高校の都道府県ごとの減免、高校生等奨学給付金（教科書代などの支援）、埼玉県・愛知県・兵庫県以外の入学金の補助。</li>
-          <li>高専の4・5年、専攻科、サポート校の費用。</li>
-        </ul>
-      </details>
-
-      <details class="card opt no-print" id="d-file">
-        <summary>入力の保存・書き出し</summary>
-        <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去はこの画面のボタンから。</p>
-        <div class="btn-row">
-          <button type="button" class="btn" id="export">ファイルに書き出す</button>
-          <button type="button" class="btn" id="import">ファイルから読み込む</button>
-          <button type="button" class="btn" data-reset-storage="seido-keisan_koko_draft">保存した内容をすべて消す（初期状態に戻す）</button>
-          <input type="file" id="import-file" accept="application/json,.json" hidden>
-        </div>
-        <p class="small" id="file-msg" role="status"></p>
-      </details>
-
-      <!-- about-tool: 道具の説明（使い方ページの要約。AdSense 審査 2026-10-04） -->
-      <details class="about-tool card opt no-print" id="about-tool">
-        <summary>この道具について（使い方・計算のしくみ・注意）</summary>
-        <h3>高校無償化の計算でわかること</h3>
-        <p>2026年4月からの高等学校等就学支援金（所得制限なし）と都府県の上乗せを当てはめて、授業料の自己負担と卒業までの合計の目安を出します。募集要項の金額から実際の負担を比べたい保護者や生徒向けです。</p>
-        <h3>使い方の要点</h3>
-        <ul>
-        <li>学校の設置者（私立・公立・国立）と種類を選び、募集要項の授業料（年額）を入れます。単位制なら1単位の額と単位数です。</li>
-        <li>生徒と保護者が住んでいる都道府県を選びます。大阪府・神奈川県・埼玉県・愛知県・兵庫県は、結果の下の「上乗せの条件」で学校と区分を確かめます。</li>
-        <li>入学金・施設費を入れると、卒業までの合計に足します。</li>
-        </ul>
-        <h3>計算のしくみ</h3>
-        <p>国の支援は、授業料と支給限度額の少ないほうです。2026年度の上限（年額）は、全日制の高校で公立118,800円・私立457,200円、私立の通信制は337,200円です。都府県の上乗せは、東京都・大阪府・神奈川県・埼玉県・愛知県・兵庫県の私立だけを計算します。同じ授業料が毎年続く前提で学年ごとに計算して足し、支援は36か月（定時制・通信制は48か月）までとして、その後の年は授業料どおりです。根拠は高等学校等就学支援金の支給に関する法律・施行令（2026年4月1日施行）と、文部科学省・各都府県の令和8年度の案内で、最終確認日は<span id="about-checked">2026年11月12日</span>です。</p>
-        <h3>注意</h3>
-        <p>ほかの道府県の上乗せ、公立の減免、高校生等奨学給付金、サポート校の費用は対象外です。</p>
-        <p>都府県の上乗せの表と、所得制限・通信制・手続きの時期の質問は<a href="./guide.html">高校無償化の計算の使い方</a>に。</p>
-      </details>
-      <!-- /about-tool -->
-      <p class="small link-row"><a href="./guide.html">使い方・根拠・よくある質問（所得制限・通信制・手続きの時期）</a></p>
     </form>
-
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -309,6 +352,7 @@
   <script src="../lib/koko-values.js"></script>
   <script src="../lib/koko.js"></script>
   <script src="../lib/screen-parts.js"></script>
+  <script src="../screen-v3.js"></script>
   <script src="../reset-storage.js"></script>
   <script src="./app.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->

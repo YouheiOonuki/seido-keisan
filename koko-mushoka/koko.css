@@ -1,14 +1,19 @@
 /* ===========================
    高校無償化の計算（koko-mushoka）だけの見た目。値は ../style.css のトークンだけを使う
-   骨組み（必須の入力 → 結果 → くわしく入れる、固定バー、PC の 2 列）は style.css の共通部分
+   骨組み（面・入力・節）は ../skin-v3.css
    =========================== */
-.result-card .note:empty { display: none; }
-#pref-msg:empty { display: none; }
-#r-pay:empty { display: none; }
-#haru-ask:empty { display: none; }
-/* 春に払う額と、後で戻る額の表・申請の月の表: 幅 390 で 3 列が横に送らず収まるように、額の後の言葉で折る */
-#haru caption, #shinsei caption { text-align: left; font-weight: 700; padding-bottom: var(--sp-1); }
-#haru td { white-space: normal; }
-#haru thead th:not(:first-child), #shinsei thead th:not(:first-child) { text-align: right; }
+:is(.note, #pref-msg, #r-pay, #haru-ask):empty { display: none; }
+#r-pay { padding-left: 0; }
+.next-back { white-space: nowrap; }
+/* 表: 語の途中で折らない。春に払う額の表と申請の月の表は、幅 390 で 3 列が横に送らず収まるように、額の後の言葉で折る */
+:is(#sum, #cmp, #haru, #shinsei, #years) :is(th, td) { word-break: keep-all; overflow-wrap: break-word; }
+:is(#haru, #shinsei) caption { text-align: left; padding-bottom: var(--sp-1); }
+:is(#cmp, #haru, #shinsei) thead th:not(:first-child) { text-align: right; }
+:is(#cmp, #haru) td { white-space: normal; }
+@media (max-width: 374px) { html .v3-tool select:is(#setchi, #type, #pref, #feeMode, #saitamaKubun, #gai-kubun) { font-size: 15px; padding: 0 0 0 5px; } }   /* 一番長い選択肢の字が切れない */
 #haru th:first-child { width: 31%; }
+@media (min-width: 360px) { #haru th:first-child { min-width: 5.4em; } }
+#haru tbody th { white-space: normal; word-break: normal; word-break: auto-phrase; }
 #haru td:nth-child(2) { white-space: nowrap; }
+#haru tbody td:nth-child(3) { word-break: normal; word-break: auto-phrase; }
+@media (max-width: 359px) { :is(#cmp, #haru, #shinsei) :is(th, td) { font-size: 14px; padding-inline: 2px; } #haru th:first-child { width: auto; } #haru :is(th, td) { font-size: 13px; } #haru .rule { font-size: 12px; } #next-yen { font-size: 18px; } }

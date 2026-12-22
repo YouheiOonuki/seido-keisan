@@ -36,15 +36,32 @@
   var state = store.get(DRAFT, {});
   if (!state || typeof state !== 'object') state = {};
 
-  // --- 開いた時の例（yorozu-plans Q-2185。日本語の頁だけ）: 入力が何も無い（保存した入力も無い）間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
+  // --- 開いた時の例（日本語の頁だけ。SCREEN 1.1「v3 の頁」、D2024・D2036）: 保存に無い厚生年金の 3 つの欄は例の値を入れて開く。保存に在る欄は人が触った値 ---
+  // ex は人が触っていない例の欄。画面に印を出し、端末には保存しない。国民年金だけを入れた人（保存も、その場で入れた時も）には、厚生年金の例を出さない
   // 最終月は開いた日の前の月（固定の日付にしない）
-  var EXAMPLE = LANG === 'ja' ? (function () {
-    var t = new Date(), y = t.getFullYear(), m = t.getMonth();   // m は 0 始まりなので、そのまま前の月の番号
-    if (m === 0) { y -= 1; m = 12; }
-    return { ep: { months: 36, salary: 200000, last: y + '-' + (m < 10 ? '0' : '') + m } };
-  })() : null;
-  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
-  function exampleOn() { return !!EXAMPLE && !touched && !hasInput(); }
+  var V3 = window.ScreenV3;
+  var EXAMPLE = { 'ep.months': 36, 'ep.last': '', 'ep.salary': 200000 };
+  var ex = {};
+  if (LANG === 'ja') {
+    (function () {
+      var t = new Date(), y = t.getFullYear(), m = t.getMonth();   // m は 0 始まりなので、そのまま前の月の番号
+      if (m === 0) { y -= 1; m = 12; }
+      EXAMPLE['ep.last'] = y + '-' + (m < 10 ? '0' : '') + m;
+    })();
+    if (blank(state)) state = {};
+    if (!npOnly()) Object.keys(EXAMPLE).forEach(function (k) { if (getPath(state, k) === undefined) { ex[k] = true; setPath(state, k, EXAMPLE[k]); } });
+  }
+  function npOnly() {
+    var d = P.normalizeInput(draftOf(state));
+    return d.ep.months === null && !d.ep.last && d.ep.salary === null && d.ep.avg === null && (d.np.months !== null || !!d.np.last);
+  }
+  function dropExample() { Object.keys(ex).forEach(function (k) { setPath(state, k, undefined); delete ex[k]; }); }
+  function draftOf(s) {
+    var d = JSON.parse(JSON.stringify(s));
+    Object.keys(ex).forEach(function (k) { setPath(d, k, undefined); });
+    return d;
+  }
+  function blank(d) { return JSON.stringify(P.normalizeInput(d)) === JSON.stringify(P.normalizeInput({})); }
 
   function getPath(obj, path) { return path.split('.').reduce(function (o, k) { return o ? o[k] : undefined; }, obj); }
   function setPath(obj, path, v) {
@@ -74,7 +91,11 @@
     });
     updateUi();
   }
-  function readField(el) { setPath(state, el.dataset.k, el.type === 'checkbox' ? el.checked : el.value); }
+  function readField(el) {
+    setPath(state, el.dataset.k, el.type === 'checkbox' ? el.checked : el.value);
+    delete ex[el.dataset.k];
+    if (Object.keys(ex).length && npOnly()) { dropExample(); fillForm(); }
+  }
 
   function setState(id, text) { S.setText(id, text); }
   function updateUi() {
@@ -89,7 +110,7 @@
   }
 
   // --- 結果の表示 ---
-  var setBar = S.fixbar();
+  var setBar = S.fixbar(LANG === 'ja' ? { waitForUser: true } : undefined);
   function li(list, text, cls) { var e = document.createElement('li'); e.textContent = text; if (cls) e.className = cls; list.appendChild(e); }
   function row(tb, label, amount, cls) {
     var tr = document.createElement('tr');
@@ -100,13 +121,8 @@
   }
 
   function render() {
-    var ex = exampleOn();
-    var r = P.calc(ex ? EXAMPLE : state);
+    var r = P.calc(state);
     var d = r.input;
-    if (EXAMPLE) {
-      $('r-example').hidden = !ex;
-      $('r-example').textContent = ex ? '例: 厚生年金 ' + EXAMPLE.ep.months + ' か月・月給 ' + EXAMPLE.ep.salary / 10000 + ' 万円の場合' : '';
-    }
     // 必須が空の欄を薄く強調（エラー文は出さない）
     page.querySelectorAll('[data-need]').forEach(function (el) {
       var need = el.dataset.need.split(' ');
@@ -116,9 +132,11 @@
     var ep = r.ep, np = r.np;
     var epOk = ep.status === 'ok' && !r.blocked.length, npOk = np.status === 'ok' && !r.blocked.length;
     var showNums = r.ready && r.payable;
-    S.setText('r-big', showNums ? T.yen(r.total) : '—');
-    S.setText('r-detail', !r.ready ? (r.missing.indexOf('any') >= 0 ? T.need : T.needMore)
-      : r.payable ? T.detail(epOk ? ep.net : null, npOk ? np.amount : null) : T.none);
+    if (LANG === 'en') {
+      S.setText('r-big', showNums ? T.yen(r.total) : '—');
+      S.setText('r-detail', !r.ready ? (r.missing.indexOf('any') >= 0 ? T.need : T.needMore)
+        : r.payable ? T.detail(epOk ? ep.net : null, npOk ? np.amount : null) : T.none);
+    }
 
     // 還付の目安
     var refund = '', refundNote = '';
@@ -130,7 +148,7 @@
         refundNote = r.tax.cases.length > 1 ? T.refundNoteRange(r.tax.cases[0].years, r.tax.cases[1].years) : T.refundNote(r.tax.cases[0].years);
       }
     }
-    S.setText('r-refund', refund);
+    S.setText('r-refund', LANG === 'ja' && r.tax ? '' : refund);   // 日本語の頁は、出せる時の額を面の次の 1 文に出す
     S.setText('r-refund-note', refundNote);
 
     // 判定と注意
@@ -149,13 +167,16 @@
       if (npOk && np.overCap) li(msgs, T.overCap(T.npName, np.cap, np.months), 'warn');
       if (epOk && ep.newGradeTable) li(msgs, T.newGrades);
     }
+    if (LANG === 'ja') drawFace(r, showNums, epOk, npOk);
     if (r.kyotei) li(msgs, r.kyotei.totalize ? T.kyoteiYes(r.kyotei[LANG]) : T.kyoteiNo(r.kyotei[LANG]), r.kyotei.totalize ? 'warn' : '');
 
-    // まとめの表
-    S.setText('s-ep', epOk && showNums ? T.yen(ep.amount) : '—');
-    S.setText('s-tax', epOk && showNums ? '− ' + T.yen(ep.withheld) : '—');
-    S.setText('s-np', npOk && showNums ? T.yen(np.amount) : '—');
-    S.setText('s-total', showNums ? T.yen(r.total) : '—');
+    // まとめの表（英語の頁）
+    if (LANG === 'en') {
+      S.setText('s-ep', epOk && showNums ? T.yen(ep.amount) : '—');
+      S.setText('s-tax', epOk && showNums ? '− ' + T.yen(ep.withheld) : '—');
+      S.setText('s-np', npOk && showNums ? T.yen(np.amount) : '—');
+      S.setText('s-total', showNums ? T.yen(r.total) : '—');
+    }
 
     // 出国の前から税が戻るまで。税の 2 つ（納税管理人・還付の申告）は、源泉徴収のない国民年金だけの人には出さない
     var o = P.schedule(d.left);
@@ -192,36 +213,63 @@
     }
     $('steps-box').hidden = !tb.rows.length;
 
-    // 例の答えは固定バーに出さない
-    setBar(showNums ? (ex ? '例 ' : '') + T.bar(r.total) : '');   // 例の答えも「例」を付けてバーに出す（Q-2191）
-    if (!ex) window.yzUsed?.();
+    setBar(showNums ? T.bar(r.total) : '');
+    if (LANG === 'en' || Object.keys(ex).length < Object.keys(EXAMPLE).length) window.yzUsed?.();
+  }
+
+  // --- 面（日本語の頁）: 使った条件と、振り込まれる額。次の 1 文は、還付の目安が出せる時だけ ---
+  function man(n) { var m = Math.floor(n / 10000), r = n % 10000; return (m ? m.toLocaleString('ja-JP') + '万' : '') + (r ? r.toLocaleString('ja-JP') : m ? '' : '0') + '円'; }
+  function drawFace(r, showNums, epOk, npOk) {
+    var d = r.input, ep = r.ep, np = r.np;
+    var byAvg = d.ep.avg !== null;   // 平均標準報酬額を入れた人は、月給を計算に使わない
+    var keys = Object.keys(EXAMPLE), used = !d.ep.months ? ['ep.months'] : keys.filter(function (k) { return !(byAvg && k === 'ep.salary'); }), exs = used.filter(function (k) { return ex[k]; });
+    [['ep.months', 'ep-months'], ['ep.last', 'ep-last'], ['ep.salary', 'ep-salary']].forEach(function (k) { V3.example(k[1], !!ex[k[0]]); });
+    ['ep-last', 'np-last', 'left'].forEach(function (id) { $(id).classList.toggle('is-blank', !$(id).value); });   // 空の日付の欄は印刷に出さない
+    var first = $('r-msgs').firstElementChild, why = '';
+    if (r.ready && !r.payable && first) { why = first.textContent; $('r-msgs').removeChild(first); }   // 出ない訳は、面に 1 つ
+    $('r-detail').textContent = why;
+    $('r-detail').hidden = !why;
+    $('r-cond').textContent = !r.ready ? '' : (exs.length === used.length && exs.length ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [
+      d.ep.months ? '厚生年金' + d.ep.months + 'か月' + (d.ep.last ? '（' + T.month(d.ep.last) + 'まで）' : '') + '・' + (byAvg ? '平均標準報酬額' + man(d.ep.avg) : '月給' + man(d.ep.salary || 0)) : '',
+      np.months ? '国民年金' + np.months + 'か月' : ''].filter(Boolean).join('・') + 'なら、';
+    var miss = { any: '厚生年金か国民年金の月数', 'ep.last': '厚生年金の最終月', 'ep.salary': '平均の月給', 'np.last': '国民年金を最後に納めた月' };
+    $('r-lead').textContent = !r.ready ? miss[r.missing[0]] + 'を入れると計算します' : r.payable ? '脱退一時金の目安（振り込まれる額）' : '脱退一時金は';
+    V3.num('r-big', !r.ready ? '—' : r.payable ? Math.round(r.total).toLocaleString('ja-JP') : 'なし', '円');
+    var t = showNums && epOk && r.tax && r.tax.refundMin > 0 ? r.tax : null;
+    $('next').hidden = !t;
+    $('next-pre').textContent = !t ? '' : t.range || t.refundMin < ep.withheld ? '引かれた所得税のうち\u00a0' : '引かれた所得税\u00a0';
+    $('next-yen').textContent = t ? (t.range ? Math.round(t.refundMin).toLocaleString('ja-JP') + '〜' : '') + T.yen(t.refundMax) : '';
+    $('next-post').textContent = t ? 'は、' : '';
+    $('next-end').textContent = t ? '手続きをすると戻る。' : '';
+    function show(id, text) { $('dt-' + id).hidden = $('s-' + id).hidden = !text; $('s-' + id).textContent = text || ''; }
+    show('ep', epOk && showNums ? T.yen(ep.amount) : '');
+    show('tax', epOk && showNums ? '−' + T.yen(ep.withheld) : '');
+    show('np', npOk && showNums ? T.yen(np.amount) : '');
+    show('refund', showNums && r.tax ? (r.tax.range ? Math.round(r.tax.refundMin).toLocaleString('ja-JP') + '〜' : '') + T.yen(r.tax.refundMax) : '');
+    $('rows').hidden = !showNums;
   }
 
   // 中身が同じなら描き直さない。保存は 300ms まとめる
   var saveTimer = null, lastSig = '';
   function update() {
-    var sig = JSON.stringify(P.normalizeInput(state)) + JSON.stringify(state);
+    var sig = JSON.stringify(P.normalizeInput(state)) + JSON.stringify(state) + JSON.stringify(ex);
     if (sig === lastSig) return;
     lastSig = sig;
     render();
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () { store.set(DRAFT, state); }, 300);
+    saveTimer = setTimeout(function () { store.set(DRAFT, draftOf(state)); }, 300);
   }
-  function renderNow() { lastSig = ''; update(); }
 
   page.addEventListener('input', function (e) {
     if (!e.target.dataset || !e.target.dataset.k) return;
-    touched = true;
     readField(e.target); updateUi(); update();
   });
   page.addEventListener('change', function (e) {
     if (!e.target.dataset || !e.target.dataset.k) return;
-    touched = true;
     readField(e.target); updateUi(); update();
   });
 
   // --- ファイルへの書き出し・読み込み（D31） ---
-  function hasInput() { return JSON.stringify(P.normalizeInput(state)) !== JSON.stringify(P.normalizeInput({})); }
   function fileMsg(t) { $('file-msg').textContent = t; }
 
   $('export').addEventListener('click', function () {
@@ -249,9 +297,9 @@
       try { obj = JSON.parse(String(reader.result)); } catch (err) { fileMsg(T.notJson); return; }
       var res = P.fromExportFile(obj);
       if (!res.ok) { fileMsg(T[res.code]); return; }
-      if (hasInput() && !window.confirm(T.confirmReplace)) { fileMsg(T.cancelled); return; }
+      if (!blank(draftOf(state)) && !window.confirm(T.confirmReplace)) { fileMsg(T.cancelled); return; }
       state = res.data;
-      touched = true;
+      ex = {};
       fillForm();
       update();
       fileMsg(T.loaded(f.name));
@@ -275,6 +323,6 @@
   })();
 
   fillForm();
-  renderNow();
+  render();
   document.documentElement.classList.remove('js-loading');
 })();

@@ -75,6 +75,7 @@ function openPage(saved) {
   vm.createContext(sb);
   ['lib/koko-values.js', 'lib/koko.js'].forEach(f => vm.runInContext(read(f), sb, { filename: f }));
   sb.ScreenParts = { fixbar() { return () => {}; } };
+  sb.ScreenV3 = { num(id, t) { doc.getElementById(id).textContent = t; }, example() {}, sync() {} };
   vm.runInContext(read('koko-mushoka/app.js'), sb, { filename: 'app.js' });
   const $ = id => doc.getElementById(id);
   // 表の行の字（[学校, 1年, 卒業まで]）
@@ -85,7 +86,7 @@ const yen = n => Math.round(n).toLocaleString('ja-JP') + '円';
 
 test('画面: 1 校だけの時は比べの表が出ない', () => {
   const p = openPage({ koko_draft: A });
-  assert.equal(p.$('r-big').textContent, yen(99000));
+  assert.equal(p.$('r-big').textContent, '99,000');
   assert.equal(p.$('cmp-box').hidden, true);
   assert.equal(p.table().length, 0);
   assert.equal(p.$('cmp-add').disabled, false);

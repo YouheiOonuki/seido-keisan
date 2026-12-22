@@ -22,9 +22,11 @@ function href(html, id) {
 }
 
 for (const page of PAGES) {
-  test(page + ': 請求書と出す先へのリンクが、結果の箱の期限の行の後ろに在る', () => {
+  test(page + ': 請求書と出す先へのリンクが、結果の後の期限の行の後ろに在る', () => {
     const html = read(page);
-    const card = html.slice(html.indexOf('id="result-card"'), html.indexOf('</section>', html.indexOf('id="result-card"')));
+    // 日本語の頁（v3 の皮）は、面（result-card）の後の節に置く
+    const at = html.indexOf('id="result-card"');
+    const card = page.startsWith('en/') ? html.slice(at, html.indexOf('</section>', at)) : html.slice(at);
     const deadline = card.indexOf('id="r-deadline"');
     const form = card.indexOf('id="claim-form"');
     const where = card.indexOf('id="claim-where"');

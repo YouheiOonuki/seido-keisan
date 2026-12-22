@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-field="kyufu">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,7 +22,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -46,215 +46,226 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
   <link rel="stylesheet" href="./dattai.css">
   <!-- 結果は app.js で描くので、描き終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
   <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>脱退一時金の計算</h1>
-    <p class="subtitle">厚生年金・国民年金の脱退一時金と、20.42%の源泉徴収・戻る税金の目安・請求の期限を出します。</p>
-    <p class="lang-switch"><a href="../en/pension-refund/" hreflang="en" lang="en">English</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+    <a class="v3-lang" href="../en/pension-refund/" lang="en" hreflang="en">English</a>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.1・D59）: 見出しの下に場所を取り、開いた時から例の答え（「例」付き）を出す。下へ送ると上端に貼り付き、結果が見えている間は消える（Q-2191） -->
-  <div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="fixbar" role="status">
-    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span> ▸ 結果へ</a>
+  <!-- 答えの数字が画面の外にある間、上端に出す 1 行（SCREEN.md 1.1「v3 の頁」）。読み込み時は無い（CLS を出さない） -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span></a>
   </div>
 
-  <main class="app-main layout-2col">
-
-    <p class="badge" id="asof">日本年金機構の表で計算・確認日 <span id="asof-date">2026年11月12日</span></p>
-
+  <main class="v3-tool">
     <form id="form" autocomplete="off" onsubmit="return false">
-      <fieldset class="card req">
-        <legend>日本での年金の加入期間</legend>
-        <div class="field" data-need="any">
-          <label for="ep-months">厚生年金の月数</label>
-          <p class="hint">会社で加入していた月数。なければ 0。</p>
-          <div class="num"><input type="number" id="ep-months" data-k="ep.months" inputmode="numeric" min="0" max="600" step="1" placeholder="例：36"><span class="unit">月</span></div>
-        </div>
-        <div class="field" data-need="ep.last">
-          <label for="ep-last">厚生年金の最終月</label>
-          <p class="hint">資格を失った日の属する月の前月。</p>
-          <input type="month" id="ep-last" data-k="ep.last" placeholder="2026-08">
-        </div>
-        <div class="field" data-need="ep.salary">
-          <label for="ep-salary">平均の月給</label>
-          <p class="hint">額面・手当込み。賞与は結果の下で入れる。</p>
-          <div class="money"><input type="number" id="ep-salary" data-k="ep.salary" inputmode="numeric" min="0" step="1" placeholder="例：300000"><span class="unit">円</span></div>
-        </div>
-        <div class="field" data-need="any">
-          <label for="np-months">国民年金を納めた月数</label>
-          <p class="hint">自分で全額納めた月数。なければ 0。</p>
-          <div class="num"><input type="number" id="np-months" data-k="np.months" inputmode="numeric" min="0" max="600" step="1" placeholder="例：12"><span class="unit">月</span></div>
-        </div>
-        <div class="field" data-need="np.last">
-          <label for="np-last">国民年金を最後に納めた月</label>
-          <input type="month" id="np-last" data-k="np.last" placeholder="2026-05">
-        </div>
-        <div class="field">
-          <label for="left">日本に住所を有しなくなった日</label>
-          <p class="hint">転出の日。予定でもよい。</p>
-          <input type="date" id="left" data-k="left">
-        </div>
-      </fieldset>
 
-      <section class="card result-card" aria-labelledby="h-result" id="result-card" tabindex="-1">
-        <div class="result-head"><h2 id="h-result">脱退一時金の目安</h2><p class="example-line" id="r-example" hidden></p></div>
-        <div class="result-main" id="result-main" aria-live="polite">
-          <p class="lead">振り込まれる額（厚生年金は20.42%の源泉徴収の後）</p>
-          <p class="big" id="r-big">—</p>
-          <p class="detail" id="r-detail"></p>
+      <section class="v3-first" aria-labelledby="h-tool">
+        <h1 id="h-tool">脱退一時金の計算</h1>
+        <div class="v3-out" id="result-card" tabindex="-1">
+          <div class="v3-stick"><div class="v3-live" aria-live="polite">
+            <p class="v3-lead"><span class="v3-cond" id="r-cond"></span><span id="r-lead"></span></p>
+            <p class="v3-num" id="result-main"><span id="r-big">—</span><small>円</small></p>
+            <p id="r-detail" hidden></p>
+            <p class="v3-next" id="next" hidden><span id="next-pre"></span><span class="next-back"><b id="next-yen"></b> <span id="next-post"></span></span><span id="next-end"></span></p>
+            <details class="v3-rows" id="rows">
+              <summary>内訳</summary>
+              <dl><dt id="dt-ep">厚生年金の脱退一時金</dt><dd id="s-ep">—</dd><dt id="dt-tax">源泉徴収（20.42%）</dt><dd id="s-tax">—</dd><dt id="dt-np">国民年金の脱退一時金</dt><dd id="s-np">—</dd><dt id="dt-refund">税金の還付の目安</dt><dd id="s-refund">—</dd></dl>
+            </details>
+          </div></div>
         </div>
-        <p class="refund" id="r-refund"></p>
-        <p class="small" id="r-refund-note"></p>
-        <ul class="msgs" id="r-msgs"></ul>
-        <h3 class="order-title">出国の前から税が戻るまで</h3>
-        <ol class="order" id="order">
-          <li id="o-agent">
-            <p><strong>出国の日まで:</strong> 納税管理人の届出を、最後の住所地の税務署へ。<span id="r-agent"></span></p>
-            <p class="small link-row" id="agent-link"><a href="https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/shinkoku/annai/07.htm" target="_blank" rel="noopener noreferrer">納税管理人の届出書と出す先（国税庁）</a></p>
-          </li>
-          <li id="o-claim" class="deadline">
-            <p><strong>請求の期限:</strong> 「日本に住所を有しなくなった日から2年以内」（日本年金機構）。<span id="r-deadline"></span></p>
-            <p class="small link-row" id="claim-form"><a href="https://www.nenkin.go.jp/international/english/japanese-system/benefit/payment.html" target="_blank" rel="noopener noreferrer">脱退一時金請求書（各国語。日本年金機構）</a></p>
-            <p class="small link-row" id="claim-where"><a href="https://www.nenkin.go.jp/service/jukyu/tetsuduki/sonota-kyufu/20140710.html" target="_blank" rel="noopener noreferrer">出す先と添える書類（日本年金機構）</a></p>
-          </li>
-          <li id="o-pay">
-            <p><strong>振り込み:</strong> 請求書の受付後、およそ4か月後。<span id="r-pay"></span><span id="r-notice">一緒に届く支給決定通知書の原本を、納税管理人へ送る。</span></p>
-            <p class="small link-row" id="pay-link"><a href="https://www.nenkin.go.jp/section/faq/jukyu/seido/sonota-kyufu/dattai-ichiji/2020042807.html" target="_blank" rel="noopener noreferrer">支払いの時期（日本年金機構）</a></p>
-          </li>
-          <li id="o-tax">
-            <p><strong>税の還付の申告:</strong> 納税管理人が税務署へ。</p>
-            <p class="small link-row" id="tax-link"><a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/kisairei/pdf/taisyokusentaku.pdf" target="_blank" rel="noopener noreferrer">申告書を出せる時期と記載例（国税庁、PDF）</a></p>
-          </li>
-        </ol>
-        <div class="table-wrap" tabindex="0">
-          <table class="cmp sum">
-            <tbody>
-              <tr><th scope="row">厚生年金の脱退一時金</th><td id="s-ep">—</td></tr>
-              <tr><th scope="row">源泉徴収（20.42%）</th><td id="s-tax">—</td></tr>
-              <tr><th scope="row">国民年金の脱退一時金（源泉徴収なし）</th><td id="s-np">—</td></tr>
-              <tr class="total"><th scope="row">振り込まれる額</th><td id="s-total">—</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <details class="rels" id="steps-box">
-          <summary>内訳と途中の計算</summary>
-          <table class="steps" id="steps"><tbody></tbody></table>
-          <p class="small">資格を失った日に日本に住所がなかった場合は、その日から 2 年です。</p>
-        </details>
-        <p class="small">この計算は目安です。実際の額は日本年金機構が、税金の還付は税務署が決めます。根拠と注意は<a href="./guide.html">使い方ページ</a>に。</p>
+        <fieldset class="v3-in" id="req">
+          <legend class="visually-hidden">日本での年金の加入期間</legend>
+          <div class="v3-f">
+            <label for="ep-months">厚生年金の<wbr>月数</label>
+            <span class="v3-v is-yen"><input type="number" id="ep-months" data-k="ep.months" inputmode="numeric" min="0" max="600" step="1" placeholder="例：36" aria-describedby="ep-months-sub"><i>月</i></span>
+            <p class="v3-sub" id="ep-months-sub">会社で加入していた月数。なければ 0。</p>
+          </div>
+          <div class="v3-f">
+            <label for="ep-last">厚生年金の<wbr>最終月</label>
+            <span class="v3-v is-date"><input type="month" id="ep-last" data-k="ep.last" placeholder="2026-08" aria-describedby="ep-last-sub"><i></i></span>
+            <p class="v3-sub" id="ep-last-sub">資格を失った日の属する月の前月。</p>
+          </div>
+          <div class="v3-f">
+            <label for="ep-salary">平均の月給</label>
+            <span class="v3-v is-yen"><input type="number" id="ep-salary" data-k="ep.salary" inputmode="numeric" min="0" step="1" placeholder="例：200000" aria-describedby="ep-salary-sub"><i>円</i></span>
+            <p class="v3-sub" id="ep-salary-sub">額面・手当込み。賞与は下の「賞与・平均標準報酬額」に。</p>
+          </div>
+          <div class="v3-f">
+            <label for="np-months">国民年金を<wbr>納めた月数</label>
+            <span class="v3-v is-yen"><input type="number" id="np-months" data-k="np.months" inputmode="numeric" min="0" max="600" step="1" placeholder="例：12" aria-describedby="np-months-sub"><i>月</i></span>
+            <p class="v3-sub" id="np-months-sub">自分で全額納めた月数。なければ 0。</p>
+          </div>
+          <div class="v3-f">
+            <label for="np-last">最後に<wbr>納めた月</label>
+            <span class="v3-v is-date"><input type="month" id="np-last" data-k="np.last" placeholder="2026-05" aria-describedby="np-last-sub"><i></i></span>
+            <p class="v3-sub" id="np-last-sub">国民年金を最後に納めた月。</p>
+          </div>
+          <div class="v3-f">
+            <label for="left">転出の日</label>
+            <span class="v3-v is-date"><input type="date" id="left" data-k="left" aria-describedby="left-sub"><i></i></span>
+            <p class="v3-sub" id="left-sub">日本に住所を有しなくなった日。予定でもよい。</p>
+          </div>
+        </fieldset>
       </section>
+
+      <div class="v3-rest">
+        <!-- くわしく入れる（SCREEN.md 1.1 の 4）。summary に今の状態を出す。開いた状態は保存しない -->
+        <div class="v3-opts" id="opts">
+          <details class="v3-opt" id="d-bonus">
+            <summary>賞与・平均標準報酬額 <span class="opt-state" id="st-bonus">なし</span></summary>
+            <div class="field">
+              <label for="ep-bonus">賞与 1 回の額</label>
+              <p class="hint">額面。1 回 150万円までで計算。</p>
+              <div class="money"><input type="number" id="ep-bonus" data-k="ep.bonus" inputmode="numeric" min="0" step="1" placeholder="例：400000"><span class="unit">円</span></div>
+            </div>
+            <div class="field">
+              <label for="ep-bonus-count">加入中に賞与を受けた回数</label>
+              <div class="num"><input type="number" id="ep-bonus-count" data-k="ep.bonusCount" inputmode="numeric" min="0" step="1" placeholder="例：4"><span class="unit">回</span></div>
+            </div>
+            <div class="field">
+              <label for="ep-avg">平均標準報酬額（わかる人）</label>
+              <p class="hint">入れると月給・賞与より優先。</p>
+              <div class="money"><input type="number" id="ep-avg" data-k="ep.avg" inputmode="numeric" min="0" step="1" placeholder="例：320000"><span class="unit">円</span></div>
+            </div>
+            <p class="small">月給は等級表（88,000円〜650,000円）で標準報酬月額にし、全部の月で同じとみなします。</p>
+          </details>
+          <details class="v3-opt" id="d-exempt">
+            <summary>国民年金の一部免除 <span class="opt-state" id="st-exempt">なし</span></summary>
+            <div class="field">
+              <label for="np-q1">4分の1免除の月数</label>
+              <div class="num"><input type="number" id="np-q1" data-k="np.q1" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">月</span></div>
+            </div>
+            <div class="field">
+              <label for="np-half">半額免除の月数</label>
+              <div class="num"><input type="number" id="np-half" data-k="np.half" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">月</span></div>
+            </div>
+            <div class="field">
+              <label for="np-q3">4分の3免除の月数</label>
+              <div class="num"><input type="number" id="np-q3" data-k="np.q3" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">月</span></div>
+            </div>
+            <p class="small">4分の3・2分の1・4分の1 の月として数えます。未納と全額免除の月は数えません。</p>
+          </details>
+          <details class="v3-opt" id="d-check">
+            <summary>請求できるかの確認 <span class="opt-state" id="st-check">該当なし</span></summary>
+            <label class="inline"><input type="checkbox" data-k="japanese"> 日本国籍がある</label>
+            <label class="inline"><input type="checkbox" data-k="disability"> 障害年金など（障害手当金を含む）を受ける権利を有したことがある</label>
+            <p class="small">加入期間などが合わせて 120 月以上ある人も請求できません（入れた月数で判定します）。</p>
+          </details>
+          <details class="v3-opt" id="d-country">
+            <summary>出身国<wbr>（社会保障協定） <span class="opt-state" id="st-country">入力なし</span></summary>
+            <div class="field">
+              <label for="country">年金に加入していた国</label>
+              <p class="hint">協定の注意だけに使います。額は変わりません。</p>
+              <select id="country" data-k="country"><option value="">一覧にない・入れない</option></select>
+            </div>
+          </details>
+          <details class="v3-opt" id="d-tax">
+            <summary>税金の還付の目安 <span class="opt-state" id="st-tax">出す</span></summary>
+            <label class="inline"><input type="checkbox" data-k="refund"> 還付の目安を出す</label>
+            <div id="other-row">
+              <label class="inline"><input type="checkbox" data-k="otherRetirement"> 同じ年に会社の退職金なども受けた</label>
+            </div>
+            <p class="small">戻すには、退職所得の選択課税の申告と納税管理人が要ります。手順は使い方ページに。</p>
+          </details>
+        </div>
+
+        <ul class="msgs" id="r-msgs"></ul>
+
+        <section class="v3-sec" aria-labelledby="h-order">
+          <h2 id="h-order">出国の前から税が戻るまで</h2>
+          <ol class="order" id="order">
+                    <li id="o-agent">
+                      <p><strong>出国の日まで:</strong> 納税管理人の届出を、最後の住所地の税務署へ。<span id="r-agent"></span></p>
+                      <p class="small link-row" id="agent-link"><a href="https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/shinkoku/annai/07.htm" target="_blank" rel="noopener noreferrer">納税管理人の届出書と出す先（国税庁）</a></p>
+                    </li>
+                    <li id="o-claim" class="deadline">
+                      <p><strong>請求の期限:</strong> 「日本に住所を有しなくなった日から2年以内」（日本年金機構）。<span id="r-deadline"></span></p>
+                      <p class="small link-row" id="claim-form"><a href="https://www.nenkin.go.jp/international/english/japanese-system/benefit/payment.html" target="_blank" rel="noopener noreferrer">脱退一時金請求書（各国語。日本年金機構）</a></p>
+                      <p class="small link-row" id="claim-where"><a href="https://www.nenkin.go.jp/service/jukyu/tetsuduki/sonota-kyufu/20140710.html" target="_blank" rel="noopener noreferrer">出す先と添える書類（日本年金機構）</a></p>
+                    </li>
+                    <li id="o-pay">
+                      <p><strong>振り込み:</strong> 請求書の受付後、およそ4か月後。<span id="r-pay"></span><span id="r-notice">一緒に届く支給決定通知書の原本を、納税管理人へ送る。</span></p>
+                      <p class="small link-row" id="pay-link"><a href="https://www.nenkin.go.jp/section/faq/jukyu/seido/sonota-kyufu/dattai-ichiji/2020042807.html" target="_blank" rel="noopener noreferrer">支払いの時期（日本年金機構）</a></p>
+                    </li>
+                    <li id="o-tax">
+                      <p><strong>税の還付の申告:</strong> 納税管理人が税務署へ。</p>
+                      <p class="small link-row" id="tax-link"><a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/kisairei/pdf/taisyokusentaku.pdf" target="_blank" rel="noopener noreferrer">申告書を出せる時期と記載例（国税庁、PDF）</a></p>
+                    </li>
+                  </ol>
+          <p class="refund" id="r-refund"></p>
+          <p class="small" id="r-refund-note"></p>
+        </section>
+
+        <div class="v3-opts v3-sec">
+          <details class="v3-opt" id="steps-box">
+            <summary>途中の計算</summary>
+            <table class="steps" id="steps"><tbody></tbody></table>
+            <p class="small">資格を失った日に日本に住所がなかった場合は、その日から 2 年です。</p>
+          </details>
+          <details class="v3-opt">
+            <summary>この計算機の対象外</summary>
+            <ul class="small">
+              <li>共済組合の期間、2003年3月以前の期間、厚生年金の最終月が2017年8月以前の人。</li>
+              <li>国民年金を最後に納めた月が2013年3月以前の人。</li>
+              <li>2025年の法改正（上限8年など。施行日は未定）。</li>
+              <li>租税条約、住民税、外貨への換算。</li>
+            </ul>
+          </details>
+          <details class="v3-opt no-print" id="d-file">
+            <summary>入力の保存・書き出し</summary>
+            <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去はこの画面のボタンから。</p>
+            <div class="btn-row">
+              <button type="button" class="btn" id="export">ファイルに書き出す</button>
+              <button type="button" class="btn" id="import">ファイルから読み込む</button>
+              <button type="button" class="btn" data-reset-storage="seido-keisan_dattai_draft">保存した内容をすべて消す（初期状態に戻す）</button>
+              <input type="file" id="import-file" accept="application/json,.json" hidden>
+            </div>
+            <p class="small" id="file-msg" role="status"></p>
+          </details>
+
+          <!-- about-tool: 道具の説明（使い方ページの要約） -->
+          <details class="about-tool v3-opt no-print" id="about-tool">
+            <summary>この道具について（使い方・計算のしくみ・注意）</summary>
+            <h3>脱退一時金の計算でわかること</h3>
+            <p>日本で年金に入っていた外国籍の人が、出国後に請求する脱退一時金の額の目安を、国民年金と厚生年金に分けて出します。厚生年金の分から引かれる20.42%の源泉徴収と、申告で戻る額の目安も出します。</p>
+            <h3>使い方の要点</h3>
+            <ul>
+              <li>厚生年金の月数と最終月、平均の月給（額面・手当込み）を入れます。</li>
+              <li>国民年金を納めた月数と最後に納めた月、日本に住所を有しなくなった日（転出日）を入れます。</li>
+            </ul>
+            <h3>計算のしくみ</h3>
+            <p>国民年金と厚生年金は別々に判定し、それぞれ6月以上が必要です。国民年金は最後に納めた月の年度の表の額、厚生年金は平均標準報酬額に支給率を掛けた額です。上限は最終月が2021年4月以降なら60月です。</p>
+            <h3>注意</h3>
+            <p>月給は今の等級表で標準報酬月額にし、全部の月で同じとみなします。請求の期限は、日本に住所を有しなくなった日から2年以内で、書類に不備がなければ受付からおよそ4か月で支払われます。</p>
+          </details>
+          <!-- /about-tool -->
+        </div>
+
+        <div class="v3-end">
+          <p>この計算は目安です。実際の額は日本年金機構が、税金の還付は税務署が決めます。</p>
+          <p class="badge" id="asof">日本年金機構の表で計算・確認日 <span id="asof-date">2026年11月12日</span></p>
+          <p class="link-row"><a href="./guide.html">使い方・根拠・よくある質問（20.42%は戻るか・60月を超えたら）</a></p>
+        </div>
+      </div>
+
     </form>
-
-    <details class="card opt" id="d-bonus">
-      <summary>賞与・平均標準報酬額: <span class="opt-state" id="st-bonus">なし</span></summary>
-      <div class="field">
-        <label for="ep-bonus">賞与 1 回の額</label>
-        <p class="hint">額面。1 回 150万円までで計算。</p>
-        <div class="money"><input type="number" id="ep-bonus" data-k="ep.bonus" inputmode="numeric" min="0" step="1" placeholder="例：400000"><span class="unit">円</span></div>
-      </div>
-      <div class="field">
-        <label for="ep-bonus-count">加入中に賞与を受けた回数</label>
-        <div class="num"><input type="number" id="ep-bonus-count" data-k="ep.bonusCount" inputmode="numeric" min="0" step="1" placeholder="例：4"><span class="unit">回</span></div>
-      </div>
-      <div class="field">
-        <label for="ep-avg">平均標準報酬額（わかる人）</label>
-        <p class="hint">入れると月給・賞与より優先。</p>
-        <div class="money"><input type="number" id="ep-avg" data-k="ep.avg" inputmode="numeric" min="0" step="1" placeholder="例：320000"><span class="unit">円</span></div>
-      </div>
-      <p class="small">月給は等級表（88,000円〜650,000円）で標準報酬月額にし、全部の月で同じとみなします。</p>
-    </details>
-
-    <details class="card opt" id="d-exempt">
-      <summary>国民年金の一部免除: <span class="opt-state" id="st-exempt">なし</span></summary>
-      <div class="field">
-        <label for="np-q1">4分の1免除の月数</label>
-        <div class="num"><input type="number" id="np-q1" data-k="np.q1" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">月</span></div>
-      </div>
-      <div class="field">
-        <label for="np-half">半額免除の月数</label>
-        <div class="num"><input type="number" id="np-half" data-k="np.half" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">月</span></div>
-      </div>
-      <div class="field">
-        <label for="np-q3">4分の3免除の月数</label>
-        <div class="num"><input type="number" id="np-q3" data-k="np.q3" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">月</span></div>
-      </div>
-      <p class="small">4分の3・2分の1・4分の1 の月として数えます。未納と全額免除の月は数えません。</p>
-    </details>
-
-    <details class="card opt" id="d-check">
-      <summary>請求できるかの確認: <span class="opt-state" id="st-check">該当なし</span></summary>
-      <label class="inline"><input type="checkbox" data-k="japanese"> 日本国籍がある</label>
-      <label class="inline"><input type="checkbox" data-k="disability"> 障害年金など（障害手当金を含む）を受ける権利を有したことがある</label>
-      <p class="small">加入期間などが合わせて 120 月以上ある人も請求できません（入れた月数で判定します）。</p>
-    </details>
-
-    <details class="card opt" id="d-country">
-      <summary>出身国（社会保障協定）: <span class="opt-state" id="st-country">入力なし</span></summary>
-      <div class="field">
-        <label for="country">年金に加入していた国</label>
-        <p class="hint">協定の注意だけに使います。額は変わりません。</p>
-        <select id="country" data-k="country"><option value="">一覧にない・入れない</option></select>
-      </div>
-    </details>
-
-    <details class="card opt" id="d-tax">
-      <summary>税金の還付の目安: <span class="opt-state" id="st-tax">出す</span></summary>
-      <label class="inline"><input type="checkbox" data-k="refund"> 還付の目安を出す</label>
-      <div id="other-row">
-        <label class="inline"><input type="checkbox" data-k="otherRetirement"> 同じ年に会社の退職金なども受けた</label>
-      </div>
-      <p class="small">戻すには、退職所得の選択課税の申告と納税管理人が要ります。手順は使い方ページに。</p>
-    </details>
-
-    <details class="card opt">
-      <summary>この計算機の対象外</summary>
-      <ul class="small">
-        <li>共済組合の期間、2003年3月以前の期間、厚生年金の最終月が2017年8月以前の人。</li>
-        <li>国民年金を最後に納めた月が2013年3月以前の人。</li>
-        <li>2025年の法改正（上限8年など。施行日は未定）。</li>
-        <li>租税条約、住民税、外貨への換算。</li>
-      </ul>
-    </details>
-
-    <details class="card opt no-print" id="d-file">
-      <summary>入力の保存・書き出し</summary>
-      <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去はこの画面のボタンから。</p>
-      <div class="btn-row">
-        <button type="button" class="btn" id="export">ファイルに書き出す</button>
-        <button type="button" class="btn" id="import">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="seido-keisan_dattai_draft">保存した内容をすべて消す（初期状態に戻す）</button>
-        <input type="file" id="import-file" accept="application/json,.json" hidden>
-      </div>
-      <p class="small" id="file-msg" role="status"></p>
-    </details>
-
-    <!-- about-tool: 道具の説明（使い方ページの要約。WRITING 1 章） -->
-    <details class="about-tool card opt no-print" id="about-tool">
-      <summary>この道具について（使い方・計算のしくみ・注意）</summary>
-      <h3>脱退一時金の計算でわかること</h3>
-      <p>日本で年金に入っていた外国籍の人が、出国後に請求する脱退一時金の額の目安を、国民年金と厚生年金に分けて出します。厚生年金の分から引かれる20.42%の源泉徴収と、申告で戻る額の目安も出します。</p>
-      <h3>使い方の要点</h3>
-      <ul>
-        <li>厚生年金の月数と最終月、平均の月給（額面・手当込み）を入れます。</li>
-        <li>国民年金を納めた月数と最後に納めた月、日本に住所を有しなくなった日（転出日）を入れます。</li>
-      </ul>
-      <h3>計算のしくみ</h3>
-      <p>国民年金と厚生年金は別々に判定し、それぞれ6月以上が必要です。国民年金は最後に納めた月の年度の表の額、厚生年金は平均標準報酬額に支給率を掛けた額です。上限は最終月が2021年4月以降なら60月です。</p>
-      <h3>注意</h3>
-      <p>月給は今の等級表で標準報酬月額にし、全部の月で同じとみなします。請求の期限は、日本に住所を有しなくなった日から2年以内で、書類に不備がなければ受付からおよそ4か月で支払われます。</p>
-    </details>
-    <!-- /about-tool -->
-
-    <p class="small link-row"><a href="./guide.html">使い方・根拠・よくある質問（20.42%は戻るか・60月を超えたら）</a></p>
-
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -273,11 +284,12 @@
   </footer>
 
   <script src="../used.js"></script>
-  <script src="../lib/screen-parts.js"></script>
   <script src="../lib/sokusan.js"></script>
   <script src="../lib/dattai-values.js"></script>
   <script src="../lib/pension-refund.js"></script>
   <script src="../lib/pension-refund-text.js"></script>
+  <script src="../lib/screen-parts.js"></script>
+  <script src="../screen-v3.js"></script>
   <script src="../reset-storage.js"></script>
   <script src="./app.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->

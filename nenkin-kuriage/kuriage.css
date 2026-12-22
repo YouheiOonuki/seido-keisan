@@ -1,7 +1,7 @@
 /* ===========================
    年金の繰上げ・繰下げ（nenkin-kuriage）と高額療養費（kogaku-ryoyohi）の画面の見た目。値は ../style.css のトークンだけを使う
    図の .zu-* は住民税（juminzei）の画面も読む（juminzei.css に写さない。Q-561）
-   骨組みは style.css の SCREEN.md 1.1 の部品（.req・.fixed-bar・.layout-2col・details.card.opt）
+   骨組みは ../skin-v3.css
    =========================== */
 .agepick { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
 .agepick select { flex: 1 1 8rem; min-width: 0; }
@@ -33,7 +33,26 @@
 .zu-pick { stroke: var(--muted); stroke-width: 1.5; }
 .zu-box input[type="range"] { width: 100%; min-height: var(--tap); margin: 0; }
 .zu-line { margin: 0; font-variant-numeric: tabular-nums; }
-/* 税を引いた後の額の下に、引いていない保険料を 1 行 */
-.tax-note { display: block; }
 /* 加給年金を入れた比べ方（4 列）: 幅 390 で横に流れないよう、見出し・名前・損益分岐の列は折り返す */
 .kakyu-cmp th, .tbl.kakyu-cmp td:last-child { white-space: normal; }
+
+/* --- 年金の繰上げ・繰下げの頁だけ（このファイルは住民税・高額療養費も読むので、id で絞る） --- */
+/* 受け取り始める年齢: 歳と月の 2 つの箱を、同じ幅で 1 行に */
+@media (max-width: 374px) { html .v3-tool #kyuchi { font-size: 14px; padding: 0 0 0 5px; } }   /* 一番長い選択肢の字が切れない */
+#age-pick select { flex: 1 1 0; }
+.next-back { white-space: nowrap; }
+/* 比べの表・途中の計算: 折るのは語の間だけ */
+:is(#sum, #be-table, #totals, #compare, #kakyu-cmp, .kuri-steps) :is(th, td) { word-break: keep-all; overflow-wrap: break-word; }
+:is(#totals, #compare) tbody th { white-space: nowrap; }
+#zu-pick { accent-color: var(--field-ink); }
+@media (max-width: 800px) { :is(#totals, #compare, #kakyu-cmp) :is(th, td) { font-size: 15px; } }
+@media (max-width: 359px) {
+  :is(#totals, #compare, #kakyu-cmp) :is(th, td) { font-size: 13px; padding-inline: 2px; }
+  :is(#sum, #be-table, .kuri-steps) :is(th, td) { font-size: 14px; padding-inline: 2px; }
+  #kakyu-cmp tbody th { white-space: normal; }
+}
+#sum thead td { border-bottom: 1px solid var(--border); }
+#sum.is-plain :is(thead, td:nth-child(3)) { display: none; }
+#be-table { margin-top: var(--sp-4); }
+#be-table td { text-align: right; }
+#kakyu-box { margin-top: var(--sp-4); }

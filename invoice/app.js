@@ -30,13 +30,23 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var page = document.querySelector('main');
-  var state = I.normalizeInput(store.get(DRAFT, {}));
-  var setBar = S.fixbar();
+  var saved = store.get(DRAFT, null) || {};
+  if (blank(saved)) saved = {};
+  var state = I.normalizeInput(saved);
+  var V3 = window.ScreenV3;
+  var setBar = S.fixbar({ waitForUser: true });
 
-  // --- 開いた時の例（yorozu-plans Q-2185）: 入力が何も無い（保存した入力も無い）間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
+  // --- 開いた時の例（SCREEN 1.1「v3 の頁」、D2024・D2036）: 保存に無い必須の欄は例の値を入れて開く。保存に在る欄は人が触った値 ---
+  // ex は人が触っていない例の欄。画面に印を出し、端末には保存しない
   var EXAMPLE = { uriage: 7700000, kubun: 5, shiire: 3300000 };
-  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
-  function exampleOn() { return !touched && !hasInput(); }
+  var ex = {};
+  Object.keys(EXAMPLE).forEach(function (k) { if (saved[k] === undefined) { ex[k] = true; state[k] = EXAMPLE[k]; } });
+  function draftOf(s) {
+    var d = I.normalizeInput(s);
+    Object.keys(ex).forEach(function (k) { delete d[k]; });
+    return d;
+  }
+  function blank(d) { return JSON.stringify(I.normalizeInput(d)) === JSON.stringify(I.normalizeInput({})); }
 
   function yen(n) { return Math.round(n).toLocaleString('ja-JP') + '円'; }
   function yomi(n) {
@@ -48,6 +58,7 @@
   function jpDate(iso) { var p = iso.split('-'); return (+p[0]) + '年' + (+p[1]) + '月' + (+p[2]) + '日'; }
   // 納付税額の表示（マイナスは還付）
   function amt(total) { return total < 0 ? '還付 ' + yen(-total) : yen(total); }
+  function shortName(x) { return x.name.replace(/（.*/, ''); }
 
   function fields() { return page.querySelectorAll('[data-k]'); }
   function fillForm() {
@@ -58,7 +69,7 @@
     updateYomi();
     updateUi();
   }
-  function readField(el) { state[el.dataset.k] = el.value; }
+  function readField(el) { state[el.dataset.k] = el.value; delete ex[el.dataset.k]; }
   function updateYomi() {
     page.querySelectorAll('output.yomi').forEach(function (o) {
       var input = $(o.getAttribute('for'));
@@ -83,73 +94,63 @@
 
   // --- 結果の表示 ---
   function render() {
-    var ex = exampleOn();
-    var r = I.calc(ex ? EXAMPLE : state);
-    var d = r.input;
-    $('r-example').hidden = !ex;
-    $('r-example').textContent = ex ? '例: 課税売上 ' + EXAMPLE.uriage / 10000 + ' 万円・第' + EXAMPLE.kubun + '種・仕入れ ' + EXAMPLE.shiire / 10000 + ' 万円の場合' : '';
-    document.querySelectorAll('[data-need]').forEach(function (el) {
-      el.classList.toggle('is-missing', r.missing.indexOf(el.dataset.need) >= 0);
-    });
+    var r = I.calc(state), d = r.input;
+    var keys = Object.keys(EXAMPLE), exs = keys.filter(function (k) { return ex[k]; }), all = exs.length === keys.length;
+    keys.forEach(function (k) { V3.example(k, !!ex[k]); });
     var msgs = $('r-msgs');
     msgs.textContent = '';
-    function msg(t, cls) { var li = document.createElement('li'); li.textContent = t; if (cls) li.className = cls; msgs.appendChild(li); }
+    function msg(t) { var li = document.createElement('li'); li.textContent = t; msgs.appendChild(li); }
+    function nextText(pre, b, post) { $('next').hidden = !b; $('next-pre').textContent = pre; $('next-yen').textContent = b; $('next-post').textContent = post; }
 
+    ['rows', 'hikaku', 'todoke', 'steps-box'].forEach(function (id) { $(id).hidden = !r.ready; });
     if (!r.ready) {
-      $('r-big').textContent = '—';
-      $('r-detail').textContent = '課税売上を入れると出ます。';
-      ['sanwari', 'kani', 'honsoku', 'niwari'].forEach(function (k) {
-        $('t-' + k).textContent = '—';
-        if ($('why-' + k)) $('why-' + k).textContent = '';
-        $('row-' + k).classList.remove('is-best', 'is-off');
-      });
-      $('r-deadline').textContent = '';
-      $('steps').textContent = '';
+      $('r-cond').textContent = '';
+      $('r-lead').textContent = '課税売上を入れると計算します';
+      V3.num('r-big', '—', '円');
+      $('r-detail').hidden = true;
+      nextText('', '', '');
       setBar('');
       return;
     }
 
-    var m = r.methods;
-    $('name-kani').textContent = m.kani.name;
+    var m = r.methods, best = r.best ? m[r.best] : null;
+    $('name-kani').textContent = m.kani.name.replace('（', '\u200b（').replace(' ', '\u00a0');   // 括弧の前でだけ折る
+    $('s-niwari').hidden = $('dt-niwari').hidden = $('row-niwari').hidden = !m.niwari.eligible10;
     ['sanwari', 'kani', 'honsoku', 'niwari'].forEach(function (k) {
       var x = m[k], off = !x.available && !x.reference;
       var noShiire = k === 'honsoku' && !x.shiireEntered;
-      $('t-' + k).textContent = off ? '使えない' : noShiire ? '仕入れが未入力' : amt(x.r.total);
+      $('t-' + k).textContent = $('s-' + k).textContent = off ? '使えない' : noShiire ? '仕入れが未入力' : amt(x.r.total);
+      var diff = best && !off && !noShiire ? x.r.total - best.r.total : null;
+      $('d-' + k).textContent = diff === null ? '' : diff === 0 ? 'いちばん\u200b少ない' : (diff > 0 ? '+' : '−') + yen(Math.abs(diff));
       if ($('why-' + k)) $('why-' + k).textContent = off ? x.why : '';
       $('row-' + k).classList.toggle('is-best', k === r.best || r.ties.indexOf(k) >= 0);
       $('row-' + k).classList.toggle('is-off', off);
     });
-    $('row-niwari').hidden = !m.niwari.eligible10;
 
-    var best = r.best ? m[r.best] : null;
-    $('r-lead').textContent = r.yearLabel + '・いちばん少ない方式（消費税＋地方消費税）';
-    $('r-big').textContent = best ? amt(best.r.total) : '—';
-    var others = ['sanwari', 'kani', 'honsoku'].filter(function (k) { return k !== r.best && m[k].available && (k !== 'honsoku' || m.honsoku.shiireEntered); });
-    var next = others.reduce(function (a, k) { return a === null || m[k].r.total < m[a].r.total ? k : a; }, null);
-    var detail = best ? best.name.replace(/（.*/, '') : '';
-    if (best && r.ties.length) detail += '（' + r.ties.map(function (k) { return m[k].name.replace(/（.*/, ''); }).join('・') + 'と同じ）';
-    else if (best && next) detail += '。次は' + m[next].name.replace(/（.*/, '') + '（' + yen(m[next].r.total - best.r.total) + '多い）';
-    $('r-detail').textContent = detail;
-    $('result-main').classList.toggle('is-refund', !!best && best.r.total < 0);
+    // 面: 使った条件と、いちばん少ない額と、その方式。還付の時は額を正の数で出し、何の額かを替える
+    var refund = !!best && best.r.total < 0;
+    $('r-cond').textContent = !best ? '' : (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [
+      d.uriage ? '課税売上' + yomi(d.uriage) : '', d.shokuUri ? '飲食料品の売上' + yomi(d.shokuUri) : '', d.shiire ? '仕入れ' + yomi(d.shiire) : '', '第' + d.kubun + '種'].filter(Boolean).join('・') + 'なら、';
+    $('r-lead').textContent = !best ? '仕入れ・経費を入れると計算します' : refund ? '還付される額' : 'いちばん少ない納付税額';
+    V3.num('r-big', best ? Math.abs(best.r.total).toLocaleString('ja-JP') : '—', '円');
+    $('r-detail').hidden = !best;
+    if (best) $('r-detail').textContent = [best].concat(r.ties.map(function (k) { return m[k]; })).map(shortName).join('・') + '（' + r.yearLabel + '）';
+    var up = m.niwari.eligible10 && best ? best.r.total - m.niwari.r.total : null;
+    nextText('2割特例のときより、', up > 0 ? '年\u00a0' + yen(up) : '', '増える。');
 
-    if (m.niwari.eligible10 && best) {
-      var up = best.r.total - m.niwari.r.total;
-      msg(up > 0 ? '同じ売上なら、2割特例（令和8年分まで）より ' + yen(up) + ' 増えます。' : '同じ売上なら、2割特例（令和8年分まで）と比べて増えません。');
-    }
+    if (up !== null && up <= 0) msg('同じ売上なら、2割特例（令和8年分まで）と比べて増えません。');
     if (!m.honsoku.shiireEntered) msg('本則課税は、仕入れ・経費を入れると比べます。');
     if (m.honsoku.r.refund) msg('本則課税では仕入れの税額が売上の税額より多く、還付になります。簡易課税・3割特例では還付はありません。');
 
     // 簡易課税の届出の期限
     var dl = I.kaniDeadline(d.year);
-    $('r-deadline').innerHTML = '';
-    var strong = document.createElement('strong'); strong.textContent = '簡易課税にするなら: ';
-    $('r-deadline').appendChild(strong);
-    $('r-deadline').appendChild(document.createTextNode(
-      '「消費税簡易課税制度選択届出書」を、前の年分を2割特例か3割特例で申告した人は ' + jpDate(dl.tokurei) + '（' + r.yearLabel + 'の申告期限）まで、それ以外の人は ' + jpDate(dl.normal) + ' までに出します。簡易課税は2年間続けます。'));
+    $('t-tokurei').textContent = jpDate(dl.tokurei) + 'まで';
+    $('t-normal').textContent = jpDate(dl.normal) + 'まで';
     var yame = d.shokuUri ? I.shokuYameDeadline(d.year) : null;
-    if (yame) $('r-deadline').appendChild(document.createTextNode('飲食料品を売る人は、' + r.yearLabel + 'に限り2年たたなくてもやめられ、「消費税簡易課税制度選択不適用届出書」を ' + jpDate(yame) + ' までに出します。'));
+    $('r-deadline').textContent = r.yearLabel + 'から簡易課税にする時に出すのは「消費税簡易課税制度選択届出書」。簡易課税は2年間続けます。' + (yame
+      ? '飲食料品を売る人は、' + r.yearLabel + 'に限り2年たたなくてもやめられ、「消費税簡易課税制度選択不適用届出書」を' + jpDate(yame) + 'までに出します。' : '');
 
-    // 内訳と途中の計算（方式ごと）
+    // 途中の計算（方式ごと）
     var box = $('steps');
     box.textContent = '';
     ['sanwari', 'kani', 'honsoku', 'niwari'].forEach(function (k) {
@@ -169,23 +170,20 @@
       t.appendChild(tb); box.appendChild(t);
     });
 
-    // 例の答えは固定バーに出さない
-    setBar(best ? (ex ? '例 ' : '') + best.name.replace(/（.*/, '') + ' ' + amt(best.r.total) : '');   // 例の答えも「例」を付けてバーに出す（Q-2191）
-    if (!ex) window.yzUsed?.();
+    setBar(best ? shortName(best) + ' ' + amt(best.r.total) : '');
+    if (!all) window.yzUsed?.();
   }
 
   // 中身が同じなら描き直さない。保存は 300ms まとめる
   var saveTimer = null, lastSig = '';
   function update() {
-    var sig = JSON.stringify(I.normalizeInput(state));
+    var sig = JSON.stringify([I.normalizeInput(state), ex]);
     if (sig === lastSig) return;
     lastSig = sig;
-    touched = true;
     render();
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () { store.set(DRAFT, I.normalizeInput(state)); }, 300);
+    saveTimer = setTimeout(function () { store.set(DRAFT, draftOf(state)); }, 300);
   }
-  function renderNow() { lastSig = JSON.stringify(I.normalizeInput(state)); render(); }
 
   page.addEventListener('input', function (e) {
     if (!e.target.dataset || !e.target.dataset.k) return;
@@ -197,7 +195,6 @@
   });
 
   // --- ファイルへの書き出し・読み込み（D31） ---
-  function hasInput() { return JSON.stringify(I.normalizeInput(state)) !== JSON.stringify(I.normalizeInput({})); }
   function fileMsg(t) { $('file-msg').textContent = t; }
 
   $('export').addEventListener('click', function () {
@@ -225,8 +222,9 @@
       try { obj = JSON.parse(String(reader.result)); } catch (err) { fileMsg('ファイルを読み込めませんでした（JSON の形式ではありません）。'); return; }
       var res = I.fromExportFile(obj);
       if (!res.ok) { fileMsg(res.message); return; }
-      if (hasInput() && !window.confirm('今の入力内容を、ファイルの内容で置き換えます。よろしいですか？')) { fileMsg('読み込みをやめました。'); return; }
+      if (!blank(draftOf(state)) && !window.confirm('今の入力内容を、ファイルの内容で置き換えます。よろしいですか？')) { fileMsg('読み込みをやめました。'); return; }
       state = res.data;
+      ex = {};
       fillForm();
       update();
       fileMsg('読み込みました（' + f.name + '）。');
@@ -251,6 +249,6 @@
 
   fillForm();
   if ($('st-shoku').textContent !== 'なし') $('d-shoku').open = true;   // 保存した飲食料品の入力があれば開いておく
-  renderNow();
+  render();
   document.documentElement.classList.remove('js-loading');
 })();
