@@ -22,7 +22,7 @@ const PAGES = [
     '授業料と住んでいる都道府県を入れると、2026年度の高校無償化（国の就学支援金と都府県の上乗せ）を引いた授業料の自己負担が、年額と3年間で出ます。',
     '<p class="badge" id="asof">2026年4月からの新制度（所得制限なし）・確認日'],
   ['en/take-home-pay/index.html',
-    'Enter your monthly or yearly salary before tax to see your take-home pay in Japan after income tax, residence tax, health insurance, pension, employment insurance and the child support levy.',
+    'Enter your monthly or yearly salary before tax to see your take-home pay in Japan after income tax, residence tax, health insurance, pension, employment insurance and the Child and Child-rearing Support Contribution.',
     '<p class="badge" id="asof">2026 tax rules and premiums from April 2026, checked'],
 ];
 

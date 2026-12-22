@@ -73,6 +73,7 @@
     S.setText('si-label', 'Social insurance paid in ' + y.income);
     S.setText('ideco-label', 'iDeCo contributions in ' + y.income);
     S.setText('spouse-label', 'Spouse’s salary in ' + y.income);
+    S.setText('chosei-limit', JV.nendo[d.nendo].fuyoLimit.toLocaleString('en-US'));
     S.setText('kids-note', 'Ages are as of December 31, ' + y.income + '. Children are treated as having no income.');
     S.setText('st-city', (d.designated ? 'designated city' : 'standard rates') + ', grade ' + d.grade);
     var fam = [];
@@ -111,6 +112,8 @@
     var tb = $('steps').tBodies[0];
     tb.textContent = '';
     $('r-pay').textContent = '';
+    // 所得金額調整控除の問い: 給与が 850 万円を超え、家族の欄だけでは当たるか分からないときだけ出す
+    $('chosei-field').hidden = !(r.ready && d.salary > window.TaxValues.years[JV.nendo[d.nendo].taxYear].chosei.from && !r.j.choseiMaybe);
     if (!r.ready) {
       S.setText('r-big', '—');
       S.setText('r-detail', r.error ? '' : 'Enter your salary to see the result.');
@@ -160,6 +163,7 @@
     ded.push('basic ' + yen(j.kiso));
     row(tb, 'Salary in ' + y.income, yen(d.salary));
     row(tb, 'Employment income (salary after the employment income deduction)', yen(j.kyuyoShotoku));
+    if (stepAmount(j, 'shotokuChosei')) row(tb, 'Income adjustment deduction', '− ' + yen(stepAmount(j, 'shotokuChosei')));
     row(tb, 'Deductions: ' + ded.join(', '), '− ' + yen(j.kojo));
     row(tb, 'Taxable income (rounded down to ¥1,000)', yen(j.taxable));
     row(tb, 'Income levy before credits: prefecture ' + pct(j.rates.pref) + ', city ' + pct(j.rates.city), yen(j.prefRaw + j.cityRaw));
