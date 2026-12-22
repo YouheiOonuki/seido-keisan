@@ -188,6 +188,7 @@ h3.sub { margin: var(--sp-4) 0 var(--sp-2); }
 @media screen { .table-wrap { margin: var(--sp-2) 0; } }
 @media print { .table-wrap { margin: var(--sp-1) 0; } }
 .cmp th:first-child { text-align: left; white-space: normal; }
+#cmp thead th:not(:first-child) { text-align: right; }   /* 数字の列の見出しは、数字と同じ右寄せ（年末調整の比較） */
 .cmp thead th, .tbl thead th { color: var(--muted); font-weight: 700; }
 .tbl.prefs th[scope="row"] { white-space: nowrap; }   /* 47 都道府県の表: 390px で県名を縦に折らない（Q-2116） */
 details.rels { margin-top: var(--sp-2); }
