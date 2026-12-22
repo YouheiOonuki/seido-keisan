@@ -177,7 +177,7 @@
 
     var big = $('r-big'), detail = $('r-detail');
     $('r-lead').textContent = both.two
-      ? (both.best ? both.best + '人目の名前で申告するほうが ' + yen(both.diff) + ' 多い' : 'どちらの名前で申告しても同じ額')
+      ? (both.best ? both.best + '人目の名前で申告するほうが ' + yen(both.diff) + '\u00a0多い' : 'どちらの名前で申告しても同じ額')
       : d.jumin ? '所得税（確定申告で戻る）＋ 住民税（令和9年度に減る）' : '所得税（確定申告で戻る）';
     if (!r.ready) {
       big.textContent = '—';

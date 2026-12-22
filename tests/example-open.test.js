@@ -309,7 +309,7 @@ test('医療費控除: 開いた時、2 人のどちらの名前で申告する�
   const ph = id => Number(new RegExp(`id="${id}"[^>]*placeholder="例：(\\d+)"`).exec(read('iryohi/index.html'))[1]);
   const r = p.sb.Iryohi.calcFutari({ hiyo: ph('hiyo'), income: ph('income'), kojo: ph('kojo'), p2: { income: ph('p2-income'), kojo: ph('p2-kojo') } });
   assert.deepEqual([r.first.total, r.second.total, r.best, r.diff], [30162, 24800, 1, 5362]);
-  assert.equal(p.$('r-lead').textContent, '1人目の名前で申告するほうが 5,362円 多い');
+  assert.equal(p.$('r-lead').textContent, '1人目の名前で申告するほうが 5,362円\u00a0多い');
   assert.equal(p.$('r-big').textContent, '30,162円', '大きい数字は 1 人で申告した時の額と同じ');
   assert.equal(p.$('futari').hidden, false);
   assert.equal(p.$('sum').hidden, true);
@@ -328,6 +328,12 @@ test('医療費控除: 開いた時、2 人のどちらの名前で申告する�
   assert.equal(p.$('r-lead').textContent, '所得税（確定申告で戻る）＋ 住民税（令和9年度に減る）');
   assert.equal(p.$('r-big').textContent, '30,162円');
   assert.equal(p.$('topbar-num').textContent, '30,162円');
+});
+test('医療費控除: 2 人の比べの 1 行は、狭い幅でも語の途中で折れない（Q-2332、D1969）', () => {
+  const rule = /#r-lead \{([^}]*)\}/.exec(read('iryohi/iryohi.css'));
+  assert.ok(rule, '#r-lead の見た目');
+  assert.match(rule[1], /word-break: keep-all/);
+  assert.match(rule[1], /overflow-wrap: anywhere/, '1 語が幅を超えたら横にはみ出さず折る');
 });
 test('医療費控除: 保存した入力がある時は、例を出さない', () => {
   const saved = { hiyo: 400000, income: 6000000, kojo: 2000000 };
@@ -352,7 +358,7 @@ test('医療費控除: 2 人目（Q-2187）は、2 人とも答えが出た時�
   fire(p, { dataset: { k: 'p2.kojo' }, value: '1040000' });
   assert.equal(p.$('futari').hidden, false);
   assert.equal(p.$('sum').hidden, true);
-  assert.equal(p.$('r-lead').textContent, '2人目の名前で申告するほうが 728円 多い');
+  assert.equal(p.$('r-lead').textContent, '2人目の名前で申告するほうが 728円\u00a0多い');
   assert.equal(p.$('r-big').textContent, '15,800円');
   assert.equal(p.$('topbar-num').textContent, '15,800円（2人目）');
   p = openPage(IRYOHI, 'iryohi/app.js', { iryohi_draft: { ...one, p2: { income: 4500000, kojo: 1700000 } } });
