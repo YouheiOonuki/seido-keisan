@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-field="kigen">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,7 +18,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -42,99 +42,120 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
   <link rel="stylesheet" href="./hikkoshi.css">
+  <!-- 結果は app.js で描くので、描き終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
+  <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>引越しの手続きの一覧</h1>
-    <p class="subtitle">引越しの日から、手続きを順に並べて期限を日付で出します。</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <!-- 固定バー（SCREEN.md 0 章の 3・D59）: 結果が出たあと、結果が画面の外にあるときだけ上端に出す -->
-  <div class="fixed-bar fixbar-narrow no-print" id="fixbar" role="status" hidden>
-    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span> ▸ 結果へ</a>
+  <!-- 答えの数字が画面の外にある間、上端に出す 1 行（SCREEN.md 1.1「v3 の頁」）。読み込み時は無い（CLS を出さない） -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span></a>
   </div>
 
-  <main class="app-main layout-2col">
-
-    <p class="badge" id="asof">法令の条文・確認日 <span id="asof-date">2026年11月5日</span></p>
-
+  <main class="v3-tool">
     <form id="form" autocomplete="off" onsubmit="return false">
-      <fieldset class="card req">
-        <legend>引越し</legend>
-        <div class="field">
-          <label for="move-date">引越しの日（住所が変わる日）</label>
-          <input type="date" id="move-date" min="2000-01-01" max="2100-12-31">
-        </div>
-        <div class="field">
-          <span class="label" id="kind-label">引越しの先</span>
-          <div class="radios" role="radiogroup" aria-labelledby="kind-label" id="kinds"></div>
-        </div>
-      </fieldset>
 
-      <section class="card result-card" aria-labelledby="h-result" id="result-card" tabindex="-1">
-        <h2 id="h-result">残りの手続き</h2>
-        <div class="result-main" id="result-main" aria-live="polite">
-          <p class="big" id="r-big">—</p>
-          <p class="detail" id="r-detail">引越しの日を入れると、期限が日付で出ます。</p>
+      <section class="v3-first" aria-labelledby="h-tool">
+        <h1 id="h-tool"><span>引越しの手続きの</span><span>一覧</span></h1>
+        <div class="v3-out" id="result-card" tabindex="-1">
+          <div class="v3-stick"><div class="v3-live" aria-live="polite">
+            <p class="v3-lead"><span class="v3-cond" id="r-cond"></span><span id="r-lead"></span></p>
+            <p class="v3-num" id="result-main"><span id="r-big">—</span><small>件</small></p>
+            <p id="r-detail" hidden></p>
+            <p class="v3-next" id="next" hidden><span id="next-pre"></span><span><b id="next-yen"></b><span id="next-post"></span></span></p>
+          </div></div>
         </div>
-        <p class="small">この一覧は目安です。期限と要否は、それぞれの窓口（市区町村・警察・運輸支局・年金事務所）が決めます。</p>
+        <fieldset class="v3-in" id="req">
+          <legend class="visually-hidden">引越しの日と引越しの先</legend>
+          <div class="v3-f">
+            <label for="move-date">引越しの日</label>
+            <span class="v3-v is-date"><input type="date" id="move-date" min="2000-01-01" max="2100-12-31" aria-describedby="move-date-sub"><i></i></span>
+            <p class="v3-sub" id="move-date-sub">住所が変わる日。</p>
+          </div>
+          <div class="v3-f">
+            <label for="kind">引越しの先</label>
+            <span class="v3-v is-sel"><select id="kind" data-kind="1"></select><i></i></span>
+          </div>
+        </fieldset>
       </section>
 
-      <details class="card opt no-print" id="opt-has">
-        <summary>当てはまるもの: <span class="opt-state" id="has-state">—</span></summary>
-        <div class="checks" id="has"></div>
-      </details>
+      <div class="v3-rest">
+        <!-- くわしく入れる（SCREEN.md 1.1 の 4）。summary に今の状態を出す。開いた状態は保存しない -->
+        <div class="v3-opts no-print" id="opts">
+          <details class="v3-opt" id="opt-has">
+            <summary>当てはまるもの <span class="opt-state" id="has-state">—</span></summary>
+            <div class="checks" id="has"></div>
+          </details>
+        </div>
+
+        <section class="v3-sec" id="list-card" aria-labelledby="h-list">
+          <h2 id="h-list">手続きの順と期限</h2>
+          <div id="list"></div>
+          <p class="small">法令や公的な案内で期限を確かめた手続きと、よくある連絡先だけを並べています。ほかにも手続きがある場合があります。</p>
+          <div class="btn-row no-print">
+            <button type="button" class="btn btn-primary" id="print">この一覧を印刷する</button>
+          </div>
+          <p class="print-only small" id="print-note"></p>
+        </section>
+
+        <div class="v3-opts v3-sec no-print">
+          <details class="v3-opt no-print" id="d-file">
+            <summary>入力の保存・書き出し</summary>
+            <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去はこの画面のボタンから。</p>
+            <div class="btn-row">
+              <button type="button" class="btn" id="export">ファイルに書き出す</button>
+              <button type="button" class="btn" id="import">ファイルから読み込む</button>
+              <button type="button" class="btn" data-reset-storage="seido-keisan_box">保存した内容をすべて消す（初期状態に戻す）</button>
+              <input type="file" id="import-file" accept="application/json,.json" hidden>
+            </div>
+            <p class="small" id="file-msg" role="status"></p>
+          </details>
+
+          <!-- about-tool: 道具の説明（使い方ページの要約。WRITING 1 章） -->
+          <details class="about-tool v3-opt no-print" id="about-tool">
+            <summary>この道具について（使い方・計算のしくみ・注意）</summary>
+            <h3>引越しの手続きの一覧でわかること</h3>
+            <p>引越しの日と引越しの先（ほかの市区町村か、同じ市区町村の中か）から、転出届・転入届・マイナンバーカード・国民健康保険・国民年金・児童手当・自動車・運転免許などの手続きを、引越しの前と後に分けて順に並べます。期限のある手続きは日付と曜日で出ます。</p>
+            <h3>使い方の要点</h3>
+            <ul>
+              <li>引越しの日を入れ、引越しの先を選びます。</li>
+              <li>当てはまらないもの（車がない、など）は「当てはまるもの」で外します。</li>
+              <li>済んだ手続きに印を付けると、残りの数と次の期限が変わります。印は端末に残ります。</li>
+            </ul>
+            <h3>期限の数え方</h3>
+            <p>「〜した日から14日以内」は初日を数えないので、引越しの日の14日後が期限です。期限が土日・祝日・年末年始に当たるとき、転入届・国民健康保険・車検証などは次の開いている日まで延び、ほかは休みの前の開いている日を出します。各項目の根拠は住民基本台帳法・番号法・国民健康保険法施行規則・児童手当法・道路運送車両法などの条文で、最終確認日は2026年11月5日です。</p>
+            <h3>注意</h3>
+            <p>手続きが要るかどうかの個別の判断はしません。窓口・持ち物は市区町村ごとに違うので、引越し先の市区町村の案内で確かめてください。</p>
+            <p>条文と出典の一覧、よくある質問は<a href="./guide.html">引越しの手続きの使い方</a>に。</p>
+          </details>
+          <!-- /about-tool -->
+        </div>
+
+        <div class="v3-end no-print">
+          <p>この一覧は目安です。期限と要否は、それぞれの窓口（市区町村・警察・運輸支局・年金事務所）が決めます。</p>
+          <p class="badge" id="asof">法令の条文・確認日 <span id="asof-date">2026年11月5日</span></p>
+          <p class="link-row"><a href="./guide.html">使い方・期限の数え方・よくある質問</a></p>
+          <p class="link-row"><a href="../en/moving-checklist/">外国籍の方の在留の手続き: Japan Moving Checklist（英語）</a></p>
+        </div>
+      </div>
+
     </form>
-
-    <section class="card" id="list-card" aria-labelledby="h-list">
-      <h2 id="h-list">手続きの順と期限</h2>
-      <div id="list"></div>
-      <p class="small">法令や公的な案内で期限を確かめた手続きと、よくある連絡先だけを並べています。ほかにも手続きがある場合があります。</p>
-      <div class="btn-row no-print">
-        <button type="button" class="btn btn-primary" id="print">この一覧を印刷する</button>
-      </div>
-      <p class="print-only small" id="print-note"></p>
-    </section>
-
-    <details class="card opt no-print" id="d-file">
-      <summary>入力の保存・書き出し</summary>
-      <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去はこの画面のボタンから。</p>
-      <div class="btn-row">
-        <button type="button" class="btn" id="export">ファイルに書き出す</button>
-        <button type="button" class="btn" id="import">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="seido-keisan_box">保存した内容をすべて消す（初期状態に戻す）</button>
-        <input type="file" id="import-file" accept="application/json,.json" hidden>
-      </div>
-      <p class="small" id="file-msg" role="status"></p>
-    </details>
-
-    <!-- about-tool: 道具の説明（使い方ページの要約。WRITING 1 章） -->
-    <details class="about-tool card opt no-print" id="about-tool">
-      <summary>この道具について（使い方・計算のしくみ・注意）</summary>
-      <h3>引越しの手続きの一覧でわかること</h3>
-      <p>引越しの日と引越しの先（ほかの市区町村か、同じ市区町村の中か）から、転出届・転入届・マイナンバーカード・国民健康保険・国民年金・児童手当・自動車・運転免許などの手続きを、引越しの前と後に分けて順に並べます。期限のある手続きは日付と曜日で出ます。</p>
-      <h3>使い方の要点</h3>
-      <ul>
-        <li>引越しの日を入れ、引越しの先を選びます。</li>
-        <li>当てはまらないもの（車がない、など）は「当てはまるもの」で外します。</li>
-        <li>済んだ手続きに印を付けると、残りの数と次の期限が変わります。印は端末に残ります。</li>
-      </ul>
-      <h3>期限の数え方</h3>
-      <p>「〜した日から14日以内」は初日を数えないので、引越しの日の14日後が期限です。期限が土日・祝日・年末年始に当たるとき、転入届・国民健康保険・車検証などは次の開いている日まで延び、ほかは休みの前の開いている日を出します。各項目の根拠は住民基本台帳法・番号法・国民健康保険法施行規則・児童手当法・道路運送車両法などの条文で、最終確認日は2026年11月5日です。</p>
-      <h3>注意</h3>
-      <p>手続きが要るかどうかの個別の判断はしません。窓口・持ち物は市区町村ごとに違うので、引越し先の市区町村の案内で確かめてください。</p>
-      <p>条文と出典の一覧、よくある質問は<a href="./guide.html">引越しの手続きの使い方</a>に。</p>
-    </details>
-    <!-- /about-tool -->
-
-    <p class="small no-print link-row"><a href="./guide.html">使い方・期限の数え方・よくある質問</a></p>
-    <p class="small no-print">外国籍の方の在留の手続きは<a href="../en/moving-checklist/">Japan Moving Checklist（英語）</a>に。</p>
-
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -150,6 +171,7 @@
 
   <script src="../used.js"></script>
   <script src="../lib/screen-parts.js"></script>
+  <script src="../screen-v3.js"></script>
   <script src="../lib/box.js"></script>
   <script src="../lib/moving-checklist-values.js"></script>
   <script src="../lib/moving-checklist.js"></script>
