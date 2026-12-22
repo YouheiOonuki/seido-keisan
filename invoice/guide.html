@@ -47,6 +47,11 @@
       },
       {
         "@type": "Question",
+        "name": "飲食料品の消費税が1%の間、3割特例や簡易課税の納付はどうなりますか？",
+        "acceptedAnswer": { "@type": "Answer", "text": "1%の売上の分は納付が0円です。3割特例でも簡易課税でも、1%の売上の税額と同じ額を控除するためです。残りの売上（10%と、2027年3月までの8%）は、これまでどおり70%やみなし仕入率で計算します。1%の売上の分で還付を受けられるのは本則課税だけです。" }
+      },
+      {
+        "@type": "Question",
         "name": "3割特例は法人も使えますか？",
         "acceptedAnswer": { "@type": "Answer", "text": "使えません。3割特例は個人事業者だけで、2年前の課税売上高が1,000万円以下の年分に限ります。使うときは、確定申告書に3割特例の適用を受ける旨を書きます。" }
       }
@@ -79,7 +84,7 @@
       <h2>使い方</h2>
       <ol>
         <li>計算する年分を選びます（令和9年分〜令和11年分）。</li>
-        <li>消費税10%がかかる売上の1年分を税込で入れます。</li>
+        <li>消費税10%がかかる売上の1年分を税込で入れます。飲食料品の売上・仕入れがあれば、「飲食料品の売上・仕入れ」を開いて分けて入れます。</li>
         <li>業種（簡易課税の事業区分）を選びます。</li>
         <li>本則課税と比べるなら、仕入れ・経費をインボイスの有無で分けて入れます。</li>
         <li>2年前の課税売上高を選び、結果の表と届出の期限を見ます。</li>
@@ -106,15 +111,16 @@
       <h2>計算の前提</h2>
       <ul>
         <li>免税事業者からインボイスの登録で課税事業者になった個人事業者の、1年分（1〜12月）の申告です。</li>
-        <li>売上・仕入れはすべて標準税率10%（国7.8%・地方2.2%）の取引として計算します。</li>
-        <li>本則課税の仕入れの税額は割戻し計算（税込 × 7.8/110）です。</li>
+        <li>飲食料品は8%、2027年4月〜2029年3月は1%で計算します。令和9年分と令和11年分は、1〜3月と4〜12月に分けます（割合を入れなければ3か月と9か月）。</li>
+        <li>本則課税の仕入れの税額は割戻し計算（税込 × 7.8/110、飲食料品は6.24/108か0.78/101）です。</li>
         <li>簡易課税は1つの事業区分だけで計算します。</li>
         <li>納付税額は消費税と地方消費税の合計で、端数は申告書と同じく切り捨てます。</li>
       </ul>
       <details class="rels">
         <summary>対象外のもの</summary>
         <ul>
-          <li>飲食料品（8%。令和9年4月1日から令和11年3月31日までは1%）と新聞の定期購読（8%）の売上・仕入れ。</li>
+          <li>新聞の定期購読（8%）の売上・仕入れ。</li>
+          <li>令和9年4月からも8%のままの飲食料品（令和9年1月より前に契約し、4月より前に代金を受け取った定期供給と、1月より前に条件を示し、4月より前に申込みを受けた通信販売）。</li>
           <li>2種類以上の事業の兼業（簡易課税の原則法・75%の特例）、事業区分の判定そのもの。</li>
           <li>法人、課税期間の短縮、貸倒れ、中間申告、積上げ計算、一の免税事業者等から税込1億円を超える仕入れ。</li>
           <li>3割特例が使えない細かな場合（調整対象固定資産・高額特定資産の仕入れ、恒久的施設のない国外事業者など）の判定。</li>
@@ -125,7 +131,7 @@
 
     <article class="card content" id="basis">
       <h2>根拠と確認日</h2>
-      <p>根拠: 消費税法・平成28年改正法附則（令和8年法律第12号による改正後）・地方税法、国税庁の資料。最終確認日 <time datetime="2026-11-12" id="checked">2026-11-12</time>。値は令和9年分〜令和11年分のもの。</p>
+      <p>根拠: 消費税法・平成28年改正法附則（令和8年法律第12号による改正後）・令和8年法律第102号・地方税法、国税庁の資料。最終確認日 <time datetime="2026-11-12" id="checked">2026-11-12</time>。値は令和9年分〜令和11年分のもの。</p>
       <details class="rels">
         <summary>原文と条文</summary>
         <ul id="sources">
@@ -136,7 +142,8 @@
           <li>国税庁「<a href="https://www.nta.go.jp/publication/pamph/shohi/kaisei/202304/01.htm" target="_blank" rel="noopener noreferrer">２割特例の概要</a>」「<a href="https://www.nta.go.jp/publication/pamph/pdf/0023008-043.pdf" target="_blank" rel="noopener noreferrer">２割特例用 確定申告の手引き</a>」（設例の課税標準額 6,008,000円・消費税額 468,624円・差引税額 90,900円を、このツールのテストで再現しています。確認日 <time datetime="2026-12-17">2026-12-17</time>）</li>
           <li><a href="https://laws.e-gov.go.jp/law/363AC0000000108" target="_blank" rel="noopener noreferrer">消費税法</a>（29条 税率7.8%、37条 簡易課税）、<a href="https://laws.e-gov.go.jp/law/337AC0000000066" target="_blank" rel="noopener noreferrer">国税通則法</a>（118条・119条 端数）、<a href="https://laws.e-gov.go.jp/law/325AC0000000226" target="_blank" rel="noopener noreferrer">地方税法</a>（72条の82・72条の83 地方消費税 22/78、20条の4の2 端数）</li>
           <li>財務省「<a href="https://www.mof.go.jp/public_relations/finance/202604/202604c.html" target="_blank" rel="noopener noreferrer">特集 令和8年度税制改正（国税）等について</a>」（改正法は令和8年3月31日に成立）</li>
-          <li>国税庁「<a href="https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/zeiritsuhikisage.htm" target="_blank" rel="noopener noreferrer">消費税率引下げ特設サイト</a>」（飲食料品は令和9年4月から2年間1%。確認日 <time datetime="2026-12-22">2026-12-22</time>）・<a href="https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_leaflet.pdf" target="_blank" rel="noopener noreferrer">リーフレット</a>（確認日 <time datetime="2026-12-22">2026-12-22</time>）、<a href="https://laws.e-gov.go.jp/law/508AC0000000102/20270401_000000000000000" target="_blank" rel="noopener noreferrer">令和8年法律第102号</a>（2条・附則1条。確認日 <time datetime="2026-12-22">2026-12-22</time>）</li>
+          <li>国税庁「<a href="https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/zeiritsuhikisage.htm" target="_blank" rel="noopener noreferrer">消費税率引下げ特設サイト</a>」（飲食料品は令和9年4月から2年間1%。確認日 <time datetime="2026-12-22">2026-12-22</time>）の<a href="https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_leaflet.pdf" target="_blank" rel="noopener noreferrer">リーフレット</a>（計算例 飲食料品 2,000万円と雑貨 300万円・第2種 → 納付税額 6万円を、このツールのテストで再現しています。確認日 <time datetime="2026-12-22">2026-12-22</time>）・<a href="https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_qa.pdf" target="_blank" rel="noopener noreferrer">Q&amp;A</a>（問1-1 税率、問1-6 8%のままの取引、問2-3 インボイスのない仕入れ × 0.78/101 × 割合、問3-5 簡易課税をやめる届出、問3-6 簡易課税・3割特例の計算。確認日 <time datetime="2026-12-22">2026-12-22</time>）・<a href="https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026011-135-02.pdf" target="_blank" rel="noopener noreferrer">申告書の様式</a>（付表2-3・4-3・5-3・6。税率ごとの列と端数。確認日 <time datetime="2026-12-22">2026-12-22</time>）</li>
+          <li><a href="https://laws.e-gov.go.jp/law/508AC0000000102/20270401_000000000000000" target="_blank" rel="noopener noreferrer">令和8年法律第102号</a>（2条 税率0.78%・仕入れ101分の0.78、3条 簡易課税をやめる届出、4条 簡易課税、7条 3割特例、附則1条。確認日 <time datetime="2026-12-22">2026-12-22</time>）</li>
         </ul>
       </details>
       <h3>主な値</h3>
@@ -148,6 +155,7 @@
             <tr><th scope="row">簡易課税のみなし仕入率</th><td>第1種90%・第2種80%・第3種70%・第4種60%・第5種50%・第6種40%（2年前の課税売上高5,000万円以下）</td></tr>
             <tr><th scope="row">インボイスのない仕入れ</th><td>70%（2026年10月〜2028年9月）、50%（〜2030年9月）、30%（〜2031年9月）</td></tr>
             <tr><th scope="row">税率</th><td>消費税7.8%、地方消費税は消費税額の22/78（合計10%）</td></tr>
+            <tr><th scope="row">飲食料品の税率</th><td>消費税6.24%（合計8%）。2027年4月〜2029年3月は消費税0.78%（合計1%）</td></tr>
           </tbody>
         </table>
       </div>
@@ -159,6 +167,13 @@
         <li><strong>差引税額</strong>：売上税額 − 控除する税額（100円未満切り捨て）</li>
         <li><strong>地方消費税</strong>：差引税額 × 22/78（100円未満切り捨て）</li>
       </ol>
+      <h3 id="shoku">飲食料品があるとき</h3>
+      <ol>
+        <li><strong>売上税額</strong>：税率ごとに、8%の分は税込 × 100/108、1%の分は税込 × 100/101 の1,000円未満を切り捨て、6.24%か0.78%を掛けて、10%の分に足す</li>
+        <li><strong>3割特例・簡易課税の控除</strong>：10%と8%の売上税額 × 70%（みなし仕入率）＋ 1%の売上税額と同じ額</li>
+        <li><strong>本則課税の控除</strong>：飲食料品の仕入れ × 6.24/108（1%の分は 0.78/101）。インボイスのない分は、さらに70%などを掛ける</li>
+      </ol>
+      <p>令和9年分・令和11年分で1〜3月の割合を入れないときは、1年分の25%を1〜3月とみます。令和10年分のインボイスのない飲食料品は、25%を10〜12月（50%控除）とみます。</p>
     </article>
 
     <article class="card content" id="faq">
@@ -172,6 +187,8 @@
         <dd>2割特例か3割特例で申告した年の翌年分から簡易課税にするときは、その翌年分の確定申告期限までに出せば間に合います。令和9年分からなら令和10年3月31日までです。それ以外は、適用を受けたい年の前年12月31日までです。</dd>
         <dt>インボイスのない仕入れはいくら控除できますか？</dt>
         <dd>本則課税で、令和8年10月から令和10年9月までの仕入れは税額相当額の70%、令和10年10月から令和12年9月までは50%、令和12年10月から令和13年9月までは30%です。その後は控除できません。</dd>
+        <dt>飲食料品の消費税が1%の間、3割特例や簡易課税の納付はどうなりますか？</dt>
+        <dd>1%の売上の分は納付が0円です。3割特例でも簡易課税でも、1%の売上の税額と同じ額を控除するためです。残りの売上（10%と、2027年3月までの8%）は、これまでどおり70%やみなし仕入率で計算します。1%の売上の分で還付を受けられるのは本則課税だけです。</dd>
         <dt>3割特例は法人も使えますか？</dt>
         <dd>使えません。3割特例は個人事業者だけで、2年前の課税売上高が1,000万円以下の年分に限ります。使うときは、確定申告書に3割特例の適用を受ける旨を書きます。</dd>
       </dl>
@@ -193,7 +210,8 @@
     <article class="card content" id="changelog">
       <h2>更新履歴</h2>
       <ul>
-        <li><time datetime="2026-12-22">2026年12月22日</time> 飲食料品の消費税率が2027年4月から2年間1%になる法律の成立を反映（この計算では扱わない）</li>
+        <li><time datetime="2026-12-22">2026年12月22日</time> 飲食料品（8%・1%）の売上と仕入れを分けて入れられるようにした</li>
+        <li><time datetime="2026-12-22">2026年12月22日</time> 飲食料品の消費税率が2027年4月から2年間1%になる法律の成立を反映</li>
         <li><time datetime="2026-10-19">2026年10月19日</time> ページの見出しを「2割特例はいつまで？終了後の消費税の計算と使い方」に変更</li>
         <li><time datetime="2026-10-04">2026年10月4日</time> 関連する道具に「制度の改定カレンダー」を追加</li>
         <li><time datetime="2026-09-25">2026年9月25日</time> 公開（令和9年分〜令和11年分。令和8年度税制改正後の国税庁の資料で確認）</li>

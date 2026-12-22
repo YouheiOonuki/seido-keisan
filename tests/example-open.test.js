@@ -555,7 +555,7 @@ test('高額療養費: 区分ウ・窓口 92,940 円・3割を入れると、答
   assert.equal(p.$('r-big').textContent, '92,940円');
 });
 
-test('高額療養費: 区分ウ・窓口 300,000 円・3割は、上限まで払っていた時の 10 割が 1,000 万円を超えるので答えは 1 つ（戻る 207,060 円）。上限まで払っていた時は下の 1 行。182,940 円までは 2 つ、182,941 円からは 1 つ（Q-2197・D1877）', () => {
+test('高額療養費: 区分ウ・窓口 300,000 円・3割は、上限まで払っていた時の 10 割が 1,000 万円を超えるので答えは 1 つ（戻る 207,060 円）。182,940 円までは 2 つ、182,941 円からは 1 つ（Q-2197・D1877・Q-2333）', () => {
   const p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', { kogaku_draft: { cat: 'u', period: 'r8' } });
   p.$('paid0').value = '300000';
   p.$('paid0').fire('input', {});
@@ -564,20 +564,43 @@ test('高額療養費: 区分ウ・窓口 300,000 円・3割は、上限まで�
   assert.equal(p.$('r-big').textContent, '207,060円');
   assert.equal(p.$('r-detail').textContent, 'この月の自己負担 92,940円（マイナ保険証なら窓口で上限まで）。');
   assert.equal(p.$('t-refund').textContent, '207,060円');
-  assert.equal(p.$('r-cap').hidden, false);
-  assert.match(p.$('r-cap').textContent, /^窓口で上限まで払っていた時は、戻る 0円・10割 [0-9,]+円$/);
   p.$('paid0').value = '182940';
   p.$('paid0').fire('input', {});
   assert.equal(p.$('r-two').hidden, false);
-  assert.equal(p.$('r-cap').hidden, true);
   assert.equal(p.$('r-two-b-sub').textContent, '自己負担 182,940円・10割 10,000,000円');
   p.$('paid0').value = '182941';
   p.$('paid0').fire('input', {});
   assert.equal(p.$('r-two').hidden, true);
-  assert.equal(p.$('r-cap').hidden, false);
-  p.$('cost0').value = '1000000';
-  p.$('cost0').fire('input', {});
-  assert.equal(p.$('r-cap').hidden, true);
+  assert.doesNotMatch(read('kogaku-ryoyohi/index.html') + read('kogaku-ryoyohi/app.js'), /r-cap/);
+});
+
+test('高額療養費: 70歳以上の外来は、外来の上限の額と名前が結果の表に出る（75歳以上・一般・1割・窓口 30,000 円 → 22,000 円。Q-2333）', () => {
+  const kouki = rows => ({ kogaku_draft: { plan: 'kouki', period: 'r8', cat: 'e', rows } });
+  const out = { age: 'o70', place: 'out', rate: 0.1 };
+  let p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', kouki([{ ...out, paid: 30000 }]));
+  assert.equal(p.$('r-big').textContent, '8,000円');
+  assert.equal(p.$('row-gairai').hidden, false);
+  assert.equal(p.$('t-gairai').textContent, '22,000円（一般）');
+  assert.equal(p.$('row-formula').hidden, true, '効いていない世帯の式は出さない');
+  // 上限に届かない外来も同じ行
+  p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', kouki([{ ...out, paid: 10000 }]));
+  assert.equal(p.$('t-gairai').textContent, '22,000円（一般）');
+  assert.equal(p.$('row-formula').hidden, true);
+  // 外来の後に世帯の上限も効く時（22,000 × 3 人 ＝ 66,000 円 → 61,500 円）は両方
+  p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', kouki(['self', 'f1', 'f2'].map(who => ({ ...out, who, cost: 300000 }))));
+  assert.equal(p.$('row-gairai').hidden, false);
+  assert.equal(p.$('row-formula').hidden, false);
+  assert.equal(p.$('t-formula').textContent, '61,500円 ＝ 61,500円');
+  // 入院・現役並み（外来の上限なし）・70歳未満の外来は、上限額の式だけ
+  [
+    { plan: 'kouki', period: 'r8', cat: 'e', rows: [{ ...out, place: 'in', cost: 1000000 }] },
+    { plan: 'kouki', period: 'r8', cat: 'u', rows: [{ ...out, rate: 0.3, cost: 1000000 }] },
+    { period: 'r8', cat: 'e', rows: [{ age: 'u70', place: 'out', rate: 0.3, cost: 1000000 }] },
+  ].forEach(d => {
+    p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', { kogaku_draft: d });
+    assert.equal(p.$('row-gairai').hidden, true);
+    assert.equal(p.$('row-formula').hidden, false);
+  });
 });
 
 test('高額療養費: 窓口の額から入れた時は、見出し・大きい数字・固定バーが戻る額（30 万・3割 → 207,060 円、自己負担 92,940 円は下の行）。10 割の 100 万から入れ直すと自己負担 92,940 円に戻る（Q-2197・D1887）', () => {
@@ -736,4 +759,49 @@ test('年末調整: 印が無い・住民税の保存が無い時は、ふつう
     assert.equal(p.$('r-haigusha').hidden, true);
     assert.equal(p.$('relay').hidden, true);
   });
+});
+
+test('住民税: 配偶者の収入を入れると、2 人とも非課税かが出る。無い・0 円の時は出ない。扶養親族がいれば数え方が付く（Q-2320）', () => {
+  const sp = (amount) => ({ has: true, incomeType: 'kyuyo', amount });
+  assert.equal(jumin({ income: 1150000 }).$('setai').hidden, true);
+  assert.equal(jumin({ income: 1150000, spouse: sp(0) }).$('setai').hidden, true);
+  assert.equal(openPage(JUMIN, 'juminzei/app.js').$('setai').hidden, true);
+  const tag = (o) => { const p = jumin(o); assert.equal(p.$('setai').hidden, false); return [p.$('setai-tag').textContent, p.$('setai-note').textContent]; };
+  assert.deepEqual(tag({ income: 1150000, spouse: sp(1300000) }), ['2人とも非課税', '']);
+  assert.deepEqual(tag({ income: 1150000, spouse: sp(3000000) }), ['配偶者が課税', '']);
+  assert.deepEqual(tag({ income: 1800000, spouse: sp(1000000) }), ['本人が課税', '']);
+  assert.deepEqual(tag({ income: 1800000, spouse: sp(1300000) }), ['2人とも課税', '']);
+  assert.deepEqual(tag({ income: 2000000, spouse: sp(1000000), relatives: [{ age: 'u16' }, { age: 'u16' }] }), ['2人とも非課税', '扶養親族 2人は、本人の扶養として数えた場合']);
+  // 級地を選んでいない間: 本人 160 万（所得 86 万）は 1 級地 101 万・2 級地 91.9 万の内、3 級地 82.8 万の外
+  assert.deepEqual(tag({ income: 1600000, spouse: sp(1000000), city: { kyuchi: '' } }), ['級地による', '']);
+});
+
+test('住民税: 扶養親族を夫婦で分けると 2 人とも非課税になる時だけ、その分け方が 1 行出る（D1957）', () => {
+  const kid = { age: 'u16' }, sp = (amount) => ({ has: true, incomeType: 'kyuyo', amount });
+  const line = (o) => { const p = jumin(o); return p.$('setai-split').hidden ? '' : p.$('setai-split').textContent; };
+  assert.equal(line({ income: 2000000, spouse: sp(1300000), relatives: [kid, kid] }), '扶養親族を本人 1人・配偶者 1人に分けると、2人とも非課税（本人の給与 2,100,000円以下の間）');
+  assert.equal(line({ income: 1150000, spouse: sp(1300000), relatives: [kid, kid] }), '');   // もう 2 人とも非課税
+  assert.equal(line({ income: 2000000, spouse: sp(3000000), relatives: [kid, kid] }), '');   // 分けても変わらない
+  assert.equal(line({ income: 2000000, spouse: sp(1300000) }), '');
+  // 級地を選んでいない間: 当たる級地だけを頭に付ける（本人 132 万 は 2 級地の 123.4 万より上）
+  assert.equal(line({ income: 2000000, spouse: sp(1300000), relatives: [kid, kid], city: { kyuchi: '' } }), '1級地では、扶養親族を本人 1人・配偶者 1人に分けると、2人とも非課税（本人の給与 2,100,000円以下の間）');
+});
+
+test('住民税: 配偶者の収入に 0 と入れると箱が出て、開き直しても残る。空なら出ない。印の無い保存は今までどおり（D1957）', () => {
+  const p = jumin({ income: 1150000, spouse: { has: true, amount: 0 } });
+  assert.equal(p.$('setai').hidden, true);
+  const type = (v) => p.$('form').fire('input', { target: { dataset: { k: 'spouse.amount' }, type: 'number', value: v, id: 'sp-amount' } });
+  type('0');
+  assert.equal(p.$('setai').hidden, false);
+  assert.equal(p.$('setai-tag').textContent, '2人とも非課税');
+  p.$('to-shaho').fire('click', {});
+  const saved = JSON.parse(p.store['seido-keisan_juminzei_draft']);
+  assert.equal(saved.spouse.zero, true);
+  const again = openPage(JUMIN, 'juminzei/app.js', { juminzei_draft: saved });
+  assert.equal(again.$('setai').hidden, false);
+  assert.equal(again.$('sp-amount').value, '0');
+  type('');
+  assert.equal(p.$('setai').hidden, true);
+  p.$('to-shaho').fire('click', {});
+  assert.equal('zero' in JSON.parse(p.store['seido-keisan_juminzei_draft']).spouse, false);
 });
