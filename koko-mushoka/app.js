@@ -161,6 +161,34 @@
     });
   }
 
+  // 春に払う額と、後で戻る額（Q-2322）。額は K.spring、形の名前と学校に聞く事は V.ATSUME・V.ATSUME_ASK
+  // 都府県の分の「後で」の言い方: 東京都は口座に入る。神奈川県・埼玉県は学校が引くか返す。兵庫県は学校を通じて支給。愛知県の払い方は確かめていない
+  var AID_LATER = { tokyo: 'が戻る', kanagawa: 'が引かれるか戻る', saitama: 'が引かれるか戻る', hyogo: 'が戻る', aichi: '（受け取り方は学校に聞く）' };
+  function renderSpring(r) {
+    var s = K.spring(r), tb = $('haru').tBodies[0], d = r.input;
+    tb.textContent = '';
+    $('haru-box').hidden = !s;
+    $('haru-ask').textContent = s && s.rows.length > 1 ? V.ATSUME_ASK : '';
+    if (!s) return;
+    var inc = [], none = [];   // 大阪府の推進校は施設整備費等も相殺されるので、入学金だけ
+    [['入学金', d.nyugaku], ['施設費など', d.shisetsu]].slice(0, r.first.pref.withShisetsu ? 1 : 2).forEach(function (x) { if (x[1] === null) none.push(x[0]); else inc.push(x[0] + ' ' + yen(x[1])); });
+    $('haru-cap').textContent = [inc.length ? inc.join('・') + 'を含む' : '', none.length ? none.join('・') + 'は未入力' : ''].filter(Boolean).join('。');
+    function tr(label, rule, now, subs, later) {
+      var el = document.createElement('tr');
+      var th = document.createElement('th'); th.scope = 'row'; th.textContent = label;
+      if (rule) { var u = document.createElement('span'); u.className = 'rule'; u.textContent = rule; th.appendChild(u); }
+      var a = document.createElement('td'); a.textContent = now;
+      subs.forEach(function (t) { var x = document.createElement('span'); x.className = 'rule'; x.textContent = t; a.appendChild(x); });
+      var b = document.createElement('td'); b.textContent = later;
+      el.appendChild(th); el.appendChild(a); el.appendChild(b); tb.appendChild(el);
+    }
+    s.rows.forEach(function (x) {
+      tr(x.label, '', yen(x.now), x.half === x.now ? [] : ['半年ごと ' + yen(x.half), '毎月 ' + yen(x.month)],
+        x.back > 0 ? yen(x.back) + 'が戻る' : x.pay > 0 ? yen(x.pay) + 'を払う' : '—');
+    });
+    if (s.aid) tr(s.aid.name + 'の分', 'どの形でも', '—', [], yen(s.aid.amount) + AID_LATER[s.aid.key]);
+  }
+
   function render() {
     var ex = exampleOn();
     var r = K.calc(ex ? EXAMPLE : state);
@@ -182,6 +210,7 @@
       setBar('');
       $('r-note').textContent = '';
       $('r-pay').textContent = '';
+      renderSpring(r);
       return;
     }
     var f = r.first, p = f.pref;
@@ -220,6 +249,7 @@
     if (d.status === 'gai') note.push('新制度の対象外の生徒は、旧制度と同じ水準の支援（年収の目安で判定）で計算しています。');
     if (f.selfFee > 0) note.push('授業料が支援の上限を超える分が自己負担です。');
     $('r-note').textContent = note.join(' ');
+    renderSpring(r);
     // 誰に・いつ払われるか（Q-2207）
     var pay = $('r-pay');
     pay.textContent = '';
