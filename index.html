@@ -47,164 +47,95 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./skin-v3.css">
+  <link rel="stylesheet" href="../genre.css">
+  <link rel="stylesheet" href="./hub.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>制度の計算機</h1>
-    <p class="subtitle">年末調整・住民税・育休・医療費控除・脱退一時金など、税と社会保険の制度の計算を国税庁・総務省・厚生労働省の資料や法令どおりに。出典と確認日つき。</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+    <a class="v3-lang" href="./en/" lang="en" hreflang="en">English</a>
   </header>
+  <!-- top:nav:begin --><nav class="g-nav" aria-label="ジャンル"><a class="g-hoshi" href="../hoshi/"><span>星空</span><i aria-hidden="true"><svg viewBox="0 0 100 100" class="g-fig"><path d="M29.4 20.3L59.9 24.6M29.4 20.3L49.7 10.0M59.9 24.6L49.7 10.0M59.9 24.6L52.9 51.7M29.4 20.3L44.0 58.4M52.9 51.7L48.6 55.4M48.6 55.4L44.0 58.4M52.9 51.7L70.6 84.0M44.0 58.4L36.9 90.0M70.6 84.0L36.9 90.0"/><circle cx="29.4" cy="20.3" r="3.9"/><circle cx="70.6" cy="84.0" r="4.1"/><circle cx="59.9" cy="24.6" r="3.0"/><circle cx="52.9" cy="51.7" r="2.5"/><circle cx="48.6" cy="55.4" r="2.9"/><circle cx="44.0" cy="58.4" r="2.9"/><circle cx="36.9" cy="90.0" r="2.6"/><circle cx="49.7" cy="10.0" r="1.7"/></svg></i></a><a class="g-ongaku" href="../ongaku/"><span>音楽</span><i aria-hidden="true"><svg viewBox="0 0 48 40"><path fill="#fff" d="M0 0h15v40H0zM16.500 0h15v40h-15zM33 0h15v40H33z"/><path fill="#14181b" d="M11 0h9v24h-9zM28 0h9v24h-9z"/></svg></i></a><a class="g-atsumari" href="../all/#atsumari"><span>集まり</span><i aria-hidden="true"><svg viewBox="-20 -20 40 40"><path stroke="#14181b" stroke-width="1" fill="#e79a86" d="M0 0L0.0 -18.0A18 18 0 0 1 12.7 -12.7Z"/><path stroke="#14181b" stroke-width="1" fill="#8fb8dc" d="M0 0L12.7 -12.7A18 18 0 0 1 18.0 0.0Z"/><path stroke="#14181b" stroke-width="1" fill="#93c79f" d="M0 0L18.0 0.0A18 18 0 0 1 12.7 12.7Z"/><path stroke="#14181b" stroke-width="1" fill="#eaae6e" d="M0 0L12.7 12.7A18 18 0 0 1 0.0 18.0Z"/><path stroke="#14181b" stroke-width="1" fill="#e79a86" d="M0 0L0.0 18.0A18 18 0 0 1 -12.7 12.7Z"/><path stroke="#14181b" stroke-width="1" fill="#8fb8dc" d="M0 0L-12.7 12.7A18 18 0 0 1 -18.0 0.0Z"/><path stroke="#14181b" stroke-width="1" fill="#93c79f" d="M0 0L-18.0 0.0A18 18 0 0 1 -12.7 -12.7Z"/><path stroke="#14181b" stroke-width="1" fill="#eaae6e" d="M0 0L-12.7 -12.7A18 18 0 0 1 -0.0 -18.0Z"/></svg></i></a><a class="g-tamesu" href="../all/#oto"><span>ためす</span><i aria-hidden="true"><svg viewBox="-20 -20 40 40"><path transform="translate(0 0) rotate(0)" fill="currentColor" d="M17 -3.4A17.34 17.34 0 1 0 17 3.4H9.622A10.2 10.2 0 1 1 9.622 -3.4Z"/></svg></i></a><a class="g-gakko" href="../all/#gakko"><span>学校</span><i aria-hidden="true"><svg viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="17" ry="14.500" transform="rotate(-18 20 20)" fill="none" stroke="#d7281f" stroke-width="3.500"/></svg></i></a><a class="g-kazoku" href="../all/#kazoku"><span>家族・介護</span><i aria-hidden="true"><b class="g-day" data-day>&nbsp;</b></i></a><a class="g-it" href="../all/#it"><span>情シス・PC</span><i aria-hidden="true"><svg viewBox="0 0 44 40"><path stroke="#14181b" stroke-width="2" fill="none" d="M1 8h42M1 20h42M1 32h42M16 8v24"/><path fill="#b3261e" d="M20 23.500h12v5H20z"/></svg></i></a><a class="g-okane" href="../seido-keisan/" aria-current="page"><span>税とお金</span><i aria-hidden="true"><svg viewBox="0 0 44 40"><path fill="#fff" d="M0 0h14v40H0z"/><path fill="#8a4b00" d="M15 0h14v40H15z"/><path fill="#9c2f22" d="M30 0h14v40H30z"/></svg></i></a></nav><!-- top:nav:end -->
 
-  <main class="app-main">
+  <main class="v3-top">
+    <h1><span>税・社会保険・</span><span>給付金の計算</span></h1>
+    <!-- 例の面と 5 分野の一覧は、youheioonuki.github.io の node tools/build-top.mjs --zei が入れる（手で書かない） -->
+    <!-- top:zei:begin --><div class="v3-now">
+      <a href="./juminzei/" data-field="jumin"><b>住民税</b> <span class="v3-if">給与300万円なら、年</span> <span class="v3-n">116,500<small>円</small></span> <span class="v3-go">自分の数字で計算する</span></a>
+      <a href="./nenkin-kuriage/" data-field="kyufu"><b>年金の繰下げ</b> <span class="v3-if">70歳から受け取ると、年</span> <span class="v3-n">1,704,000<small>円</small></span> <span class="v3-go">受け取る年齢で比べる</span></a>
+      <a href="../loan-sim/" data-field="kakei"><b>住宅ローン 返済</b> <span class="v3-if">3,000万円を35年、1%&#8288;で、毎月</span> <span class="v3-n">84,686<small>円</small></span> <span class="v3-go">金利が上がると？</span></a>
+    </div>
+    <div class="yt-cards">
+      <div class="v3-idx">
+        <section id="nenmatsu" data-field="shinkoku" aria-labelledby="nenmatsu-h">
+          <h2 id="nenmatsu-h">年末調整・申告</h2>
+          <ul class="yt-crows">
+              <li><a href="./nenmatsu/"><span class="yt-cn">年末調整</span> <span class="yt-cs">還付か追徴かの目安</span></a></li>
+              <li><a href="./iryohi/"><span class="yt-cn">医療費控除</span> <span class="yt-cs">いくら戻るかの目安</span></a></li>
+              <li><a href="./iryohi/meisai/"><span class="yt-cn">医療費控除の明細書</span> <span class="yt-cs">領収書を明細書の形に</span></a></li>
+              <li><a href="./invoice/"><span class="yt-cn">2割特例の後の消費税</span> <span class="yt-cs">3割特例・簡易課税と比較</span></a></li>
+              <li><a href="./nenmatsu/hoken/"><span class="yt-cn">保険料控除</span> <span class="yt-cs">生命保険・地震保険の控除</span></a></li>
+              <li><a href="./gensen/"><span class="yt-cn">源泉徴収票の見方</span> <span class="yt-cs">年収・手取り・所得税</span></a></li>
+              <li><a href="./nenmatsu/jishin/"><span class="yt-cn">地震保険料控除</span> <span class="yt-cs">所得税と住民税の控除額</span></a></li>
+              <li><a href="./nenmatsu/kojin-nenkin/"><span class="yt-cn">個人年金保険料控除</span> <span class="yt-cs">所得税と住民税の控除額</span></a></li>
+            </ul>
+        </section>
+        <section id="kyufu" data-field="kyufu" aria-labelledby="kyufu-h">
+          <h2 id="kyufu-h">給付金・年金</h2>
+          <ul class="yt-crows">
+              <li><a href="./ikukyu/"><span class="yt-cn">育休・産休の給付金</span> <span class="yt-cs">給付金の額と時短の比較</span></a></li>
+              <li><a href="./nenkin-kuriage/"><span class="yt-cn">年金の繰上げ・繰下げ</span> <span class="yt-cs">受け取る年齢で比べる</span></a></li>
+              <li><a href="./kogaku-ryoyohi/"><span class="yt-cn">高額療養費</span> <span class="yt-cs">医療費の月の上限</span></a></li>
+              <li><a href="./koko-mushoka/"><span class="yt-cn">高校無償化</span> <span class="yt-cs">授業料の自己負担</span></a></li>
+              <li><a href="./dattai-ichiji/"><span class="yt-cn">脱退一時金</span> <span class="yt-cs">帰国後の年金の払い戻し</span></a></li>
+              <li><a href="./shobyo/"><span class="yt-cn">傷病手当金</span> <span class="yt-cs">1日あたりと支給額</span></a></li>
+            </ul>
+        </section>
+        <section id="kakei" data-field="kakei" aria-labelledby="kakei-h">
+          <h2 id="kakei-h">住宅ローン・家計</h2>
+          <ul class="yt-crows">
+              <li><a href="../easy-split/kakeibo/"><span class="yt-cn">家計簿テンプレート</span> <span class="yt-cs">夫婦の按分つき家計簿</span></a></li>
+              <li><a href="../loan-sim/"><span class="yt-cn">住宅ローン 返済</span> <span class="yt-cs">金利の上昇と繰上返済</span></a></li>
+              <li><a href="../lifeplan/"><span class="yt-cn">ライフプラン</span> <span class="yt-cs">家計の先行きを試算</span></a></li>
+              <li><a href="../loan-sim/kinri/"><span class="yt-cn">金利の今と昔</span> <span class="yt-cs">国債金利と物価の推移</span></a></li>
+              <li><a href="../denki-dai/"><span class="yt-cn">家電の電気代</span> <span class="yt-cs">買い替えの元が取れる年</span></a></li>
+            </ul>
+        </section>
+        <section id="juminzei" data-field="jumin" aria-labelledby="juminzei-h">
+          <h2 id="juminzei-h">住民税・社会保険料</h2>
+          <ul class="yt-crows">
+              <li><a href="./juminzei/"><span class="yt-cn">住民税</span> <span class="yt-cs">税額と非課税の判定</span></a></li>
+              <li><a href="./shienkin/"><span class="yt-cn">子育て支援金</span> <span class="yt-cs">保険料への上乗せ額</span></a></li>
+              <li><a href="../shaho-check/"><span class="yt-cn">社会保険 加入チェック</span> <span class="yt-cs">パートの加入を質問で</span></a></li>
+            </ul>
+        </section>
+        <section id="yotei" data-field="kigen" aria-labelledby="yotei-h">
+          <h2 id="yotei-h">期限と予定</h2>
+          <ul class="yt-crows">
+              <li><a href="./kaitei/"><span class="yt-cn">制度の改定カレンダー</span> <span class="yt-cs">税・社保の施行日の一覧</span></a></li>
+              <li><a href="./yobosesshu/"><span class="yt-cn">子どもの予防接種</span> <span class="yt-cs">接種の予定を一覧に</span></a></li>
+              <li><a href="./hikkoshi/"><span class="yt-cn">引越しの手続き</span> <span class="yt-cs">手続きの順と期限</span></a></li>
+            </ul>
+        </section>
+      </div>
+    </div><!-- top:zei:end -->
 
-    <section class="card" aria-labelledby="h-list">
-      <h2 id="h-list">計算機の一覧</h2>
-      <ul class="calc-list">
-        <li>
-          <a href="./nenmatsu/">
-            <span class="name">年末調整の計算（令和8年分）</span>
-            <span class="desc">年末調整で税金がいくら戻るか・足りないかを計算。基礎控除104万円・特定親族特別控除・23歳未満の扶養親族がいる場合の生命保険料控除に対応し、令和7年分との違いも出します。</span>
-          </a>
-        </li>
-        <li>
-          <a href="./nenmatsu/hoken/">
-            <span class="name">保険料控除の計算（令和8年分）</span>
-            <span class="desc">生命保険料控除・地震保険料控除の額を、保険料控除申告書の欄（計算式Ⅰ・Ⅱ・Ⅲ、①〜⑧、㋑㋺㋩）のまま出します。23歳未満の扶養親族がいるときの上限6万円と、令和9年度の住民税の控除額も。</span>
-          </a>
-        </li>
-        <li>
-          <a href="./nenmatsu/jishin/">
-            <span class="name">地震保険料控除の計算（令和8年分）</span>
-            <span class="desc">地震保険料の年額から、所得税（上限5万円）と令和9年度の住民税（上限2万5千円）の地震保険料控除の額を計算。旧長期損害保険料があるときの計算と、保険料控除申告書の書き方も。</span>
-          </a>
-        </li>
-        <li>
-          <a href="./nenmatsu/kojin-nenkin/">
-            <span class="name">個人年金保険料控除の計算（令和8年分）</span>
-            <span class="desc">新契約・旧契約の個人年金保険料の年額から、所得税（新契約4万円・旧契約5万円まで）と令和9年度の住民税（新契約2万8千円・旧契約3万5千円まで）の個人年金保険料控除の額を計算。新旧どちらもあるときの計算と、保険料控除申告書の書き方も。</span>
-          </a>
-        </li>
-        <li>
-          <a href="./gensen/">
-            <span class="name">源泉徴収票の見方と手取り（令和8年分）</span>
-            <span class="desc">源泉徴収票の欄の数字を写すと、年収（額面）・手取りの目安・1年の所得税・課税される所得と税率を出します。票の内訳も写すと、ふるさと納税の上限の目安も。票のどこを見るかの図つき。</span>
-          </a>
-        </li>
-        <li>
-          <a href="./juminzei/">
-            <span class="name">住民税の計算・非課税判定（令和9年度）</span>
-            <span class="desc">令和8年の収入から、令和9年6月から納める住民税を計算。均等割・所得割がそれぞれ非課税になるかの判定と理由、所得割の内訳、毎月の目安、ふるさと納税の上限の目安。令和8年度との違いも出します。</span>
-          </a>
-        </li>
-        <li>
-          <a href="./ikukyu/">
-            <span class="name">育休・産休の給付金の計算</span>
-            <span class="desc">出産手当金・出産育児一時金・育児休業給付金（67%・50%）・出生後休業支援給付金（13%）と社会保険料の免除、休業中の手取りの目安、月ごとの受け取りの目安。2026年8月1日からの上限額で計算します。</span>
-          </a>
-        </li>
-        <li>
-          <a href="./shobyo/">
-            <span class="name">傷病手当金の計算</span>
-            <span class="desc">病気やけがで会社を休んだときの傷病手当金を、1日あたりの額と休んだ日数ぶんの支給額で出します。土日も数える待期3日、加入12か月未満の全被保険者の平均32万円、休んだ日に給与が出たときの差額に対応。</span>
-          </a>
-        </li>
-        <li>
-          <a href="./iryohi/">
-            <span class="name">医療費控除の計算（令和8年分）</span>
-            <span class="desc">医療費控除でいくら戻るかを計算。支払った医療費と源泉徴収票の金額から、医療費控除額・戻る所得税・翌年度の住民税の減額の目安を出し、セルフメディケーション税制とどちらが得かも比べます。</span>
-          </a>
-        </li>
-        <li>
-          <a href="./koko-mushoka/">
-            <span class="name">高校無償化の計算（2026年度）</span>
-            <span class="desc">授業料から国の就学支援金（私立45万7,200円・所得制限なし）と東京都・大阪府・神奈川県・埼玉県・愛知県・兵庫県の上乗せを引いた自己負担を、年額と3年間で計算。通信制・高専・専修学校にも対応。</span>
-          </a>
-        </li>
-        <li>
-          <a href="./dattai-ichiji/">
-            <span class="name">脱退一時金の計算（厚生年金・国民年金）</span>
-            <span class="desc">日本を離れる外国籍の人の脱退一時金を日本年金機構の表どおりに計算。厚生年金と国民年金を別々に判定し、20.42%の源泉徴収と戻る税金の目安、請求の期限も出します。</span>
-          </a>
-        </li>
-        <li>
-          <a href="./invoice/">
-            <span class="name">2割特例の終了後の消費税（3割特例・簡易課税・本則課税）</span>
-            <span class="desc">インボイス登録した個人事業者の令和9年分〜令和11年分の消費税を、売上・業種・仕入れから3方式で比べます。簡易課税の届出の期限と、インボイスのない仕入れの70%・50%控除、飲食料品の8%・1%に対応。</span>
-          </a>
-        </li>
-        <li>
-          <a href="./shienkin/">
-            <span class="name">子ども・子育て支援金 いくら引かれる（2026年度）</span>
-            <span class="desc">月給か標準報酬月額と賞与から、給与から引かれる支援金（0.23%の半分）の月額・1年分・2026年の年末調整に入る分を計算。国保・後期高齢者医療は国の年収別試算を載せます。</span>
-          </a>
-        </li>
-        <li>
-          <a href="./nenkin-kuriage/">
-            <span class="name">年金の繰上げ・繰下げの計算（損益分岐の年齢）</span>
-            <span class="desc">生年月日と65歳からの年金額から、60〜75歳で受け取り始めたときの年額と、65歳からと累計が逆転する年齢を計算。基礎と厚生を別々に繰り下げる計算、働きながら繰り下げたときの増額（在職老齢年金65万円）にも対応。</span>
-          </a>
-        </li>
-        <li>
-          <a href="./kogaku-ryoyohi/">
-            <span class="name">高額療養費の計算（2026年8月からの上限額）</span>
-            <span class="desc">医療費と所得区分から、自己負担の上限額と戻る額を計算。70歳以上の外来、75歳以上、家族や別の病院の世帯合算、多数回該当、年間上限、2027年8月からの区分にも対応。</span>
-          </a>
-        </li>
-        <li>
-          <a href="./yobosesshu/">
-            <span class="name">子どもの予防接種スケジュール（定期接種）</span>
-            <span class="desc">生年月日から、B型肝炎・ロタ・5種混合・小児の肺炎球菌・BCG・MR・水痘・日本脳炎・2種混合・HPV の標準的な時期と、定期接種として受けられる期間の終わりを日付で出します。定期接種実施要領（令和8年10月1日改正）どおり。</span>
-          </a>
-        </li>
-        <li>
-          <a href="./hikkoshi/">
-            <span class="name">引越しの手続きの一覧（期限の日付つき）</span>
-            <span class="desc">引越しの日から、転出届・転入届・マイナンバーカード・国民健康保険・児童手当・車検証などを順に並べ、期限を日付で出します。各項目に法令の条文。済んだ印は端末に残ります。</span>
-          </a>
-        </li>
-      </ul>
-      <p class="small">いつ何が変わるか: <a href="./kaitei/">制度の改定カレンダー</a>（税・社会保険・給付の施行日の一覧と .ics）</p>
-      <p class="small"><a href="./en/" hreflang="en" lang="en">In English</a>: <a href="./en/take-home-pay/" hreflang="en" lang="en">Japan Take-Home Pay Calculator</a> · <a href="./en/pension-refund/" hreflang="en" lang="en">Japan Pension Refund Calculator</a> · <a href="./en/residence-tax/" hreflang="en" lang="en">Japan Residence Tax Calculator</a> · <a href="./en/childcare-leave/" hreflang="en" lang="en">Japan Childcare Leave Benefit Calculator</a> · <a href="./en/high-cost-medical/" hreflang="en" lang="en">Japan High-Cost Medical Expense Benefit Calculator</a> · <a href="./en/moving-checklist/" hreflang="en" lang="en">Japan Moving Checklist</a></p>
-      <p class="small">ほかの制度の計算機も順に追加します。</p>
+    <section class="hub-sec yt-up" id="kaitei" aria-labelledby="up-h">
+      <h2 id="up-h">これからの改定</h2>
+      <ul class="yt-urows"></ul>
+      <p class="yt-uf"><a href="./kaitei/">改定カレンダー</a></p>
     </section>
 
-    <section class="card" aria-labelledby="h-others">
-      <h2 id="h-others">家計のほかの計算</h2>
-      <ul class="calc-list">
-        <li>
-          <a href="../shaho-check/">
-            <span class="name">社会保険 加入チェッカー</span>
-            <span class="desc">シフトを増やす前に、自分が社会保険（厚生年金・健康保険）に入る対象かを、週の時間と勤め先の人数から確かめます。引かれる保険料の目安も出ます。登録不要。</span>
-          </a>
-        </li>
-        <li>
-          <a href="../loan-sim/">
-            <span class="name">住宅ローン 返済</span>
-            <span class="desc">変動金利が上がった時に毎月の返済がいくら増えるか、繰上返済で利息と期間がどれだけ減るかを試算します。5年ルール・125%ルール、元利均等・元金均等に対応。借入額は物件価格・頭金・諸費用からも出せます。登録不要。</span>
-          </a>
-        </li>
-        <li>
-          <a href="../loan-sim/kinri/">
-            <span class="name">金利の今と昔</span>
-            <span class="desc">住宅ローンを借りる前や借り換えの前に、今の金利が昔と比べてどの水準かを確かめます。財務省の国債金利（10年・2年・30年）と総務省統計局の消費者物価指数の前年比を1枚の図に重ね、年を1つ入れるとその年と今の差が出ます。</span>
-          </a>
-        </li>
-        <li>
-          <a href="../denki-dai/">
-            <span class="name">家電の電気代・節約額シミュレーター</span>
-            <span class="desc">冷蔵庫やエアコンを買い替えるか迷った時に、家電ごとの月・年の電気代と、買い替えが何年で元が取れるかを試算します。使い方の見直しで年いくら浮くかも。単価は目安単価 31 円/kWh で、検針票から出した単価に変えられます。登録不要。</span>
-          </a>
-        </li>
-        <li>
-          <a href="../gakko-keisan/">
-            <span class="name">学校の計算機</span>
-            <span class="desc">内申点・偏差値・出席</span>
-          </a>
-        </li>
-      </ul>
-    </section>
-
-    <section class="card content" aria-labelledby="h-policy">
+    <section class="hub-sec" aria-labelledby="h-policy">
       <h2 id="h-policy">この計算機の決まりごと</h2>
       <ul>
         <li><strong>公的な資料どおりに計算</strong>：国税庁・総務省などが公表している表や計算式をそのまま使い、画面に出典と確認日を出します。</li>
@@ -213,9 +144,10 @@
       </ul>
     </section>
 
+    <p class="hub-sec hub-en"><a href="./en/" hreflang="en" lang="en">In English</a>: <a href="./en/take-home-pay/" hreflang="en" lang="en">Japan Take-Home Pay Calculator</a> <a href="./en/pension-refund/" hreflang="en" lang="en">Japan Pension Refund Calculator</a> <a href="./en/residence-tax/" hreflang="en" lang="en">Japan Residence Tax Calculator</a> <a href="./en/childcare-leave/" hreflang="en" lang="en">Japan Childcare Leave Benefit Calculator</a> <a href="./en/high-cost-medical/" hreflang="en" lang="en">Japan High-Cost Medical Expense Benefit Calculator</a> <a href="./en/moving-checklist/" hreflang="en" lang="en">Japan Moving Checklist</a></p>
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../">yorozu-craft トップ</a></li>
@@ -240,6 +172,8 @@
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
 
+  <script src="./screen-v3.js"></script>
+  <script src="./hub.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

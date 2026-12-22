@@ -1,0 +1,12 @@
+/* 制度の計算の入口（index.html だけ）。面と一覧の見た目は skin-v3.css のトップの物 */
+.hub-sec { margin: 0 var(--gut) 44px; }
+html .hub-sec ul:not(.yt-urows) { padding-left: 1.3em; }
+.hub-sec h2 { margin-bottom: 12px; }
+.yt-urows { min-height: 132px; }
+.hub-en { display: flex; flex-wrap: wrap; gap: 0 20px; align-items: center; }
+.hub-en a { display: inline-flex; align-items: center; min-height: var(--tap); }
+/* ジャンルの帯の「税とお金」から、題、最初の答えの面までが 1 つの青でつながる */
+.v3-top h1 { margin: 0; padding: 40px var(--gut) 34px; background: #1f3f8f; color: #ffffff; }
+.v3-top .v3-now { margin-top: 0; }
+#kaitei { margin-top: 56px; }
+@media (max-width: 800px) { .v3-top h1 { padding: 18px var(--gut) 14px; } }
