@@ -87,7 +87,7 @@
     var due = I.parseDate(state.dueDate), birth = I.parseDate(state.birthDate);
     var b = birth === null ? due : birth;
     if (b !== null) {
-      $('leaveEnd-hint').textContent = '空なら子が1歳になる前日（' + jp(I.firstBirthday(b) - 1) + '）まで。';
+      $('leaveEnd-hint').textContent = '空なら子が1歳になる前日（' + jp(I.firstBirthday(b) - 1) + '）まで。保育所に入れないときなどは、1歳6か月（' + jp(I.reachDay(b, 18)) + '）、2歳（' + jp(I.reachDay(b, 24)) + '）まで延ばせます。';
       $('leaveStart-hint').textContent = state.papa.use ? '空なら産後パパ育休の翌日から。' : '空なら生まれた日（' + jp(b) + '）から。';
     }
   }
@@ -162,7 +162,7 @@
   function render() {
     var ex = exampleOn();
     var view = ex ? I.normalizeInput(EXAMPLE) : state;
-    var r = I.calc(view);
+    var r = I.calc(view, { extend: true });
     $('r-example').hidden = !ex;
     $('r-example').textContent = ex ? '例: 出産する本人・月給 ' + EXAMPLE.salary / 10000 + ' 万円・予定日 ' + jp(I.parseDate(EXAMPLE.dueDate)) + 'の場合' : '';
     // 「くわしく入れる」の summary に今の状態を出す（SCREEN.md 1.1 の 4）
@@ -338,7 +338,7 @@
   var setBar = window.ScreenParts.fixbar();
 
   // --- 月ごとの受け取りの棒（Q-481）: 棒は calc の months の receiptTotal、免除の月は棒の下に印。育休の終わりの月の印を左右に引く・← → で、#leaveEnd を 1 か月ずつ変える ---
-  // 範囲は欄の min・max（属性から取る）と、calc が通る日（育休の始まりより後・1歳まで）。欄が空なら計算が使っている日の所に印を出し、動かした時にはじめて欄に入れる
+  // 範囲は欄の min・max（属性から取る）と、calc が通る日（育休の始まりより後・2歳まで）。欄が空なら計算が使っている日の所に印を出し、動かした時にはじめて欄に入れる
   var IC = window.IkukyuChart;
   var SVG = 'http://www.w3.org/2000/svg';
   var W = 400, H = 220, PL = 44, PR = 8, PT = 12, PB = 48;
