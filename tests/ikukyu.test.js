@@ -449,3 +449,54 @@ test('育休の画面: 最初の段落は答えの文、断りはその後ろ', 
   assert.strictEqual(first, '毎月の給与と出産予定日を入れると、産休・育休の間に受け取る出産手当金と育児休業給付金、休業中の手取りの目安が月ごとに出ます。');
   assert.ok(main.indexOf(first) < main.indexOf('<p class="badge" id="asof">2026年8月1日からの上限額・法令と厚生労働省・協会けんぽの資料で計算・確認日'));
 });
+
+// --- 1歳を過ぎた育休の延長（yorozu-plans Q-2325。雇用保険法61条の7第1項・同施行規則101条の25・101条の26、業務取扱要領 59604・59609） ---
+const EX = { extend: true };
+test('1歳6か月・2歳に達する日: 応当日の前日。応当する日がない月は末日（民法143条2項）', () => {
+  const at = (s, k) => I.fmt(I.reachDay(d(s), k));
+  assert.deepEqual([at('2027-04-10', 12), at('2027-04-10', 18), at('2027-04-10', 24)], ['2028-04-09', '2028-10-09', '2029-04-09']);
+  assert.equal(at('2027-08-31', 18), '2029-02-28');
+  assert.equal(at('2028-02-29', 24), '2030-02-28');
+  for (const s of ['2027-04-10', '2028-02-29', '2027-12-31']) assert.equal(I.reachDay(d(s), 12), I.firstBirthday(d(s)) - 1);
+});
+
+test('手計算: 月給 30 万円・予定日 2027-04-10。1歳6か月まで延ばすと、延ばした月は 150,000円（50%）', () => {
+  // 育休 2027-06-06 から。支給単位期間は毎月 6 日始まり。賃金日額 10,000円
+  // 1〜6 回目 201,000円×6＝1,206,000円、7〜16 回目（2027-12-06〜2028-10-05）150,000円×10＝1,500,000円、17 回目 10/6〜10/8 の 3 日 15,000円
+  const st = { salary: 300000, dueDate: '2027-04-10' };
+  const r = I.calc({ ...st, leaveEnd: '2028-10-09' }, EX);
+  assert.equal(I.fmt(r.leave.payEnd), '2028-10-08');
+  assert.equal(r.leave.stage, 1);
+  assert.equal(r.leave.total, 1206000 + 1500000 + 15000);
+  assert.equal(r.messages.length, 0);
+  assert.ok(r.notes.some((n) => n.startsWith('1歳を過ぎた分の給付は') && n.includes('2028年4月9日までに') && !n.includes('もう一度')));
+  // 2歳まで: 7〜22 回目 150,000円×16＝2,400,000円、23 回目 2029-04-06〜04-08 の 3 日 15,000円
+  const r2 = I.calc({ ...st, leaveEnd: '2029-04-09' }, EX);
+  assert.equal(r2.leave.total, 1206000 + 2400000 + 15000);
+  assert.equal(r2.leave.stage, 2);
+  assert.ok(r2.notes.some((n) => n.includes('1歳6か月（2028年10月9日まで）でも、もう一度')));
+  // 入金の合計は給付の合計。延ばした月の入金が表に出る
+  const paid = r2.months.reduce((n, m) => n + m.receiptTotal, 0);
+  assert.equal(paid, r2.totalWithIchiji);
+  assert.ok(r2.months.some((m) => m.label === '2029年5月' && m.receiptTotal > 0));
+});
+
+test('2歳を過ぎた終わりは、給付も保険料の免除も 2歳に達する日で止まる', () => {
+  const st = { salary: 300000, dueDate: '2027-04-10' };
+  const a = I.calc({ ...st, leaveEnd: '2029-04-09' }, EX), b = I.calc({ ...st, leaveEnd: '2030-01-31' }, EX);
+  assert.equal(b.leave.end, a.leave.end);
+  assert.equal(b.leave.total, a.leave.total);
+  assert.equal(b.exemptTotal, a.exemptTotal);
+  assert.equal(b.exempt[b.exempt.length - 1].label, '2029年3月');
+  assert.deepEqual(b.messages, ['育休は、延ばしても子が2歳になる前日までです。2029年4月9日までで計算しています。']);
+});
+
+test('延長の印: 1歳を過ぎても 1 か月ずつ動き、2歳の手前で止まる。extend が無い呼び方の答えは 1歳まで', () => {
+  const st = { salary: 300000, dueDate: '2027-04-10' };
+  const r = I.calc(st, EX);
+  assert.equal(I.fmt(IC.stepTo(I, st, IC.endDay(r), 1, r)), '2028-05-09');
+  assert.equal(I.fmt(IC.stepTo(I, st, IC.endDay(r), 40, r)), '2029-04-09');
+  const o = I.calc({ ...st, leaveEnd: '2028-10-10' });
+  assert.equal(I.fmt(o.leave.payEnd), '2028-04-08');
+  assert.equal(o.extend, undefined);
+});
