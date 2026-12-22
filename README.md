@@ -44,8 +44,8 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 | Japan High-Cost Medical Expense Benefit Calculator: guide | https://yorozu-craft.com/seido-keisan/en/high-cost-medical/guide.html |
 | Japan Moving Checklist for Foreign Residents（英語のみ。日本語の対なし） | https://yorozu-craft.com/seido-keisan/en/moving-checklist/ |
 | Japan Moving Checklist: guide | https://yorozu-craft.com/seido-keisan/en/moving-checklist/guide.html |
-| 2割特例の終了後の消費税（3割特例・簡易課税・本則） | https://yorozu-craft.com/seido-keisan/invoice/ |
-| 2割特例の終了後の消費税の使い方 | https://yorozu-craft.com/seido-keisan/invoice/guide.html |
+| インボイスの消費税（2割特例の後）（3割特例・簡易課税・本則） | https://yorozu-craft.com/seido-keisan/invoice/ |
+| インボイスの消費税（2割特例の後）の使い方 | https://yorozu-craft.com/seido-keisan/invoice/guide.html |
 | 子ども・子育て支援金 いくら引かれる（2026年度） | https://yorozu-craft.com/seido-keisan/shienkin/ |
 | 子ども・子育て支援金の計算の使い方 | https://yorozu-craft.com/seido-keisan/shienkin/guide.html |
 | 年金の繰上げ・繰下げの計算（広告なし: yorozu-plans D118） | https://yorozu-craft.com/seido-keisan/nenkin-kuriage/ |
@@ -315,7 +315,7 @@ node --test tests/*.test.js
 | `koko-mushoka/index.html` / `koko-mushoka/app.js` / `koko-mushoka/koko.css` / `koko-mushoka/guide.html` | 高校無償化の計算の画面・制御・画面だけの見た目・使い方ページ |
 | `lib/loan.js` | 住宅ローンの返済の計算。**生成物**: 正本は youheioonuki.github.io の `tools/common/calc/loan.js`（D484。loan-sim の `calc.js` と同じ中身） |
 | `lib/koko-values.js` / `lib/koko.js` | 高校無償化の値の表（支給限度額・単位制・旧制度の水準・都府県の上乗せ。値・出典・確認日）と、自己負担の計算（純粋関数）・入力の正規化・ファイル形式 |
-| `invoice/index.html` / `invoice/app.js` / `invoice/invoice.css` / `invoice/guide.html` | 2割特例の終了後の消費税（3割特例・簡易課税・本則課税の比較）の画面・制御・見た目・使い方ページ |
+| `invoice/index.html` / `invoice/app.js` / `invoice/invoice.css` / `invoice/guide.html` | インボイスの消費税（2割特例の後）（3割特例・簡易課税・本則課税の比較）の画面・制御・見た目・使い方ページ |
 | `lib/invoice-values.js` / `lib/invoice.js` | その値の表（みなし仕入率、経過措置の割合、申告期限。値・出典・確認日）と計算（純粋関数。国税庁の2割特例の設例と、飲食料品 1% の計算例をテストで再現。飲食料品の欄は入れた人だけに足す） |
 | `shienkin/index.html` / `shienkin/app.js` / `shienkin/shienkin.css` / `shienkin/guide.html` | 子ども・子育て支援金（いくら引かれる）の画面（v3 の皮。例は会社員・月給 30 万円で、触っていない例の値は保存しない）・制御・見た目・使い方ページ |
 | `lib/shienkin-values.js` / `lib/shienkin.js` | その値の表（率 0.23%・上限・国の試算と見込み。値・出典・確認日。等級表は `lib/ikukyu-values.js` を使う）と計算（純粋関数。協会けんぽの額表の支援金の欄を 50 等級すべてテストで再現） |
