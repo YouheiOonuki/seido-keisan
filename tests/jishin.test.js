@@ -5,7 +5,7 @@
 // (3) ACCEPTANCE 2.5 の行 7（地震保険料 42,000・旧長期損害保険料 14,800 → 所得税 50,000・住民税 25,000）を画面で再現する
 // (4) title・h1 に「地震」。使い方の頁の例・FAQ・値の字が lib と同じ。最終確認日は lib/hoken.js の CHECKED
 // (5) 保険料控除の 2 枚（nenmatsu/hoken/）は title・h1 を変えず、この頁への道が 1 本ずつ
-// (6) sitemap に画面と使い方の頁、入口に画面への行が 1 つ
+// (6) sitemap に画面と使い方の頁、入口に画面への道が 2 つ（例の票の欄と、一覧の行）
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -146,12 +146,13 @@ test('保険料控除の 2 枚: title・h1 はそのまま、この頁への道�
   assert.ok(guide.includes('href="../hoken/"'));
 });
 
-test('sitemap に画面と使い方の頁、入口に画面への行が 1 つ', () => {
+test('sitemap に画面と使い方の頁、入口に画面への道が 2 つ（例の票の欄と、一覧の行）', () => {
   const sm = read('sitemap.xml');
   const B = 'https://yorozu-craft.com/seido-keisan/nenmatsu/jishin/';
   assert.equal(sm.split('<loc>' + B + '</loc>').length, 2);
   assert.equal(sm.split('<loc>' + B + 'guide.html</loc>').length, 2);
-  assert.equal((read('index.html').match(/href="\.\/nenmatsu\/jishin\/"/g) || []).length, 1);
+  assert.equal((read('index.html').match(/href="\.\/nenmatsu\/jishin\/"/g) || []).length, 2);
+  assert.equal((read('index.html').match(/<li><a href="[^"]*nenmatsu\/jishin\/">/g) || []).length, 1);
 });
 
 test('欄の横の読みは計算に渡す値（整数にし、上限で止めた後）から作る: 小数・0・上限を超える数（Q-2057）', () => {

@@ -246,3 +246,22 @@ test('一覧の畳み方と頭は同じ線（Q-2318）: 施行済みに畳むの
   const open = (today) => V.ITEMS.filter((i) => i.date === '2027-01-01' && !K.isPast(i.date, today)).length;
   assert.deepEqual(['2026-12-31', '2027-01-01', '2027-01-02'].map(open), [8, 8, 0]);
 });
+
+// 入口の「これからの改定」: 開いた時に hub.js が data/kaitei.json から作る
+test('入口の「これからの改定」は、今日（JST）より後の 3 件を日付の順に、日付と題のまま。読めない時は空のまま', async () => {
+  const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+  const root = path.join(__dirname, '..'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), src = fs.readFileSync(path.join(root, 'hub.js'), 'utf8');
+  assert.match(html, /<section class="hub-sec yt-up" id="kaitei"[^>]*>\s*<h2 id="up-h">これからの改定<\/h2>\s*<ul class="yt-urows"><\/ul>\s*<p class="yt-uf"><a href="\.\/kaitei\/">改定カレンダー<\/a><\/p>/);
+  const part = src.slice(src.indexOf("  var ul = document.querySelector('#kaitei"), src.lastIndexOf('})();'));
+  const run = async (reply) => {
+    const rows = [], el = () => ({ kids: [], append(...k) { this.kids.push(...k); } });
+    const ctx = { document: { querySelector: () => ({ append: (li) => rows.push(li) }), createElement: el }, fetch: reply, Date };
+    vm.runInNewContext(part, ctx); await new Promise((r) => setTimeout(r, 10));
+    return rows.map((li) => [li.kids[0].textContent, li.kids[2].href, li.kids[2].textContent]);
+  };
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' }), y = +today.slice(0, 4);
+  const it = (date, title) => ({ date, title, url: 'https://yorozu-craft.com/seido-keisan/kaitei/#i-' + title });
+  const items = [it('2000-01-01', '過去'), it(today, '今日'), it(`${y + 3}-04-01`, '丁'), it(`${y + 1}-01-01`, '甲'), it(`${y + 2}-01-01`, '乙'), it(`${y + 2}-07-01`, '丙')];
+  assert.deepEqual(await run(async () => ({ json: async () => ({ items }) })), [[`${y + 1}-01-01`, '../seido-keisan/kaitei/#i-甲', '甲'], [`${y + 2}-01-01`, '../seido-keisan/kaitei/#i-乙', '乙'], [`${y + 2}-07-01`, '../seido-keisan/kaitei/#i-丙', '丙']]);
+  assert.deepEqual(await run(async () => { throw new Error('x'); }), []);
+});

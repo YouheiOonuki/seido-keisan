@@ -47,9 +47,10 @@ function parse(src) {
 const isEl = k => typeof k === 'object';
 const outsideText = n => n.kids.filter(k => !isEl(k)).join('').trim();
 function named(n) {
-  if (n.tag === 'p' && n.cls.some(c => ['card', 'lang-switch', 'guide-link'].includes(c))) return true;
+  if (n.tag === 'p' && n.cls.some(c => ['card', 'lang-switch', 'guide-link', 'yt-uf'].includes(c))) return true;
   if (n.tag === 'li') {
     if (n.parent.cls.includes('calc-list')) return true;
+    if (n.parent.cls.includes('yt-crows')) return true;   // 入口の一覧の行（v3 の皮の .yt-crows a）
     for (let a = n.parent; a; a = a.parent) if (a.tag === 'nav' && a.cls.includes('footer-nav')) return true;
   }
   return false;
@@ -119,4 +120,10 @@ test('出典の一覧を描く guide.js は、a の後ろに字を足さない�
     const js = fs.readFileSync(path.join(root, f), 'utf8');
     assert.match(js, /li\.appendChild\(document\.createTextNode\([^\n]*\n\s*else li\.className = 'link-row';/, f);
   }
+});
+
+test('入口の一覧の行と「改定カレンダー」の行は、v3 の皮が 44px 以上を持つ', () => {
+  const css = fs.readFileSync(path.join(root, 'skin-v3.css'), 'utf8');
+  assert.match(css, /\.v3-top :is\([^)]*\.yt-uf[^)]*\) a \{[^}]*min-height: var\(--tap\)/);
+  assert.match(css, /html \.v3-top \.yt-crows a \{ display: block; padding: 11px 0 10px;/);
 });

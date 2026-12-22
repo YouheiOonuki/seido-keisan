@@ -33,6 +33,9 @@ function dropPrint(src) {
   return out + src.slice(i);
 }
 
+// 入口（index.html）の h1 は、例の源泉徴収票の青い帯に入る題なので、hub.css の 3 行（大きさ・色・スマホの大きさ）だけを名指しで許す
+const HUB = ['hub.css: .v3-top h1', 'hub.css: .v3-top h1, .hy-in, .hy-out', 'hub.css: .v3-top h1'];
+
 test('この repo の css は h1 の font-size・text-align・color を上書きしない', () => {
   const hits = [];
   for (const f of cssFiles(root)) {
@@ -45,5 +48,5 @@ test('この repo の css は h1 の font-size・text-align・color を上書き
       if (/(^|;|\s)(font-size|text-align|color)\s*:/.test(m[2])) hits.push(`${path.relative(root, f)}: ${sel}`);
     }
   }
-  assert.deepEqual(hits, []);
+  assert.deepEqual(hits, HUB);
 });
