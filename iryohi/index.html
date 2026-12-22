@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-field="shinkoku">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,7 +18,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -42,6 +42,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
   <link rel="stylesheet" href="./iryohi.css">
   <!-- 結果は app.js で描くので、描き終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
   <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
@@ -49,235 +50,246 @@
 
 <body>
 
-  <header class="app-header">
-    <h1>医療費控除の計算（令和8年分）</h1>
-    <p class="subtitle">医療費控除で戻る所得税と、減る住民税の目安を出します。</p>
-    <!-- 今年の変更点（D341・7.47-1、BUILDLOG 10-12 昼の案）。所得税法 73 条とタックスアンサー No.1120［令和8年4月1日現在法令等］、租税特別措置法 41 条の 17（令和9年1月1日施行版）で確認（2026-11-03） -->
-    <!-- 最初の入力を 1 画面目に残すため折りたたみにする（D384。年末調整の画面と同じ形） -->
-    <details class="changes small">
-      <summary><h2 class="changes-h" style="display:inline;font-size:1rem">今年の変更点（令和8年分）</h2></summary>
-      <p style="text-align:left">令和8年分も、医療費控除の計算のしかたは変わりません。ただし基礎控除が変わったため、同じ医療費でも戻る所得税が去年と違うことがあります。セルフメディケーション税制は令和8年分が期限でしたが、令和9年1月から延長されます（医療用の薬との代替性が特に高い薬は期限なし、そのほかは令和13年12月31日まで。1万2千円を超える部分・8万8千円までは変わりません）。</p>
-    </details>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <!-- 固定バー: 見出しの下に場所を取り、開いた時から例の答え（「例」付き）を出す。下へ送ると上端に貼り付き、結果が見えている間は消える（見出しに重ならない。Q-2187） -->
-  <div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="topbar" role="status">
-    <span>戻る税金の目安 <strong id="topbar-num">—</strong></span>
-    <a href="#result">結果へ</a>
+  <!-- 答えの数字が画面の外にある間、上端に出す 1 行（SCREEN.md 1.1「v3 の頁」）。読み込み時は無い（CLS を出さない） -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span></a>
   </div>
 
-  <main class="app-main layout-2col">
-
-    <p>支払った医療費と給与の収入を入れると、令和8年分の医療費控除で戻る所得税と、令和9年度の住民税の減額の目安が出ます。医療費控除は年末調整では引かれず、確定申告で受けます。</p>
-    <p class="badge" id="asof">令和8年に払った医療費（令和9年2〜3月の確定申告）・確認日 <span id="asof-date">2026年11月12日</span>・入力はこの端末にだけ保存</p>
-
+  <main class="v3-tool">
     <form id="form" autocomplete="off" onsubmit="return false">
 
-      <fieldset class="card req">
-        <legend>令和8年（1〜12月）の医療費と所得</legend>
-        <div class="field" data-need="hiyo">
-          <label for="hiyo">支払った医療費の合計</label>
-          <p class="hint">家族の分も合わせる。治療のための市販薬も含む。</p>
-          <div class="money"><input type="number" id="hiyo" data-k="hiyo" inputmode="numeric" min="0" step="1" placeholder="例：300000"><span class="unit">円</span><output class="yomi" for="hiyo"></output></div>
+      <section class="v3-first" aria-labelledby="h-tool">
+        <h1 id="h-tool"><span>医療費控除の計算</span><span>（令和8年分）</span></h1>
+        <div class="v3-out" id="result-card" tabindex="-1">
+          <div class="v3-stick"><div class="v3-live" aria-live="polite">
+            <p class="v3-lead"><span class="v3-cond" id="r-cond"></span><span id="r-lead"></span></p>
+            <p class="v3-num" id="result-main"><span id="r-big">—</span><small>円</small></p>
+            <p class="v3-second" id="r-second" hidden></p>
+            <p id="r-detail" hidden></p>
+            <p class="v3-next" id="next" hidden><span id="next-if"></span><span><span id="next-pre"></span><b id="next-yen"></b><span id="next-post"></span></span></p>
+            <details class="v3-rows" id="rows">
+              <summary>内訳</summary>
+              <dl><dt id="dt-iryohi">医療費控除額</dt><dd id="s-iryohi">—</dd><dt id="dt-self">セルフメディケーション税制の控除額</dt><dd id="s-self">—</dd><dt>戻る所得税</dt><dd id="s-tax">—</dd><dt id="dt-jumin">住民税の減額（令和9年度）</dt><dd id="s-jumin">—</dd></dl>
+            </details>
+          </div></div>
         </div>
-        <div class="field">
-          <label for="hoten">保険金などで補てんされる金額</label>
-          <p class="hint">高額療養費・医療保険の入院給付金など。なければ空欄。</p>
-          <div class="money"><input type="number" id="hoten" data-k="hoten" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span><output class="yomi" for="hoten"></output></div>
-        </div>
-        <div class="field">
-          <label for="mode">所得の入れ方</label>
-          <select id="mode" data-k="mode">
-            <option value="kyuyo">給与だけ（源泉徴収票の金額）</option>
-            <option value="shotoku">所得の金額（確定申告書など）</option>
-          </select>
-        </div>
-        <div class="field mode-kyuyo" data-need="income">
-          <label for="income">給与の収入金額</label>
-          <p class="hint">源泉徴収票の「支払金額」。見込みでも可。</p>
-          <div class="money"><input type="number" id="income" data-k="income" inputmode="numeric" min="0" step="1" placeholder="例：5000000"><span class="unit">円</span><output class="yomi" for="income"></output></div>
-        </div>
-        <div class="field mode-shotoku" data-need="shotoku" hidden>
-          <label for="shotoku">総所得金額等</label>
-          <p class="hint">確定申告書の「所得金額等」の合計（退職・山林所得も足す）。</p>
-          <div class="money"><input type="number" id="shotoku" data-k="shotoku" inputmode="numeric" min="0" step="1" placeholder="例：3500000"><span class="unit">円</span><output class="yomi" for="shotoku"></output></div>
-        </div>
-        <div class="field" data-need="kojo">
-          <label for="kojo">所得控除の額の合計額</label>
-          <p class="hint" id="kojo-hint">源泉徴収票の同じ名前の欄。不明なら結果の下で見積もる。</p>
-          <div class="money"><input type="number" id="kojo" data-k="kojo" inputmode="numeric" min="0" step="1" placeholder="例：1800000"><span class="unit">円</span><output class="yomi" for="kojo"></output></div>
-        </div>
-        <!-- Q-2212: 人数で住民税の所得割が非課税に替わりうる所得の人にだけ出す（lib の ninzuMatters） -->
-        <div class="field" id="ninzu-field" hidden>
-          <label for="ninzu">同一生計配偶者と扶養親族の人数</label>
-          <p class="hint">源泉徴収票の控除対象配偶者・扶養親族・16歳未満扶養親族の数の合計。</p>
-          <select id="ninzu" data-k="ninzu"><option value="0">0人</option><option value="1">1人</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option><option value="5">5人</option></select>
-        </div>
-        <!-- Q-2214: 本人の区分で住民税が非課税に替わりうる所得の人にだけ出す（lib の honninMatters） -->
-        <div class="field" id="honnin-field" hidden>
-          <label for="honnin">本人の区分（源泉徴収票の欄）</label>
-          <select id="honnin" data-k="honnin"><option value="none">どれにも当たらない</option><option value="shogai">本人が障害者（特別・その他）</option><option value="minor">未成年者</option><option value="kafu">寡婦</option><option value="hitorioya">ひとり親</option></select>
-        </div>
-      </fieldset>
-      <!-- 声で入力（yorozu-plans ROADMAP 7.37.1 K148）。最初の入力を 375 幅の 1 画面目に入れるため、必須の欄の後ろに置く（Q-2187）。対応しないブラウザでは出さない（lib/voice-input.js） -->
-      <div class="voice-box" data-voice-form="iryohi" hidden>
-        <button type="button" class="btn voice-btn">🎤 声で入れる</button>
-        <p class="hint">例：「医療費は1年で25万円、保険で5万円戻る、給料は年450万円」。声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。</p>
-        <p class="voice-status" aria-live="polite"></p>
-      </div>
-    </form>
-
-    <section class="card result-card" id="result" aria-labelledby="h-result">
-      <div class="result-head"><h2 id="h-result">戻る税金の目安</h2><p class="example-line" id="r-example" hidden></p></div>
-      <div class="result-main" id="result-main" aria-live="polite">
-        <p class="lead" id="r-lead">所得税（確定申告で戻る）＋ 住民税（令和9年度に減る）</p>
-        <p class="big" id="r-big">—</p>
-        <p class="detail" id="r-detail">必須の欄を入れると出ます。</p>
-      </div>
-      <div class="table-wrap" tabindex="0">
-        <table class="cmp sum" id="sum">
-          <tbody>
-            <tr><th scope="row">医療費控除額</th><td id="s-iryohi">—</td></tr>
-            <tr id="s-self-row" hidden><th scope="row">セルフメディケーション税制の控除額</th><td id="s-self">—</td></tr>
-            <tr><th scope="row">戻る所得税</th><td id="s-tax">—</td></tr>
-            <tr id="s-jumin-row"><th scope="row">住民税の減額（令和9年度）</th><td id="s-jumin">—</td></tr>
-          </tbody>
-        </table>
-        <!-- 2 人とも答えが出た時だけ、上の表の代わりに出す（Q-2187） -->
-        <table class="cmp" id="futari" hidden>
-          <thead><tr><th scope="col">申告する人</th><th scope="col">1人目</th><th scope="col">2人目</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <p class="small note" id="r-note"></p>
-      <details class="rels" id="steps-box">
-        <summary>内訳と途中の計算</summary>
-        <table class="steps" id="steps"><tbody></tbody></table>
-      </details>
-      <p class="small">この計算は目安です。実際の額は税務署と市区町村が決めます。根拠と注意は<a href="./guide.html#basis">使い方ページ</a>に。</p>
-      <p class="small">所得控除の合計は → <a href="../nenmatsu/">年末調整の計算</a>でも出せます</p>
-      <p class="small">領収書の明細を明細書の形にする → <a href="./meisai/">医療費控除の明細書を作る</a></p>
-    </section>
-
-    <div>
-      <!-- Q-2187（D1854・D1860・D1862）: 2 人目の欄は開いた人にだけ出る。欄と出方は 1 人目と同じ -->
-      <details class="card opt" id="d-futari">
-        <summary>共働きの2人目と比べる: <span class="state">入力なし</span></summary>
-        <div role="group" aria-label="2人目">
-          <div class="field" data-need2="income">
-            <label for="p2-income">2人目の給与の収入金額</label>
-            <p class="hint">源泉徴収票の「支払金額」。見込みでも可。</p>
-            <div class="money"><input type="number" id="p2-income" data-k="p2.income" inputmode="numeric" min="0" step="1" placeholder="例：1800000"><span class="unit">円</span><output class="yomi" for="p2-income"></output></div>
+        <fieldset class="v3-in" id="req">
+          <legend class="visually-hidden">令和8年（1〜12月）の医療費と所得</legend>
+          <div class="v3-f" data-need="hiyo">
+            <label for="hiyo">支払った<wbr>医療費の<wbr>合計</label>
+            <span class="v3-v is-yen"><input type="number" id="hiyo" data-k="hiyo" inputmode="numeric" min="0" step="1" placeholder="例：300000" aria-describedby="hiyo-sub"><i>円</i></span>
+            <p class="v3-sub" id="hiyo-sub">家族の分も合わせる。治療のための市販薬も含む。</p>
           </div>
-          <div class="field" data-need2="kojo">
-            <label for="p2-kojo">2人目の所得控除の額の合計額</label>
-            <p class="hint">源泉徴収票の同じ名前の欄。</p>
-            <div class="money"><input type="number" id="p2-kojo" data-k="p2.kojo" inputmode="numeric" min="0" step="1" placeholder="例：1300000"><span class="unit">円</span><output class="yomi" for="p2-kojo"></output></div>
+          <div class="v3-f">
+            <label for="hoten">補てん<wbr>される<wbr>金額</label>
+            <span class="v3-v is-yen"><input type="number" id="hoten" data-k="hoten" inputmode="numeric" min="0" step="1" placeholder="0" aria-describedby="hoten-sub"><i>円</i></span>
+            <p class="v3-sub" id="hoten-sub">保険の入院給付金・高額療養費など。なければ空欄。</p>
           </div>
-          <div class="field" id="p2-ninzu-field" hidden>
-            <label for="p2-ninzu">2人目の同一生計配偶者と扶養親族の人数</label>
+          <div class="v3-f mode-kyuyo" data-need="income">
+            <label for="income">給与の収入</label>
+            <span class="v3-v is-yen"><input type="number" id="income" data-k="income" inputmode="numeric" min="0" step="1" placeholder="例：5000000" aria-describedby="income-sub"><i>円</i></span>
+            <p class="v3-sub" id="income-sub">源泉徴収票の「支払金額」。見込みでも可。</p>
+          </div>
+          <div class="v3-f mode-shotoku" data-need="shotoku" hidden>
+            <label for="shotoku">総所得金額等</label>
+            <span class="v3-v is-yen"><input type="number" id="shotoku" data-k="shotoku" inputmode="numeric" min="0" step="1" placeholder="例：3500000" aria-describedby="shotoku-sub"><i>円</i></span>
+            <p class="v3-sub" id="shotoku-sub">確定申告書の「所得金額等」の合計（退職・山林所得も足す）。</p>
+          </div>
+          <!-- Q-2212: 人数で住民税の所得割が非課税に替わりうる所得の人にだけ出す（lib の ninzuMatters） -->
+          <div class="field" id="ninzu-field" hidden>
+            <label for="ninzu">同一生計配偶者と扶養親族の人数</label>
             <p class="hint">源泉徴収票の控除対象配偶者・扶養親族・16歳未満扶養親族の数の合計。</p>
-            <select id="p2-ninzu" data-k="p2.ninzu"><option value="0">0人</option><option value="1">1人</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option><option value="5">5人</option></select>
+            <select id="ninzu" data-k="ninzu"><option value="0">0人</option><option value="1">1人</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option><option value="5">5人</option></select>
           </div>
-          <div class="field" id="p2-honnin-field" hidden>
-            <label for="p2-honnin">2人目の本人の区分（源泉徴収票の欄）</label>
-            <select id="p2-honnin" data-k="p2.honnin"><option value="none">どれにも当たらない</option><option value="shogai">本人が障害者（特別・その他）</option><option value="minor">未成年者</option><option value="kafu">寡婦</option><option value="hitorioya">ひとり親</option></select>
+          <!-- Q-2214: 本人の区分で住民税が非課税に替わりうる所得の人にだけ出す（lib の honninMatters） -->
+          <div class="field" id="honnin-field" hidden>
+            <label for="honnin">本人の区分（源泉徴収票の欄）</label>
+            <select id="honnin" data-k="honnin"><option value="none">どれにも当たらない</option><option value="shogai">本人が障害者（特別・その他）</option><option value="minor">未成年者</option><option value="kafu">寡婦</option><option value="hitorioya">ひとり親</option></select>
           </div>
-          <label class="inline" id="p2-torikumi-field" hidden><input type="checkbox" id="p2-torikumi" data-k="p2.torikumi"> 2人目が令和8年に健康診断・予防接種などを受けた</label>
-        </div>
-      </details>
+        </fieldset>
+      </section>
 
-      <details class="card opt" id="d-self">
-        <summary>セルフメディケーション税制: <span class="state">入力なし</span></summary>
-        <label class="inline"><input type="checkbox" id="self-use" data-k="self.use"> 対象の市販薬（スイッチOTC医薬品など）を買った</label>
-        <div class="sub-block" id="self-block">
-          <label class="inline"><input type="checkbox" id="self-torikumi" data-k="self.torikumi"> 令和8年に健康診断・予防接種などを受けた</label>
-          <div class="field">
-            <label for="self-amount">対象の医薬品の購入額の合計</label>
-            <p class="hint">レシートに対象の印がある分。家族の分も合わせる。</p>
-            <div class="money"><input type="number" id="self-amount" data-k="self.amount" inputmode="numeric" min="0" step="1" placeholder="例：30000"><span class="unit">円</span><output class="yomi" for="self-amount"></output></div>
+      <div class="v3-rest">
+        <p class="small note" id="r-note"></p>
+        <!-- 声で入力（yorozu-plans ROADMAP 7.37.1 K148）。必須の欄の後ろに置く（Q-2187）。対応しないブラウザでは出さない（lib/voice-input.js） -->
+        <div class="voice-box" data-voice-form="iryohi" hidden>
+          <button type="button" class="btn voice-btn">声で入れる</button>
+          <p class="hint">例：「医療費は1年で25万円、保険で5万円戻る、給料は年450万円」。声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。</p>
+          <p class="voice-status" aria-live="polite"></p>
+        </div>
+
+        <!-- くわしく入れる（SCREEN.md 1.1 の 4）。summary に今の状態を出す。開いた状態は保存しない -->
+        <div class="v3-opts" id="opts">
+          <details class="v3-opt print-state" id="d-kojo">
+            <summary>所得控除の額の合計額 <span class="opt-state state">入力なし</span></summary>
+            <div class="field" data-need="kojo">
+              <label for="kojo">所得控除の額の合計額</label>
+              <p class="hint" id="kojo-hint">源泉徴収票の同じ名前の欄。</p>
+              <div class="money"><input type="number" id="kojo" data-k="kojo" inputmode="numeric" min="0" step="1" placeholder="例：1800000"><span class="unit">円</span><output class="yomi" for="kojo"></output></div>
+              <p class="small"><a href="../nenmatsu/">年末調整の計算</a>でも出せます。</p>
+            </div>
+            <div class="field">
+              <label for="shakai">わからないとき: 社会保険料</label>
+              <p class="hint">源泉徴収票の「社会保険料等の金額」や給与明細の合計。</p>
+              <div class="money"><input type="number" id="shakai" data-k="shakai" inputmode="numeric" min="0" step="1" placeholder="例：700000"><span class="unit">円</span><output class="yomi" for="shakai"></output></div>
+            </div>
+            <p class="small">所得控除を「社会保険料＋基礎控除」だけで見積もります。生命保険料・扶養などを入れないので、戻る所得税は多めに出ることがあります。</p>
+          </details>
+          <details class="v3-opt print-state" id="d-mode">
+            <summary>所得の入れ方 <span class="opt-state state">給与だけ</span></summary>
+            <div class="field">
+              <label for="mode">所得の入れ方</label>
+              <select id="mode" data-k="mode">
+                <option value="kyuyo">給与だけ（源泉徴収票の金額）</option>
+                <option value="shotoku">所得の金額（確定申告書など）</option>
+              </select>
+            </div>
+          </details>
+          <!-- Q-2187（D1854・D1860・D1862）: 2 人目の欄は開いた人にだけ出る。欄と出方は 1 人目と同じ -->
+          <details class="v3-opt" id="d-futari">
+            <summary>共働きの2人目と比べる <span class="opt-state state">入力なし</span></summary>
+            <div role="group" aria-label="2人目">
+              <div class="field" data-need2="income">
+                <label for="p2-income">2人目の給与の収入金額</label>
+                <p class="hint">源泉徴収票の「支払金額」。見込みでも可。</p>
+                <div class="money"><input type="number" id="p2-income" data-k="p2.income" inputmode="numeric" min="0" step="1" placeholder="例：1800000"><span class="unit">円</span><output class="yomi" for="p2-income"></output></div>
+              </div>
+              <div class="field" data-need2="kojo">
+                <label for="p2-kojo">2人目の所得控除の額の合計額</label>
+                <p class="hint">源泉徴収票の同じ名前の欄。</p>
+                <div class="money"><input type="number" id="p2-kojo" data-k="p2.kojo" inputmode="numeric" min="0" step="1" placeholder="例：1300000"><span class="unit">円</span><output class="yomi" for="p2-kojo"></output></div>
+              </div>
+              <div class="field" id="p2-ninzu-field" hidden>
+                <label for="p2-ninzu">2人目の同一生計配偶者と扶養親族の人数</label>
+                <p class="hint">源泉徴収票の控除対象配偶者・扶養親族・16歳未満扶養親族の数の合計。</p>
+                <select id="p2-ninzu" data-k="p2.ninzu"><option value="0">0人</option><option value="1">1人</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option><option value="5">5人</option></select>
+              </div>
+              <div class="field" id="p2-honnin-field" hidden>
+                <label for="p2-honnin">2人目の本人の区分（源泉徴収票の欄）</label>
+                <select id="p2-honnin" data-k="p2.honnin"><option value="none">どれにも当たらない</option><option value="shogai">本人が障害者（特別・その他）</option><option value="minor">未成年者</option><option value="kafu">寡婦</option><option value="hitorioya">ひとり親</option></select>
+              </div>
+              <label class="inline" id="p2-torikumi-field" hidden><input type="checkbox" id="p2-torikumi" data-k="p2.torikumi"> 2人目が令和8年に健康診断・予防接種などを受けた</label>
+            </div>
+          </details>
+          <details class="v3-opt" id="d-self">
+            <summary><span>セルフ<wbr>メディケーション税制</span> <span class="opt-state state">入力なし</span></summary>
+            <label class="inline"><input type="checkbox" id="self-use" data-k="self.use"> 対象の市販薬（スイッチOTC医薬品など）を買った</label>
+            <div class="sub-block" id="self-block">
+              <label class="inline"><input type="checkbox" id="self-torikumi" data-k="self.torikumi"> 令和8年に健康診断・予防接種などを受けた</label>
+              <div class="field">
+                <label for="self-amount">対象の医薬品の購入額の合計</label>
+                <p class="hint">レシートに対象の印がある分。家族の分も合わせる。</p>
+                <div class="money"><input type="number" id="self-amount" data-k="self.amount" inputmode="numeric" min="0" step="1" placeholder="例：30000"><span class="unit">円</span><output class="yomi" for="self-amount"></output></div>
+              </div>
+              <div class="field">
+                <label for="self-hoten">そのうち保険金などで補てんされる金額</label>
+                <div class="money"><input type="number" id="self-hoten" data-k="self.hoten" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span></div>
+              </div>
+              <p class="small">通常の医療費控除とどちらか一方だけ。多く戻るほうを結果に出します。</p>
+            </div>
+          </details>
+          <details class="v3-opt print-state" id="d-rate">
+            <summary>所得税率 <span class="opt-state state">課税所得から自動</span></summary>
+            <label class="inline"><input type="radio" name="rateMode" value="auto" data-k="rateMode"> 課税所得から自動で決める</label>
+            <label class="inline"><input type="radio" name="rateMode" value="manual" data-k="rateMode"> 税率を自分で選ぶ</label>
+            <div class="field" id="rate-block">
+              <label for="rate">所得税率</label>
+              <select id="rate" data-k="rate">
+                <option value="5">5%</option><option value="10">10%</option><option value="20">20%</option><option value="23">23%</option>
+                <option value="33">33%</option><option value="40">40%</option><option value="45">45%</option>
+              </select>
+            </div>
+          </details>
+          <details class="v3-opt" id="d-jumin">
+            <summary>住民税 <span class="opt-state state">含める</span></summary>
+            <label class="inline"><input type="checkbox" id="jumin" data-k="jumin"> 翌年度の住民税の減額も足す</label>
+            <p class="small">控除額 × 10%（所得割の標準税率）の目安です。</p>
+          </details>
+        </div>
+
+        <!-- 2 人とも答えが出た時だけ（Q-2187） -->
+        <section class="v3-sec" id="futari" aria-labelledby="h-futari" hidden>
+          <h2 id="h-futari">どちらの名前で申告するか</h2>
+          <div class="table-wrap" tabindex="0">
+            <table class="cmp" id="futari-table">
+              <thead><tr><th scope="col">申告する人</th><th scope="col">1人目</th><th scope="col">2人目</th></tr></thead>
+              <tbody></tbody>
+            </table>
           </div>
-          <div class="field">
-            <label for="self-hoten">そのうち保険金などで補てんされる金額</label>
-            <div class="money"><input type="number" id="self-hoten" data-k="self.hoten" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span></div>
-          </div>
-          <p class="small">通常の医療費控除とどちらか一方だけ。多く戻るほうを結果に出します。</p>
+        </section>
+
+        <div class="v3-opts v3-sec">
+          <details class="v3-opt" id="steps-box">
+            <summary>途中の計算</summary>
+            <table class="steps" id="steps"><tbody></tbody></table>
+          </details>
+          <!-- 今年の変更点（D341・7.47-1、BUILDLOG 10-12 昼の案）。所得税法 73 条とタックスアンサー No.1120［令和8年4月1日現在法令等］、租税特別措置法 41 条の 17（令和9年1月1日施行版）で確認（2026-11-03） -->
+          <details class="v3-opt changes">
+            <summary>今年の変更点（令和8年分）</summary>
+            <p>令和8年分も、医療費控除の計算のしかたは変わりません。ただし基礎控除が変わったため、同じ医療費でも戻る所得税が去年と違うことがあります。セルフメディケーション税制は令和8年分が期限でしたが、令和9年1月から延長されます（医療用の薬との代替性が特に高い薬は期限なし、そのほかは令和13年12月31日まで。1万2千円を超える部分・8万8千円までは変わりません）。</p>
+          </details>
+          <details class="v3-opt">
+            <summary>このツールで判定しないこと</summary>
+            <ul class="small">
+              <li>どの支払いが医療費控除の対象になるか。一覧は<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1122.htm" target="_blank" rel="noopener noreferrer">国税庁 No.1122</a>へ。</li>
+              <li>医療費通知（医療費のお知らせ）の読み方の細部。</li>
+              <li>家族の医療費を合計してよいか。生計を一にする配偶者・親族の分は合計できますが、当てはまるかは判定しません。</li>
+            </ul>
+          </details>
+          <details class="v3-opt no-print" id="d-file">
+            <summary>入力の保存・書き出し</summary>
+            <p class="small">入力内容はこの端末のブラウザにだけ保存されます。「声で入れる」を使った時だけ、録った声を文字にするためにサーバーへ送ります。サーバーは、声も文字も保存しません。書き出し・読み込み・消去はこの画面のボタンから。</p>
+            <div class="btn-row">
+              <button type="button" class="btn" id="export">ファイルに書き出す</button>
+              <button type="button" class="btn" id="import">ファイルから読み込む</button>
+              <button type="button" class="btn" data-reset-storage="seido-keisan_iryohi_draft">保存した内容をすべて消す（初期状態に戻す）</button>
+              <input type="file" id="import-file" accept="application/json,.json" hidden>
+            </div>
+            <p class="small" id="file-msg" role="status"></p>
+          </details>
+
+          <!-- about-tool: 道具の説明（使い方ページの要約。WRITING 1 章） -->
+          <details class="about-tool v3-opt no-print" id="about-tool">
+            <summary>この道具について（使い方・計算のしくみ・注意）</summary>
+            <h3>医療費控除の計算でわかること</h3>
+            <p>令和8年に払った医療費で、確定申告の医療費控除を受けたときに戻る所得税と、令和9年度の住民税が減る額の目安を出します。対象の市販薬を買った人は、セルフメディケーション税制とどちらが得かも比べます。</p>
+            <h3>使い方の要点</h3>
+            <ul>
+              <li>払った医療費の合計（家族の分も）と、保険の給付金など補てんされる額を入れます。</li>
+              <li>源泉徴収票の「支払金額」と「所得控除の額の合計額」を写します。源泉徴収票がまだ無いときは、社会保険料から見積もれます。</li>
+            </ul>
+            <h3>計算のしくみ</h3>
+            <p>医療費控除の額は、補てん後の医療費から10万円（総所得金額等が200万円未満なら5%）を引いた額で、最高200万円です。戻る所得税は控除の前と後の税額の差で、国税庁の記載例（還付 15,552円）をテストで1円まで再現しています。</p>
+            <h3>注意</h3>
+            <p>どの支払いが医療費控除の対象になるかは判定しません。住民税は所得割の標準税率10%で見積もった目安です。</p>
+          </details>
+          <!-- /about-tool -->
         </div>
-      </details>
 
-      <details class="card opt" id="d-kojo">
-        <summary>所得控除の合計がわからないとき: <span class="state">入力なし</span></summary>
-        <div class="field">
-          <label for="shakai">社会保険料</label>
-          <p class="hint">源泉徴収票の「社会保険料等の金額」や給与明細の合計。</p>
-          <div class="money"><input type="number" id="shakai" data-k="shakai" inputmode="numeric" min="0" step="1" placeholder="例：700000"><span class="unit">円</span><output class="yomi" for="shakai"></output></div>
+        <div class="v3-end">
+          <p>支払った医療費と給与の収入を入れると、令和8年分の医療費控除で戻る所得税と、令和9年度の住民税の減額の目安が出ます。医療費控除は年末調整では引かれず、確定申告で受けます。</p>
+          <p>この計算は目安です。実際の額は税務署と市区町村が決めます。</p>
+          <p class="badge" id="asof">令和8年に払った医療費（令和9年2〜3月の確定申告）・確認日 <span id="asof-date">2026年11月12日</span>・入力はこの端末にだけ保存</p>
+          <p class="link-row"><a href="./guide.html">使い方・根拠・よくある質問（10万円以下でも戻るか・どっちが得か）</a></p>
+          <p class="link-row"><a href="./meisai/">領収書の明細を、医療費控除の明細書の形にする</a></p>
         </div>
-        <p class="small">所得控除を「社会保険料＋基礎控除」だけで見積もります。生命保険料・扶養などを入れないので、戻る所得税は多めに出ることがあります。</p>
-      </details>
+      </div>
 
-      <details class="card opt" id="d-rate">
-        <summary>所得税率: <span class="state">課税所得から自動</span></summary>
-        <label class="inline"><input type="radio" name="rateMode" value="auto" data-k="rateMode"> 課税所得から自動で決める</label>
-        <label class="inline"><input type="radio" name="rateMode" value="manual" data-k="rateMode"> 税率を自分で選ぶ</label>
-        <div class="field" id="rate-block">
-          <label for="rate">所得税率</label>
-          <select id="rate" data-k="rate">
-            <option value="5">5%</option><option value="10">10%</option><option value="20">20%</option><option value="23">23%</option>
-            <option value="33">33%</option><option value="40">40%</option><option value="45">45%</option>
-          </select>
-        </div>
-      </details>
-
-      <details class="card opt" id="d-jumin">
-        <summary>住民税: <span class="state">含める</span></summary>
-        <label class="inline"><input type="checkbox" id="jumin" data-k="jumin"> 翌年度の住民税の減額も足す</label>
-        <p class="small">控除額 × 10%（所得割の標準税率）の目安です。</p>
-      </details>
-
-      <details class="card opt">
-        <summary>このツールで判定しないこと</summary>
-        <ul class="small">
-          <li>どの支払いが医療費控除の対象になるか。一覧は<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1122.htm" target="_blank" rel="noopener noreferrer">国税庁 No.1122</a>へ。</li>
-          <li>医療費通知（医療費のお知らせ）の読み方の細部。</li>
-          <li>家族の医療費を合計してよいか。生計を一にする配偶者・親族の分は合計できますが、当てはまるかは判定しません。</li>
-        </ul>
-      </details>
-
-      <details class="card opt no-print" id="d-file">
-        <summary>入力の保存・書き出し</summary>
-        <p class="small">入力内容はこの端末のブラウザにだけ保存されます。「声で入れる」を使った時だけ、録った声を文字にするためにサーバーへ送ります。サーバーは、声も文字も保存しません。書き出し・読み込み・消去はこの画面のボタンから。</p>
-        <div class="btn-row">
-          <button type="button" class="btn" id="export">ファイルに書き出す</button>
-          <button type="button" class="btn" id="import">ファイルから読み込む</button>
-          <button type="button" class="btn" data-reset-storage="seido-keisan_iryohi_draft">保存した内容をすべて消す（初期状態に戻す）</button>
-          <input type="file" id="import-file" accept="application/json,.json" hidden>
-        </div>
-        <p class="small" id="file-msg" role="status"></p>
-      </details>
-
-      <!-- about-tool: 道具の説明（使い方ページの要約。WRITING 1 章） -->
-      <details class="about-tool card opt no-print" id="about-tool">
-        <summary>この道具について（使い方・計算のしくみ・注意）</summary>
-        <h3>医療費控除の計算でわかること</h3>
-        <p>令和8年に払った医療費で、確定申告の医療費控除を受けたときに戻る所得税と、令和9年度の住民税が減る額の目安を出します。対象の市販薬を買った人は、セルフメディケーション税制とどちらが得かも比べます。</p>
-        <h3>使い方の要点</h3>
-        <ul>
-          <li>払った医療費の合計（家族の分も）と、保険の給付金など補てんされる額を入れます。</li>
-          <li>源泉徴収票の「支払金額」と「所得控除の額の合計額」を写します。源泉徴収票がまだ無いときは、社会保険料から見積もれます。</li>
-        </ul>
-        <h3>計算のしくみ</h3>
-        <p>医療費控除の額は、補てん後の医療費から10万円（総所得金額等が200万円未満なら5%）を引いた額で、最高200万円です。戻る所得税は控除の前と後の税額の差で、国税庁の記載例（還付 15,552円）をテストで1円まで再現しています。</p>
-        <h3>注意</h3>
-        <p>どの支払いが医療費控除の対象になるかは判定しません。住民税は所得割の標準税率10%で見積もった目安です。</p>
-      </details>
-      <!-- /about-tool -->
-
-      <p class="small link-row"><a href="./guide.html">使い方・根拠・よくある質問（10万円以下でも戻るか・どっちが得か）</a></p>
-    </div>
-
+    </form>
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -303,6 +315,8 @@
   <script src="../lib/juminzei.js"></script>
   <script src="../lib/iryohi-values.js"></script>
   <script src="../lib/iryohi.js"></script>
+  <script src="../lib/screen-parts.js"></script>
+  <script src="../screen-v3.js"></script>
   <script src="../reset-storage.js"></script>
   <script src="./app.js"></script>
   <script src="../lib/voice-input.js"></script>

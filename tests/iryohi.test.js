@@ -366,12 +366,12 @@ test('Q-2214: 本人の区分は知らない値・無い時は「当たらない
 });
 
 // 375 幅で最初の入力欄が 1 画面目の下の端（y 748／812）にあった（yorozu-plans Q-2187）。声の箱（ボタンと 4 行の例・断り）を必須の欄の後ろへ
-test('画面: 最初の入力（医療費）は声の箱より前、声の箱は結果より前（フォームの中）', () => {
+test('画面: 最初の入力（医療費）は声の箱より前、声の箱は必須の欄のすぐ後ろ（フォームの中）', () => {
   const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'iryohi', 'index.html'), 'utf8');
   const at = s => { const i = html.indexOf(s); assert.ok(i >= 0, s); return i; };
   assert.ok(at('id="hiyo"') < at('<div class="voice-box"'));
   assert.ok(at('<div class="voice-box"') < at('</form>'));
-  assert.ok(at('</form>') < at('<section class="card result-card" id="result"'));
+  assert.ok(at('</section>') < at('<div class="voice-box"') && at('<div class="voice-box"') < at('id="opts"'));
 });
 
 // --- Q-2187: 同じ医療費を 2 人それぞれの名前で申告した時を比べる（calc を 2 回） ---
@@ -448,9 +448,9 @@ test('Q-2187: 健康診断などの取組は申告する本人の要件（No.112
   // 無い時は 1 人目の欄と同じ「受けていない」
   assert.equal(at(true, undefined).second.selfOk, false);
 });
-test('Q-2187: 固定バーは見出しの後ろ・本文の前に場所を取り（fixbar-inflow）、is-off で消す', () => {
+test('固定バーは見出しの後ろ・本文の前。読み込み時は無い（v3 の頁）', () => {
   const read = (f) => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'iryohi', f), 'utf8');
   const html = read('index.html');
-  assert.match(html, /<\/header>\s*(?:<!--[^]*?-->\s*)?<div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="topbar" role="status">/);
-  assert.match(read('app.js'), /\$\('topbar'\)\.classList\.toggle\('is-off'/);
+  assert.match(html, /<\/header>\s*(?:<!--[^]*?-->\s*)?<div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>/);
+  assert.match(read('app.js'), /ScreenParts\.fixbar\(\{ waitForUser: true \}\)/);
 });

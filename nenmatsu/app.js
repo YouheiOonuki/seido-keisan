@@ -233,10 +233,10 @@
     var r = N.calc(d, CUR, { chosei: 'auto' });
     var p = N.calc(d, PREV, { chosei: 'auto' });
     var msgs = [];
-    // 面の 1 行: 入れた 3 つの条件と、数字が何の額か。3 つとも例なら頭に 1 つ、一部だけなら例のままの値の頭に「例」
+    // 面の 1 行: 入れた 3 つの条件と、数字が何の額か。3 つとも例なら頭に「例:」、一部だけなら「一部は例:」（D2036）
     var exs = Object.keys(ex), all = exs.length === Object.keys(EXAMPLE).length;
-    var cond = (all ? '例:\u00a0' : '') + [['income', '給与'], ['withheld', '源泉徴収'], ['shakai', '社会保険料']].filter(function (x) { return d[x[0]] > 0; })
-      .map(function (x) { return (ex[x[0]] && !all ? '例\u00a0' : '') + x[1] + yomi(d[x[0]]); }).join('・') + 'なら、';
+    var cond = (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [['income', '給与'], ['withheld', '源泉徴収'], ['shakai', '社会保険料']].filter(function (x) { return d[x[0]] > 0; })
+      .map(function (x) { return x[1] + yomi(d[x[0]]); }).join('・') + 'なら、';
     Object.keys(EXAMPLE).forEach(function (k) { window.ScreenV3.example(k, !!ex[k]); });
     var lead = '', big = '—', detail = '';
 

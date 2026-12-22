@@ -16,7 +16,7 @@ fieldset.sub legend { font-weight: 700; padding: 0; margin-bottom: .25rem; }
 .grid2 { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
 .grid3 { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
 .grid2 input, .grid3 input { width: 100%; }
-.grid2 .money, .grid3 .money { display: flex; align-items: center; gap: .25rem; }
+.grid2 .money, .grid3 .money { display: flex; flex-wrap: nowrap; align-items: center; gap: .25rem; }
 .grid2 .money input, .grid3 .money input { flex: 1 1 auto; min-width: 0; width: auto; }
 .nashi { margin: 0; }
 .nashi dt { font-weight: 700; }

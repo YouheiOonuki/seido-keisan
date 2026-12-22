@@ -1,5 +1,8 @@
 /* ===========================
    子ども・子育て支援金（shienkin）だけの見た目。値は ../style.css のトークンだけを使う
-   骨組みは style.css の SCREEN.md 1.1 の部品（.req・.fixed-bar・.layout-2col・details.card.opt）
+   骨組みは skin-v3.css の SCREEN.md 1.1「v3 の頁」の部品
    =========================== */
 #mikomi td, #m-table td { text-align: right; }
+/* 「くわしく入れる」と後ろの畳みは 1 続き */
+#opts + .v3-sec { margin-top: 0; }
+#opts + .v3-sec > :first-child { border-top: 0; }

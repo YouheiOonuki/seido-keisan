@@ -1,13 +1,8 @@
 /* ===========================
    医療費控除の計算（iryohi）だけの見た目。値は ../style.css のトークンだけを使う
-   骨組み（必須の入力 → 結果 → くわしく入れる、上端の固定バー、PC の 2 列）は style.css の共通部分
+   骨組み（答えの面 → 必須の入力 → くわしく入れる、上端の固定バー、PC の 2 列）は skin-v3.css
    =========================== */
-.result-card .note:empty { display: none; }
-#r-lead { word-break: keep-all; overflow-wrap: anywhere; }   /* 語の途中で折らない。額と「多い」は app.js が切れない空白でつなぐ */
+.v3-rest .note:empty { display: none; }
 #futari thead th:not(:first-child) { text-align: right; white-space: nowrap; }
 #futari :is(th, td):not(:first-child) { padding-left: var(--sp-2); }
 #futari td.is-best { color: var(--accent); font-weight: 700; }
-
-@media print {
-  details.opt:not([open]) { display: none !important; }
-}
