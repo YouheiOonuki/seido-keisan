@@ -36,7 +36,7 @@ for (const [href, file] of targets) {
   const full = path.join(siblings, file);
   test(`一覧: ${href} の名前と説明は先のページの h1・description と同じ`, { skip: !fs.existsSync(full) && '先の repo が隣に無い' }, () => {
     const page = fs.readFileSync(full, 'utf8');
-    const h1 = page.match(/<h1[^>]*>([^<]*)<\/h1>/)[1];
+    const h1 = page.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, '');
     const desc = page.match(/<meta name="description" content="([^"]*)"/)[1];
     const row = hubBlock.match(new RegExp(String.raw`<a href="${href}">\s*<span class="name">([^<]*)</span>\s*<span class="desc">([^<]*)</span>`));
     assert.ok(row, 'リンクの行');

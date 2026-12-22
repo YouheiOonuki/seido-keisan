@@ -30,7 +30,8 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var form = $('form');
-  var state = N.normalizeInput(store.get(DRAFT, {}));
+  var saved = store.get(DRAFT, null) || {};
+  var state = N.normalizeInput(saved);
 
   // --- 住民税の計算の「配偶者の税がいくら減るか」から来た時（#juminzei。yorozu-plans Q-2321） ---
   // 住民税の画面の保存を読むだけ（書き換えない）。その給与を、この画面では配偶者の給与として使う。
@@ -42,13 +43,17 @@
   function setRelay() { state.spouse.has = true; state.spouse.incomeType = 'kyuyo'; state.spouse.amount = relay; }
   function relayed(d) { return relay > 0 && d.spouse.has && d.spouse.incomeType === 'kyuyo' && d.spouse.amount === relay; }
 
-  // --- 開いた時の例（Q-1223・D1060）: 入力が何も無い（保存した入力も無い）間は、入力欄の placeholder の例と同じ値で計算した結果を出す。入れたら今の動き ---
+  // --- 開いた時の例（SCREEN 1.1「v3 の頁」、D2024）: 必須の 3 つのうち、保存に無い欄は例の値を入れて開く。保存に在る欄は人が触った値 ---
+  // ex は人が触っていない例の欄。画面に印を出し、端末には保存しない
   var EXAMPLE = { income: 5000000, withheld: 120000, shakai: 720000 };
-  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
-  function exampleOn() { return !touched && (relayExample || !hasInput()); }
-  function exampleInput() { return relayExample ? Object.assign({ spouse: state.spouse }, EXAMPLE) : EXAMPLE; }
+  var touched = false;
+  var opened = relayExample || !hasInput();
+  var ex = {};
+  Object.keys(EXAMPLE).forEach(function (k) { if (saved[k] === undefined) { ex[k] = true; state[k] = EXAMPLE[k]; } });
+  function exampleOn() { return !touched && opened; }
 
   function yen(n) { return Math.round(n).toLocaleString('ja-JP') + '円'; }
+  function yen1(n) { return Math.round(n).toLocaleString('ja-JP'); }
   function yomi(n) {
     n = Number(n) || 0;
     if (n < 10000) return n ? n.toLocaleString('ja-JP') + '円' : '';
@@ -79,6 +84,7 @@
   function readField(el) {
     var v = el.type === 'checkbox' ? el.checked : el.value;
     setPath(state, el.dataset.k, v);
+    delete ex[el.dataset.k];
   }
 
   function updateYomi() {
@@ -208,48 +214,74 @@
     return tr;
   }
 
+  // 次の 1 文（SCREEN 1.1、D2023）: まだ入れていない物の頭から 1 つを今の入力に足して、同じ関数で計算し直した差。出せない時・差が 0 円の時は null
+  function nextLine(d, r) {
+    if (!r.ok || !d.income || !d.withheld) return null;
+    var more = N.normalizeInput(d), name;
+    if (!Object.keys(d.seimei).some(function (k) { return d.seimei[k] > 0; })) { more.seimei.newIppan = 80000; name = '生命保険料が年8万円あると、'; }
+    else if (!d.shokibo) { more.shokibo = 120000; name = 'iDeCo が年12万円あると、'; }
+    else return null;
+    var m = N.calc(more, CUR, { chosei: 'auto' });
+    if (!m.ok || m.diff === r.diff) return null;
+    if (r.diff < 0 && m.diff > 0) return [name, '足りない額がなくなり、', yen(m.diff), ' 戻る。'];
+    if (r.diff < 0 && m.diff === 0) return [name, '足りない額がなくなる。', '', ''];
+    return [name].concat(r.diff < 0 ? ['足りない額が ', yen(m.diff - r.diff), ' 減る。'] : r.diff > 0 ? ['戻る額が ', yen(m.diff - r.diff), ' 増える。'] : ['', yen(m.diff), ' 戻る。']);
+  }
+
   function render() {
-    var ex = exampleOn();
-    var d = N.normalizeInput(ex ? exampleInput() : state);
+    var d = N.normalizeInput(state);
     var r = N.calc(d, CUR, { chosei: 'auto' });
     var p = N.calc(d, PREV, { chosei: 'auto' });
     var msgs = [];
-    $('r-example').hidden = !ex;
-    $('r-example').textContent = ex ? '例: 給与 ' + EXAMPLE.income / 10000 + ' 万円・源泉徴収 ' + EXAMPLE.withheld / 10000 + ' 万円・社会保険料 ' + EXAMPLE.shakai / 10000 + ' 万円' + (relayExample ? '・配偶者の給与 ' + yomi(relay) : '') + 'の場合' : '';
-    var main = $('result-main');
-    main.className = 'result-main';
+    // 面の 1 行: 入れた 3 つの条件と、数字が何の額か。3 つとも例なら頭に 1 つ、一部だけなら例のままの値の頭に「例」
+    var exs = Object.keys(ex), all = exs.length === Object.keys(EXAMPLE).length;
+    var cond = (all ? '例:\u00a0' : '') + [['income', '給与'], ['withheld', '源泉徴収'], ['shakai', '社会保険料']].filter(function (x) { return d[x[0]] > 0; })
+      .map(function (x) { return (ex[x[0]] && !all ? '例\u00a0' : '') + x[1] + yomi(d[x[0]]); }).join('・') + 'なら、';
+    Object.keys(EXAMPLE).forEach(function (k) { window.ScreenV3.example(k, !!ex[k]); });
+    var lead = '', big = '—', detail = '';
 
     if (!r.ok) {
       msgs.push(r.message);
-      $('r-lead').textContent = 'このツールでは計算できません';
-      $('r-big').textContent = '対象外';
-      $('r-detail').textContent = '';
+      lead = 'このツールでは計算できません';
+      big = '対象外';
     } else if (!d.income) {
-      $('r-lead').textContent = '給与の収入金額を入れると計算します';
-      $('r-big').textContent = '—';
-      $('r-detail').textContent = '';
+      lead = '給与の収入を入れると計算します';
     } else {
       if (!d.withheld) {
-        $('r-lead').textContent = '年調年税額（1年間の所得税と復興特別所得税）';
-        $('r-big').textContent = yen(r.nenzei);
-        $('r-detail').textContent = '源泉徴収された税額を入れると、戻るか足りないかを出します。';
+        lead = '年調年税額（1年間の所得税と復興特別所得税）';
+        big = yen1(r.nenzei);
+        detail = '源泉徴収された所得税を入れると、戻るか足りないかを出します。';
       } else if (r.diff > 0) {
-        main.classList.add('is-refund');
-        $('r-lead').textContent = '年末調整で';
-        $('r-big').textContent = '戻る見込み ' + yen(r.diff);
-        $('r-detail').textContent = '源泉徴収された ' + yen(d.withheld) + ' − 年調年税額 ' + yen(r.nenzei);
+        lead = '戻る見込み';
+        big = yen1(r.diff);
       } else if (r.diff < 0) {
-        main.classList.add('is-short');
-        $('r-lead').textContent = '年末調整で';
-        $('r-big').textContent = '足りない見込み ' + yen(-r.diff);
-        $('r-detail').textContent = '年調年税額 ' + yen(r.nenzei) + ' − 源泉徴収された ' + yen(d.withheld) + '（12月の給与などから差し引かれます）';
+        lead = '足りない見込み';
+        big = yen1(-r.diff);
+        detail = '12月の給与などから差し引かれます。';
       } else {
-        $('r-lead').textContent = '年末調整で';
-        $('r-big').textContent = '過不足なし';
-        $('r-detail').textContent = '年調年税額 ' + yen(r.nenzei);
+        lead = '年末調整で';
+        big = '過不足なし';
       }
       if (r.jutakuLeft > 0) msgs.push('住宅ローン控除のうち ' + yen(r.jutakuLeft) + ' は所得税から引ききれませんでした（住民税から引かれる場合があります）。');
     }
+
+    $('r-cond').textContent = r.ok && d.income ? cond : '';
+    $('r-lead').textContent = lead;
+    window.ScreenV3.num('r-big', big, '円');
+    $('r-detail').textContent = detail;
+    $('r-detail').hidden = !detail;
+    // 足りない時の 1 行は、狭い幅では「内訳」の中に出す
+    var cut = !!d.withheld && r.diff < 0;
+    $('r-detail').className = cut ? 'v3-wide' : '';
+    $('r-cut').textContent = cut ? detail : '';
+    $('r-cut').hidden = !cut;
+    var next = nextLine(d, r);
+    $('next').hidden = !next;
+    ['next-if', 'next-pre', 'next-yen', 'next-post'].forEach(function (id, i) { $(id).textContent = next ? next[i] : ''; });
+    $('rows').hidden = !(r.ok && d.income);
+    $('r-withheld').textContent = yen(d.withheld);
+    $('r-nenzei').textContent = yen(r.nenzei || 0);
+    $('r-kojo').textContent = yen(r.kojo || 0);
 
     // 住民税の計算から持ってきた給与: 配偶者の側の控除の額か、まだ入れていなければ入れるボタン
     var hs = r.ok && d.income && relayed(d) ? r.steps.filter(function (s) { return s.key === 'haigusha'; })[0] : null;
@@ -266,8 +298,9 @@
 
     // 「くわしく入れる」の summary に今の状態を出す（SCREEN.md 1.1 の 4）
     updateSummaries(N.normalizeInput(state));
-    // 固定バーの文言は結果の大きな数字と同じ。年調年税額だけのときは名前を付ける。例の結果は出さない
-    setBar(ex || !r.ok || !d.income ? '' : d.withheld ? $('r-big').textContent : '年調年税額 ' + yen(r.nenzei));
+    // 上端に貼り付く 1 行: 何の額かの名前と、面と同じ数字
+    var name = !d.withheld ? '年調年税額 ' : r.diff > 0 ? '戻る見込み ' : r.diff < 0 ? '足りない見込み ' : '';
+    setBar(!r.ok || !d.income ? '' : name + big + (/\d/.test(big) ? '円' : ''));
 
     var box = $('msgs');
     box.textContent = '';
@@ -282,7 +315,7 @@
       th.textContent = s.label;
       var rule = document.createElement('span');
       rule.className = 'rule';
-      rule.textContent = s.rule;
+      rule.textContent = ex[s.key] ? s.rule.replace('入力した金額', '例の金額') : s.rule;
       var frag = document.createDocumentFragment();
       frag.appendChild(th); frag.appendChild(rule);
       var cls = s.sub ? 'sub' : (s.key === 'nenzei' || s.key === 'kojo' || s.key === 'taxable') ? 'total' : '';
@@ -366,23 +399,29 @@
   }
 
   // --- 固定バー（SCREEN.md 1.1・D59）: 結果が出たあと、結果の数字が画面の外にあるときだけ上端に出す（../lib/screen-parts.js） ---
-  var setBar = window.ScreenParts.fixbar();
+  var setBar = window.ScreenParts.fixbar({ waitForUser: true });
 
   // 入力欄から離れたときの change でも呼ばれるので、中身が同じなら描き直さない
   // （描き直すと結果の表が作り直されてスクロール位置がずれ、直後のボタンの押下が外れることがある）
   var saveTimer = null, lastSig = '';
   function update() {
-    var sig = JSON.stringify(N.normalizeInput(state));
+    var sig = JSON.stringify([N.normalizeInput(state), ex]);
     if (sig === lastSig) return;
     lastSig = sig;
     touched = true;
     render();
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () { store.set(DRAFT, N.normalizeInput(state)); }, 300);
+    saveTimer = setTimeout(function () { store.set(DRAFT, draftOf(state)); }, 300);
+  }
+
+  function draftOf(s) {
+    var d = N.normalizeInput(s);
+    Object.keys(ex).forEach(function (k) { delete d[k]; });
+    return d;
   }
 
   function renderNow() {
-    lastSig = JSON.stringify(N.normalizeInput(state));
+    lastSig = JSON.stringify([N.normalizeInput(state), ex]);
     render();
   }
 
@@ -440,8 +479,9 @@
       try { obj = JSON.parse(String(reader.result)); } catch (err) { fileMsg('ファイルを読み込めませんでした（JSON の形式ではありません）。'); return; }
       var res = N.fromExportFile(obj);
       if (!res.ok) { fileMsg(res.message); return; }
-      if (hasInput() && !window.confirm('今の入力内容を、ファイルの内容で置き換えます。よろしいですか？')) { fileMsg('読み込みをやめました。'); return; }
+      if (hasInput() && !exampleOn() && !window.confirm('今の入力内容を、ファイルの内容で置き換えます。よろしいですか？')) { fileMsg('読み込みをやめました。'); return; }
       state = res.data;
+      ex = {};
       fillForm();
       update();
       fileMsg('読み込みました（' + f.name + '）。');

@@ -13,7 +13,7 @@ function cssFiles(dir) {
     if (['.git', 'node_modules', 'tests', 'tools'].includes(e.name)) continue;
     const p = path.join(dir, e.name);
     if (e.isDirectory()) out.push(...cssFiles(p));
-    else if (e.name.endsWith('.css')) out.push(p);
+    else if (e.name.endsWith('.css') && e.name !== 'skin-v3.css') out.push(p);   // skin-v3.css は皮そのもの（正本の写し）
   }
   return out;
 }
