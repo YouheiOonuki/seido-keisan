@@ -15,3 +15,4 @@
 #haru :is(thead th, tbody td):first-child { text-align: left; }
 #haru tbody td:last-child { text-align: right; }
 @media (max-width: 359px) { :is(#cmp, #haru, #shinsei) :is(th, td) { font-size: 14px; padding-inline: 2px; } }
+@media (max-width: 374px) { #sum th { word-break: normal; word-break: auto-phrase; } }   /* 狭い幅: 額は折らず、名前の側を折る */

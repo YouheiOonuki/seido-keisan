@@ -14,6 +14,6 @@
 .v3-sub .yomi { font-size: inherit; font-weight: 400; }
 .deadline { margin-top: var(--sp-3); }
 .yomi:empty { display: none; }
-@media (max-width: 359px) { :is(#sum, #todoke-table) :is(th, td) { font-size: 14px; padding-inline: 2px; } }
+@media (max-width: 374px) { #steps th { word-break: normal; word-break: auto-phrase; overflow-wrap: anywhere; } :is(#sum, #todoke-table) :is(th, td) { font-size: 14px; padding-inline: 2px; } }
 .v3-v.is-sel:has(#year, #kijun) i { display: none; }
 #steps h3 { margin: var(--sp-3) 0 var(--sp-1); }

@@ -143,7 +143,7 @@
       kiso: '基礎だけ\u200b' + a1 + 'から', base: '65歳から',
     };
     k.rows.forEach(function (x) {
-      var b = x.breakEven ? (x.breakEven.never ? '100歳まで逆転なし' : ageStr(x.breakEven.age).replace('歳', '歳\u200b')) : '—';
+      var b = x.breakEven ? (x.breakEven.never ? '100歳まで\u200b逆転なし' : ageStr(x.breakEven.age).replace('歳', '歳\u200b')) : '—';
       tr(tb, [names[x.key].replace('歳', '歳\u200b'), man(x.total), x.lost ? man(x.lost) : 'なし', b], x.key === 'sel' ? 'cur' : '');
     });
   }
@@ -254,7 +254,8 @@
     // 年齢ごとの累計
     var tb = $('totals').tBodies[0];
     tb.textContent = '';
-    r.totals.forEach(function (x) { tr(tb, [x.age + '歳', man(x.opt), man(x.base), (x.diff >= 0 ? '＋' : '−') + man(Math.abs(x.diff))], x.diff >= 0 ? 'plus' : 'minus'); });
+    function num(n) { return man(n).replace('万円', ''); }   // 単位は表の上の 1 行が言う
+    r.totals.forEach(function (x) { tr(tb, [x.age + '歳', num(x.opt), num(x.base), (x.diff >= 0 ? '＋' : '−') + num(Math.abs(x.diff))], x.diff >= 0 ? 'plus' : 'minus'); });
 
     drawZu(r);
 
@@ -290,7 +291,7 @@
     var tb3 = $('compare').tBodies[0];
     tb3.textContent = '';
     r.compare.forEach(function (x) {
-      var b = x.breakEven ? (x.breakEven.never ? '100歳まで逆転なし' : ageStr(x.breakEven.age)) : '—';
+      var b = x.breakEven ? (x.breakEven.never ? '100歳まで\u200b逆転なし' : ageStr(x.breakEven.age).replace('歳', '歳\u200b')) : '—';
       tr(tb3, [x.age + '歳', pctStr(x.pct), yen(x.total), b], x.k === r.k1 && same ? 'cur' : '');
     });
 

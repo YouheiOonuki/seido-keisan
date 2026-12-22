@@ -17,3 +17,4 @@
 #next-end { display: inline-block; }
 .v3-rest .refund { font-weight: 400; color: inherit; text-align: left; }
 #steps :is(th, td) { word-break: keep-all; }
+@media (max-width: 374px) { #steps :is(th, td) { word-break: normal; word-break: auto-phrase; } }   /* 狭い幅: 額は折らず、名前の側を折る */

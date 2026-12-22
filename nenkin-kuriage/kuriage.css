@@ -43,6 +43,7 @@
 /* 比べの表・途中の計算: 折るのは語の間だけ */
 :is(#sum, #be-table, #totals, #compare, #kakyu-cmp, .kuri-steps) :is(th, td) { word-break: keep-all; }
 :is(#totals, #compare) tbody th { white-space: nowrap; }
+#compare td:last-child { white-space: normal; }
 #zu-pick { accent-color: var(--field-ink); }
 @media (max-width: 800px) { :is(#totals, #compare, #kakyu-cmp) :is(th, td) { font-size: 15px; } }
 @media (max-width: 359px) {

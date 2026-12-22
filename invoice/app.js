@@ -122,7 +122,7 @@
       $('t-' + k).textContent = $('s-' + k).textContent = off ? '使えない' : noShiire ? '仕入れが未入力' : amt(x.r.total);
       var diff = best && !off && !noShiire ? x.r.total - best.r.total : null;
       $('d-' + k).textContent = diff === null ? '' : diff === 0 ? 'いちばん少ない' : (diff > 0 ? '+' : '−') + yen(Math.abs(diff));
-      if ($('why-' + k)) $('why-' + k).textContent = off ? x.why : '';
+      if ($('why-' + k)) $('why-' + k).textContent = off ? x.why.replace(/[がは]/g, '$&\u200b') : '';
       $('row-' + k).classList.toggle('is-best', k === r.best || r.ties.indexOf(k) >= 0);
       $('row-' + k).classList.toggle('is-off', off);
     });
