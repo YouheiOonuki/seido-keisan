@@ -73,7 +73,7 @@
 
   // --- 選択肢 ---
   V.PERIODS.forEach(function (p) {
-    var o = document.createElement('option'); o.value = p.id; o.textContent = p.label + (p.id === C.periodFor(todayYm).id ? '（今月）' : ''); $('period').appendChild(o);
+    var o = document.createElement('option'); o.value = p.id; o.textContent = p.label.replace('診療分', '') + (p.id === C.periodFor(todayYm).id ? ' 今月' : ''); $('period').appendChild(o);
   });
   // 「約370万〜約770万円」の 2 つ目の「約」と、区分の名と重なる語を落とす
   function shortName(t) { return t.replace(/(約[^〜]+〜)約/, '$1').replace('・70歳以上）', '）'); }
