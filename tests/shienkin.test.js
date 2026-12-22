@@ -67,8 +67,9 @@ test('手で確かめた例 3: 月給24.5万円・賞与の合計 812,345円', (
   assert.equal(r.selfSen, 27600);        // 552.0 の半分 276.0円
   assert.equal(r.bonusStd, 812000);      // 1,000円未満切り捨て
   assert.equal(r.bonusSelfSen, 93380);   // 812,000 × 0.23% ＝ 1,867.6 の半分 933.8円
-  assert.equal(r.yearSen, 27600 * 12 + 93380);   // 4,245.8円
-  assert.equal(r.y2026Sen, 27600 * 8 + 93380);   // 3,141.8円
+  assert.equal(r.bonusDeductYen, 934);
+  assert.equal(r.yearSen, 424600);       // 276 × 12 ＋ 934 ＝ 4,246円
+  assert.equal(r.y2026Sen, 314200);      // 276 × 8 ＋ 934 ＝ 3,142円
 });
 
 test('手で確かめた例 4: 50銭の端数（給与から引くときは 50銭以下切り捨て・50銭超切り上げ）', () => {
@@ -97,6 +98,34 @@ test('手で確かめた例 6: 標準賞与額は年度の累計 573万円まで
   assert.equal(r.bonusStd, 5730000);
   assert.equal(r.bonusCapped, true);
   assert.equal(r.bonusSelfSen, 658950);  // 5,730,000 × 0.23% ＝ 13,179円の半分 6,589.5円
+});
+
+test('手で確かめた例 7: 月給 98,000円 → 毎月 113円・1年分 1,356円（D1935）', () => {
+  const r = C.calc({ amount: 98000 });
+  assert.equal(r.hyojun, 98000);
+  assert.equal(r.selfSen, 11270);        // 丸める前 112.7円
+  assert.equal(r.deductYen, 113);
+  assert.equal(r.yearSen, 135600);       // 113 × 12
+  assert.equal(r.y2026Sen, 90400);       // 113 × 8
+});
+
+test('手で確かめた例 8: 月給 150万円・賞与 600万円 → 毎月 1,598円・賞与から 6,589円（50銭は切り捨て。D1935）', () => {
+  const r = C.calc({ amount: 1500000, bonus: 6000000 });
+  assert.equal(r.hyojun, 1390000);
+  assert.equal(r.bonusStd, 5730000);
+  assert.equal(r.selfSen, 159850);       // 丸める前 1,598.5円
+  assert.equal(r.deductYen, 1598);
+  assert.equal(r.bonusSelfSen, 658950);  // 丸める前 6,589.5円
+  assert.equal(r.bonusDeductYen, 6589);
+  assert.equal(r.yearSen, 2576500);      // 1,598 × 12 ＋ 6,589
+  assert.equal(r.y2026Sen, 1937300);     // 1,598 × 8 ＋ 6,589
+});
+
+test('年の額は、どの等級でも円にした月の額 × 12（賞与なし）', () => {
+  for (const [, g] of IV.hoken.hyojunKenpo) {
+    const r = C.calc({ mode: 'hyojun', amount: g });
+    assert.equal(r.yearSen, r.deductYen * 1200, String(g));
+  }
 });
 
 test('標準報酬月額の欄に等級に無い額 → 月給として等級に直す', () => {
@@ -149,8 +178,8 @@ test('使い方ページの早見表が計算と同じ', () => {
   for (const m of rows) {
     const r = C.calc({ amount: Number(m[1]) });
     assert.equal(m[2], r.hyojun.toLocaleString('ja-JP'), m[1]);
-    assert.equal(m[3], C.yenAuto(r.selfSen).replace('円', ''), m[1]);
-    assert.equal(m[4], Math.round(r.yearSen / 100).toLocaleString('ja-JP'), m[1]);
+    assert.equal(m[3], r.deductYen.toLocaleString('ja-JP'), m[1]);
+    assert.equal(m[4], (r.deductYen * 12).toLocaleString('ja-JP'), m[1]);
   }
 });
 

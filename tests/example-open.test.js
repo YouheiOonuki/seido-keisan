@@ -412,6 +412,13 @@ test('支援金: 開いた時、月給 30 万円の毎月の額が出て、例�
   assert.equal(p.$('r-example').hidden, true);
   assert.equal(p.$('r-big').textContent, C.yenAuto(C.calc({ amount: 200000 }).selfSen));
 });
+test('支援金: 画面の額は整数の円（98,000円、150万円・賞与600万円。D1935）', () => {
+  const at = draft => { const p = openPage(SHIENKIN, 'shienkin/app.js', { shienkin_draft: draft }); return id => p.$(id).textContent; };
+  let t = at({ amount: 98000 });
+  assert.deepEqual(['r-big', 't-month', 't-bonus', 't-year', 't-2026'].map(t), ['113円', '113円', 'なし', '1,356円', '904円']);
+  t = at({ amount: 1500000, bonus: 6000000 });
+  assert.deepEqual(['r-big', 't-month', 't-bonus', 't-year', 't-2026'].map(t), ['1,598円', '1,598円', '6,589円', '25,765円', '19,373円']);
+});
 test('支援金: 保存した入力がある時は、例を出さない', () => {
   const p = openPage(SHIENKIN, 'shienkin/app.js', { shienkin_draft: { amount: 500000 } });
   const C = p.sb.Shienkin;
