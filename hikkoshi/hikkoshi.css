@@ -17,6 +17,13 @@
 .step.is-overdue .step-due b { color: var(--error); }
 .step-body { margin: var(--sp-1) 0 0 calc(1.4rem + var(--sp-2)); }
 .step-body p { margin: 0 0 var(--sp-1); }
+/* 窓口に行かずに・代わりの人・要るもの。1 つを 1 行に、見出しは行の頭 */
+.step-how { margin: 0 0 var(--sp-1); font-size: var(--fs-s); }
+.step-how dt, .step-how dd { display: inline; margin: 0; }
+.step-how dt { font-weight: 700; }
+.step-how dt::after { content: ": "; }
+.step-how dd::after { content: "\A"; white-space: pre; }
+.step-late { color: var(--error); }
 .step-meta { color: var(--muted); font-size: var(--fs-s); }
 .step.is-done .step-name, .step.is-done .step-body { color: var(--muted); }
 .step.is-done .step-name { text-decoration: line-through; }
@@ -29,6 +36,7 @@
   .step { padding: 2px 0; break-inside: avoid; }
   .step-head { min-height: 0; }
   .step-body { margin-left: 1.6rem; font-size: 9pt; }
+  .step-how { font-size: 8pt; }
   .step-meta { font-size: 8pt; }
   #h-list { font-size: 12pt; margin: 0 0 4px; }
 }
