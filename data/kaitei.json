@@ -9,7 +9,7 @@
   "repository": "https://github.com/YouheiOonuki/seido-keisan",
   "generated_from": "lib/kaitei-values.js（tools/build-data.mjs で書き出し）",
   "checked": "2026-11-12",
-  "generated": "2026-11-12",
+  "generated": "2026-12-22",
   "source": [
     "https://www.nta.go.jp/publication/pamph/gensen/0025005-051.pdf",
     "https://www.nta.go.jp/users/gensen/2026kiso/pdf/0026005-024.pdf",
@@ -23,6 +23,8 @@
     "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/invoice-review/pdf/0026004-099-01-1.pdf",
     "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/zeiritsuhikisage.htm",
     "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_leaflet.pdf",
+    "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_qa.pdf",
+    "https://laws.e-gov.go.jp/law/508AC0000000102/20270401_000000000000000",
     "https://www.cfa.go.jp/policies/kodomokosodateshienkinseido",
     "https://laws.e-gov.go.jp/law/334AC0000000141/20261001_506AC0000000047",
     "https://www.mext.go.jp/a_menu/shotou/career/05010502/1408866_00004.htm",
@@ -40,6 +42,7 @@
     "https://laws.e-gov.go.jp/law/215IO0000000243/20270801_508CO0000000240",
     "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryouhoken/juuyou/kougakuiryou/index.html",
     "https://www.mhlw.go.jp/content/12500000/001537487.pdf",
+    "https://www.mhlw.go.jp/content/001731743.pdf",
     "https://www.moj.go.jp/MINJI/souzokutouki-gimuka/index.html",
     "https://www.moj.go.jp/MINJI/minji05_00693.html",
     "https://www.nenkin.go.jp/service/kokunen/hokenryo/hokenryo.html",
@@ -139,15 +142,29 @@
       "key": "hikisage",
       "label": "国税庁 消費税率引下げ特設サイト（令和8年9月15日開設）",
       "url": "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/zeiritsuhikisage.htm",
-      "where": "「飲食料品に係る２年間の消費税率引下げ」／「なお、内容については、今後、法案が国会に提出され、審議を経た上で可決・成立した場合のものです。」",
-      "checked": "2026-11-12"
+      "where": "「令和９年４月から２年間、飲食料品に係る消費税率が１％に引き下げられます。これは、令和８年12月14日に成立した法律に基づくものです。」",
+      "checked": "2026-12-22"
     },
     {
       "key": "hikisageLeaflet",
-      "label": "国税庁 リーフレット「飲食料品に係る２年間の消費税率引下げについて」（令和８年９月、PDF）",
+      "label": "国税庁 リーフレット「飲食料品に係る２年間の消費税率引下げについて」（令和８年12月、PDF）",
       "url": "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_leaflet.pdf",
-      "where": "飲食料品の税率を令和9年4月1日から令和11年3月31日まで1%にする案。「法案が国会に提出され、審議を経た上で可決・成立した場合のもの」",
-      "checked": "2026-11-12"
+      "where": "令和9年4月1日から令和11年3月31日まで飲食料品は1%（国・地方合計）、新聞の定期購読 8%、その他 10%。簡易課税・2割特例・3割特例は、1%の売上の税額と同額を仕入税額にする",
+      "checked": "2026-12-22"
+    },
+    {
+      "key": "hikisageQa",
+      "label": "国税庁「飲食料品に係る２年間の消費税率引下げに関するＱ＆Ａ」（令和８年12月改訂、PDF）",
+      "url": "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_qa.pdf",
+      "where": "問1-2 外食・酒類は1%の対象外（税率10%）",
+      "checked": "2026-12-22"
+    },
+    {
+      "key": "hikisageLaw",
+      "label": "租税及び社会保険料による負担の軽減のための飲食料品に係る消費税率の臨時的な引下げ及び就業者負担軽減支援金の支給に関する法律（令和8年法律第102号。令和9年4月1日施行版）",
+      "url": "https://laws.e-gov.go.jp/law/508AC0000000102/20270401_000000000000000",
+      "where": "2条1項 令和9年4月1日から令和11年3月31日までの飲食料品の譲渡の税率は「百分の〇・七八」（地方消費税と合わせて1%）。令和9年1月1日より前に結んだ定期供給の契約で4月1日より前に領収した分などは除く。附則1条 施行は令和9年4月1日。公布は令和8年12月18日",
+      "checked": "2026-12-22"
     },
     {
       "key": "cfaShien",
@@ -267,6 +284,13 @@
       "url": "https://www.mhlw.go.jp/content/12500000/001537487.pdf",
       "where": "脱退一時金の支給上限 5年→8年。施行は公布から4年以内の政令で定める日",
       "checked": "2026-11-12"
+    },
+    {
+      "key": "mhlwKyugen",
+      "label": "厚生労働省「療養、育児又は介護により報酬が急減した者についての健康保険法及び厚生年金保険法の標準報酬月額の保険者算定の特例について」（令和8年7月31日の通知、PDF）",
+      "url": "https://www.mhlw.go.jp/content/001731743.pdf",
+      "where": "「報酬が減少した月の翌月から標準報酬月額を改定できるものとする」。2等級以上低下し3か月以上続く見込み、本人の書面の同意。育児は小学校に入る前の子。3 適用期日「令和９年１月１日から適用する」",
+      "checked": "2026-12-22"
     },
     {
       "key": "mojSouzoku",
@@ -788,6 +812,24 @@
       ]
     },
     {
+      "id": "2027-01-kyugen",
+      "date": "2027-01-01",
+      "category": "shaho",
+      "category_label": "社保・年金",
+      "title": "療養・育児・介護で給与が急に減った人の標準報酬月額の特例",
+      "what": "勤務時間を減らして標準報酬月額が2等級以上下がり、3か月以上続く見込みなら、給与が減った月の翌月から社会保険料を下げられる（通常は3か月かかる）。会社が届け出て、本人の書面での同意が要る。将来の年金が減り、傷病手当金・出産手当金にも影響する",
+      "who": "療養・育児（小学校に入る前の子）・介護のために勤務時間を減らした、健康保険・厚生年金に入っている人",
+      "url": "https://yorozu-craft.com/seido-keisan/kaitei/#i-2027-01-kyugen",
+      "tools": [],
+      "sources": [
+        {
+          "label": "厚生労働省「療養、育児又は介護により報酬が急減した者についての健康保険法及び厚生年金保険法の標準報酬月額の保険者算定の特例について」（令和8年7月31日の通知、PDF）",
+          "url": "https://www.mhlw.go.jp/content/001731743.pdf",
+          "checked": "2026-12-22"
+        }
+      ]
+    },
+    {
       "id": "2027-03-souzoku",
       "date": "2027-03-31",
       "category": "other",
@@ -802,6 +844,45 @@
           "label": "法務省「相続登記の申請義務化」",
           "url": "https://www.moj.go.jp/MINJI/souzokutouki-gimuka/index.html",
           "checked": "2026-11-12"
+        }
+      ]
+    },
+    {
+      "id": "2027-04-shokuhin",
+      "date": "2027-04-01",
+      "category": "zei",
+      "category_label": "税",
+      "title": "飲食料品の消費税が2年間だけ1%に",
+      "what": "今8%の飲食料品の消費税が、2029年3月31日まで1%になる。新聞の定期購読は8%、外食と酒は10%のまま。2027年1月1日より前に契約した定期購入で、4月より前に払った分などは8%",
+      "who": "飲食料品を買う人、売る事業者",
+      "url": "https://yorozu-craft.com/seido-keisan/kaitei/#i-2027-04-shokuhin",
+      "tools": [
+        {
+          "name": "2割特例の終了後の消費税",
+          "url": "https://yorozu-craft.com/seido-keisan/invoice/",
+          "note": "飲食料品の売上・仕入れは扱っていない"
+        }
+      ],
+      "sources": [
+        {
+          "label": "租税及び社会保険料による負担の軽減のための飲食料品に係る消費税率の臨時的な引下げ及び就業者負担軽減支援金の支給に関する法律（令和8年法律第102号。令和9年4月1日施行版）",
+          "url": "https://laws.e-gov.go.jp/law/508AC0000000102/20270401_000000000000000",
+          "checked": "2026-12-22"
+        },
+        {
+          "label": "国税庁 消費税率引下げ特設サイト（令和8年9月15日開設）",
+          "url": "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/zeiritsuhikisage.htm",
+          "checked": "2026-12-22"
+        },
+        {
+          "label": "国税庁 リーフレット「飲食料品に係る２年間の消費税率引下げについて」（令和８年12月、PDF）",
+          "url": "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_leaflet.pdf",
+          "checked": "2026-12-22"
+        },
+        {
+          "label": "国税庁「飲食料品に係る２年間の消費税率引下げに関するＱ＆Ａ」（令和８年12月改訂、PDF）",
+          "url": "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_qa.pdf",
+          "checked": "2026-12-22"
         }
       ]
     },
@@ -1190,31 +1271,6 @@
     }
   ],
   "pending": [
-    {
-      "status": "法案（未成立）",
-      "category": "zei",
-      "title": "飲食料品の消費税率を1%に（2027年4月1日〜2029年3月31日の案）",
-      "what": "2026年9月15日に大綱が閣議決定された段階で、法律は成立していない",
-      "tools": [
-        {
-          "name": "2割特例の終了後の消費税",
-          "url": "https://yorozu-craft.com/seido-keisan/invoice/",
-          "note": "飲食料品（軽減税率）は扱っていない"
-        }
-      ],
-      "sources": [
-        {
-          "label": "国税庁 消費税率引下げ特設サイト（令和8年9月15日開設）",
-          "url": "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/zeiritsuhikisage.htm",
-          "checked": "2026-11-12"
-        },
-        {
-          "label": "国税庁 リーフレット「飲食料品に係る２年間の消費税率引下げについて」（令和８年９月、PDF）",
-          "url": "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_leaflet.pdf",
-          "checked": "2026-11-12"
-        }
-      ]
-    },
     {
       "status": "施行日は政令で決まる",
       "category": "kosodate",

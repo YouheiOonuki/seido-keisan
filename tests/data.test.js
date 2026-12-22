@@ -47,6 +47,8 @@ test('kaitei.json: CC0・確認日・各行の出典の URL', () => {
   const d = JSON.parse(read('data/kaitei.json'));
   assert.equal(d.license, 'CC0-1.0');
   assert.equal(d.checked, V.CHECKED);
+  // 出典を確かめた日: 自分の checked を持つ出典はその日、ほかは CHECKED
+  const checkedOf = Object.fromEntries(V.SOURCES.map(s => [s.url, s.checked || V.CHECKED]));
   const items = K.inRange(V.ITEMS, V.RANGE);
   assert.equal(d.items.length, items.length);
   assert.ok(d.items.length > 0);
@@ -55,7 +57,7 @@ test('kaitei.json: CC0・確認日・各行の出典の URL', () => {
     assert.ok(it.sources.length > 0, it.id);
     for (const s of it.sources) {
       assert.match(s.url, /^https:\/\//, it.id);
-      assert.equal(s.checked, V.CHECKED, it.id);
+      assert.equal(s.checked, checkedOf[s.url], it.id);
       assert.ok(s.label, it.id);
     }
     for (const t of it.tools) assert.match(t.url, /^https:\/\/yorozu-craft\.com\//, it.id);
@@ -67,7 +69,7 @@ test('kaitei.json: CC0・確認日・各行の出典の URL', () => {
   // 施行日の決まっていないものは items に入れない
   assert.equal(d.pending.length, V.PENDING.length);
   for (const p of d.pending) assert.ok(!d.items.some(it => it.title === p.title), p.title);
-  for (const s of d.sources) { assert.match(s.url, /^https:\/\//, s.key); assert.equal(s.checked, V.CHECKED); }
+  for (const s of d.sources) { assert.match(s.url, /^https:\/\//, s.key); assert.equal(s.checked, checkedOf[s.url], s.key); }
 });
 
 test('kaitei.ics: CRLF・行数・UID が JSON の行と同じ', () => {

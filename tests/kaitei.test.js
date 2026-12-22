@@ -145,3 +145,35 @@ test('次の施行日・日数・確認日からの月数・絞り込み', () =>
   const zei = K.filterCats(V.ITEMS, ['zei']);
   assert.ok(zei.length > 0 && zei.every(i => i.cat === 'zei'));
 });
+
+test('2027-01-01 の標準報酬月額の特例（Q-2281）: 出典は厚労省の通知。頁・json・.ics の件数が同じ', () => {
+  const it = K.byId('2027-01-kyugen');
+  assert.equal(it.date, '2027-01-01');
+  assert.equal(it.cat, 'shaho');
+  const src = V.SOURCES.find(s => s.key === it.src[0]);
+  assert.equal(src.url, 'https://www.mhlw.go.jp/content/001731743.pdf');
+  assert.match(src.where, /令和９年１月１日から適用する/);
+  // 後から足した出典は、表の確認日より後の自分の確認日を持つ
+  assert.ok(src.checked > V.CHECKED);
+  const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
+  const json = JSON.parse(read('data/kaitei.json'));
+  const row = json.items.find(i => i.id === it.id);
+  assert.equal(row.date, it.date);
+  assert.deepEqual(row.sources.map(s => [s.url, s.checked]), [[src.url, src.checked]]);
+  const n = K.inRange(V.ITEMS, V.RANGE).length;
+  assert.equal(json.items.length, n);
+  assert.equal((read('data/kaitei.ics').match(/BEGIN:VEVENT/g) || []).length, n);
+  assert.equal((read('kaitei/index.html').match(/<li class="kt-item"/g) || []).length, n);
+});
+
+test('飲食料品の消費税 1%（令和8年法律第102号）: 一覧に在り、「法案」「未成立」の字がどこにも残っていない', () => {
+  const it = K.byId('2027-04-shokuhin');
+  assert.equal(it.date, '2027-04-01');
+  assert.match(it.what, /2029年3月31日まで1%/);
+  assert.equal(V.SOURCES.find(s => s.key === it.src[0]).url, 'https://laws.e-gov.go.jp/law/508AC0000000102/20270401_000000000000000');
+  assert.ok(!V.PENDING.some(p => /消費税/.test(p.title)));
+  for (const f of ['kaitei/index.html', 'data/kaitei.json', 'data/kaitei.ics', 'invoice/index.html', 'invoice/guide.html', 'lib/kaitei-values.js', 'lib/invoice-values.js']) {
+    const text = fs.readFileSync(path.join(root, f), 'utf8').replace(/\r\n /g, '');
+    assert.ok(!/未成立|成立していな|成立していません|法案が国会|1%にする案|引下げ案/.test(text), f);
+  }
+});
