@@ -7,4 +7,7 @@
 .sum tr.is-best th::after { content: ' ← いちばん少ない'; font-size: var(--fs-s); }
 .deadline { margin-top: var(--sp-3); }
 .deadline:empty { display: none; }
+/* 飲食料品の欄（必須の入力の中の折りたたみ）。開いた中は字下げの線で、10% の欄と分ける */
+#d-shoku { margin-bottom: var(--sp-4); }
+#d-shoku .field { margin: 0 0 var(--sp-3); padding-left: var(--sp-3); border-left: 2px solid var(--border); }
 #steps h3 { margin: var(--sp-3) 0 var(--sp-1); color: var(--accent); }
