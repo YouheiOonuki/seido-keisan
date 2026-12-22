@@ -71,6 +71,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 ## 機能（Japan Take-Home Pay Calculator、英語のみ）
 
 - 会社員（協会けんぽ・厚生年金・雇用保険に入っている居住者）の月給か年収・賞与・年齢（40〜64歳）・都道府県・配偶者・子どもから、月と年の手取りを出す（`lib/take-home.js`、画面は `en/take-home-pay/`）
+- 所得金額調整控除は、`calc(入力, { chosei: 'auto' })` で呼ぶときに所得税・住民税の両方へ入れる（yorozu-plans D1936）。指定が無い呼び方（yorozu-api など）では入れない
 - 計算は既存のエンジンを呼ぶだけ: 所得税は `lib/nenmatsu.js`（令和8年分）、住民税は `lib/juminzei.js`（令和9年度＝令和8年の所得）、保険料は `lib/ikukyu.js` の `monthlyPremium`、支援金の端数は `lib/shienkin.js`。新しい値は雇用保険料率（令和8年度 5/1,000）と出典だけで `lib/take-home-values.js` に置く
 - 住民税は 1 年遅れ（1 月 1 日に住む人に前年の所得で課税）を結果の下に明記。「去年は日本で給与なし」を選ぶと手取りから外し、2027 年 6 月からの月額を出す
 - 年の所得税は給与と賞与に比例して割る（実際の毎月の源泉徴収は月額表で、12 月に精算）
