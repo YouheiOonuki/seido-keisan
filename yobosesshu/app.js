@@ -129,15 +129,17 @@
 
   // 次の回の文。日付は前の回からの間隔で数えた日。受けられるかどうかは書かない（yorozu-plans D1963）
   var ASK = '医師か市区町村に相談してください';
+  // 期間の後になる回: 間隔から数えた最初の日と、期間の終わりから何日後か
+  function overText(o) { return '最初の日は、間隔から数えて ' + Y.short(o.from) + ' で、定期接種の終わり（' + Y.short(o.to) + '）の' + o.days + '日後'; }
   function nextText(x) {
     if (x.state === 'ended') return '定期接種の期間が終わっています';
     if (x.state === 'ask') return '次の回の日と回数は、' + ASK;
-    if (x.state === 'over') return '間隔をあけると ' + Y.short(x.from) + ' からで、定期接種の期間（' + Y.short(x.ends[x.ends.length - 1].to) + 'まで）の後です。' + ASK;
+    if (x.state === 'over') return overText(x.overs[0]) + 'です。' + ASK;
     var u = function (d) { return d ? '（標準は ' + Y.short(d) + '）' : ''; };
     return (x.two ? '2回で終える時は ' + Y.short(x.two.from) + ' から' + u(x.two.usual) + '、3回受ける時は ' : '') + Y.short(x.from) + ' から' + u(x.usual) + '。' +
       (x.std ? '標準の時期は ' + Y.short(x.std.from) + '〜' + Y.short(x.std.to) + '、' : '') + '定期接種は ' +
       x.ends.map(function (e) { return (e.label ? e.label + 'が ' : '') + Y.short(e.to) + 'まで' + (e.to < x.from ? '（間隔をあけると過ぎます）' : ''); }).join('、') +
-      (x.tail ? '。その後の回は、間隔をあけると期間の後になります。' + ASK : '');
+      (x.tail && !x.overs.length ? '。その後の回は、間隔をあけると期間の後になります。' + ASK : '');   // 日の出る後の回は、その回の行に
   }
 
   function render() {
@@ -180,7 +182,7 @@
     // 受けた日が入ったワクチンは、次の回だけを 1 行ずつ。過ぎた回の並びには入れない
     var nexts = s.rows.filter(function (r) { return r.next; });
     $('r-next').hidden = !nexts.length;
-    $('r-next-list').innerHTML = nexts.map(function (r) { return '<li>' + nb(label(r) + ': ' + nextText(r.next)) + '。</li>'; }).join('');
+    $('r-next-list').innerHTML = nexts.map(function (r) { return '<li>' + nb(label(r) + ': ' + nextText(r.next)) + '。</li>' + (r.next.tail ? s.rows.filter(function (q) { return q.vaccine === r.vaccine && q.over; }).map(function (q) { return '<li>' + nb(label(q) + ': ' + overText(q.over) + 'です。' + ASK) + '。</li>'; }).join('') : ''); }).join('');
     var late = s.late.filter(function (r) { return !r.progress; });
     // 過ぎた後は国がすすめていない回（lateNote）は、「まだ期間内」の並びに入れずに 1 行ずつ出す
     var passed = s.now.concat(late).filter(function (r) { return r.lastStart && r.lastStart.passed; });
@@ -205,7 +207,7 @@
       var f = g[0];
       var lines = g.map(function (r) {
         var when = r.done ? Y.short(r.done) : r.next ? '' : r.std ? '<span class="nb">' + Y.short(r.std.from) + '〜</span><span class="nb">' + Y.short(r.std.to) + '</span>' : '';
-        var sub = (r.next ? nb(nextText(r.next)) : '') + (r.std && r.stdText ? nb(r.stdText) : '') + (r.std && r.stdText && r.gap ? '。' : '') + (r.gap ? nb(r.gap) : '') + (r.lateNote ? '。' + nb(r.lateNote) : '') + (r.lateStart ? '。' + nb(startText(r)) : '') + (r.lastStart ? (r.stdText || r.gap ? '。' : '') + nb(lastText(r)) : '');
+        var sub = (r.next ? nb(nextText(r.next)) : '') + (r.std && r.stdText ? nb(r.stdText) : '') + (r.std && r.stdText && r.gap ? '。' : '') + (r.gap ? nb(r.gap) : '') + (r.over ? '。' + nb(overText(r.over)) : '') + (r.lateNote ? '。' + nb(r.lateNote) : '') + (r.lateStart ? '。' + nb(startText(r)) : '') + (r.lastStart ? (r.stdText || r.gap ? '。' : '') + nb(lastText(r)) : '');
         var st = r.status === 'follow' || r.status === 'before' ? '' : '<span class="st st-' + r.status + '">' + esc(STATUS[r.status]) + '</span>';
         return '<li><span class="dose">' + nb(r.dose) + '</span> ' + (when ? '<b>' + when + '</b>' : '') + st + (sub ? '<small>' + sub + '</small>' : '') + '</li>';
       }).join('');
