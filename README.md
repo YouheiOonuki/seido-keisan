@@ -107,7 +107,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 - 税率・均等割を自分で直せる（名古屋市・横浜市など標準と違う市区町村向け）。市区町村ごとのデータベースは持たない
 - 年末調整の計算の入力（`seido-keisan_nenmatsu_draft`）を読み込んで使える（読むだけ）
 - 所得金額調整控除（給与 850 万円超。租税特別措置法 41 条の 3 の 11。地方税法 32 条・313 条の 2 項で住民税も同じ計算）は、年末調整と同じ関数（`lib/nenmatsu.js` の `choseiKojo`・`choseiFamily`）で入れる。家族から当たると分かれば入れ、分からないときだけ問いを 1 つ出す（yorozu-plans D1936）
-- 配偶者の収入を入れると、本人と配偶者のそれぞれが均等割まで非課税かと、2人とも非課税になる本人の給与の上限を出す（`lib/juminzei.js` の `futari`。yorozu-plans Q-2320）。入れた扶養親族は本人が数える（地方税法292条4項でどちらか一方だけ）。本人の合計所得金額が62万円を超えると配偶者の側の人数が1人減るので、上限はそこで決まることがある
+- 配偶者の収入を入れると、本人と配偶者のそれぞれが均等割まで非課税かと、2人とも非課税になる本人の給与の上限を出す（`lib/juminzei.js` の `futari`。yorozu-plans Q-2320）。入れた扶養親族は本人が数える（地方税法292条4項でどちらか一方だけ）。それで2人とも非課税にならず、夫婦で分けるとなる時だけ、その分け方を1行で出す。配偶者の収入は 0 円でも出し、欄が空なら出さない（保存の `spouse.zero`）。本人の合計所得金額が62万円を超えると配偶者の側の人数が1人減るので、上限はそこで決まることがある
 - 答えの下の送り（yorozu-plans Q-2321）: 給与が配偶者（特別）控除の対象になる額までの人には、社会保険の加入判定（`/shaho-check/#juminzei`）と、配偶者の側の控除（`nenmatsu/#juminzei`）。それより多い人・寡婦とひとり親には、本人の所得税（`nenmatsu/`）。給与の額は URL に入れず、行き先がこの画面の保存（`seido-keisan_juminzei_draft` の `income`）を読む。**このキーか `income` の名前を変えるときは、`shaho-check` の `app.js` も直す**
 - 入力はブラウザにだけ自動保存（`seido-keisan_juminzei_draft`）。ファイルへの書き出し・読み込み（`{ tool: 'seido-keisan-juminzei', version: 1, exportedAt, data }`、`seido-keisan-juminzei-backup-YYYYMMDD.json`）
 
