@@ -27,6 +27,24 @@ test('答えが無い時・国の支援が 0 の時・新制度の対象外の�
   assert.equal(shinsei({ ...base, status: 'gai', gai: { kubun: 'c' } }), null);
 });
 
+test('申請した月の 1 文: 新制度の対象外で国の支援が 0 でない人には残り、2 つの表は出ない。対象の人には表だけ、0 円の人には何も出ない', () => {
+  const T = '支給は申請した月の分からです。';
+  let on = 0, zero = 0;
+  for (const setchi of ['shiritsu', 'koritsu', 'kokuritsu']) for (const type of K.TYPES) for (const kubun of ['a', 'b', 'c']) for (const zaiko of [true, false]) for (const ryugaku of [true, false]) for (const pref of ['', '東京都', '千葉県']) {
+    const r = K.calc({ setchi, type, fee: 600000, pref, status: 'gai', gai: { kubun, zaiko, ryugaku } });
+    if (!r.ready) continue;
+    const l = K.payLines(r);
+    assert.equal(K.spring(r), null);
+    assert.equal(K.shinsei(r), null);
+    if (r.first.kuni.amount > 0) { on++; assert.ok(l[0].endsWith(T)); assert.equal(l.join('').split(T).length, 2); }
+    else { zero++; assert.equal(l.join('').includes(T), false); }
+  }
+  assert.ok(on > 0 && zero > 0);
+  const shin = K.calc(base);
+  assert.equal(K.payLines(shin).join('').includes(T), false);
+  assert.ok(K.shinsei(shin));
+});
+
 test('どの授業料でも、受け取れる額 ＋ 受け取れなくなる額 ＝ 1年目の国の支援で、calc の答えは変わらない', () => {
   for (let fee = 1; fee < 700000; fee += 137) for (const setchi of ['shiritsu', 'koritsu', 'kokuritsu']) for (const type of K.TYPES) {
     const r = K.calc({ setchi, type, fee }), before = JSON.stringify(r), s = K.shinsei(r);
