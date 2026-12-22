@@ -1,5 +1,9 @@
 /* 給与の収入と住民税の図（Q-509）。印は図の上のボタン（当たり 44px）。図も印も紙には出さない（紙の枚数を変えない）
    線・目盛りの .zu-* は ../nenkin-kuriage/kuriage.css にあり、この画面はそれを先に読む（Q-561）。ここは住民税の図だけの .jzu-* */
+/* 本人と配偶者の 2 人とも非課税か（Q-2320）。均等割・所得割の判定の箱と同じ形で、幅いっぱい */
+.setai { margin: var(--sp-2) 0 var(--sp-1); }
+table.cmp#setai-table th, table.cmp#setai-table td { white-space: nowrap; }
+table.cmp#setai-table th:last-child { white-space: normal; }
 .jzu { position: relative; }
 .jzu-line { stroke: var(--muted); stroke-width: 1; }
 .jzu-line-name { font-size: 12px; fill: var(--muted); }

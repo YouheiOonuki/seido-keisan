@@ -747,3 +747,48 @@ test('年末調整: 印が無い・住民税の保存が無い時は、ふつう
     assert.equal(p.$('relay').hidden, true);
   });
 });
+
+test('住民税: 配偶者の収入を入れると、2 人とも非課税かが出る。無い・0 円の時は出ない。扶養親族がいれば数え方が付く（Q-2320）', () => {
+  const sp = (amount) => ({ has: true, incomeType: 'kyuyo', amount });
+  assert.equal(jumin({ income: 1150000 }).$('setai').hidden, true);
+  assert.equal(jumin({ income: 1150000, spouse: sp(0) }).$('setai').hidden, true);
+  assert.equal(openPage(JUMIN, 'juminzei/app.js').$('setai').hidden, true);
+  const tag = (o) => { const p = jumin(o); assert.equal(p.$('setai').hidden, false); return [p.$('setai-tag').textContent, p.$('setai-note').textContent]; };
+  assert.deepEqual(tag({ income: 1150000, spouse: sp(1300000) }), ['2人とも非課税', '']);
+  assert.deepEqual(tag({ income: 1150000, spouse: sp(3000000) }), ['配偶者が課税', '']);
+  assert.deepEqual(tag({ income: 1800000, spouse: sp(1000000) }), ['本人が課税', '']);
+  assert.deepEqual(tag({ income: 1800000, spouse: sp(1300000) }), ['2人とも課税', '']);
+  assert.deepEqual(tag({ income: 2000000, spouse: sp(1000000), relatives: [{ age: 'u16' }, { age: 'u16' }] }), ['2人とも非課税', '扶養親族 2人は、本人の扶養として数えた場合']);
+  // 級地を選んでいない間: 本人 160 万（所得 86 万）は 1 級地 101 万・2 級地 91.9 万の内、3 級地 82.8 万の外
+  assert.deepEqual(tag({ income: 1600000, spouse: sp(1000000), city: { kyuchi: '' } }), ['級地による', '']);
+});
+
+test('住民税: 扶養親族を夫婦で分けると 2 人とも非課税になる時だけ、その分け方が 1 行出る（D1957）', () => {
+  const kid = { age: 'u16' }, sp = (amount) => ({ has: true, incomeType: 'kyuyo', amount });
+  const line = (o) => { const p = jumin(o); return p.$('setai-split').hidden ? '' : p.$('setai-split').textContent; };
+  assert.equal(line({ income: 2000000, spouse: sp(1300000), relatives: [kid, kid] }), '扶養親族を本人 1人・配偶者 1人に分けると、2人とも非課税（本人の給与 2,100,000円以下の間）');
+  assert.equal(line({ income: 1150000, spouse: sp(1300000), relatives: [kid, kid] }), '');   // もう 2 人とも非課税
+  assert.equal(line({ income: 2000000, spouse: sp(3000000), relatives: [kid, kid] }), '');   // 分けても変わらない
+  assert.equal(line({ income: 2000000, spouse: sp(1300000) }), '');
+  // 級地を選んでいない間: 当たる級地だけを頭に付ける（本人 132 万 は 2 級地の 123.4 万より上）
+  assert.equal(line({ income: 2000000, spouse: sp(1300000), relatives: [kid, kid], city: { kyuchi: '' } }), '1級地では、扶養親族を本人 1人・配偶者 1人に分けると、2人とも非課税（本人の給与 2,100,000円以下の間）');
+});
+
+test('住民税: 配偶者の収入に 0 と入れると箱が出て、開き直しても残る。空なら出ない。印の無い保存は今までどおり（D1957）', () => {
+  const p = jumin({ income: 1150000, spouse: { has: true, amount: 0 } });
+  assert.equal(p.$('setai').hidden, true);
+  const type = (v) => p.$('form').fire('input', { target: { dataset: { k: 'spouse.amount' }, type: 'number', value: v, id: 'sp-amount' } });
+  type('0');
+  assert.equal(p.$('setai').hidden, false);
+  assert.equal(p.$('setai-tag').textContent, '2人とも非課税');
+  p.$('to-shaho').fire('click', {});
+  const saved = JSON.parse(p.store['seido-keisan_juminzei_draft']);
+  assert.equal(saved.spouse.zero, true);
+  const again = openPage(JUMIN, 'juminzei/app.js', { juminzei_draft: saved });
+  assert.equal(again.$('setai').hidden, false);
+  assert.equal(again.$('sp-amount').value, '0');
+  type('');
+  assert.equal(p.$('setai').hidden, true);
+  p.$('to-shaho').fire('click', {});
+  assert.equal('zero' in JSON.parse(p.store['seido-keisan_juminzei_draft']).spouse, false);
+});
