@@ -69,7 +69,7 @@ function openPage(libs, appFile, saved, opt, hash) {
   libs.forEach(f => vm.runInContext(read(f), sb, { filename: f }));
   sb.ScreenParts = { setText(id, t) { doc.getElementById(id).textContent = t; }, optText() { return ''; }, fixbar() { return t => { bar.text = t; }; } };
   const marks = {};
-  sb.ScreenV3 = { num(id, t) { doc.getElementById(id).textContent = t; }, example(id, on) { marks[id] = on; }, sync() {} };
+  sb.ScreenV3 = { num(id, t) { doc.getElementById(id).textContent = t; }, word(id, t) { doc.getElementById(id).textContent = t; }, example(id, on) { marks[id] = on; }, sync() {} };
   vm.runInContext(read(appFile), sb, { filename: appFile });
   const $ = id => doc.getElementById(id);
   return { sb, $, bar, store, marks };
@@ -296,6 +296,7 @@ test('v3 の頁: 面と必須の欄は 1 つの section の直の子で、間に
     'nenkin-kuriage': ['kyufu', ['birth', 'kiso', 'kosei', 'age', 'mon']], 'dattai-ichiji': ['kyufu', ['ep-months', 'ep-last', 'ep-salary', 'np-months', 'np-last', 'left']],
     'koko-mushoka': ['kyufu', ['setchi', 'fee', 'pref', 'type', 'feeMode', 'unitFee', 'units']], invoice: ['shinkoku', ['uriage', 'kubun', 'shiire', 'noinv', 'noinv-late', 'year', 'kijun']],
     shobyo: ['kyufu', ['from', 'to', 'hyojun']], 'kogaku-ryoyohi': ['kyufu', ['ageplan', 'cat', 'paid0', 'rate0', 'cost0']],
+    hikkoshi: ['kigen', ['move-date', 'kind']], yobosesshu: ['kigen', ['birth']],
   };
   Object.keys(pages).forEach(d => {
     const html = read(d + '/index.html'), js = read(d + '/app.js');
@@ -307,11 +308,11 @@ test('v3 の頁: 面と必須の欄は 1 つの section の直の子で、間に
     const inputs = first.slice(first.indexOf('<fieldset class="v3-in"'));
     assert.deepEqual([...inputs.matchAll(/<(?:input|select)\b[^>]*? id="([^"]+)"/g)].map(m => m[1]), pages[d][1], d);
     assert.equal(first.match(/class="v3-num"/g).length, 1, d);
-    assert.ok(first.match(/<dt/g).length <= 4, d);
+    assert.ok((first.match(/<dt/g) || []).length <= 4, d);
     assert.match(html, /<div class="yt-search" role="search" data-base="\/" data-lazy>/, d);
     assert.ok(html.indexOf('../screen-v3.js') < html.indexOf('src="./app.js"') && html.includes('../lib/screen-parts.js'), d);
     // 例の値は placeholder の例と同じ
-    const ex = d === 'ikukyu' ? { salary: +js.match(/salary: (\d+), dueDate/)[1] } : new Function('return ' + js.match(/var EXAMPLE = (\{[^}]*\});/)[1])();
+    const ex = pages[d][0] === 'kigen' ? {} : d === 'ikukyu' ? { salary: +js.match(/salary: (\d+), dueDate/)[1] } : new Function('return ' + js.match(/var EXAMPLE = (\{[^}]*\});/)[1])();
     Object.keys(ex).filter(k => typeof ex[k] === 'number' && !['kubun', 'age'].includes(k)).forEach(k => assert.ok(new RegExp(`id="${k.replace('.', '-')}"[^>]*placeholder="例：${ex[k]}"`).test(html), d + ' ' + k));
   });
 });
@@ -1003,18 +1004,74 @@ test('高額療養費の次の 1 文: 戻る額が在る時だけ「あとから
   assert.deepEqual([p.$('r-big').textContent, nextLine(p), p.$('r-detail').hidden, p.bar.text], ['92,940', 'あとから\u00a0207,060円戻る。', true, '自己負担 92,940円']);
 });
 
-test('予防接種: 生年月日が空の間は、開いた日の 2 か月前に生まれた子の答えが出て、例の 1 行が付く。入れたら例は消え、空に戻しても例は出さない', () => {
+test('予防接種: 開いた時、開いた日の 2 か月前の生年月日が欄に入っていて、面に、いま標準の時期の数とその回が出る。触ると印が消え、空にすると答えは出ない', () => {
   const p = openPage(YOBO, 'yobosesshu/app.js');
-  assert.equal(p.$('r-example').hidden, false);
-  assert.match(p.$('r-example').textContent, /^例: \d+年\d+月\d+日生まれ（2 か月前）の場合$/);
-  assert.notEqual(p.$('r-big').textContent, '—');
-  assert.match(p.bar.text, /^例 (いま|次): /);
+  const birth = p.$('birth').value;
+  assert.match(birth, /^\d{4}-\d{2}-\d{2}$/);
+  assert.deepEqual(p.marks, { birth: true });
+  assert.equal(face(p), '例:\u00a0' + p.sb.Yobosesshu.ja(birth) + '生まれなら、いま標準の時期のワクチン');
+  assert.equal(p.$('r-big').textContent, '4');
+  assert.equal(nextLine(p), 'B型肝炎・ロタ・5種混合・小児肺炎球菌の1回目。');
+  assert.equal(p.bar.text, 'いま標準の時期のワクチン 4つ');
+  assert.equal(p.$('given').hidden, true, '例の子には受けた日の欄を出さない');
   p.$('birth').value = '2026-01-10';
   p.$('birth').fire('input', {});
-  assert.equal(p.$('r-example').hidden, true);
+  assert.deepEqual(p.marks, { birth: false });
+  assert.ok(face(p).startsWith('2026年1月10日生まれなら、'));
+  assert.equal(p.$('given').hidden, false);
   p.$('birth').value = '';
   p.$('birth').fire('input', {});
-  assert.equal(p.$('r-big').textContent, '—');
+  assert.deepEqual([face(p), p.$('r-big').textContent, nextLine(p), p.bar.text], ['生年月日を入れると日付が出ます', '—', null, '']);
+});
+
+// 引越し（Q-2401）: 例は開いた日の 14 日後。日付は box の区画 hikkoshi に、触った時だけ書く
+const HIKKOSHI = ['lib/box.js', 'lib/moving-checklist-values.js', 'lib/moving-checklist.js', 'lib/holidays-values.js', 'lib/hikkoshi-values.js', 'lib/hikkoshi.js'];
+const openHikkoshi = state => {
+  let change;
+  const saved = state ? { box: { version: 1, years: { 2026: { hikkoshi: state } } } } : {};
+  const p = openPage(HIKKOSHI, 'hikkoshi/app.js', saved, doc => { doc.addEventListener = (t, fn) => { change = fn; }; });
+  p.set = t => change({ target: Object.assign({ dataset: {} }, t) });
+  p.saved = () => { const b = p.store['seido-keisan_box']; return b && Object.values(JSON.parse(b).years)[0].hikkoshi; };
+  p.today = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+  return p;
+};
+test('引越し: 開いた時、14 日後の引越しの残りの件数といちばん近い期限が出て、日付の欄に「例」が付く。端末には保存しない', () => {
+  const p = openHikkoshi(), H = p.sb.Hikkoshi;
+  const move = new Date(Date.parse(p.today) + 14 * 864e5).toISOString().slice(0, 10);
+  const b = H.build({ moveDate: move }, p.today);
+  assert.equal(p.$('move-date').value, move);
+  assert.deepEqual(p.marks, { 'move-date': true });
+  assert.match(face(p), /^例:\u00a0\d+月\d+日に、ほかの市区町村へ引越すなら、残りの手続き$/);
+  assert.equal(p.$('r-big').textContent, String(b.left));
+  assert.equal(nextLine(p), 'いちばん近い期限は、' + (+b.next.go.slice(5, 7)) + '月' + (+b.next.go.slice(8)) + '日' + (b.next.id === 'yubin' ? '（目安）' : '') + 'の' + b.next.name + '。');
+  assert.equal(p.bar.text, '残りの手続き ' + b.left + '件');
+  assert.equal(p.saved(), undefined);
+});
+test('引越し: 済んだ印だけを付けた時は、例の日付を保存しない。日付を触ると印が消えて保存する。空にすると期限の 1 文は出ない', () => {
+  const p = openHikkoshi(), n = +p.$('r-big').textContent;
+  p.set({ value: 'tennyu', checked: true, dataset: { done: '1' } });
+  assert.equal(+p.$('r-big').textContent, n - 1);
+  assert.deepEqual([p.saved().moveDate, p.saved().done], ['', ['tennyu']]);
+  assert.deepEqual(p.marks, { 'move-date': true });
+  const q = openHikkoshi(p.saved());
+  assert.deepEqual([q.marks, face(q), q.$('r-big').textContent], [p.marks, face(p), p.$('r-big').textContent]);
+  p.set({ id: 'move-date', value: p.today });
+  assert.deepEqual([p.marks, p.saved().moveDate], [{ 'move-date': false }, p.today]);
+  assert.ok(!face(p).startsWith('例'));
+  p.set({ id: 'move-date', value: '' });
+  assert.deepEqual([face(p), nextLine(p), p.$('r-detail').textContent], ['ほかの市区町村へ引越すなら、残りの手続き', null, '引越しの日を入れると、期限が日付で出ます。']);
+});
+test('引越し: 保存に日付が在る人には、例の印を付けない。1 年より離れた日には年が付く', () => {
+  const p = openHikkoshi({ moveDate: '2024-03-01', kind: 'same', has: {}, done: [] });
+  assert.deepEqual(p.marks, { 'move-date': false });
+  assert.equal(face(p), '2024年3月1日に、同じ市区町村の中で引越すなら、残りの手続き');
+  assert.deepEqual([nextLine(p), p.$('r-detail').textContent], [null, '期限を過ぎた手続きが 6件ある。']);
+});
+test('答えが額でない頁（Q-2401）: 語・日付は全角 5 字の幅まで数字と同じ大きさ。全角 8 字まで', () => {
+  const { wordLen } = require('../screen-v3.js');
+  assert.deepEqual(['加入の対象', '決まらない', '対象外', '予定なし', '12月23日', '標準の時期へ'].map(wordLen), ['w', 'w', 'w', 'w', 'w', 't']);
+  assert.match(read('skin-v3.css'), /html \.v3-out \.v3-num\[data-len="w"\]/);
+  assert.match(read('hikkoshi/app.js'), /state = l\.state; year = l\.year;\n\s*ex = false;/, 'ファイルから読んだ値は例にしない');
 });
 
 test('源泉徴収票: 開いた時、国税庁の記載例 2（支払金額 5,870,000・④ 82,500・⑤ 836,110）の手取り 4,951,390 円が出て、条件の 1 行の頭と 3 つの欄に「例」が付く', () => {
@@ -1310,7 +1367,7 @@ test('年末調整の「途中の計算」: 触っていない欄は「例の金
 
 // --- 判定の直し（Q-2400） ---
 test('v3 の頁: 「→」のリンクが無い。畳みの見出しは、折る所を持つ', () => {
-  ['nenmatsu', 'juminzei', 'iryohi', 'gensen', 'shienkin', 'ikukyu', 'shobyo', 'kogaku-ryoyohi', 'nenkin-kuriage', 'dattai-ichiji', 'koko-mushoka', 'invoice'].forEach(d => assert.doesNotMatch(read(d + '/index.html'), /→\s*<a |<a [^>]*>[^<]*→/, d));
+  ['nenmatsu', 'juminzei', 'iryohi', 'gensen', 'shienkin', 'ikukyu', 'shobyo', 'kogaku-ryoyohi', 'nenkin-kuriage', 'dattai-ichiji', 'koko-mushoka', 'invoice', 'hikkoshi', 'yobosesshu'].forEach(d => assert.doesNotMatch(read(d + '/index.html'), /→\s*<a |<a [^>]*>[^<]*→/, d));
   assert.match(read('skin-v3.css'), /\.v3-opt\.about-tool > summary \{ word-break: keep-all; \}/);
 });
 test('住民税: 給与 2,000 万円を超えた時の注意は 1 文', () => {

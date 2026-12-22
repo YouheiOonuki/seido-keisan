@@ -6,9 +6,9 @@
 (function () {
   'use strict';
 
-  var H = window.Hikkoshi, V = window.HikkoshiValues, B = window.Box, S = window.ScreenParts;
+  var H = window.Hikkoshi, V = window.HikkoshiValues, B = window.Box, V3 = window.ScreenV3;
   var $ = function (id) { return document.getElementById(id); };
-  var setBar = S.fixbar();
+  var setBar = window.ScreenParts.fixbar({ waitForUser: true });
 
   function todayJst() {
     var d = new Date(Date.now() + 9 * 3600000);
@@ -23,35 +23,42 @@
   var loaded = H.fromBox(B.load(store).box, TODAY);
   var state = loaded.state, year = loaded.year;
 
+  // --- 開いた時の例（SCREEN 1.1「v3 の頁」、D2024）: 引越しの日が保存に無い間は、開いた日の 14 日後で一覧を出す。
+  // ex は、人が日付を触っていない印。例の日付は端末にもファイルにも書かない（当てはまるもの・済んだ印だけを触った時も）
+  var EXAMPLE_DAYS = 14;
+  function exampleDate() { return new Date(Date.parse(TODAY + 'T00:00:00Z') + EXAMPLE_DAYS * 864e5).toISOString().slice(0, 10); }
+  var ex = !state.moveDate, touched = false;
+  if (ex) state.moveDate = exampleDate();
+  function own() { return ex ? Object.assign({}, state, { moveDate: '' }) : state; }
+
   function save() {
     if (!store) return;
-    var r = H.toBox(B.load(store).box, state, year, TODAY);
+    var r = H.toBox(B.load(store).box, own(), year, TODAY);
     year = r.year;
     B.save(store, r.box);
   }
 
   // --- 入力欄を作る ---
   V.KINDS.forEach(function (k) {
-    var l = document.createElement('label'); l.className = 'inline';
-    var i = document.createElement('input'); i.type = 'radio'; i.name = 'kind'; i.value = k.id; i.dataset.kind = '1';
-    l.appendChild(i); l.appendChild(document.createTextNode(' ' + k.label));
-    $('kinds').appendChild(l);
+    var o = document.createElement('option'); o.value = k.id; o.textContent = k.label;
+    $('kind').appendChild(o);
   });
   V.HAS.forEach(function (h) {
     var l = document.createElement('label'); l.className = 'inline';
     var i = document.createElement('input'); i.type = 'checkbox'; i.value = h.id; i.dataset.has = '1';
-    l.appendChild(i); l.appendChild(document.createTextNode(' ' + h.label));
+    var t = document.createElement('span'); put(t, h.label);
+    l.appendChild(i); l.appendChild(t);
     $('has').appendChild(l);
   });
   function fillForm() {
     $('move-date').value = state.moveDate;
-    document.querySelectorAll('[data-kind]').forEach(function (el) { el.checked = el.value === state.kind; });
+    $('kind').value = state.kind;
     document.querySelectorAll('[data-has]').forEach(function (el) { el.checked = !!state.has[el.value]; });
   }
 
   function onField(e) {
     var el = e.target;
-    if (el.id === 'move-date') state.moveDate = el.value;
+    if (el.id === 'move-date') { state.moveDate = el.value; ex = false; }
     else if (el.dataset.kind) state.kind = el.value;
     else if (el.dataset.has) state.has[el.value] = el.checked;
     else if (el.dataset.done) {
@@ -59,6 +66,7 @@
       if (el.checked && i < 0) state.done.push(el.value);
       if (!el.checked && i >= 0) state.done.splice(i, 1);
     } else return;
+    touched = true;
     state = H.normalize(state);
     render();
     save();
@@ -70,16 +78,38 @@
     return basis.map(function (x) { var s = V.SOURCES[x[0]]; return (s.short || s.label) + (x[1] ? ' ' + x[1] : ''); }).join('・');
   }
 
+  // 面の日付。今日から 1 年より離れた日だけ年を付ける
+  function md(s) { return (s < (+TODAY.slice(0, 4) + 1) + TODAY.slice(4) && s > (+TODAY.slice(0, 4) - 1) + TODAY.slice(4) ? '' : +s.slice(0, 4) + '年') + (+s.slice(5, 7)) + '月' + (+s.slice(8, 10)) + '日'; }
+
+  // 番号・日数・日付の途中で折らずに書く
+  function put(el, text) {
+    text.split(/(第\d号|\d+月\d+日（.）|\d+(?:日|か月|年間?)(?:以内)?)/).forEach(function (t, i) {
+      if (!t) return;
+      if (i % 2) { var s = document.createElement('span'); s.className = 'nb'; s.textContent = t; el.appendChild(s); }
+      else el.appendChild(document.createTextNode(t));
+    });
+  }
+  // 開いている「くわしく」。一覧を描き直しても閉じない
+  var opened = {};
+
   function render() {
     var b = H.build(state, TODAY);
-    // 結果
-    $('r-big').textContent = '残り ' + b.left + ' 件';
-    if (!b.left) $('r-detail').textContent = '並んだ手続きに印が付きました。';
-    else if (b.next) $('r-detail').textContent = '次の期限は ' + H.ja(b.next.go) + '（' + b.next.name + '）です。';
-    else $('r-detail').textContent = state.moveDate ? '日付の出る期限は過ぎたか、済んでいます。' : '引越しの日を入れると、期限が日付で出ます。';
-    setBar('残り ' + b.left + ' 件');
+    // 答えの面: 使った条件・残りの件数・いちばん近い期限
+    V3.example('move-date', ex);
+    var kind = V.KINDS.filter(function (k) { return k.id === state.kind; })[0].label;
+    $('r-cond').textContent = (ex ? '例:\u00a0' : '') + (state.moveDate ? md(state.moveDate) + 'に、' : '') + kind + '引越すなら、';
+    $('r-lead').textContent = '残りの手続き';
+    V3.num('r-big', String(b.left), '件');
+    var next = b.left ? b.next : null;
+    $('next').hidden = !next;
+    ['いちばん近い期限は、', next ? md(next.go) : '', next ? (/目安/.test(next.deadlineText) ? '（目安）' : '') + 'の' + next.name + '。' : ''].forEach(function (t, i) { $(['next-pre', 'next-yen', 'next-post'][i]).textContent = next ? t : ''; });
+    // 期限を過ぎて、まだ印の無い手続きの数
+    var over = b.groups.reduce(function (n, g) { return n + g.items.filter(function (it) { return it.overdue; }).length; }, 0);
+    $('r-detail').textContent = over ? '期限を過ぎた手続きが ' + over + '件ある。' : next ? '' : !b.left ? '並んだ手続きは、どれも済みました。' : state.moveDate ? '日付の出る期限は過ぎたか、済んでいます。' : '引越しの日を入れると、期限が日付で出ます。';
+    $('r-detail').hidden = !!next && !over;
+    setBar('残りの手続き ' + b.left + '件');
     var on = V.HAS.filter(function (h) { return state.has[h.id]; }).length;
-    $('has-state').textContent = V.HAS.length + ' 項目のうち ' + on;
+    $('has-state').textContent = V.HAS.length + '項目のうち' + on;
 
     // 一覧
     var list = $('list');
@@ -95,15 +125,25 @@
         var nm = document.createElement('span');
         var n = document.createElement('span'); n.className = 'step-name'; n.textContent = it.name;
         var due = document.createElement('span'); due.className = 'step-due';
-        var bd = document.createElement('b'); bd.textContent = it.deadlineText + (it.overdue ? '（過ぎています）' : '');
+        if (/\d/.test(it.deadlineText)) due.className += ' is-date';   // 日付か日数の在る期限は大きく
+        var bd = document.createElement('b'); bd.textContent = it.deadlineText;
         due.appendChild(bd);
+        if (it.overdue) { var st = document.createElement('span'); st.className = 'step-over'; st.textContent = '過ぎた'; due.appendChild(st); }
         if (it.holidayNote) due.appendChild(document.createTextNode(' ' + it.holidayNote));   // 期限が窓口の休みに当たるとき
         nm.appendChild(n); nm.appendChild(due);
         lab.appendChild(cb); lab.appendChild(nm);
         var body = document.createElement('div'); body.className = 'step-body';
-        var p = document.createElement('p'); p.textContent = it.text;
+        // 見せるのは説明の 1 文目まで。続き・窓口に行かずに・代わりの人・要るもの・窓口・根拠は「くわしく」に
+        var cut = it.text.indexOf('。') + 1, p = document.createElement('p');
+        put(p, it.text.slice(0, cut));
+        var more = document.createElement('details'); more.className = 'step-more'; more.dataset.of = it.id; more.open = !!opened[it.id];
+        more.addEventListener('toggle', function () { if (!printing) opened[it.id] = more.open; });
+        var sm = document.createElement('summary'); sm.textContent = 'くわしく';
+        var of = document.createElement('span'); of.className = 'visually-hidden'; of.textContent = '（' + it.name + '）';
+        sm.appendChild(of); more.appendChild(sm);
+        if (it.text.slice(cut)) { var rest = document.createElement('p'); put(rest, it.text.slice(cut)); more.appendChild(rest); }
         var meta = document.createElement('p'); meta.className = 'step-meta';
-        meta.textContent = '窓口: ' + it.where + (it.basis.length ? '。根拠: ' + basisText(it.basis) : '');
+        put(meta, '窓口: ' + it.where + (it.basis.length ? '。根拠: ' + basisText(it.basis) : ''));
         body.appendChild(p);
         if (it.late) {
           var late = document.createElement('p'); late.className = 'step-late'; late.textContent = it.late;
@@ -113,21 +153,26 @@
           var dl = document.createElement('dl'); dl.className = 'step-how';
           it.how.forEach(function (x) {
             var dt = document.createElement('dt'); dt.textContent = x.label;
-            var dd = document.createElement('dd'); dd.textContent = x.text;
+            var dd = document.createElement('dd'); put(dd, x.text);
             dl.appendChild(dt); dl.appendChild(dd);
           });
-          body.appendChild(dl);
+          more.appendChild(dl);
         }
-        body.appendChild(meta);
+        more.appendChild(meta);
+        body.appendChild(more);
         li.appendChild(lab); li.appendChild(body);
         ol.appendChild(li);
       });
       list.appendChild(h); list.appendChild(ol);
     });
-    $('print-note').textContent = (state.moveDate ? '引越しの日 ' + H.ja(state.moveDate) + '・' : '') + H.ja(TODAY) + ' に yorozu-craft.com/seido-keisan/hikkoshi/ で作成。期限と要否は、それぞれの窓口が決めます。';
-    window.yzUsed?.();
+    $('print-note').textContent = (state.moveDate ? '引越しの日 ' + H.ja(state.moveDate) + (ex ? '（例）' : '') + '・' : '') + H.ja(TODAY) + ' に yorozu-craft.com/seido-keisan/hikkoshi/ で作成。期限と要否は、それぞれの窓口が決めます。';
+    if (!ex || touched) window.yzUsed?.();
   }
 
+  // 紙では「くわしく」を全部開く
+  var printing = false;
+  window.addEventListener?.('beforeprint', function () { printing = true; document.querySelectorAll('.step-more').forEach(function (d) { d.open = true; }); });
+  window.addEventListener?.('afterprint', function () { document.querySelectorAll('.step-more').forEach(function (d) { d.open = !!opened[d.dataset.of]; }); setTimeout(function () { printing = false; }, 0); });
   $('print').addEventListener('click', function () { window.print(); });
 
   // --- ファイルへの書き出し・読み込み（箱ごと。D31） ---
@@ -141,7 +186,7 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
   $('export').addEventListener('click', function () {
-    var cur = H.toBox(B.load(store).box, state, year, TODAY).box;
+    var cur = H.toBox(B.load(store).box, own(), year, TODAY).box;
     var name = B.exportFileName();
     download(name, new Blob([JSON.stringify(B.toExportFile(cur), null, 2)], { type: 'application/json' }));
     fileMsg('書き出しました（' + name + '）。同じ箱を使うほかの道具（医療費控除の明細書など）の入力も入っています。');
@@ -162,6 +207,7 @@
       if (store) B.save(store, res.data);
       var l = H.fromBox(res.data, TODAY);
       state = l.state; year = l.year;
+      ex = false;
       fillForm(); render();
       fileMsg('読み込みました（' + f.name + '）。');
     };
@@ -183,4 +229,5 @@
 
   fillForm();
   render();
+  document.documentElement.classList.remove('js-loading');
 })();
