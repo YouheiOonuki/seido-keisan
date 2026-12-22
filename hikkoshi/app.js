@@ -115,8 +115,8 @@
       var row = function (t, v) { if (!v) return; dl.appendChild(el('dt', '', t)); var dd = el('dd'); put(dd, v); dl.appendChild(dd); };
       row('出すもの', k.items.map(function (x) { return x.name + (x.when ? '（' + x.when + '）' : ''); }).join('・'));
       if (k.first) row('いちばん早い期限', when + '（' + names(k.first.items) + '）');
-      row('代わりの人でも', names(k.items.filter(function (x) { return x.proxy; })));
-      row('オンラインでも', k.items.filter(function (x) { return x.net === 'some'; }).map(function (x) { return x.name + '（市区町村による）'; }).concat(k.online.map(function (x) { return x.name + '（' + x.text + '）'; })).join('・'));
+      row('代理人も可', names(k.items.filter(function (x) { return x.proxy; })));
+      row('オンラインも可', k.items.filter(function (x) { return x.net === 'some'; }).map(function (x) { return x.name + '（市区町村による）'; }).concat(k.online.map(function (x) { return x.name + '（' + x.text + '）'; })).join('・'));
       box.appendChild(dl);
     });
   }
