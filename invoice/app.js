@@ -67,6 +67,12 @@
   }
   function updateUi() {
     var d = I.normalizeInput(state);
+    // 飲食料品: 税率が年の途中で変わる年（2027年・2029年）だけ、1〜3月の割合を出す
+    var rates = I.shokuSegments(d.year);
+    $('shokuQ1-row').hidden = rates.length !== 2;
+    $('shokuQ1-hint').textContent = rates[0].pct + '%の期間。空欄は' + I.SHOKU_Q1_DEFAULT + '%（12か月のうち3か月）。';
+    var shoku = [d.shokuUri ? '売上 ' + yen(d.shokuUri) : '', d.shokuShi || d.shokuNoinv ? '仕入れ ' + yen((d.shokuShi || 0) + (d.shokuNoinv || 0)) : ''].filter(Boolean);
+    S.setText('st-shoku', shoku.length ? shoku.join('・') : 'なし');
     var segs = I.keikaSegments(d.year);
     $('late-row').hidden = segs.length !== 2;
     $('noinv-hint').textContent = segs.length === 2
@@ -140,6 +146,8 @@
     $('r-deadline').appendChild(strong);
     $('r-deadline').appendChild(document.createTextNode(
       '「消費税簡易課税制度選択届出書」を、前の年分を2割特例か3割特例で申告した人は ' + jpDate(dl.tokurei) + '（' + r.yearLabel + 'の申告期限）まで、それ以外の人は ' + jpDate(dl.normal) + ' までに出します。簡易課税は2年間続けます。'));
+    var yame = d.shokuUri ? I.shokuYameDeadline(d.year) : null;
+    if (yame) $('r-deadline').appendChild(document.createTextNode('飲食料品を売る人は、' + r.yearLabel + 'に限り2年たたなくてもやめられ、「消費税簡易課税制度選択不適用届出書」を ' + jpDate(yame) + ' までに出します。'));
 
     // 内訳と途中の計算（方式ごと）
     var box = $('steps');
@@ -242,6 +250,7 @@
   })();
 
   fillForm();
+  if ($('st-shoku').textContent !== 'なし') $('d-shoku').open = true;   // 保存した飲食料品の入力があれば開いておく
   renderNow();
   document.documentElement.classList.remove('js-loading');
 })();

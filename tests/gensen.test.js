@@ -50,6 +50,30 @@ test('票と合わなければ出さず、どの欄が合わないかを返す',
   assert.notEqual(row.calc, 2636110);
 });
 
+test('合わないとき（Q-2338）: 去年の票・②・③・④ のどれが合わないかを言う', () => {
+  const B = { shiharai: 4200000, kyuyoGo: 2920000, kojoGoukei: 1650000, gensen: 64800, shakai: 610000, blank: true };
+  const msg = (o) => { const r = G.calc(Object.assign({}, B, o)); assert.equal(r.check.status, 'mismatch'); assert.equal(r.furusato, null); return r.check.message; };
+  assert.equal(G.calc(B).check.status, 'ok');
+  // 令和8年分の計算とは ③④ が合わず、令和7年分の票としては 1 円まで合う
+  assert.match(msg({ kojoGoukei: 1490000, gensen: 73000 }), /^③・④ が、令和8年分の計算と合わず、令和7年分の計算と合います。票の年を.*令和8年分の票で出ます。$/);
+  assert.match(msg({ kyuyoGo: 2930000 }), /^② が、① からの計算（2,920,000円）と合いません。/);
+  assert.ok(!msg({ kyuyoGo: 2930000 }).includes('所得金額調整控除額'));
+  assert.match(G.calc({ shiharai: 9620000, kyuyoGo: 7558000, kojoGoukei: 1, gensen: 1, shakai: 1, blank: true }).check.message, /所得金額調整控除額の入れ忘れ/);
+  assert.match(msg({ kojoGoukei: 1560000 }), /^③ が、.* 90,000円 少なく.*④ は計算と合うので、③ の写し違い/);
+  assert.match(msg({ kojoGoukei: 2030000, gensen: 45400 }), /^③ が、.* 380,000円 多く.*④ は ③ と合うので、⑤ の写し違いか、内訳の入れ忘れ/);
+  assert.match(msg({ kojoGoukei: 1660000, gensen: 99900 }), /④ も合いません。③・④・⑤/);
+  assert.match(msg({ gensen: 64000 }), /^④ が、計算より 800円 少なく.*③ は合っている.*入れ忘れ/);
+  assert.match(msg({ gensen: 68400 }), /^④ が、計算より 3,600円 多く/);
+});
+
+test('画面（Q-2338）: 票が無い人の折りたたみが、入力の前に在り、期限・届出書・住民税の計算へ行ける', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'gensen/index.html'), 'utf8');
+  const i = page.indexOf('id="d-nashi"');
+  assert.ok(i > 0 && i < page.indexOf('<legend>票の上の段</legend>'));
+  const box = page.slice(i, page.indexOf('</details>', i));
+  for (const s of ['翌年1月31日', '1か月以内', '源泉徴収票不交付の届出書', 'hotei/23100017.htm', 'href="../juminzei/"']) assert.ok(box.includes(s), s);
+});
+
 test('年末調整をしていない票・特定親族 2 人以上・障害者が多すぎるときは出さない', () => {
   assert.equal(G.calc(Object.assign({ mitei: true }, KISAI2)).check.status, 'need');
   assert.equal(G.calc(Object.assign({ tokushin: 2, tokushinKojo: 1020000 }, KISAI2)).check.status, 'error');

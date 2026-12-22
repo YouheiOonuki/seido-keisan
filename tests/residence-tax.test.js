@@ -173,3 +173,24 @@ test('英語の言い方: residence tax を使い、resident tax・inhabitant ta
     assert.ok((body.match(/residence tax/gi) || []).length >= 2, f + ' residence tax');
   }
 });
+
+// --- 所得金額調整控除（yorozu-plans Q-2289、D1936） ---
+test('所得金額調整控除: 日本語の画面と同じ額（家族の欄で分かるとき・問いに答えたとき・年度 2 つ）', () => {
+  const kid = [{ age: 'u16' }];
+  for (const [salary, total] of [[8970000, 518000], [10000000, 610700]]) assert.equal(R.calc({ salary, si: 1386102, kids: { u16: 1 } }).j.total, total);
+  for (const nendo of [2027, 2026]) for (const salary of [8500000, 8500001, 9300000, 10000000, 25000000]) {
+    const same = (en, ja) => assert.deepEqual(R.calc({ nendo, salary, si: 1300000, ...en }).j, J.calc({ income: salary, shakai: 1300000, ...ja }, nendo, { chosei: 'auto' }), `${nendo} ${salary}`);
+    same({ kids: { u16: 1 } }, { relatives: kid });
+    same({ choseiFamily: true }, { choseiFamily: true });
+    same({}, {});
+  }
+  assert.equal(R.calc({ salary: 10000000, si: 1386102 }).j.total, 625700);
+});
+
+test('英語の 2 頁: 所得金額調整控除の問いが 1 つ在り、はじめは隠れている', () => {
+  for (const p of ['take-home-pay', 'residence-tax']) {
+    const h = read(`en/${p}/index.html`);
+    assert.equal(h.split('data-k="choseiFamily"').length - 1, 1, p);
+    assert.match(h, /id="chosei-field" hidden/, p);
+  }
+});

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Japan Take-Home Pay Calculator (Salary After Tax, 2026) | yorozu-craft</title>
-  <meta name="description" content="Japan take-home pay calculator for employees: salary after income tax, residence tax, health insurance, pension, employment insurance and the 2026 child support levy. 2026 tax rules, sources shown.">
+  <meta name="description" content="Japan take-home pay calculator for employees: salary after income tax, residence tax, health insurance, pension, employment insurance and the 2026 Child and Child-rearing Support Contribution. 2026 tax rules, sources shown.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://yorozu-craft.com/seido-keisan/en/take-home-pay/">
   <link rel="alternate" hreflang="ja" href="https://yorozu-craft.com/seido-keisan/nenmatsu/">
@@ -30,7 +30,7 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "Japan Take-Home Pay Calculator",
-    "description": "Salary after tax in Japan for employees: income tax, residence tax, health insurance, pension, employment insurance and the child support levy, with 2026 rules.",
+    "description": "Salary after tax in Japan for employees: income tax, residence tax, health insurance, pension, employment insurance and the Child and Child-rearing Support Contribution, with 2026 rules.",
     "url": "https://yorozu-craft.com/seido-keisan/en/take-home-pay/",
     "applicationCategory": "FinanceApplication",
     "operatingSystem": "All",
@@ -65,7 +65,7 @@
 
   <main class="app-main layout-2col">
 
-    <p>Enter your monthly or yearly salary before tax to see your take-home pay in Japan after income tax, residence tax, health insurance, pension, employment insurance and the child support levy.</p>
+    <p>Enter your monthly or yearly salary before tax to see your take-home pay in Japan after income tax, residence tax, health insurance, pension, employment insurance and the Child and Child-rearing Support Contribution.</p>
     <p class="badge" id="asof">2026 tax rules and premiums from April 2026, checked <span id="asof-date">November 13, 2026</span>. Your inputs never leave this browser.</p>
 
     <form id="form" autocomplete="off" onsubmit="return false">
@@ -79,6 +79,10 @@
           <label for="amount" id="amount-label">Monthly salary before tax</label>
           <p class="hint" id="amount-hint">Base pay plus allowances. Add bonuses below the result.</p>
           <div class="money"><span class="unit">¥</span><input type="number" id="amount" data-k="amount" inputmode="numeric" min="0" step="1" placeholder="e.g. 300000"></div>
+        </div>
+        <div class="field" id="chosei-field" hidden>
+          <label class="inline"><input type="checkbox" id="chosei" data-k="choseiFamily" aria-describedby="chosei-hint"> A dependent is under 23, or I, my spouse or a dependent has a special disability (tokubetsu shogaisha)</label>
+          <p class="hint" id="chosei-hint">Count children your spouse claims; relatives must have income of ¥<span id="chosei-limit">620,000</span> or less.</p>
         </div>
       </fieldset>
 
@@ -96,7 +100,7 @@
             <tbody>
               <tr><th scope="row">Salary</th><td id="m-gross">—</td><td id="y-gross">—</td></tr>
               <tr><th scope="row" id="l-health">Health insurance</th><td id="m-health">—</td><td id="y-health">—</td></tr>
-              <tr><th scope="row">Child support levy</th><td id="m-shien">—</td><td id="y-shien">—</td></tr>
+              <tr><th scope="row">Child and Child-rearing Support Contribution</th><td id="m-shien">—</td><td id="y-shien">—</td></tr>
               <tr><th scope="row">Pension</th><td id="m-pension">—</td><td id="y-pension">—</td></tr>
               <tr><th scope="row">Employment insurance</th><td id="m-koyo">—</td><td id="y-koyo">—</td></tr>
               <tr><th scope="row">Income tax</th><td id="m-tax">—</td><td id="y-tax">—</td></tr>
