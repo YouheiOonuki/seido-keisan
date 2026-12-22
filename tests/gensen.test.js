@@ -66,10 +66,10 @@ test('合わないとき（Q-2338）: 去年の票・②・③・④ のどれ�
   assert.match(msg({ gensen: 68400 }), /^④ が、計算より 3,600円 多く/);
 });
 
-test('画面（Q-2338）: 票が無い人の折りたたみが、入力の前に在り、期限・届出書・住民税の計算へ行ける', () => {
+test('画面（Q-2338）: 票が無い人の折りたたみが在り、期限・届出書・住民税の計算へ行ける', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'gensen/index.html'), 'utf8');
   const i = page.indexOf('id="d-nashi"');
-  assert.ok(i > 0 && i < page.indexOf('<legend>票の上の段</legend>'));
+  assert.ok(i > page.indexOf('</section>'), '1 画面目の後ろ（v3 の頁）');
   const box = page.slice(i, page.indexOf('</details>', i));
   for (const s of ['翌年1月31日', '1か月以内', '源泉徴収票不交付の届出書', 'hotei/23100017.htm', 'href="../juminzei/"']) assert.ok(box.includes(s), s);
 });

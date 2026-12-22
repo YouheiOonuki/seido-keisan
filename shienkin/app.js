@@ -30,13 +30,23 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var page = document.querySelector('main');
-  var state = C.normalizeInput(store.get(DRAFT, {}));
-  var setBar = S.fixbar();
+  var saved = store.get(DRAFT, null) || {};
+  if (blank(saved)) saved = {};
+  var state = C.normalizeInput(saved);
+  var setBar = S.fixbar({ waitForUser: true });
 
-  // --- 開いた時の例（yorozu-plans Q-2185）: 入力が何も無い（保存した入力も無い）間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
-  var EXAMPLE = { amount: 300000 };
-  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
-  function exampleOn() { return !touched && !hasInput(); }
+
+  // --- 開いた時の例（SCREEN 1.1「v3 の頁」、D2024・D2036）: 保存に無い必須の欄は例の値を入れて開く。保存に在る欄は人が触った値 ---
+  // ex は人が触っていない例の欄。画面に印を出し、端末には保存しない
+  var EXAMPLE = { kind: 'kaisha', amount: 300000 };
+  var ex = {};
+  Object.keys(EXAMPLE).forEach(function (k) { if (saved[k] === undefined) { ex[k] = true; state[k] = EXAMPLE[k]; } });
+  function draftOf(s) {
+    var d = C.normalizeInput(s);
+    Object.keys(ex).forEach(function (k) { delete d[k]; });
+    return d;
+  }
+  function blank(d) { return JSON.stringify(C.normalizeInput(d)) === JSON.stringify(C.normalizeInput({})); }
 
   function yen(n) { return Math.round(n).toLocaleString('ja-JP') + '円'; }
   function yomi(n) {
@@ -61,6 +71,7 @@
   function readField(el) {
     if (el.type === 'radio') { if (el.checked) state[el.dataset.k] = el.value; }
     else state[el.dataset.k] = el.value;
+    delete ex[el.dataset.k];
   }
   function updateYomi() {
     page.querySelectorAll('output.yomi').forEach(function (o) {
@@ -74,8 +85,11 @@
     page.querySelectorAll('[data-for=wage]').forEach(function (el) { el.hidden = municipal; });
     page.querySelectorAll('[data-for=bonus]').forEach(function (el) { el.hidden = municipal || d.kind === 'ninkei'; });
     var hy = d.mode === 'hyojun';
-    $('amount-label').textContent = hy ? '標準報酬月額（健康保険）' : '月給（額面・通勤手当や残業代を含む）';
-    $('amount-hint').textContent = hy ? '勤め先で確かめられる額。分からなければ月給で。' : '4〜6月の平均に近い額。等級に直して計算。';
+    $('amount-label').textContent = hy ? '標準報酬月額' : '月給（額面）';
+    $('amount-sub').textContent = hy ? '健康保険の額。勤め先で確かめられる。' : '通勤手当や残業代を含む、4〜6月の平均に近い額。';
+    // 「くわしく入れる」の summary に今の状態を出す（SCREEN.md 1.1 の 4）
+    S.setText('sum-mode', hy ? '標準報酬月額' : '月給');
+    S.setText('sum-bonus', d.bonus > 0 ? yen(d.bonus) : '入力なし');
   }
 
   // 令和10年度の参考（国が示した機械的な計算）。個人の額は会社員の結果が出たときだけ足す
@@ -85,12 +99,11 @@
 
   // --- 結果の表示 ---
   function render() {
-    var ex = exampleOn();
-    var r = C.calc(ex ? EXAMPLE : state);
-    $('r-example').hidden = !ex;
-    $('r-example').textContent = ex ? '例: 月給 ' + EXAMPLE.amount / 10000 + ' 万円の場合' : '';
+    var r = C.calc(state);
     setRef('');
     var d = r.input;
+    var exs = Object.keys(ex), all = exs.length === Object.keys(EXAMPLE).length;
+    Object.keys(EXAMPLE).forEach(function (k) { window.ScreenV3.example(k, !!ex[k]); });
     var msgs = $('r-msgs');
     msgs.textContent = '';
     function msg(t) { var li = document.createElement('li'); li.textContent = t; msgs.appendChild(li); }
@@ -99,13 +112,19 @@
     });
 
     $('municipal').hidden = !r.municipal;
-    $('sum-wrap').hidden = !!r.municipal;
+    $('rows').hidden = !r.ready;
     $('steps-box').hidden = !r.ready;
+    $('r-cond').textContent = !r.ready ? '' : (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + (d.kind === 'ninkei' ? '任意継続で、' : '会社員・公務員で、') +
+      (d.mode === 'hyojun' ? '標準報酬月額' : '月給') + yomi(d.amount) + (d.bonus > 0 && d.kind !== 'ninkei' ? '・賞与' + yomi(d.bonus) : '') + 'なら、';
+    var next = r.ready ? ['', '1年では ', (d.kind === 'ninkei' ? '約' : '') + y1(r.yearSen), '。'] : null;
+    $('next').hidden = !next;
+    ['next-if', 'next-pre', 'next-yen', 'next-post'].forEach(function (id, i) { $(id).textContent = next ? next[i] : ''; });
 
     if (r.municipal) {
       var kokuho = d.kind === 'kokuho';
       $('r-lead').textContent = kokuho ? '国民健康保険の支援金は' : '後期高齢者医療の支援金は';
-      $('r-big').textContent = kokuho ? '市町村が決めます' : '広域連合が決めます';
+      window.ScreenV3.num('r-big', kokuho ? '市町村が決定' : '広域連合が決定', '円');
+      $('r-detail').hidden = false;
       $('r-detail').textContent = '医療分の保険料（税）と合わせて徴収。世帯や所得で決まるので、通知書で確かめます。';
       $('m-note').textContent = '国のモデル試算（' + r.model.note + '、50円丸め）。実際の額は条例で決まります。';
       var tb = $('m-table').tBodies[0];
@@ -122,30 +141,25 @@
     }
 
     if (!r.ready) {
-      $('r-lead').textContent = '毎月の給与から';
-      $('r-big').textContent = '—';
-      $('r-detail').textContent = (d.mode === 'hyojun' ? '標準報酬月額' : '月給') + 'を入れると出ます。';
-      ['month', 'bonus', 'year', '2026', 'employer'].forEach(function (k) { $('t-' + k).textContent = '—'; });
+      $('r-lead').textContent = (d.mode === 'hyojun' ? '標準報酬月額' : '月給') + 'を入れると計算します';
+      window.ScreenV3.num('r-big', '—', '円');
+      $('r-detail').hidden = true;
       $('steps').textContent = '';
       setBar('');
       return;
     }
 
     var ninkei = d.kind === 'ninkei';
-    $('r-lead').textContent = ninkei ? '毎月の保険料に（全額を本人が負担）' : '毎月の給与から';
+    $('r-lead').textContent = ninkei ? '毎月払う額（全額を本人負担）' : '毎月引かれる額（本人負担）';
     // 任意継続の額と会社が払う分は、1 人分の円の決まりが原文に無いので「約」
     var about = function (s) { return '約' + s; };
     var own = ninkei ? about : function (s) { return s; };
-    $('r-big').textContent = own(yen(r.deductYen));
-    $('r-detail').textContent = '標準報酬月額 ' + yen(r.hyojun) + ' × ' + V.rate + '%' + (ninkei ? '' : ' の半分');
-    $('t-month').textContent = own(yen(r.deductYen));
-    $('row-bonus').hidden = ninkei;
+    window.ScreenV3.num('r-big', own(Math.round(r.deductYen).toLocaleString('ja-JP')), '円');
+    $('r-detail').hidden = true;
+    ['dt-bonus', 't-bonus', 'dt-employer', 't-employer'].forEach(function (id) { $(id).hidden = ninkei; });
     $('t-bonus').textContent = r.bonusStd ? yen(r.bonusDeductYen) : 'なし';
-    $('th-year').textContent = '1年分（12か月' + (r.bonusStd ? '＋賞与' : '') + '）';
-    $('t-year').textContent = own(y1(r.yearSen));
     $('th-2026').textContent = '2026年に' + (ninkei ? '納める' : '引かれる') + '分（' + (ninkei ? '4〜12月分' : '5〜12月の給与' + (r.bonusStd ? '＋賞与' : '')) + '）';
     $('t-2026').textContent = own(y1(r.y2026Sen));
-    $('row-employer').hidden = ninkei;
     $('t-employer').textContent = about(yen(r.employerYen));
 
     if (r.regraded) msg('入れた額は標準報酬月額の等級にないので、月給として等級（' + yen(r.hyojun) + '）に直しました。');
@@ -177,11 +191,10 @@
     row('2026年分 ＝ 毎月 × ' + r.months2026 + (r.bonusStd ? ' ＋ 賞与分' : ''), own(y1(r.y2026Sen)));
     t.appendChild(tb2); box.appendChild(t);
 
-    if (!ninkei && !ex) setRef('この率なら、あなたの毎月は ' + about(yen(r.ref2028Yen)) + 'です（決まった率ではありません）。');
+    if (!ninkei && !ex.amount) setRef('この率なら、あなたの毎月は ' + about(yen(r.ref2028Yen)) + 'です（決まった率ではありません）。');
 
-    // 例の答えは固定バーに出さない
-    setBar(ex ? '' : '毎月 ' + own(yen(r.deductYen)));
-    if (!ex) window.yzUsed?.();
+    setBar('毎月 ' + own(yen(r.deductYen)));
+    if (!all) window.yzUsed?.();
   }
 
   // 2027年度からの見込みの表（値だけ。入力に関係なく出す）
@@ -200,15 +213,14 @@
   // 中身が同じなら描き直さない。保存は 300ms まとめる
   var saveTimer = null, lastSig = '';
   function update() {
-    var sig = JSON.stringify(C.normalizeInput(state));
+    var sig = JSON.stringify([C.normalizeInput(state), ex]);
     if (sig === lastSig) return;
     lastSig = sig;
-    touched = true;
     render();
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () { store.set(DRAFT, C.normalizeInput(state)); }, 300);
+    saveTimer = setTimeout(function () { store.set(DRAFT, draftOf(state)); }, 300);
   }
-  function renderNow() { lastSig = JSON.stringify(C.normalizeInput(state)); render(); }
+  function renderNow() { lastSig = JSON.stringify([C.normalizeInput(state), ex]); render(); }
 
   page.addEventListener('input', function (e) {
     if (!e.target.dataset || !e.target.dataset.k) return;
@@ -220,7 +232,7 @@
   });
 
   // --- ファイルへの書き出し・読み込み（D31） ---
-  function hasInput() { return JSON.stringify(C.normalizeInput(state)) !== JSON.stringify(C.normalizeInput({})); }
+  function hasInput() { return !blank(draftOf(state)); }
   function fileMsg(t) { $('file-msg').textContent = t; }
 
   $('export').addEventListener('click', function () {
@@ -250,6 +262,7 @@
       if (!res.ok) { fileMsg(res.message); return; }
       if (hasInput() && !window.confirm('今の入力内容を、ファイルの内容で置き換えます。よろしいですか？')) { fileMsg('読み込みをやめました。'); return; }
       state = res.data;
+      ex = {};
       fillForm();
       update();
       fileMsg('読み込みました（' + f.name + '）。');

@@ -30,14 +30,27 @@
   var $ = function (id) { return document.getElementById(id); };
   var form = $('form');
   var page = document.querySelector('main');
-  var state = I.normalizeInput(store.get(DRAFT, {}));
+  var saved = store.get(DRAFT, null) || {};
+  if (blank(saved)) saved = {};
+  var state = I.normalizeInput(saved);
+  var V3 = window.ScreenV3;
+  var setBar = window.ScreenParts.fixbar({ waitForUser: true });
 
-  // --- 開いた時の例（yorozu-plans Q-2185）: 入力が何も無い（保存した入力も無い）間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
-  // 例は 2 人の分で、どちらの名前で申告すると多く戻るかまで見せる（Q-2332）。値は入力欄の placeholder の例と同じ
-  var EXAMPLE = { hiyo: 300000, income: 5000000, kojo: 1800000, p2: { income: 1800000, kojo: 1300000 } };
-  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
-  function exampleOn() { return !touched && !hasInput(); }
-  function man(n) { return n / 10000 + ' 万円'; }
+
+  // --- 開いた時の例（SCREEN 1.1「v3 の頁」、D2024・D2036）: 保存に無い必須の欄は例の値を入れて開く。保存に在る欄は人が触った値 ---
+  // ex は人が触っていない例の欄。画面に印を出し、端末には保存しない
+  // 値は入力欄の placeholder の例と同じ。所得控除の合計は「くわしく」の中の欄だが、答えに要るので例を持つ。総所得金額等の例は、その入れ方を選んだ時だけ使う
+  var EXAMPLE = { hiyo: 300000, income: 5000000, shotoku: 3500000, kojo: 1800000 };
+  var ex = {};
+  Object.keys(EXAMPLE).forEach(function (k) { if (saved[k] === undefined) { ex[k] = true; state[k] = EXAMPLE[k]; } });
+  if (I.normalizeInput(saved).shakai !== null) dropKojo();   // 社会保険料から見積もる人には、所得控除の例を使わない
+  function dropKojo() { if (ex.kojo) { delete ex.kojo; state.kojo = null; } }
+  function draftOf(s) {
+    var d = I.normalizeInput(s);
+    Object.keys(ex).forEach(function (k) { delete d[k]; });
+    return d;
+  }
+  function blank(d) { return JSON.stringify(I.normalizeInput(d)) === JSON.stringify(I.normalizeInput({})); }
 
   function yen(n) { return Math.round(n).toLocaleString('ja-JP') + '円'; }
   function yomi(n) {
@@ -46,6 +59,8 @@
     var m = Math.floor(n / 10000), r = n % 10000;
     return m.toLocaleString('ja-JP') + '万' + (r ? r.toLocaleString('ja-JP') : '') + '円';
   }
+
+  function yomi0(n) { return yomi(n) || '0円'; }
 
   function getPath(obj, path) { return path.split('.').reduce(function (o, k) { return o ? o[k] : undefined; }, obj); }
   function setPath(obj, path, v) {
@@ -69,6 +84,8 @@
   function readField(el) {
     if (el.type === 'radio' && !el.checked) return;
     setPath(state, el.dataset.k, el.type === 'checkbox' ? el.checked : el.value);
+    delete ex[el.dataset.k];
+    if (el.dataset.k === 'shakai' && el.value !== '' && ex.kojo) { dropKojo(); $('kojo').value = ''; }
   }
   function updateYomi() {
     page.querySelectorAll('output.yomi').forEach(function (o) {
@@ -82,7 +99,7 @@
     var kyuyo = d.mode === 'kyuyo';
     document.querySelectorAll('.mode-kyuyo').forEach(function (el) { el.hidden = !kyuyo; });
     document.querySelectorAll('.mode-shotoku').forEach(function (el) { el.hidden = kyuyo; });
-    $('kojo-hint').textContent = kyuyo ? '源泉徴収票の同じ名前の欄。不明なら結果の下で見積もる。' : '医療費控除を入れる前の合計。不明なら結果の下で見積もる。';
+    $('kojo-hint').textContent = kyuyo ? '源泉徴収票の同じ名前の欄。' : '医療費控除を入れる前の合計。';
     $('self-block').hidden = !d.self.use;
     var both = I.calcFutari(state);
     $('ninzu-field').hidden = !both.first.ninzuMatters;
@@ -94,7 +111,8 @@
     // details の summary に今の状態を出す（SCREEN 1.1 の 4）
     setState('d-futari', d.p2.income !== null ? '給与 ' + yen(d.p2.income) : d.p2.kojo !== null ? '給与が未入力' : '入力なし');
     setState('d-self', !d.self.use ? '入力なし' : d.self.amount === null ? '購入額が未入力' : '購入額 ' + yen(d.self.amount) + (d.self.torikumi ? '' : '（取組なし）'));
-    setState('d-kojo', d.shakai === null ? '入力なし' : '社会保険料 ' + yen(d.shakai) + (d.kojo !== null ? '（所得控除の合計を優先）' : 'で見積もる'));
+    setState('d-kojo', d.kojo !== null ? (ex.kojo ? '例 ' : '') + yomi0(d.kojo) : d.shakai !== null ? '社会保険料 ' + yomi0(d.shakai) + 'で見積もる' : '入力なし');
+    setState('d-mode', kyuyo ? '給与だけ' : '所得の金額');
     setState('d-rate', d.rateMode === 'manual' ? d.rate + '%（自分で選んだ）' : '課税所得から自動');
     setState('d-jumin', d.jumin ? '含める' : '含めない');
   }
@@ -103,7 +121,6 @@
   function notesOf(r) {
     if (!r.ready) return '';
     var note = [];
-    if (r.best === 'none') note.push('医療費（補てん後）が ' + yen(r.iryohi.f) + ' を超えると控除が出ます。');
     if (r.self && r.selfOk && r.self.kojo > 0 && r.iryohi.kojo > 0) {
       var diff = Math.abs(r.self.kojo - r.iryohi.kojo);
       note.push(r.best === 'self' ? 'セルフメディケーション税制のほうが控除が ' + yen(diff) + ' 多くなります（併用はできません）。'
@@ -117,7 +134,7 @@
   // 2 人の表（申告する人ごとの控除額・戻る額）
   function renderFutari(both, jumin) {
     var people = [both.first, both.second];
-    var tb = $('futari').tBodies[0];
+    var tb = $('futari-table').tBodies[0];
     tb.textContent = '';
     var row = function (label, get, cls) {
       var tr = document.createElement('tr');
@@ -135,25 +152,39 @@
     if (jumin) row('住民税の減額（令和9年度）', function (p) { return yen(p.jumin); });
     row('合計', function (p) { return yen(p.total); }, 'is-best');
   }
-  function stepRows(tb, r) {
+  // 例のままの欄の額は「例の金額」と言う（途中の計算）。steps の key → 欄
+  var STEP_FIELD = { income: 'income', shotoku: 'shotoku', a: 'hiyo', kojoTotal: 'kojo' };
+  function stepRows(tb, r, second) {
     r.steps.forEach(function (s) {
       var tr = document.createElement('tr');
       if (s.cls) tr.className = s.cls;
       var th = document.createElement('th'); th.scope = 'row'; th.textContent = s.label;
-      var rule = document.createElement('span'); rule.className = 'rule'; rule.textContent = s.rule; th.appendChild(rule);
+      var rule = document.createElement('span'); rule.className = 'rule'; rule.textContent = ex[STEP_FIELD[s.key]] && !(second && s.key !== 'a') ? s.rule.replace('入力した金額', '例の金額') : s.rule; th.appendChild(rule);
       var td = document.createElement('td'); td.textContent = yen(s.amount);
       tr.appendChild(th); tr.appendChild(td); tb.appendChild(tr);
     });
   }
-  var shown = false;
+  // 次の 1 文（SCREEN 1.1、D2023）: 控除が 0 円なら、始まるまでの額。それ以外は、医療費を 1 万円増やして同じ関数で計算し直した差。出せない時・差が 0 円の時は null
+  function nextLine(d, both) {
+    if (!both.first.ready || d.hiyo === null) return null;
+    var pick = function (b) { return b.two && both.best === 2 ? b.second : b.first; };
+    var r = pick(both), more = I.normalizeInput(d);
+    if (r.best === 'none') {
+      var need = r.iryohi.f + (d.hoten || 0) - d.hiyo;
+      if (need > 0) return ['', '医療費があと ', yen(need), ' 多いと、控除が始まる。'];
+    }
+    more.hiyo += 10000;
+    var diff = pick(I.calcFutari(more)).total - r.total;
+    return diff > 0 ? ['医療費があと1万円多いと、', '', yen(diff), ' 多く戻る。'] : null;
+  }
   function render() {
-    var ex = exampleOn();
-    var both = I.calcFutari(ex ? EXAMPLE : state);
+    var both = I.calcFutari(state);
     var d = both.first.input;
     // 2 人とも答えが出たら、大きい数字は多く戻る側（同じ額なら 1 人目）。それまでは 1 人の画面のまま
     var r = both.two && both.best === 2 ? both.second : both.first;
-    $('r-example').hidden = !ex;
-    $('r-example').textContent = ex ? '例: 医療費 ' + man(EXAMPLE.hiyo) + '・給与 ' + man(EXAMPLE.income) + 'と ' + man(EXAMPLE.p2.income) + '・所得控除の合計 ' + man(EXAMPLE.kojo) + 'と ' + man(EXAMPLE.p2.kojo) + 'の場合' : '';
+    // 使っている欄のうち、例のままの物
+    var use = ['hiyo', d.mode === 'kyuyo' ? 'income' : 'shotoku', 'kojo'], exs = use.filter(function (k) { return ex[k]; }), all = exs.length === use.length;
+    Object.keys(EXAMPLE).forEach(function (k) { V3.example(k, !!ex[k]); });
     // 必須が空の欄を薄く強調（エラー文は出さない）
     document.querySelectorAll('[data-need]').forEach(function (el) {
       el.classList.toggle('is-missing', both.first.missing.indexOf(el.dataset.need) >= 0);
@@ -162,35 +193,40 @@
     document.querySelectorAll('[data-need2]').forEach(function (el) {
       el.classList.toggle('is-missing', p2on && both.second.missing.indexOf(el.dataset.need2) >= 0);
     });
-    $('sum').hidden = both.two;
     $('futari').hidden = !both.two;
     if (both.two) renderFutari(both, d.jumin);
-    var hasKojo = r.iryohi !== undefined;
-    $('s-iryohi').textContent = hasKojo ? yen(r.iryohi.kojo) : '—';
-    $('s-self-row').hidden = !(hasKojo && r.self);
-    if (hasKojo && r.self) $('s-self').textContent = yen(r.self.kojo) + (r.selfOk ? '' : '（使えない）');
-    $('s-iryohi').parentNode.classList.toggle('is-best', hasKojo && r.best === 'iryohi' && !!r.self);
-    $('s-self-row').classList.toggle('is-best', hasKojo && r.best === 'self');
-    $('s-tax').textContent = r.ready ? yen(r.tax.refund) + (r.tax.manual ? '' : '（税率 ' + r.tax.rate + '%）') : '—';
-    $('s-jumin-row').hidden = !d.jumin;
-    $('s-jumin').textContent = hasKojo && r.jumin !== null ? yen(r.jumin) : '—';
-
-    var big = $('r-big'), detail = $('r-detail');
-    $('r-lead').textContent = both.two
-      ? (both.best ? both.best + '人目の名前で申告するほうが ' + yen(both.diff) + '\u00a0多い' : 'どちらの名前で申告しても同じ額')
-      : d.jumin ? '所得税（確定申告で戻る）＋ 住民税（令和9年度に減る）' : '所得税（確定申告で戻る）';
-    if (!r.ready) {
-      big.textContent = '—';
-      detail.textContent = '必須の欄を入れると出ます。';
-    } else {
-      big.textContent = yen(r.total);
-      detail.textContent = r.best === 'none' ? '医療費控除はありません（引く額を超えていません）。'
-        : (r.best === 'self' ? 'セルフメディケーション税制 ' : '医療費控除 ') + yen(r.kojo) + ' で計算。';
+    $('rows').hidden = !r.ready;
+    $('steps-box').hidden = !r.ready;
+    ['dt-self', 's-self'].forEach(function (id) { $(id).hidden = !(r.ready && r.self); });
+    ['dt-jumin', 's-jumin'].forEach(function (id) { $(id).hidden = !d.jumin; });
+    if (r.ready) {
+      $('s-iryohi').textContent = yen(r.iryohi.kojo);
+      if (r.self) $('s-self').textContent = yen(r.self.kojo) + (r.selfOk ? '' : '（使えない）');
+      $('s-tax').textContent = yen(r.tax.refund);
+      $('s-jumin').textContent = r.jumin !== null ? yen(r.jumin) : '—';
     }
+
+    // 面の 1 行: 使った条件と、数字が何の額か。例のままの欄が在れば頭に「例:」「一部は例:」（D2036）
+    var inc = d.mode === 'kyuyo' ? '給与' + yomi0(d.income) : '所得' + yomi0(d.shotoku);
+    $('r-cond').textContent = !r.ready ? '' : (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') +
+      [d.hiyo ? '医療費' + yomi(d.hiyo) + (d.hoten ? '（補てん' + yomi(d.hoten) + '）' : '') : '', inc + (both.two ? 'と' + yomi0(d.p2.income) : ''),
+        d.kojo ? '所得控除' + yomi(d.kojo) + (both.two ? 'と' + yomi0(d.p2.kojo) : '') : ''].filter(Boolean).join('・') + 'なら、';
+    var NAME = { hiyo: '医療費の合計', income: '給与の収入', shotoku: '総所得金額等', kojo: '所得控除の合計' };
+    $('r-lead').textContent = r.ready ? '戻る税金の目安' : NAME[both.first.missing[0]] + 'を入れると計算します';
+    V3.num('r-big', r.ready ? Math.round(r.total).toLocaleString('ja-JP') : '—', '円');
+    // 2 人とも答えが出た時: 大きい数字がどちらの名前か、もう 1 人の額（D2034）
+    $('r-second').hidden = !both.two;
+    $('r-second').textContent = !both.two ? '' : !both.best ? '1人目と2人目の、どちらの名前で申告しても同じ額。'
+      : both.best + '人目の名前で申告した時。' + (3 - both.best) + '人目なら\u00a0' + yen((both.best === 1 ? both.second : both.first).total) + '。';
+    var detail = !r.ready ? '' : r.best === 'none' ? '医療費控除はありません。' : r.best === 'self' ? 'セルフメディケーション税制のほうで計算。' : '';
+    $('r-detail').textContent = detail;
+    $('r-detail').hidden = !detail;
+    var next = nextLine(d, both);
+    $('next').hidden = !next;
+    ['next-if', 'next-pre', 'next-yen', 'next-post'].forEach(function (id, i) { $(id).textContent = next ? next[i] : ''; });
     $('r-note').textContent = both.two
       ? [both.first, both.second].map(function (x, i) { var t = notesOf(x); return t && (i + 1) + '人目: ' + t; }).filter(Boolean).join(' ')
       : notesOf(r);
-    $('result-main').classList.toggle('is-refund', r.ready && r.total > 0);
 
     var tb = $('steps').tBodies[0];
     tb.textContent = '';
@@ -199,37 +235,23 @@
       var tr = document.createElement('tr'), th = document.createElement('th');
       th.scope = 'colgroup'; th.colSpan = 2; th.textContent = (i + 1) + '人目';
       tr.appendChild(th); tb.appendChild(tr);
-      stepRows(tb, x);
+      stepRows(tb, x, i === 1);
     });
-    // 例の答えは「例」を付けて固定バーに出す
-    $('topbar-num').textContent = r.ready ? (ex ? '例 ' : '') + yen(r.total) + (both.two && both.best ? '（' + both.best + '人目）' : '') : '—';
-    if (r.ready) shown = true;
-    updateTopbar();
-    if (!ex) window.yzUsed?.();
-  }
-
-  // --- 固定バー: 結果が一度出たあと、結果が画面の外にあるときだけ（SCREEN 3 章） ---
-  var resultVisible = true;
-  function updateTopbar() { $('topbar').classList.toggle('is-off', !shown || resultVisible); }
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) {
-      resultVisible = es[0].isIntersecting;
-      updateTopbar();
-    }, { threshold: 0 }).observe($('result-main'));
+    setBar(r.ready ? '戻る税金の目安 ' + yen(r.total) + (both.two && both.best ? '（' + both.best + '人目）' : '') : '');
+    if (!all) window.yzUsed?.();
   }
 
   // 中身が同じなら描き直さない。保存は 300ms まとめる
   var saveTimer = null, lastSig = '';
   function update() {
-    var sig = JSON.stringify(I.normalizeInput(state));
+    var sig = JSON.stringify([I.normalizeInput(state), ex]);
     if (sig === lastSig) return;
     lastSig = sig;
-    touched = true;
     render();
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () { store.set(DRAFT, I.normalizeInput(state)); }, 300);
+    saveTimer = setTimeout(function () { store.set(DRAFT, draftOf(state)); }, 300);
   }
-  function renderNow() { lastSig = JSON.stringify(I.normalizeInput(state)); render(); }
+  function renderNow() { lastSig = JSON.stringify([I.normalizeInput(state), ex]); render(); }
 
   page.addEventListener('input', function (e) {
     if (!e.target.dataset || !e.target.dataset.k) return;
@@ -241,11 +263,12 @@
   });
 
   // --- ファイルへの書き出し・読み込み（D31） ---
-  function hasInput() { return JSON.stringify(I.normalizeInput(state)) !== JSON.stringify(I.normalizeInput({})); }
+  function hasInput() { return !blank(draftOf(state)); }
   function fileMsg(t) { $('file-msg').textContent = t; }
 
   $('export').addEventListener('click', function () {
-    var data = I.toExportFile(state);
+    var data = I.toExportFile(state), hidden = data.data.mode === 'kyuyo' ? 'shotoku' : 'income';
+    if (ex[hidden]) data.data[hidden] = null;   // 出していない入れ方の例は書き出さない
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     var a = document.createElement('a');
     var dt = new Date();
@@ -271,6 +294,7 @@
       if (!res.ok) { fileMsg(res.message); return; }
       if (hasInput() && !window.confirm('今の入力内容を、ファイルの内容で置き換えます。よろしいですか？')) { fileMsg('読み込みをやめました。'); return; }
       state = res.data;
+      ex = {};
       fillForm();
       update();
       fileMsg('読み込みました（' + f.name + '）。');
