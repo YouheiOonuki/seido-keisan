@@ -176,12 +176,12 @@
             <div class="field mother-only">
               <label for="spouse">配偶者（パートナー）の状況</label>
               <select id="spouse" data-k="spouse">
-                <option value="leave14">会社員などで、生まれてから8週間の間に14日以上の育休を取る</option>
-                <option value="noLeave">会社員などで、育休を取らない・14日未満</option>
-                <option value="notEmployee">専業主婦（主夫）・自営業・フリーランスなど</option>
-                <option value="none">配偶者がいない（ひとり親など）</option>
+                <option value="leave14">14日以上の育休を取る</option>
+                <option value="noLeave">育休なし・14日未満</option>
+                <option value="notEmployee">専業主婦（夫）・自営業など</option>
+                <option value="none">配偶者がいない</option>
               </select>
-              <p class="hint">13%の上乗せの判定に使います。</p>
+              <p class="hint">育休は、会社員などの人が、子が生まれてから8週間の間に取る分。13%の上乗せの判定に使います。</p>
             </div>
           </details>
           <details class="v3-opt print-state" id="opt-net">
@@ -239,7 +239,7 @@
                   <option value="kagoshima">鹿児島県（10.13%）</option>
                   <option value="okinawa">沖縄県（9.44%）</option>
                   </optgroup>
-                  <option value="custom">健康保険組合など（料率を入れる）</option>
+                  <option value="custom">健保組合など（料率を入れる）</option>
                 </select>
               </div>
               <div class="field" id="custom-rate-block">
