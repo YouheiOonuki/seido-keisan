@@ -213,7 +213,7 @@ test('保存: 箱の区画は形と大きさだけを保つ（長い id・多す
 });
 
 // ---------- 窓口に行かずに・代わりの人・要るもの（yorozu-plans QUEUE Q-2340、D1962） ----------
-test('行ごとの 3 つ: 国の原文で確かめた物だけ出す。電気ガス水道・銀行・児童手当・同じ市区町村のカードは持たない', () => {
+test('行ごとの 3 つ: 国の原文で確かめた物だけ出す。電気ガス水道・銀行・同じ市区町村のカードは持たない', () => {
   const how = (b, id) => Object.fromEntries(item(b, id).how.map((x) => [x.label, x.text]));
   const b = H.build({ kind: 'other' }), s = H.build({ kind: 'same' });
   assert.match(how(b, 'tenshutsu')['窓口に行かずに'], /マイナポータルから出せます/);
@@ -223,7 +223,8 @@ test('行ごとの 3 つ: 国の原文で確かめた物だけ出す。電気ガ
   assert.match(how(s, 'tenkyo')['窓口に行かずに'], /オンラインでは出せません/);
   assert.match(how(b, 'cardIn')['要るもの'], /暗証番号/);
   assert.match(how(b, 'shako')['窓口に行かずに'], /e-Gov電子申請/);
-  for (const id of ['lifeline', 'bank', 'jidou']) assert.deepEqual(item(b, id).how, [], id);
+  assert.deepEqual(how(b, 'jidou'), { '窓口に行かずに': '市区町村によっては、マイナポータルから出せます。' });   // できる市区町村が在る事だけ
+  for (const id of ['lifeline', 'bank']) assert.deepEqual(item(b, id).how, [], id);
   assert.deepEqual(item(s, 'cardSame').how, []);
   assert.equal(how(b, 'kokuho')['代わりの人'], undefined);   // 市区町村で違うので書かない
   assert.equal(how(b, 'menkyo')['代わりの人'], undefined);
@@ -247,6 +248,51 @@ test('期限を過ぎた行だけに、過ぎても届け出る事が出る。�
   assert.equal(item(H.build({ moveDate: '2027-03-28', done: ['tennyu'] }, '2026-12-22'), 'cardIn').late, '');
   const before = H.build({ moveDate: '2027-03-29' }, '2026-12-22');
   assert.ok(before.groups.flatMap((g) => g.items).every((i) => i.late === ''));
+});
+
+// ---------- 窓口ごとのまとまり（yorozu-plans QUEUE Q-2421） ----------
+const desks = (b) => b.desks.map((k) => [k.label, k.items.map((x) => x.name), k.first && k.first.text, k.first && k.first.items.map((x) => x.name)]);
+test('窓口: 2027-03-28 にほかの市区町村へ → 新しい市区町村の 4 件と警察署の 1 件。いちばん早いのは、休みで延びないカードの 4月9日（金）', () => {
+  const b = H.build({ moveDate: '2027-03-28' }, '2026-12-23');
+  assert.equal(b.visits, 5);
+  assert.deepEqual(desks(b), [
+    ['新しい市区町村', ['転入届', 'マイナンバーカード', '国民健康保険', '児童手当'], '4月9日（金）まで', ['マイナンバーカード']],
+    ['警察署', ['運転免許証'], null, null]]);
+  assert.deepEqual(b.desks[0].items.filter((x) => x.proxy).map((x) => x.name), ['転入届', 'マイナンバーカード']);
+  assert.deepEqual(b.desks[0].items.filter((x) => x.net === 'some').map((x) => x.name), ['児童手当']);
+  assert.deepEqual(b.desks[1].online.map((x) => [x.name, x.text]), [['車庫', '4月12日（月）まで']]);
+  // 印を 3 つ: 転入届が済めばカードの 14 日は消え、行くものの無い警察署は出ない
+  const c = H.build({ moveDate: '2027-03-28', done: ['tennyu', 'kokuho', 'menkyo'] }, '2026-12-23');
+  assert.equal(c.visits, 2);
+  assert.deepEqual(desks(c), [['新しい市区町村', ['マイナンバーカード', '児童手当'], '4月12日（月）まで', ['児童手当']]]);
+  assert.deepEqual(H.build({ moveDate: '2027-03-28', done: ['tennyu', 'cardIn', 'kokuho', 'jidou', 'menkyo'] }, '2026-12-23').desks, []);
+});
+
+test('窓口: 休みに当たらない日・同じ市区町村・日付なし・過ぎた後', () => {
+  assert.deepEqual(desks(H.build({ moveDate: '2027-01-06' }, '2026-12-23'))[0].slice(2), ['1月20日（水）まで', ['転入届', 'マイナンバーカード', '国民健康保険']]);
+  const s = H.build({ moveDate: '2027-03-28', kind: 'same' }, '2026-12-23');
+  assert.deepEqual(desks(s)[0], ['市区町村', ['転居届', 'マイナンバーカード', '国民健康保険'], '4月12日（月）まで', ['転居届', 'マイナンバーカード', '国民健康保険']]);
+  assert.deepEqual(desks(H.build({}, '2026-12-23'))[0].slice(2), ['引越しから14日以内', ['転入届', 'マイナンバーカード', '国民健康保険']]);
+  const late = H.build({ moveDate: '2026-12-01' }, '2026-12-23');
+  assert.deepEqual([late.desks[0].first.go, late.desks[0].first.overdue], ['2026-12-15', true]);
+  assert.equal(H.build({ moveDate: '2026-12-09' }, '2026-12-23').desks[0].first.overdue, false, '14 日目は当日');
+  // いちばん近い期限にも、カードの日が入る（ほかのどれよりも早い時だけ）
+  const n = H.build({ moveDate: '2027-03-28', has: { nenkin: false }, done: ['yubin'] }, '2027-03-28').next;
+  assert.deepEqual([n.id, n.go], ['cardIn', '2027-04-09']);
+  // 祝日の表の年の外では、日を動かさない
+  assert.equal(H.build({ moveDate: '2028-03-25' }, '2028-03-25').desks[0].first.go, '2028-04-08');
+});
+
+test('窓口: 行く・行かないの区別が、行ごとの「窓口に行かずに」の字と合う', () => {
+  for (const it of V.ITEMS.filter((x) => x.desk)) {
+    assert.ok(it.short && V.DESKS.some((k) => k.id === it.desk), it.id);
+    const net = (it.how && it.how.net) || '';
+    if (it.net === 'some') assert.match(net, /市区町村によっては/, it.id);
+    else if (it.net === 'yes') assert.match(net, /で出せます/, it.id);
+    else assert.ok(!net || /出せません|マイナ免許証だけの人は/.test(net), it.id);
+  }
+  // どこでも窓口に行かずに出せるもの・各社に伝えるものは入らない
+  for (const id of ['tenshutsu', 'yubin', 'car', 'lifeline', 'bank']) assert.equal(V.ITEMS.find((x) => x.id === id).desk, undefined, id);
 });
 
 // ---------- 出典と画面の突き合わせ ----------
