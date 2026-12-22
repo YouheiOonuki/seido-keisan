@@ -56,9 +56,13 @@
       $('r-detail').textContent = '下の一覧で、定期接種の期間の終わりを確かめてください。';
       setBar('');
     }
-    $('r-late').innerHTML = s.late.length
-      ? '<li>標準の時期を過ぎて、まだ定期接種の期間内: ' + s.late.map(function (r) { return esc(r.short + '（' + r.dose + '）' + Y.short(r.target.to) + 'まで'); }).join('、') + '。受けたかどうかは母子健康手帳で確かめてください。</li>'
-      : '';
+    // 過ぎた後は国がすすめていない回（lateNote）は、「まだ期間内」の並びに入れずに 1 行ずつ出す
+    var open = s.late.filter(function (r) { return !r.lateNote; });
+    $('r-late').innerHTML = s.late.filter(function (r) { return r.lateNote; }).map(function (r) {
+      return '<li>' + esc(r.short + '（' + r.dose + '）: ' + r.lateNote) + '。</li>';
+    }).join('') + (open.length
+      ? '<li>標準の時期を過ぎて、まだ定期接種の期間内: ' + open.map(function (r) { return esc(r.short + '（' + r.dose + '）' + Y.short(r.target.to) + 'まで'); }).join('、') + '。受けたかどうかは母子健康手帳で確かめてください。</li>'
+      : '');
     // ワクチンごとに 1 行。回ごとの日付と間隔は行の中に並べる
     var groups = [];
     s.rows.forEach(function (r) { if (r.first) groups.push([r]); else groups[groups.length - 1].push(r); });
@@ -66,7 +70,7 @@
       var f = g[0];
       var lines = g.map(function (r) {
         var when = r.std ? Y.short(r.std.from) + '〜' + Y.short(r.std.to) : '';
-        var sub = (r.std && r.stdText ? esc(r.stdText) : '') + (r.std && r.stdText && r.gap ? '。' : '') + (r.gap ? esc(r.gap) : '');
+        var sub = (r.std && r.stdText ? esc(r.stdText) : '') + (r.std && r.stdText && r.gap ? '。' : '') + (r.gap ? esc(r.gap) : '') + (r.lateNote ? '。' + esc(r.lateNote) : '');
         var st = r.status === 'follow' ? '' : '<span class="st st-' + r.status + '">' + esc(STATUS[r.status]) + '</span>';
         return '<li><span class="dose">' + esc(r.dose) + '</span> ' + (when ? '<b>' + when + '</b>' : '') + st + (sub ? '<small>' + sub + '</small>' : '') + '</li>';
       }).join('');
