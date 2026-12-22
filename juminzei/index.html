@@ -85,6 +85,10 @@
           <p class="hint">健康保険・厚生年金・雇用保険・介護保険の合計。国民年金・国民健康保険を自分で払った分も足します。</p>
           <div class="money"><input type="number" id="shakai" data-k="shakai" inputmode="numeric" min="0" step="1" placeholder="例：450000"><span class="unit">円</span><output class="yomi" for="shakai"></output></div>
         </div>
+        <div class="field" id="chosei-field" hidden>
+          <label class="inline"><input type="checkbox" id="chosei" data-k="choseiFamily" aria-describedby="chosei-hint"> 23歳未満の扶養親族か、特別障害者（本人・配偶者・扶養親族）がいる</label>
+          <p class="hint" id="chosei-hint">配偶者の扶養に入れている子も数えます。配偶者・親族は合計所得62万円以下の人だけです。</p>
+        </div>
         <span class="field-label">住んでいる市区町村（令和9年1月1日の住所）</span>
         <label class="inline"><input type="checkbox" id="city-shitei" data-k="city.shitei"> 政令指定都市（札幌市・横浜市・名古屋市・大阪市・福岡市など20市）に住んでいる</label>
         <details class="rels"><summary>指定都市の税率</summary><p class="small">指定都市では、税率が道府県民税2%・市民税8%に、調整控除の割合も変わります（合計は同じ10%）。</p></details>

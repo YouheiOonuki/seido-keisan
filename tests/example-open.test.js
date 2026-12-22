@@ -607,3 +607,16 @@ test('傷病手当金（Q-2198）: 休み始めた日が空なら、最後の日
   const p = openPage(SHOBYO, 'shobyo/app.js', { shobyo_draft: { hyojun: 300000 } });
   assert.equal(p.$('r-detail').textContent, '30日分で 200,010円');
 });
+
+test('住民税（Q-2288）: 所得金額調整控除の問いは、850 万円を超え、入れた家族で分からないときだけ出る', () => {
+  const open = (o) => openPage(JUMIN, 'juminzei/app.js', { juminzei_draft: { shakai: 1386102, city: { kyuchi: 1, chosen: true }, ...o } });
+  for (const [o, hidden, big] of [
+    [{ income: 8500000 }, true], [{ income: 10000000 }, false], [{ income: 10000000, choseiFamily: true }, false],
+    [{ income: 10000000, relatives: [{ age: 'u16' }] }, true, '610,700円'], [{ income: 8970000, relatives: [{ age: 'u16' }] }, true, '518,000円'],
+  ]) {
+    const p = open(o);
+    assert.equal(p.$('chosei-field').hidden, hidden, JSON.stringify(o));
+    if (big) assert.equal(p.$('r-big').textContent, big);
+  }
+  assert.equal(openPage(JUMIN, 'juminzei/app.js', {}).$('chosei-field').hidden, true);
+});

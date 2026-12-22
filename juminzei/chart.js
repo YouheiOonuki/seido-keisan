@@ -14,7 +14,7 @@
   function at(J, state, nendo, income) {
     var d = J.normalizeInput(state);
     d.income = income;
-    var r = J.calc(d, nendo);
+    var r = J.calc(d, nendo, { chosei: 'auto' });   // 画面（app.js の calc）と同じ呼び方
     return { income: income, total: r.total };
   }
 

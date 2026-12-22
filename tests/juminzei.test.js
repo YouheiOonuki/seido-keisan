@@ -7,8 +7,28 @@ const J = require('../lib/juminzei.js');
 const JV = require('../lib/juminzei-values.js');
 
 const R9 = 2027, R8 = 2026;
+const chosei = (r) => (r.steps.find((x) => x.key === 'shotokuChosei') || { amount: 0 }).amount;
+const AUTO = { chosei: 'auto' };   // 画面と同じ呼び方
 
 // --- 市区町村の公式の計算例を再現する ---
+
+test('広島市「個人市民税・県民税の計算例（給与収入850万円超）」を再現する（所得金額調整控除）', () => {
+  // 指定都市。県民税の均等割は 1,500 円（ひろしまの森づくり県民税を含む）なので、税率・均等割を自分で入れる形にする
+  const r = J.calc({
+    income: 9000000, shakai: 900000, seimei: { oldIppan: 240000 }, jishin: { jishin: 20000 },
+    spouse: { has: true, amount: 0 }, relatives: [{ age: '16-18' }, { age: '19-22' }],
+    city: { shitei: true, custom: true, prefRate: 2, cityRate: 8, prefKinto: 1500, cityKinto: 3000 },
+  }, R8, AUTO);
+  assert.equal(r.kyuyoShotoku, 7050000);
+  assert.equal(chosei(r), 50000);
+  assert.equal(r.goukei, 7000000);
+  assert.equal(r.kojo, 2485000);
+  assert.equal(r.diffSum, 330000);
+  assert.equal(r.taxable, 4515000);
+  assert.deepEqual([r.cityRaw, r.prefRaw, r.choseiCity, r.choseiPref], [361200, 90300, 2000, 500]);
+  assert.deepEqual([r.cityWari, r.prefWari], [359200, 89800]);
+  assert.equal(r.total, 454500);
+});
 
 test('横浜市「令和８年度市民税・県民税・森林環境税の計算（例）」を再現する', () => {
   // 給与 550 万円、社会保険料 394,800 円、一般生命保険料（新）9 万円、地震保険料 2 万円、
@@ -502,7 +522,7 @@ test('図（Q-509）: 印の所の線の高さ ＝ 年税額（年度 2 つ × �
   let n = 0;
   for (const { name, nendo, s } of zuInputs()) for (const inc of ZU_INCOMES) {
     const st = Object.assign({}, s, { income: inc });
-    const r = J.calc(J.normalizeInput(st), nendo);
+    const r = J.calc(J.normalizeInput(st), nendo, AUTO);
     assert.ok(JC.shows(J.normalizeInput(st)), name);
     const f = JC.frame(J, st, nendo, r);
     const pt = f.line.find((p) => p.income === inc);
@@ -516,7 +536,7 @@ test('図（Q-509）: 印の所の線の高さ ＝ 年税額（年度 2 つ × �
       assert.equal(f.line.find((p) => p.income === f.hikazei).total, 0, `${name} 縦の線の所は 0`);
       assert.ok(f.line.find((p) => p.income === f.hikazei + 1).total > 0, `${name} 縦の線の 1 円先は 0 より大きい`);
     }
-    for (const p of f.line) assert.equal(p.total, J.calc(J.normalizeInput(Object.assign({}, st, { income: p.income })), nendo).total);
+    for (const p of f.line) assert.equal(p.total, J.calc(J.normalizeInput(Object.assign({}, st, { income: p.income })), nendo, AUTO).total);
     n++;
   }
   assert.equal(n, 8 * ZU_INCOMES.length);
@@ -601,4 +621,68 @@ test('住民税の画面: 最初の段落は答えの文、断りはその後ろ
   const first = main.match(/<p[^>]*>([\s\S]*?)<\/p>/)[1];
   assert.strictEqual(first, '令和8年の給与の収入と社会保険料を入れると、令和9年度の住民税の年額と6月からの毎月の目安を計算し、非課税になるかを判定します。');
   assert.ok(main.indexOf(first) < main.indexOf('<p class="badge" id="asof">令和9年度の制度（地方税法・総務省の資料）で計算・確認日'));
+});
+
+// --- 所得金額調整控除（租税特別措置法 41 条の 3 の 11、地方税法 32 条 2 項・313 条 2 項。2026-12-22 に原文で確認。yorozu-plans Q-2288） ---
+const N = require('../lib/nenmatsu.js');
+
+test('所得金額調整控除: 897 万円・1,000 万円の住民税の額（Q-2288 の行の値）', () => {
+  const at = (income, opt) => J.calc({ income, shakai: 1386102, relatives: [{ age: 'u16' }] }, R9, opt).total;
+  assert.equal(at(8970000), 522700); assert.equal(at(8970000, AUTO), 518000);
+  assert.equal(at(10000000), 625700); assert.equal(at(10000000, AUTO), 610700);
+});
+
+test('所得金額調整控除の額: 850 万円ちょうど・1 円超え・1,000 万円・超。年末調整の額と同じ', () => {
+  for (const [income, want] of [[8500000, 0], [8500001, 1], [8765432, 26544], [8970000, 47000], [10000000, 150000], [10000001, 150000], [30000000, 150000]]) {
+    for (const nendo of [R9, R8]) {
+      const r = J.calc({ income, relatives: [{ age: 'u16' }] }, nendo, AUTO);
+      assert.equal(chosei(r), want, `${nendo} ${income}`);
+      assert.equal(r.goukei, r.kyuyoShotoku - want);
+    }
+  }
+});
+
+test('所得金額調整控除に当たる人: 年末調整（lib/nenmatsu.js）と同じ判定、当たらない人は入れない計算と全部同じ', () => {
+  const T = 'tokubetsu';
+  const cases = [
+    [true, { relatives: [{ age: 'u16' }] }], [true, { relatives: [{ age: '16-18' }] }], [true, { relatives: [{ age: '19-22' }] }],
+    [true, { self: { shogai: T } }], [true, { spouse: { has: true, incomeType: 'shotoku', amount: 620000, shogai: T } }],
+    [true, { relatives: [{ age: '70dokyo', shogai: 'dokyo' }] }],
+    [false, {}], [false, { relatives: [{ age: '23-69' }, { age: '70' }] }], [false, { relatives: [{ age: '19-22', incomeType: 'shotoku', amount: 620001 }] }],
+    [false, { self: { shogai: 'ippan' } }], [false, { spouse: { has: false, shogai: T } }],
+    [false, { spouse: { has: true, incomeType: 'shotoku', amount: 620001, shogai: T } }],
+  ];
+  for (const [hit, o] of cases) {
+    const d = { income: 9500000, shakai: 1300000, ...o }, m = JSON.stringify(o);
+    const r = J.calc(d, R9, AUTO), n = N.calc(d, 2026, AUTO);
+    assert.equal(chosei(r), hit ? 100000 : 0, m);
+    assert.equal(r.choseiMaybe, hit, m);
+    assert.equal(r.goukei, n.goukei, m);
+    if (!hit) assert.deepEqual(r, J.calc(d, R9), m);
+  }
+  // 親族の所得の線は年で違う（令和9年度 62 万円、令和8年度 58 万円）
+  const k = { income: 9500000, relatives: [{ age: '19-22', incomeType: 'shotoku', amount: 600000 }] };
+  assert.equal(chosei(J.calc(k, R9, AUTO)), 100000);
+  assert.equal(chosei(J.calc(k, R8, AUTO)), 0);
+});
+
+test('所得金額調整控除の問い: 答えで入る・850 万円以下では入らない・年末調整の入力と書き出しで残る', () => {
+  const d = { income: 10000000, shakai: 1386102, choseiFamily: true };
+  const r = J.calc(d, R9, AUTO);
+  assert.equal(chosei(r), 150000);
+  assert.equal(r.choseiMaybe, false);
+  assert.equal(chosei(J.calc({ ...d, income: 8500000 }, R9, AUTO)), 0);
+  assert.deepEqual(J.calc(d, R9), J.calc({ ...d, choseiFamily: false }, R9));   // 指定が無い呼び方では入れない
+  assert.equal(J.fromNenmatsu({ choseiFamily: true }, {}).choseiFamily, true);
+  assert.equal(J.fromExportFile(J.toExportFile({ choseiFamily: true })).data.choseiFamily, true);
+  assert.equal(J.normalizeInput({ choseiFamily: 'x' }).choseiFamily, false);
+});
+
+test('住民税の画面と使い方に「計算に入れていない」の字が無い・問いが 1 つ在る', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'juminzei', f), 'utf8');
+  for (const f of ['index.html', 'guide.html', 'app.js']) assert.doesNotMatch(read(f), /計算に入れていない|所得金額調整控除、医療費控除/, f);
+  assert.equal(read('index.html').split('data-k="choseiFamily"').length - 1, 1);
+  assert.match(read('index.html'), /id="chosei-field" hidden/);
+  assert.doesNotMatch(read('app.js').replace('return J.calc(d, nendo,', ''), /J\.calc\(/, '画面の計算は 1 つの呼び方だけ');
 });
