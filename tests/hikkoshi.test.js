@@ -240,7 +240,12 @@ test('期限を過ぎた行だけに、過ぎても届け出る事が出る。�
   const done = H.build({ moveDate: '2026-12-01', done: ['tennyu'] }, '2026-12-22');
   assert.equal(item(done, 'tennyu').late, '');
   assert.equal(item(done, 'cardIn').late, '');
-  const before = H.build({ moveDate: '2027-03-28' }, '2026-12-22');
+  // 転入届の期限が休みで延びる時は、カードの 14 日も先に出す（施行令14条に、休みで延びる定めが無い）
+  const nobiru = H.build({ moveDate: '2027-03-28' }, '2026-12-22');
+  assert.match(item(nobiru, 'cardIn').late, /14日を過ぎると/);
+  assert.equal(item(nobiru, 'tennyu').late, '');
+  assert.equal(item(H.build({ moveDate: '2027-03-28', done: ['tennyu'] }, '2026-12-22'), 'cardIn').late, '');
+  const before = H.build({ moveDate: '2027-03-29' }, '2026-12-22');
   assert.ok(before.groups.flatMap((g) => g.items).every((i) => i.late === ''));
 });
 
