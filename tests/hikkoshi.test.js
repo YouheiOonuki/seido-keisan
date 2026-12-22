@@ -212,6 +212,43 @@ test('保存: 箱の区画は形と大きさだけを保つ（長い id・多す
   assert.ok(!h.done.includes('メモ'));
 });
 
+// ---------- 窓口に行かずに・代わりの人・要るもの（yorozu-plans QUEUE Q-2340、D1962） ----------
+test('行ごとの 3 つ: 国の原文で確かめた物だけ出す。電気ガス水道・銀行・児童手当・同じ市区町村のカードは持たない', () => {
+  const how = (b, id) => Object.fromEntries(item(b, id).how.map((x) => [x.label, x.text]));
+  const b = H.build({ kind: 'other' }), s = H.build({ kind: 'same' });
+  assert.match(how(b, 'tenshutsu')['窓口に行かずに'], /マイナポータルから出せます/);
+  assert.match(how(b, 'tennyu')['窓口に行かずに'], /オンラインでは出せません/);
+  assert.match(how(b, 'tennyu')['代わりの人'], /同じ世帯の人は委任状なしで。ほかの人は委任状。/);
+  assert.match(how(b, 'tennyu')['要るもの'], /転出証明書.*マイナンバーカード.*暗証番号/);
+  assert.match(how(s, 'tenkyo')['窓口に行かずに'], /オンラインでは出せません/);
+  assert.match(how(b, 'cardIn')['要るもの'], /暗証番号/);
+  assert.match(how(b, 'shako')['窓口に行かずに'], /e-Gov電子申請/);
+  for (const id of ['lifeline', 'bank', 'jidou']) assert.deepEqual(item(b, id).how, [], id);
+  assert.deepEqual(item(s, 'cardSame').how, []);
+  assert.equal(how(b, 'kokuho')['代わりの人'], undefined);   // 市区町村で違うので書かない
+  assert.equal(how(b, 'menkyo')['代わりの人'], undefined);
+  for (const it of V.ITEMS) for (const k of Object.keys(it.how || {})) assert.ok(V.HOW.some((h) => h[0] === k), it.id + ' ' + k);
+});
+
+test('期限を過ぎた行だけに、過ぎても届け出る事が出る。過料は住民基本台帳法の届出（転入届・転居届）だけ', () => {
+  const late = H.build({ moveDate: '2026-12-01' }, '2026-12-22');
+  assert.equal(item(late, 'tennyu').late, '過ぎても届け出ます。正当な理由なく届け出ないと、5万円以下の過料の対象です（住民基本台帳法52条2項）。');
+  assert.equal(item(late, 'cardIn').late, '転入届が引越しから14日を過ぎると、カードは使えなくなります（番号法施行令14条2号）。');
+  for (const id of ['kokuho', 'nenkin', 'car', 'shako']) { assert.match(item(late, id).late, /過ぎても/, id); assert.doesNotMatch(item(late, id).late, /過料/, id); }
+  assert.match(item(H.build({ moveDate: '2026-12-01', kind: 'same' }, '2026-12-22'), 'tenkyo').late, /52条2項/);
+  // 転入届が済んでいれば、転入届にもカードにも出さない
+  const done = H.build({ moveDate: '2026-12-01', done: ['tennyu'] }, '2026-12-22');
+  assert.equal(item(done, 'tennyu').late, '');
+  assert.equal(item(done, 'cardIn').late, '');
+  // 転入届の期限が休みで延びる時は、カードの 14 日も先に出す（施行令14条に、休みで延びる定めが無い）
+  const nobiru = H.build({ moveDate: '2027-03-28' }, '2026-12-22');
+  assert.match(item(nobiru, 'cardIn').late, /14日を過ぎると/);
+  assert.equal(item(nobiru, 'tennyu').late, '');
+  assert.equal(item(H.build({ moveDate: '2027-03-28', done: ['tennyu'] }, '2026-12-22'), 'cardIn').late, '');
+  const before = H.build({ moveDate: '2027-03-29' }, '2026-12-22');
+  assert.ok(before.groups.flatMap((g) => g.items).every((i) => i.late === ''));
+});
+
 // ---------- 出典と画面の突き合わせ ----------
 test('どの項目にも窓口があり、期限の無い 3 つ（郵便・電気ガス水道・銀行）以外は出典がある。出典は使い方ページに全部載る', () => {
   const guide = read('hikkoshi/guide.html');

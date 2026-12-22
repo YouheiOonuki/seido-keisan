@@ -104,7 +104,21 @@
         var p = document.createElement('p'); p.textContent = it.text;
         var meta = document.createElement('p'); meta.className = 'step-meta';
         meta.textContent = '窓口: ' + it.where + (it.basis.length ? '。根拠: ' + basisText(it.basis) : '');
-        body.appendChild(p); body.appendChild(meta);
+        body.appendChild(p);
+        if (it.late) {
+          var late = document.createElement('p'); late.className = 'step-late'; late.textContent = it.late;
+          body.appendChild(late);
+        }
+        if (it.how.length) {
+          var dl = document.createElement('dl'); dl.className = 'step-how';
+          it.how.forEach(function (x) {
+            var dt = document.createElement('dt'); dt.textContent = x.label;
+            var dd = document.createElement('dd'); dd.textContent = x.text;
+            dl.appendChild(dt); dl.appendChild(dd);
+          });
+          body.appendChild(dl);
+        }
+        body.appendChild(meta);
         li.appendChild(lab); li.appendChild(body);
         ol.appendChild(li);
       });

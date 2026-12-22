@@ -157,8 +157,14 @@
     S.setText('s-np', npOk && showNums ? T.yen(np.amount) : '—');
     S.setText('s-total', showNums ? T.yen(r.total) : '—');
 
-    // 請求の期限
+    // 出国の前から税が戻るまで。税の 2 つ（納税管理人・還付の申告）は、源泉徴収のない国民年金だけの人には出さない
+    var o = P.schedule(d.left);
+    S.setText('r-agent', o ? T.agent(o.left) : '');
     S.setText('r-deadline', r.deadline ? T.deadline(r.deadline.from, r.deadline.to) : '');
+    S.setText('r-pay', o ? T.pay(o.left, o.payYm) : '');
+    var tax = !r.ready || r.payable && epOk;
+    $('o-agent').hidden = $('o-tax').hidden = $('r-notice').hidden = !tax;
+    $('o-pay').hidden = r.ready && !r.payable;
 
     // 内訳と途中の計算
     var tb = $('steps').tBodies[0];
