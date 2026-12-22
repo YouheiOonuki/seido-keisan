@@ -67,6 +67,45 @@ test('2026-05-10 生まれの一覧（手で数えた日付）', () => {
   assert.equal(r('hepb-1').status, 'follow');
 });
 
+test('ロタの1回目: 出生14週6日後を過ぎたら、国がすすめていないことの文が付く（実施要領 第2の9（3）・厚生労働省「ロタウイルスワクチン」）', () => {
+  // 2026-08-01 生まれ: 104 日後 2026-11-13（標準の終わり）、224 日後 2027-03-13（法の期間の終わり）
+  const at = (today) => Y.schedule('2026-08-01', today).rows.filter((r) => r.vaccine === 'rota');
+  const NOTE = '国は、出生15週0日後以降に1回目を始めることをすすめていません。まだ受けていなければ、医師に相談してください';
+  assert.deepEqual(at('2026-11-13').map((r) => [r.status, r.lateNote]), [['now', ''], ['follow', '']], '当日まで');
+  assert.deepEqual(at('2026-11-14').map((r) => [r.status, r.lateNote]), [['late', NOTE], ['follow', '']], '翌日から');
+  assert.deepEqual(at('2027-03-13').map((r) => [r.status, r.lateNote]), [['late', NOTE], ['follow', '']], '法の期間の終わりの日');
+  assert.deepEqual(at('2027-03-14').map((r) => [r.status, r.lateNote]), [['ended', ''], ['ended', '']], '法の期間の後');
+  // ほかのワクチンの過ぎた回には付かない
+  const late = Y.schedule('2024-12-01', '2026-12-22').late;
+  assert.ok(late.length > 0);
+  assert.deepEqual(late.filter((r) => r.lateNote), []);
+});
+
+test('画面: すすめていない回は「まだ定期接種の期間内」の並びに出さない', () => {
+  const vm = require('node:vm');
+  const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  const show = (birth, now) => {
+    const els = {};
+    const el = (id) => (els[id] = els[id] || { value: '', textContent: '', innerHTML: '', hidden: false, tBodies: [{ innerHTML: '' }], classList: { add() {}, toggle() {}, remove() {} }, addEventListener() {}, appendChild() {} });
+    el('birth').value = birth;
+    class D extends Date { constructor(...a) { super(...(a.length ? a : [now + 'T03:00:00Z'])); } static now() { return Date.parse(now + 'T03:00:00Z'); } }
+    const w = { ScreenParts: { fixbar: () => () => {} }, Yobosesshu: Y, YobosesshuValues: V };
+    vm.runInNewContext(read('yobosesshu/app.js'), { window: w, document: { getElementById: el, createTextNode: (t) => t }, Date: D });
+    return { late: els['r-late'].innerHTML, table: els.sched.tBodies[0].innerHTML };
+  };
+  const LINE = '<li>ロタ（1回目）: 国は、出生15週0日後以降に1回目を始めることをすすめていません。まだ受けていなければ、医師に相談してください。</li>';
+  assert.equal(show('2026-08-01', '2026-11-13').late, '', '当日まで');
+  const next = show('2026-08-01', '2026-11-14');
+  assert.equal(next.late, LINE, '翌日から');
+  assert.ok(next.table.includes('出生14週6日後まで。国は、出生15週0日後以降に'), '印刷する一覧にも出る');
+  assert.ok(next.table.includes('27日以上（1価は2回、5価は3回）'), '2・3回目の案内はそのまま');
+  assert.ok(!show('2026-08-01', '2027-03-14').late.includes('ロタ'), '法の期間の後');
+  // ロタと、ほかの過ぎた回が並ぶ時（2026-05-10 生まれの 2026-12-12: 5種混合・肺炎球菌の標準は 12-09 まで、ロタの期間は 12-20 まで）
+  const both = show('2026-05-10', '2026-12-12').late;
+  assert.ok(both.startsWith(LINE + '<li>標準の時期を過ぎて、まだ定期接種の期間内: 5種混合（初回 1回目）2033/11/9まで'), both);
+  assert.equal(both.split('ロタ').length, 2, 'ロタは 1 度だけ');
+});
+
 test('状態の境目（両端の日を含む）', () => {
   const std = { from: '2026-07-09', to: '2026-12-09' }, target = { from: '2026-07-09', to: '2033-11-09' };
   assert.equal(Y.status('2026-07-08', std, target), 'before');
