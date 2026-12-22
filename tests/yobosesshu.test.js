@@ -81,6 +81,27 @@ test('ロタの1回目: 出生14週6日後を過ぎたら、国がすすめて�
   assert.deepEqual(late.filter((r) => r.lateNote), []);
 });
 
+test('ロタの期間の終わり: 1価は出生24週0日後・5価は32週0日後（厚生労働省「ロタウイルスワクチン」Q8 の例: 3月1日生まれ → 8月16日・10月11日）', () => {
+  const r = Y.schedule('2026-03-01', '2026-06-01').rows.find((x) => x.id === 'rota-0');
+  assert.deepEqual(r.ends, [{ label: '1価', to: '2026-08-16' }, { label: '5価', to: '2026-10-11' }]);
+  assert.equal(r.ends[1].to, r.target.to, '遅いほうが期間の終わりと同じ');
+});
+
+test('小児の肺炎球菌: 始める月齢ごとの回数（実施要領 第2の5（1）〜（4））', () => {
+  // 2026-05-10 生まれ: 生後7月 2026-12-09、12月 2027-05-09、24月 2028-05-09、60月 2031-05-09
+  const at = (d) => { const l = Y.schedule('2026-05-10', d).rows.find((x) => x.id === 'pcv-0').lateStart; return l && [l.times, l.to]; };
+  assert.equal(at('2026-12-09'), null, '標準の時期の間は出さない');
+  assert.deepEqual(at('2026-12-10'), [3, '2027-05-09'], '7月に至った日の翌日から: 初回2回と追加1回');
+  assert.deepEqual(at('2027-05-09'), [3, '2027-05-09'], '12月に至った日まで');
+  assert.deepEqual(at('2027-05-10'), [2, '2028-05-09']);
+  assert.deepEqual(at('2028-05-09'), [2, '2028-05-09']);
+  assert.deepEqual(at('2028-05-10'), [1, '2031-05-09']);
+  assert.deepEqual(at('2031-05-09'), [1, '2031-05-09']);
+  assert.equal(at('2031-05-10'), null, '期間が終わった後は出さない');
+  const others = Y.schedule('2024-12-01', '2026-12-22').rows.filter((r) => r.lateStart).map((r) => r.id);
+  assert.deepEqual(others, ['pcv-0'], 'ほかの行には付かない');
+});
+
 test('画面: すすめていない回は「まだ定期接種の期間内」の並びに出さない', () => {
   const vm = require('node:vm');
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
@@ -104,6 +125,13 @@ test('画面: すすめていない回は「まだ定期接種の期間内」の
   const both = show('2026-05-10', '2026-12-12').late;
   assert.ok(both.startsWith(LINE + '<li>標準の時期を過ぎて、まだ定期接種の期間内: 5種混合（初回 1回目）2033/11/9まで'), both);
   assert.equal(both.split('ロタ').length, 2, 'ロタは 1 度だけ');
+  // ロタの終わりの日は、幅で隠れる class="tt" の外に 2 つ出る
+  assert.ok(next.table.includes('<small>定期接種 1価は 2027/1/16まで、5価は 2027/3/13まで</small>'));
+  // 肺炎球菌の回数は、標準の時期の間は出ず、過ぎたら注意と一覧の両方に出る
+  assert.ok(!/これから始める回数/.test(next.late + next.table));
+  const pcv = show('2024-12-01', '2026-12-22');
+  assert.ok(pcv.late.endsWith('<li>小児肺炎球菌: まだ1回も受けていなければ、これから始める回数は1回（2029/11/30までに受ける時）。</li>'), pcv.late);
+  assert.equal(pcv.table.split('これから始める回数は1回').length, 2);
 });
 
 test('状態の境目（両端の日を含む）', () => {
