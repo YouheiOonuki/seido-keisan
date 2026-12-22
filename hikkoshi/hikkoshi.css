@@ -17,6 +17,9 @@
 .step-due b { color: var(--text); font-weight: 400; }
 /* 日付の在る期限は、名前より大きく */
 .step-due.is-date b { font-size: 20px; font-weight: 700; line-height: 1.4; }
+/* 期限を過ぎた印 */
+.step-due.is-date b { margin-right: var(--sp-2); }
+.step-over { display: inline-block; padding: 0 var(--sp-2); border: 1px solid var(--error); border-radius: var(--radius); color: var(--error); font-size: 14px; font-weight: 700; vertical-align: 0.15em; white-space: nowrap; }
 /* 続き・要るもの・窓口・根拠は項目ごとに畳む */
 .step-more > summary { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); padding-right: var(--sp-3); font-size: 15px; color: var(--muted); cursor: pointer; list-style: none; }
 .step-more > summary::-webkit-details-marker { display: none; }

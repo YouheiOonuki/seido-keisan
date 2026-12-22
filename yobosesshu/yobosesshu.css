@@ -9,6 +9,8 @@
 html .v3-rest .sched thead th:nth-child(n) { text-align: left; }   /* 字の列なので左寄せ */
 .nb { white-space: nowrap; }
 .sched .paren { display: inline-block; word-break: keep-all; }
+/* 「つ」は画数が少なく「件」より細く小さく見えるので、線を足して揃える */
+#result-main small { font-size: 0.38em; -webkit-text-stroke: 0.035em currentColor; }
 #next-pre, #r-detail { word-break: keep-all; }
 @media screen and (max-width: 359px) { html .v3-out .v3-num[data-len="t"] { font-size: 34px; } }   /* 年まで付く日付が面に収まる */
 .sched small { display: block; color: var(--muted); font-size: var(--fs-s); font-weight: 400; }

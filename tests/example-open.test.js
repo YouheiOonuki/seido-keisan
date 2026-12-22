@@ -898,10 +898,10 @@ test('予防接種: 開いた時、開いた日の 2 か月前の生年月日が
   const birth = p.$('birth').value;
   assert.match(birth, /^\d{4}-\d{2}-\d{2}$/);
   assert.deepEqual(p.marks, { birth: true });
-  assert.equal(face(p), '例:\u00a0' + p.sb.Yobosesshu.ja(birth) + '生まれなら、いま標準の時期');
+  assert.equal(face(p), '例:\u00a0' + p.sb.Yobosesshu.ja(birth) + '生まれなら、いま標準の時期のワクチン');
   assert.equal(p.$('r-big').textContent, '4');
   assert.equal(nextLine(p), 'B型肝炎・ロタ・5種混合・小児肺炎球菌の1回目。');
-  assert.equal(p.bar.text, 'いま標準の時期 4つ');
+  assert.equal(p.bar.text, 'いま標準の時期のワクチン 4つ');
   assert.equal(p.$('given').hidden, true, '例の子には受けた日の欄を出さない');
   p.$('birth').value = '2026-01-10';
   p.$('birth').fire('input', {});

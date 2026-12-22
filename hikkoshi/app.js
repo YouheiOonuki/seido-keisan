@@ -46,7 +46,8 @@
   V.HAS.forEach(function (h) {
     var l = document.createElement('label'); l.className = 'inline';
     var i = document.createElement('input'); i.type = 'checkbox'; i.value = h.id; i.dataset.has = '1';
-    l.appendChild(i); l.appendChild(document.createTextNode(' ' + h.label));
+    var t = document.createElement('span'); put(t, h.label);
+    l.appendChild(i); l.appendChild(t);
     $('has').appendChild(l);
   });
   function fillForm() {
@@ -104,7 +105,7 @@
     ['いちばん近い期限は、', next ? md(next.go) : '', next ? (/目安/.test(next.deadlineText) ? '（目安）' : '') + 'の' + next.name + '。' : ''].forEach(function (t, i) { $(['next-pre', 'next-yen', 'next-post'][i]).textContent = next ? t : ''; });
     // 期限を過ぎて、まだ印の無い手続きの数
     var over = b.groups.reduce(function (n, g) { return n + g.items.filter(function (it) { return it.overdue; }).length; }, 0);
-    $('r-detail').textContent = over ? '期限を過ぎた手続きが ' + over + '件ある。' : next ? '' : !b.left ? '並んだ手続きに印が付きました。' : state.moveDate ? '日付の出る期限は過ぎたか、済んでいます。' : '引越しの日を入れると、期限が日付で出ます。';
+    $('r-detail').textContent = over ? '期限を過ぎた手続きが ' + over + '件ある。' : next ? '' : !b.left ? '並んだ手続きは、どれも済みました。' : state.moveDate ? '日付の出る期限は過ぎたか、済んでいます。' : '引越しの日を入れると、期限が日付で出ます。';
     $('r-detail').hidden = !!next && !over;
     setBar('残りの手続き ' + b.left + '件');
     var on = V.HAS.filter(function (h) { return state.has[h.id]; }).length;
@@ -125,8 +126,9 @@
         var n = document.createElement('span'); n.className = 'step-name'; n.textContent = it.name;
         var due = document.createElement('span'); due.className = 'step-due';
         if (/\d/.test(it.deadlineText)) due.className += ' is-date';   // 日付か日数の在る期限は大きく
-        var bd = document.createElement('b'); bd.textContent = it.deadlineText + (it.overdue ? '（過ぎています）' : '');
+        var bd = document.createElement('b'); bd.textContent = it.deadlineText;
         due.appendChild(bd);
+        if (it.overdue) { var st = document.createElement('span'); st.className = 'step-over'; st.textContent = '過ぎた'; due.appendChild(st); }
         if (it.holidayNote) due.appendChild(document.createTextNode(' ' + it.holidayNote));   // 期限が窓口の休みに当たるとき
         nm.appendChild(n); nm.appendChild(due);
         lab.appendChild(cb); lab.appendChild(nm);

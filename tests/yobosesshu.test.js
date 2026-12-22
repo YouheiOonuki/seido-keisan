@@ -260,16 +260,17 @@ test('画面: すすめていない回は「まだ定期接種の期間内」の
   // 答えの面（yorozu-plans D2033・Q-2401）: 数か日付 1 つと、その回。受けられるかどうかは言わない（D1963）
   const face = (x) => [x.lead, x.big, x.line, x.end];
   const two = show('2026-10-22', '2026-12-22');
-  assert.deepEqual(face(two), ['いま標準の時期', '4つ', 'B型肝炎・ロタ・5種混合・小児肺炎球菌の1回目。', null]);
+  assert.deepEqual(face(two), ['いま標準の時期のワクチン', '4つ', 'B型肝炎・ロタ・5種混合・小児肺炎球菌の1回目。', null]);
   assert.ok(two.now.startsWith('<li>B型肝炎（1回目）: 標準の時期は 2027/7/21まで。</li>') && two.now.endsWith('<li>次に標準の時期に入るのは 2027/3/21 の BCG（1回）。</li>'), two.now);
-  assert.deepEqual(face(show('2024-10-01', '2026-12-22')), ['次の標準の時期', '9月30日', '日本脳炎 1期の1・2回目。', '水痘は、9月30日で定期接種の期間が終わる。']);
-  assert.deepEqual(face(show('2018-11-01', '2026-12-22')).slice(0, 3), ['次の標準の時期', '10月31日', '日本脳炎 2期。']);
-  assert.equal(show('2019-05-01', '2026-12-22').big, '2028年4月30日', '1 年より離れた日には年を付ける');
+  assert.deepEqual(face(show('2024-10-01', '2026-12-22')), ['次の標準の時期', '2027年9月30日', '日本脳炎 1期の1・2回目。', '水痘の定期接種は、2027年9月30日まで。']);
+  assert.deepEqual(face(show('2018-11-01', '2026-12-22')).slice(0, 3), ['次の標準の時期', '2027年10月31日', '日本脳炎 2期。']);
+  assert.equal(show('2019-05-01', '2026-12-22').big, '2028年4月30日', '今年でない日には年を付ける');
   // 前の回から間隔をあけている回
   assert.deepEqual(face(show('2022-10-01', '2026-12-22', { 'je1-0': '2026-12-20' })).slice(0, 3), ['次の標準の時期', '12月27日', '日本脳炎 1期の2回目。']);
   // 標準の時期は全部過ぎて、期間内の回が在る
   const last = show('2011-05-01', '2026-12-22');
-  assert.deepEqual(face(last), ['定期接種の期間の終わり', '2028年3月31日', 'HPV（女子）。', null]);
+  assert.deepEqual(face(last), ['定期接種の期間の終わり', '2028年3月31日', 'HPV（女子）。', '全部の回を受けるなら、1回目は2027年11月30日まで。']);
+  assert.ok(last.late.includes('HPV（女子） 2027/11/30。'), last.late);
   assert.ok(last.now.includes('標準的な時期はすべて過ぎています'));
   const over = show('2010-04-02', '2027-04-01');
   assert.deepEqual([face(over), over.now, over.late], [['定期接種の期間内の回', 'なし', null, null], '<li>定期接種の期間はすべて終わっています。</li>', '']);
@@ -281,7 +282,7 @@ test('画面: すすめていない回は「まだ定期接種の期間内」の
   // 受けた日を入れると、次の回の日付が並び、「いまの時期」は受けた回を飛ばす
   assert.equal(b.next, '', '入れなければ出ない');
   const g = show('2026-04-15', '2026-12-22', { 'hepb-0': '2026-06-20', 'hepb-1': '2026-07-20', 'go-0': '2026-12-10' });
-  assert.deepEqual(face(g), ['いま標準の時期', '1つ', 'B型肝炎の3回目。', null]);
+  assert.deepEqual(face(g), ['いま標準の時期のワクチン', '1つ', 'B型肝炎の3回目。', null]);
   assert.ok(g.now.startsWith('<li>B型肝炎（3回目）: 標準の時期は 2027/1/14まで。</li>'), g.now);
   assert.equal(g.next, '<li>B型肝炎（3回目）: 2026/11/7 から。標準の時期は 2026/11/7〜2027/1/14、定期接種は 2027/4/14まで。</li>'
     + '<li>5種混合（初回 2回目）: 2026/12/31 から。標準の時期は 2026/12/31〜2027/2/5、定期接種は 2033/10/14まで。</li>');
@@ -291,7 +292,7 @@ test('画面: すすめていない回は「まだ定期接種の期間内」の
   assert.equal(g.els['g-go-2-f'].hidden, true, '次の回の欄まで');
   assert.ok(g.table.includes('<span class="dose">追加</span> <small>初回の3回目から6か月以上（標準は6〜18か月）</small>'), 'その後の回は間隔の文');
   const h = show('2013-06-10', '2026-12-22', { 'hpv-0': '2026-12-01' });
-  assert.deepEqual(face(h), ['次の回の最初の日', '1月1日', 'HPV（女子）の2回目。', null]);
+  assert.deepEqual(face(h), ['次の回の最初の日', '2027年1月1日', 'HPV（女子）の2回目。', null]);
   assert.ok(!h.now.includes('すべて過ぎています'), '次の回が在る子に出さない');
   assert.equal(h.next, '<li>HPV（女子・2回目）: 2回で終える時は 2027/5/1 から（標準は 2027/6/1）、3回受ける時は 2027/1/1 から（標準は 2027/2/1）。定期接種は 2030/3/31まで。</li>');
   const bad = show('2026-04-15', '2026-12-22', { 'hepb-0': '2026-06-20', 'hepb-1': '2026-07-17' });
@@ -319,18 +320,18 @@ test('画面: 0〜18 歳のどの日でも、面の答えと下の「いまの�
     const day = (s) => { const [, y, m, d] = s.match(/^(?:(\d+)年)?(\d+)月(\d+)日$/); return [y, m, d]; };
     const same = (big, slash) => { const [y, m, d] = day(big), p = slash.split('/'); return (!y || y === p[0]) && m === p[1] && d === p[2]; };
     seen[x.lead] = (seen[x.lead] || 0) + 1;
-    if (x.lead === 'いま標準の時期') { assert.equal(x.big, now.length + 'つ', at); assert.ok(now[0].startsWith(names(x.line)), at + x.line); return; }
+    if (x.lead === 'いま標準の時期のワクチン') { assert.equal(x.big, new Set(now.map((t) => t.replace(/（(?!女子）).*$/, ''))).size + 'つ', at); assert.ok(now[0].startsWith(names(x.line)), at + x.line); return; }
     assert.equal(now.length, 0, at + ' 標準の時期の回が在るのに面が ' + x.lead);
     if (x.lead === '前の回から間隔があいた回') { assert.ok(x.next.includes(' から'), at); return; }
     if (x.lead === '次の回の最初の日') { assert.ok(x.next.includes(names(x.line)), at); return; }
     if (x.lead === '次の標準の時期') {
       assert.ok(next && same(x.big, next.match(/\d+\/\d+\/\d+/)[0]) && next.includes(names(x.line)), at + next);
       // 先に終わる期間は、下の一覧の期間の終わりと同じ日
-      if (x.end) { const [, n, d] = x.end.match(/^(.+)は、(.+)で定期接種の期間が終わる。$/); assert.ok(x.late.includes(names(n)) || x.next.includes(names(n)), at + x.end); assert.ok([...x.table.matchAll(/(\d+\/\d+\/\d+)まで/g)].some((m) => same(d, m[1])), at + d); }
+      if (x.end) { const [, n, d] = x.end.match(/^(.+)の定期接種は、(.+)まで。$/); assert.ok(x.late.includes(names(n)) || x.next.includes(names(n)), at + x.end); assert.ok([...x.table.matchAll(/(\d+\/\d+\/\d+)まで/g)].some((m) => same(d, m[1])), at + d); }
       return;
     }
     assert.equal(next, undefined, at + ' 先に標準の時期が在るのに面が ' + x.lead);
-    if (x.lead === '定期接種の期間の終わり') { assert.ok(x.late.includes(names(x.line)) || x.next.includes(names(x.line)), at + x.line); assert.ok([...x.table.matchAll(/(\d+\/\d+\/\d+)まで/g)].some((m) => same(x.big, m[1])), at + x.big); return; }
+    if (x.lead === '定期接種の期間の終わり') { assert.ok(x.late.includes(names(x.line)) || x.next.includes(names(x.line)), at + x.line); assert.ok([...x.table.matchAll(/(\d+\/\d+\/\d+)まで/g)].some((m) => same(x.big, m[1])), at + x.big); if (x.end) assert.ok(same(x.end.match(/1回目は(.+?)まで/)[1], x.late.match(/（間隔から数えた日）: .*?(\d+\/\d+\/\d+)。/)[1]), at + x.end); return; }
     assert.deepEqual([x.lead, x.big], ['定期接種の期間内の回', 'なし'], at);
     assert.ok(!/期間内|標準の時期/.test(x.late), at + x.late);
   };

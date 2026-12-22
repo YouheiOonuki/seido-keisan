@@ -279,6 +279,13 @@ test('画面: 読む script が全部あり、どこにも送信しない。自�
   assert.match(read('sitemap.xml'), /seido-keisan\/hikkoshi\/guide\.html<\/loc>/);
 });
 
+test('一覧の外に出す 1 文: 児童手当・国民年金・マイナンバーカードは、出典の条件より言い過ぎない（Q-2401）', () => {
+  const b = H.build({ moveDate: '2026-11-05' }), first = (id) => item(b, id).text.split('。')[0];
+  assert.equal(first('jidou'), '新しい市区町村で請求し直します（15日を過ぎると、受け取れる月が遅れることがあります）');
+  assert.equal(first('nenkin'), '原則として、届け出が要るのは、マイナンバーと基礎年金番号が結びついていない人です');
+  assert.equal(first('cardIn'), '転入届から90日たってもカードを出さないと、カードは使えなくなります');
+});
+
 // 使い方の「転出届はいつから・いつまで」（yorozu-plans QUEUE Q-2134、D1783）: 今在る値（24条の「あらかじめ」と 22条の 14日）だけで、オンラインの期間の字は無い
 test('使い方: 転出届はいつから・いつまでの段は、24条のあらかじめと転入届の14日だけ', () => {
   const g = read('hikkoshi/guide.html');
