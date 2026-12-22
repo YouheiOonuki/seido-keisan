@@ -860,7 +860,7 @@
         {
           "name": "2割特例の終了後の消費税",
           "url": "https://yorozu-craft.com/seido-keisan/invoice/",
-          "note": "飲食料品の売上・仕入れは扱っていない"
+          "note": "飲食料品の売上・仕入れを税率ごとに計算する"
         }
       ],
       "sources": [
