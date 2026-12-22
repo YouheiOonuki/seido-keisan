@@ -443,6 +443,7 @@ test('支援金: 会社が払う分と任意継続の額は「約」と整数の
   assert.deepEqual(['r-big', 't-month', 't-year', 't-employer'].map(p.t), ['163円', '163円', '1,956円', '約163円']);
   p = at({ amount: 98000 });
   assert.equal(p.t('t-employer'), '約113円');
+  assert.match(p.t('ref2028'), /この率なら、あなたの毎月は 約196円です（決まった率ではありません）。$/);   // Q-2331
   p = at({ kind: 'ninkei', mode: 'hyojun', amount: 142000 });
   assert.deepEqual(['r-big', 't-month', 't-year', 't-2026'].map(p.t), ['約326円', '約326円', '約3,912円', '約2,934円']);
   assert.equal(p.bar, '毎月 約326円');
