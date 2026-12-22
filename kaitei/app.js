@@ -5,15 +5,11 @@
   var V = window.KaiteiValues, K = window.Kaitei;
   if (!V || !K) return;
 
-  function todayStr() {
-    var d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-  var today = todayStr();
+  var today = K.todayJst();
   var items = Array.prototype.slice.call(document.querySelectorAll('.kt-item'));
   var current = 'all';
 
-  // 次に変わる日と、その日の全部の題
+  // 今日変わること（施行日の当日）か、次に変わる日。その日の全部の題
   var head = K.nextHead(today);
   if (head) {
     var lead = document.createElement('p'); lead.textContent = head.text;
@@ -27,11 +23,11 @@
     nextEl.appendChild(lead); nextEl.appendChild(ul);
   }
 
-  // 施行済みの行（施行日が今日まで。当日を含む）を、一覧の後ろの折りたたみに移す。
+  // 施行済みの行（施行日の翌日から。当日の行は開いたまま残す）を、一覧の後ろの折りたたみに移す。
   // 年と月の見出しは、これからの行が残る側が id を持つ（#y…・#m… の行き先）。全部が施行済みなら見出しごと移る
   var past = document.createElement('details'); past.className = 'card opt kt-past';
   var pastSum = document.createElement('summary'); past.appendChild(pastSum);
-  function isPast(li) { return K.isEnforced(li.getAttribute('data-date'), today); }
+  function isPast(li) { return K.isPast(li.getAttribute('data-date'), today); }
   function all(el, sel) { return Array.prototype.slice.call(el.querySelectorAll(sel)); }
   var years = all(document, '.kt-year');
   var lastYear = years[years.length - 1];
