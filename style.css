@@ -290,6 +290,13 @@ details.card.opt[open] > summary { margin-bottom: var(--sp-2); }
 .sched td:last-child { white-space: normal; text-align: left; min-width: 9rem; }
 .sched td:nth-child(2) { white-space: normal; text-align: left; }
 .sched tr.has-pay td:last-child { color: var(--accent); font-weight: 700; }
+/* 育休の月ごとの表: 列が 5 つで、結果の枠の幅に入らない。月ごとに、項目を縦に並べる（列の名は data-l で各項目の頭に） */
+.cmp.sched thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.cmp.sched tbody tr { display: grid; grid-template-columns: 6.5rem 1fr; border-bottom: 1px solid var(--border); padding: var(--sp-2) 0; }
+.cmp.sched tbody th, .cmp.sched tbody td { border: 0; padding: 0 var(--sp-1); }
+.cmp.sched tbody td { grid-column: 2; text-align: left; white-space: normal; min-width: 0; }
+.cmp.sched td[data-l]::before { content: attr(data-l) " "; color: var(--muted); font-weight: 400; }
+.cmp.sched td.is-none { display: none; }
 /* 月ごとの受け取りの棒（育休。Q-481）。印は図の上のボタン（当たり 44px）。図も印も紙には出さない（紙の枚数を変えない） */
 .izu-box { margin: var(--sp-2) 0 var(--sp-3); }
 .izu { position: relative; }

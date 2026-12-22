@@ -129,14 +129,14 @@
           <p class="small" id="exempt"></p>
         </details>
         <details class="rels">
-          <summary>月ごとの受け取りの目安</summary>
-          <p class="small">申請がふつうに進んだときの時期で、勤め先の手続きで前後します。</p>
+          <summary>月ごとの受け取りと住民税の目安</summary>
+          <p class="small">申請がふつうに進んだときの時期で、勤め先の手続きで前後します。<span id="jumin-how"></span></p>
           <div class="izu-box" id="izu-box" hidden>
             <div class="izu" id="izu"><button type="button" class="izu-mark" id="izu-mark"><span class="izu-mark-dot" aria-hidden="true"></span><span class="izu-mark-label" id="izu-mark-day" aria-hidden="true"></span></button></div>
           </div>
           <div class="table-wrap" tabindex="0">
             <table class="cmp sched" id="sched">
-              <thead><tr><th scope="col">月</th><th scope="col">休業</th><th scope="col">社会保険料</th><th scope="col">受け取り（目安）</th></tr></thead>
+              <thead><tr><th scope="col">月</th><th scope="col">休業</th><th scope="col">社会保険料</th><th scope="col">住民税（目安）</th><th scope="col">受け取り（目安）</th></tr></thead>
               <tbody></tbody>
             </table>
           </div>
@@ -165,7 +165,7 @@
         </details>
 
         <p class="small">この計算は目安です。実際の額は健康保険とハローワークが決めます。根拠と注意は<a href="./guide.html#basis">使い方ページ</a>に。</p>
-        <p class="small">休業中も住民税はかかります → <a href="../juminzei/">住民税の計算（令和9年度）</a></p>
+        <p class="small"><span id="jumin-line">休業中も住民税はかかります</span> → <a href="../juminzei/" id="to-juminzei">住民税の計算（令和9年度）</a></p>
       </section>
 
       <!-- くわしく入れる（SCREEN.md 1.1 の 4）。summary に今の状態を出す。開いた状態は保存しない -->
@@ -316,8 +316,13 @@
         <div class="grid2">
           <div class="field">
             <label for="juminzei">毎月の住民税</label>
-            <p class="hint">給与明細の「住民税」の額。</p>
-            <div class="money"><input type="number" id="juminzei" data-k="juminzei" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span></div>
+            <p class="hint">給与明細の「住民税」の額。空なら年収から見立てます。</p>
+            <div class="money"><input type="number" id="juminzei" data-k="juminzei" inputmode="numeric" min="0" step="1" placeholder="自動"><span class="unit">円</span></div>
+          </div>
+          <div class="field">
+            <label for="nenshu">休みに入る前の年の年収（額面）</label>
+            <p class="hint">賞与を含む額。空なら毎月の給与の12か月分。</p>
+            <div class="money"><input type="number" id="nenshu" data-k="nenshu" inputmode="numeric" min="0" step="1" placeholder="自動"><span class="unit">円</span><output class="yomi" for="nenshu"></output></div>
           </div>
           <div class="field">
             <label for="tedori">休業前の毎月の手取り</label>
@@ -395,8 +400,16 @@
   </footer>
 
   <script src="../used.js"></script>
+  <script src="../lib/kyuyo-table-2026.js"></script>
+  <script src="../lib/kyuyo-table-2025.js"></script>
+  <script src="../lib/tax2026.js"></script>
+  <script src="../lib/nenmatsu.js"></script>
+  <script src="../lib/juminzei-values.js"></script>
+  <script src="../lib/juminzei.js"></script>
+  <script src="../lib/take-home-values.js"></script>
   <script src="../lib/ikukyu-values.js"></script>
   <script src="../lib/ikukyu.js"></script>
+  <script src="../lib/ikukyu-jumin.js"></script>
   <script src="./chart.js"></script>
   <script src="../lib/screen-parts.js"></script>
   <script src="../reset-storage.js"></script>

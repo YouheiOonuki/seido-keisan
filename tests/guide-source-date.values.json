@@ -1,6 +1,7 @@
 {
   "scan": ["lib"],
   "rows": {
+    "ikukyu/guide.html": { "values": ["lib/ikukyu-values.js"] },
     "invoice/guide.html": { "values": ["lib/invoice-values.js"] },
     "iryohi/guide.html": { "values": ["lib/iryohi-guide-values.js"] },
     "juminzei/guide.html": {
