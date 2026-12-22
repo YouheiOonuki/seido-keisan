@@ -81,6 +81,27 @@ test('ロタの1回目: 出生14週6日後を過ぎたら、国がすすめて�
   assert.deepEqual(late.filter((r) => r.lateNote), []);
 });
 
+test('ロタの期間の終わり: ロタリックス（1価）は出生24週0日後・ロタテック（5価）は32週0日後（厚生労働省「ロタウイルスワクチン」Q8 の例: 3月1日生まれ → 8月16日・10月11日）', () => {
+  const r = Y.schedule('2026-03-01', '2026-06-01').rows.find((x) => x.id === 'rota-0');
+  assert.deepEqual(r.ends, [{ label: 'ロタリックス（1価）', to: '2026-08-16' }, { label: 'ロタテック（5価）', to: '2026-10-11' }]);
+  assert.equal(r.ends[1].to, r.target.to, '遅いほうが期間の終わりと同じ');
+});
+
+test('小児の肺炎球菌: 始める月齢ごとの回数（実施要領 第2の5（1）〜（4））', () => {
+  // 2026-05-10 生まれ: 生後7月 2026-12-09、12月 2027-05-09、24月 2028-05-09、60月 2031-05-09
+  const at = (d) => { const l = Y.schedule('2026-05-10', d).rows.find((x) => x.id === 'pcv-0').lateStart; return l && [l.times, l.to]; };
+  assert.equal(at('2026-12-09'), null, '標準の時期の間は出さない');
+  assert.deepEqual(at('2026-12-10'), [3, '2027-05-09'], '7月に至った日の翌日から: 初回2回と追加1回');
+  assert.deepEqual(at('2027-05-09'), [3, '2027-05-09'], '12月に至った日まで');
+  assert.deepEqual(at('2027-05-10'), [2, '2028-05-09']);
+  assert.deepEqual(at('2028-05-09'), [2, '2028-05-09']);
+  assert.deepEqual(at('2028-05-10'), [1, '2031-05-09']);
+  assert.deepEqual(at('2031-05-09'), [1, '2031-05-09']);
+  assert.equal(at('2031-05-10'), null, '期間が終わった後は出さない');
+  const others = Y.schedule('2024-12-01', '2026-12-22').rows.filter((r) => r.lateStart).map((r) => r.id);
+  assert.deepEqual(others, ['pcv-0'], 'ほかの行には付かない');
+});
+
 test('画面: すすめていない回は「まだ定期接種の期間内」の並びに出さない', () => {
   const vm = require('node:vm');
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
@@ -98,12 +119,24 @@ test('画面: すすめていない回は「まだ定期接種の期間内」の
   const next = show('2026-08-01', '2026-11-14');
   assert.equal(next.late, LINE, '翌日から');
   assert.ok(next.table.includes('出生14週6日後まで。国は、出生15週0日後以降に'), '印刷する一覧にも出る');
-  assert.ok(next.table.includes('27日以上（1価は2回、5価は3回）'), '2・3回目の案内はそのまま');
+  assert.ok(next.table.includes('27日以上（ロタリックスは2回、ロタテックは3回）'), '2・3回目の案内はそのまま');
   assert.ok(!show('2026-08-01', '2027-03-14').late.includes('ロタ'), '法の期間の後');
   // ロタと、ほかの過ぎた回が並ぶ時（2026-05-10 生まれの 2026-12-12: 5種混合・肺炎球菌の標準は 12-09 まで、ロタの期間は 12-20 まで）
   const both = show('2026-05-10', '2026-12-12').late;
   assert.ok(both.startsWith(LINE + '<li>標準の時期を過ぎて、まだ定期接種の期間内: 5種混合（初回 1回目）2033/11/9まで'), both);
   assert.equal(both.split('ロタ').length, 2, 'ロタは 1 度だけ');
+  // ロタの終わりの日は、幅で隠れる class="tt" の外に 2 つ出る
+  assert.ok(next.table.includes('<small>定期接種 ロタリックス（1価）は 2027/1/16まで、ロタテック（5価）は 2027/3/13まで</small>'));
+  // 肺炎球菌の回数は、標準の時期の間は出ず、過ぎたら注意と一覧の両方に出る
+  assert.ok(!/これから始める回数/.test(next.late + next.table));
+  const pcv = show('2024-12-01', '2026-12-22');
+  assert.ok(pcv.late.endsWith('<li>小児肺炎球菌: まだ1回も受けていなければ、これから始める回数は1回（2029/11/30までに受ける時）。</li>'), pcv.late);
+  assert.equal(pcv.table.split('これから始める回数は1回').length, 2);
+  // HPV は女子だけが対象（施行令 3 条）。幅で隠れない所と、過ぎた回の並びに「女子」が出る
+  assert.ok(next.table.includes('<small>定期接種（女子） 2043/3/31まで</small>'));
+  assert.equal(next.table.split('定期接種（女子）').length, 2, 'HPV の行だけ');
+  const hpv = show('2012-06-10', '2026-12-22').late;
+  assert.ok(hpv.includes('HPV（女子・1回目）2029/3/31まで'), hpv);
 });
 
 test('状態の境目（両端の日を含む）', () => {
