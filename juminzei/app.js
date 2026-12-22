@@ -256,6 +256,28 @@
     });
   }
 
+  // 配偶者の収入を入れた時だけ: 2 人とも住民税がかからないかと、そうである本人の給与の上限（lib の futari）。級地を選んでいない間は 3 通り
+  function drawSetai(d) {
+    var list = !d ? [] : (kyuchiSet ? [d.city.kyuchi] : [1, 2, 3]).map(function (k) {
+      var x = JSON.parse(JSON.stringify(d));
+      x.city.kyuchi = k;
+      var f = J.futari(x, CUR, { chosei: 'auto' });
+      return f && { kyuchi: k, f: f, tag: f.both ? '2人とも非課税' : f.own ? '配偶者が課税' : f.spouse ? '本人が課税' : '2人とも課税' };
+    }).filter(Boolean);
+    $('setai').hidden = !list.length;
+    if (!list.length) return;
+    var tb = $('setai-table').tBodies[0];
+    tb.textContent = '';
+    list.forEach(function (o) {
+      row(tb, [o.kyuchi + '級地', o.f.own ? '非課税' : '課税', o.f.spouse ? '非課税' : '課税', o.f.line < 0 ? 'なし' : yen(o.f.line) + '以下']);
+    });
+    var same = list.every(function (o) { return o.tag === list[0].tag; });
+    $('setai-tag').textContent = same ? list[0].tag : list.some(function (o) { return o.f.both; }) ? '級地による' : '2人とも非課税にはならない';
+    $('setai').classList.toggle('is-hikazei', same && list[0].f.both);
+    var n = list[0].f.count;
+    $('setai-note').textContent = n ? '扶養親族 ' + n + '人は、本人の扶養として数えた場合' : '';
+  }
+
   function render() {
     var ex = exampleOn();
     var d = ex ? viewInput() : J.normalizeInput(state);
@@ -322,6 +344,7 @@
       $('j-kinto').classList.toggle('is-hikazei', !mixed && kh[0]);
     } else judge('j-kinto', r.kintoHikazei, r.reasons.kinto, has);
     judge('j-shotoku', r.shotokuHikazei, r.reasons.shotoku, has);
+    drawSetai(has ? d : null);
     var who = r.count ? '同一生計配偶者・扶養親族 ' + r.count + '人（16歳未満を含む）の場合' : '配偶者・扶養親族がいない場合';
     var ln = function (v) { return v < 0 ? 'なし' : yen(v); };
     $('line-note').textContent = !has ? ''

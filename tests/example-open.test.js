@@ -696,3 +696,18 @@ test('年末調整: 印が無い・住民税の保存が無い時は、ふつう
     assert.equal(p.$('relay').hidden, true);
   });
 });
+
+test('住民税: 配偶者の収入を入れると、2 人とも非課税かが出る。無い・0 円の時は出ない。扶養親族がいれば数え方が付く（Q-2320）', () => {
+  const sp = (amount) => ({ has: true, incomeType: 'kyuyo', amount });
+  assert.equal(jumin({ income: 1150000 }).$('setai').hidden, true);
+  assert.equal(jumin({ income: 1150000, spouse: sp(0) }).$('setai').hidden, true);
+  assert.equal(openPage(JUMIN, 'juminzei/app.js').$('setai').hidden, true);
+  const tag = (o) => { const p = jumin(o); assert.equal(p.$('setai').hidden, false); return [p.$('setai-tag').textContent, p.$('setai-note').textContent]; };
+  assert.deepEqual(tag({ income: 1150000, spouse: sp(1300000) }), ['2人とも非課税', '']);
+  assert.deepEqual(tag({ income: 1150000, spouse: sp(3000000) }), ['配偶者が課税', '']);
+  assert.deepEqual(tag({ income: 1800000, spouse: sp(1000000) }), ['本人が課税', '']);
+  assert.deepEqual(tag({ income: 1800000, spouse: sp(1300000) }), ['2人とも課税', '']);
+  assert.deepEqual(tag({ income: 2000000, spouse: sp(1000000), relatives: [{ age: 'u16' }, { age: 'u16' }] }), ['2人とも非課税', '扶養親族 2人は、本人の扶養として数えた場合']);
+  // 級地を選んでいない間: 本人 160 万（所得 86 万）は 1 級地 101 万・2 級地 91.9 万の内、3 級地 82.8 万の外
+  assert.deepEqual(tag({ income: 1600000, spouse: sp(1000000), city: { kyuchi: '' } }), ['級地による', '']);
+});

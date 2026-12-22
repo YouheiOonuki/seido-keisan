@@ -686,3 +686,62 @@ test('住民税の画面と使い方に「計算に入れていない」の字�
   assert.match(read('index.html'), /id="chosei-field" hidden/);
   assert.doesNotMatch(read('app.js').replace('return J.calc(d, nendo,', ''), /J\.calc\(/, '画面の計算は 1 つの呼び方だけ');
 });
+
+// --- 本人と配偶者の 2 人とも非課税か（yorozu-plans Q-2320） ---
+// 配偶者を「本人」にした入力で calc を呼んだ答えと比べる（扶養親族は本人が取るので、配偶者の側には渡さない）
+function spouseSide(d) {
+  const own = J.calc(d, JV.CURRENT, { chosei: 'auto' });
+  return J.calc({ income: d.spouse.amount, city: d.city, self: { shogai: d.spouse.shogai === 'none' ? 'none' : 'ippan' },
+    spouse: { has: true, incomeType: 'shotoku', amount: own.goukei } }, JV.CURRENT);
+}
+const F = (o) => J.futari({ city: { kyuchi: 1 }, ...o }, JV.CURRENT);
+const kyuyo = (amount, more) => ({ has: true, incomeType: 'kyuyo', amount, ...more });
+
+test('2 人とも非課税か: 手で計算した例', () => {
+  // 給与 115 万 → 所得 41 万。互いに同一生計配偶者（62 万以下）で 1 人ずつ。限度額 35×2+10+21 = 101 万
+  assert.deepEqual(F({ income: 1150000, spouse: kyuyo(1150000) }), { own: true, spouse: true, both: true, line: 1750000, count: 0 });
+  // 配偶者 130 万 → 所得 56 万。本人の所得が 62 万（給与 136 万）を超えると、配偶者の限度額は 101 万 → 45 万に下がって課税
+  assert.deepEqual(F({ income: 1150000, spouse: kyuyo(1300000) }), { own: true, spouse: true, both: true, line: 1360000, count: 0 });
+  assert.deepEqual(F({ income: 1360001, spouse: kyuyo(1300000) }), { own: true, spouse: false, both: false, line: 1360000, count: 0 });
+  // 配偶者 300 万 → どうしても課税
+  assert.deepEqual(F({ income: 1150000, spouse: kyuyo(3000000) }), { own: true, spouse: false, both: false, line: -1, count: 0 });
+  // 子 2 人を本人が取る: 限度額 35×4+10+21 = 171 万（給与 2,559,999 円）
+  const kids = [{ age: 'u16' }, { age: 'u16' }];
+  assert.deepEqual(F({ income: 2500000, spouse: kyuyo(1000000), relatives: kids }), { own: true, spouse: true, both: true, line: 2559999, count: 2 });
+  assert.equal(F({ income: 2560000, spouse: kyuyo(1000000), relatives: kids }).both, false);
+  // 3 級地: 28×2+10+16.8 = 82.8 万（1,568,000 円）
+  assert.equal(F({ income: 1150000, spouse: kyuyo(1000000), city: { kyuchi: 3 } }).line, 1568000);
+  // 出さない時
+  assert.equal(F({ income: 1150000 }), null);
+  assert.equal(F({ income: 1150000, spouse: kyuyo(0) }), null);
+  assert.equal(F({ income: 1150000, spouse: kyuyo(1000000), self: { seikatsuhogo: true } }), null);
+});
+
+test('2 人とも非課税か: 配偶者を本人にして calc を呼んだ答えと同じで、上限のすぐ下と上で入れ替わる（乱数 3,000 件）', () => {
+  let seed = 2320; const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 2147483648 * n); };
+  const pickOne = (a) => a[rnd(a.length)];
+  let both = 0, bySpouse = 0;
+  for (let i = 0; i < 3000; i++) {
+    const d = { income: 500000 + rnd(3000000), city: { kyuchi: 1 + rnd(3), shitei: rnd(2) === 1 },
+      spouse: kyuyo(1 + rnd(2500000), { shogai: pickOne(['none', 'none', 'none', 'ippan', 'tokubetsu', 'dokyo']), over70: rnd(4) === 0 }),
+      self: { shogai: pickOne(['none', 'none', 'none', 'ippan']), minor: rnd(20) === 0 },
+      relatives: Array.from({ length: rnd(4) }, () => ({ age: pickOne(['u16', '16-18', '19-22', '70']), amount: pickOne([0, 0, 1300000, 1500000]) })) };
+    const f = F(d);
+    assert.equal(f.own, J.calc(d, JV.CURRENT).total === 0, JSON.stringify(d));
+    assert.equal(f.spouse, spouseSide(d).total === 0, JSON.stringify(d));
+    const at = (income) => J.calc({ ...d, income }, JV.CURRENT).total === 0 && spouseSide({ ...d, income }).total === 0;
+    if (f.line < 0) assert.equal(at(1), false, JSON.stringify(d));
+    else { assert.ok(at(f.line), JSON.stringify(d)); assert.ok(!at(f.line + 1), JSON.stringify(d)); if (f.line === 1360000) bySpouse++; }
+    assert.equal(f.both, d.income <= f.line);
+    if (f.both) both++;
+  }
+  assert.ok(both > 300 && bySpouse > 100, both + ' ' + bySpouse);
+});
+
+test('2 人とも非課税か: 合計所得金額で入れても、同じ所得の給与で入れた時と同じ', () => {
+  for (let s = 10000; s <= 1500000; s += 10000) {
+    const pay = J.incomeLine(s, JV.CURRENT);
+    if (J.kyuyoShotoku(pay, JV.CURRENT).value !== s) continue;
+    assert.deepEqual(F({ income: 1150000, spouse: { has: true, incomeType: 'shotoku', amount: s } }), F({ income: 1150000, spouse: kyuyo(pay) }));
+  }
+});
