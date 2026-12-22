@@ -376,7 +376,6 @@ test('脱退一時金: 順の日付は転出の日から出る。国民年金だ
   let p = openPage(DATTAI, 'dattai-ichiji/app.js', { dattai_draft: ep }, 'ja');
   assert.equal(p.$('r-big').textContent, '962,918円');
   assert.equal(p.$('r-pay').textContent, '2027年3月20日に受け付けられると2027年7月ごろです。');
-  assert.equal(p.$('r-taxfrom').textContent, '2027年に振り込まれると2028年1月1日からです。');
   assert.deepEqual(['o-agent', 'o-pay', 'o-tax'].map(i => p.$(i).hidden), [false, false, false]);
   p = openPage(DATTAI, 'dattai-ichiji/app.js', { dattai_draft: { np: { months: '12', last: '2026-05' }, left: '2027-03-20' } }, 'ja');
   assert.deepEqual(['o-agent', 'o-pay', 'r-notice', 'o-tax'].map(i => p.$(i).hidden), [true, false, true, true]);

@@ -10,12 +10,11 @@ const TEXT = require('../lib/pension-refund-text.js');
 const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 const PAGES = { ja: 'dattai-ichiji/index.html', en: 'en/pension-refund/index.html' };
 
-test('手計算: 2027-03-20 に転出 → 請求は 2029-03-20 まで、振り込み 2027-07、申告は 2028-01-01 から', () => {
-  assert.deepEqual(P.schedule('2027-03-20'), { left: '2027-03-20', claimBy: '2029-03-20', payYm: '2027-07', payYear: 2027, taxFrom: '2028-01-01' });
+test('手計算: 2027-03-20 に転出 → 請求は 2029-03-20 まで、振り込み 2027-07', () => {
+  assert.deepEqual(P.schedule('2027-03-20'), { left: '2027-03-20', claimBy: '2029-03-20', payYm: '2027-07' });
 });
 test('年をまたぐ境目: 8 月の転出は 12 月で同じ年、9 月の転出は翌年 1 月の振り込み', () => {
-  assert.deepEqual([P.schedule('2027-08-31').payYm, P.schedule('2027-08-31').taxFrom], ['2027-12', '2028-01-01']);
-  assert.deepEqual([P.schedule('2027-09-01').payYm, P.schedule('2027-09-01').taxFrom], ['2028-01', '2029-01-01']);
+  assert.deepEqual([P.schedule('2027-08-31').payYm, P.schedule('2027-09-01').payYm], ['2027-12', '2028-01']);
   assert.equal(P.schedule('2028-02-29').claimBy, '2030-02-28');
   assert.equal(P.schedule(''), null);
   assert.equal(P.schedule('2027-13-01'), null);
@@ -28,9 +27,7 @@ test('期限は calc の請求の期限と同じ', () => {
 });
 test('画面の字', () => {
   assert.equal(TEXT.ja.pay('2027-03-20', '2027-07'), '2027年3月20日に受け付けられると2027年7月ごろです。');
-  assert.equal(TEXT.ja.taxFrom(2027, '2028-01-01'), '2027年に振り込まれると2028年1月1日からです。');
   assert.equal(TEXT.en.pay('2027-03-20', '2027-07'), 'Accepted on March 20, 2027: around July 2027.');
-  assert.equal(TEXT.en.taxFrom(2027, '2028-01-01'), 'Paid in 2027: from January 1, 2028.');
 });
 for (const [lang, page] of Object.entries(PAGES)) {
   test(page + ': 届出 → 請求 → 振り込み → 申告の順で、内訳の表より前。リンクは値の表の出典', () => {
@@ -40,8 +37,11 @@ for (const [lang, page] of Object.entries(PAGES)) {
     const url = (key) => { const s = V.SOURCES.find((x) => x.key === key); return lang === 'en' && s.urlEn ? s.urlEn : s.url; };
     const href = (id) => h.match(new RegExp('id="' + id + '"><a href="([^"]+)"'))[1];
     assert.equal(href('agent-link'), url('kanrinin'));
-    assert.equal(href('tax-when'), url('kanpu'));
+    // 還付の申告: 出せる時期（所得税法173条1項の括弧書きまで）は国税庁の記載例の頭に在る。画面には日付も「翌年」も出さない
     assert.equal(href('tax-link'), lang === 'en' ? url('sentakuEn') : url('nta'));
+    if (lang === 'en') assert.equal(href('tax-when'), url('nta'));
+    const tax = h.slice(h.indexOf('id="o-tax"'), h.indexOf('</li>', h.indexOf('id="o-tax"'))).replace(/<[^>]+>/g, '');
+    assert.doesNotMatch(tax, /翌年|年間|1月1日|January|years?\b/);
     assert.match(href('pay-link'), /^https:\/\/www\.nenkin\.go\.jp\/.*2020042807\.html$/);
   });
 }

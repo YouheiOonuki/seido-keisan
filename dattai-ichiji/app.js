@@ -162,7 +162,6 @@
     S.setText('r-agent', o ? T.agent(o.left) : '');
     S.setText('r-deadline', r.deadline ? T.deadline(r.deadline.from, r.deadline.to) : '');
     S.setText('r-pay', o ? T.pay(o.left, o.payYm) : '');
-    S.setText('r-taxfrom', o ? T.taxFrom(o.payYear, o.taxFrom) : '');
     var tax = !r.ready || r.payable && epOk;
     $('o-agent').hidden = $('o-tax').hidden = $('r-notice').hidden = !tax;
     $('o-pay').hidden = r.ready && !r.payable;
