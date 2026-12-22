@@ -304,6 +304,9 @@ test('加給年金: 配偶者が65歳に達した月の分まで。待つ月よ�
   assert.equal(C.calc({ ...KK, spouse: '1967-05-01' }).kakyu.months, 59);
   // 年上・同じ月は受け取る月がない
   for (const s of ['1960-01-01', '1962-05-10', '1962-05-31']) assert.equal(C.calc({ ...KK, spouse: s }).kakyu.months, 0, s);
+  // 欄の上限より後の日は読まない
+  assert.equal(C.normalizeInput({ ...KK, spouse: '2010-12-31' }).spouse, '2010-12-31');
+  for (const s of ['2011-01-01', '2099-01-01']) assert.equal(C.normalizeInput({ ...KK, spouse: s }).spouse, undefined, s);
 });
 test('加給年金: 65歳に達した日が 2028年4月1日より前（1963年4月1日以前生まれ）は今の額、後は見直し後の額（令和7年法律第74号附則12条4項）', () => {
   const y = birth => { const k = C.kakyu(C.normalizeInput({ birth, kosei: 1, spouse: '1990-01-01' })); return [k.year, k.revised]; };
