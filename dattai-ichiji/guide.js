@@ -19,11 +19,16 @@
     V.SOURCES.forEach(function (s) {
       var li = document.createElement('li');
       var a = document.createElement('a');
-      a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      a.textContent = LANG === 'ja' ? s.label : s.en;
+      a.href = LANG === 'en' && s.urlEn ? s.urlEn : s.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = LANG === 'ja' ? s.label : s.en + (s.checked ? ' (checked ' + T.date(s.checked) + ')' : '');
       li.appendChild(a);
       if (LANG === 'ja') li.appendChild(document.createTextNode('（' + s.where + '）'));
       else li.className = 'link-row';   // リンクだけの行（style.css の 44px の規則。Q-560）
+      if (LANG === 'ja' && s.checked) {   // 頁の確認日より新しい日に確かめた出典は、その行に日付
+        var t = document.createElement('time');
+        t.dateTime = s.checked; t.textContent = T.date(s.checked);
+        li.appendChild(document.createTextNode('確認日 ')); li.appendChild(t);
+      }
       list.appendChild(li);
     });
   }

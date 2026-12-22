@@ -6,6 +6,9 @@
 .field .num input { max-width: 8rem; text-align: right; }
 
 .refund { font-weight: 700; color: var(--ok); text-align: center; }
-.refund:empty, #r-refund-note:empty, #r-deadline:empty { display: none; }
-.deadline { margin-top: var(--sp-3); }
+.refund:empty, #r-refund-note:empty, .order span:empty { display: none; }
+.order-title { margin: var(--sp-4) 0 var(--sp-1); font-size: 1rem; }
+.order { margin: 0 0 var(--sp-3); padding-left: 1.4rem; }
+.order li + li { margin-top: var(--sp-3); }
+.order p { margin: 0; }
 #other-row { margin-top: var(--sp-2); }   /* 上の「還付の目安を出す」のチェックとの間 8px（押す所の間。Q-488） */
