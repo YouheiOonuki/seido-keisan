@@ -1,0 +1,9 @@
+/* ===========================
+   育休・産休の計算（ikukyu）だけの見た目。値は ../style.css のトークンだけを使う。月ごとの図の .izu-* と表の .sched は ../style.css
+   骨組みは skin-v3.css の SCREEN.md 1.1「v3 の頁」の部品
+   =========================== */
+#msgs { font-weight: 400; }
+#notes p + p { margin-top: var(--sp-1); }
+/* 給付ごとの一覧: 箱で囲まない */
+html .v3-rest .benefits li { border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; padding: 14px 0; margin: 0; }
+@media print { .v3-end { font-size: 9.5pt; line-height: 1.5; } #steps td, #steps th { padding-top: 3pt; padding-bottom: 3pt; } }   /* 確認日の 1 行だけが次の紙に出ないように */

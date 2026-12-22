@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-field="kyufu">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,7 +18,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -42,119 +42,138 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
   <link rel="stylesheet" href="./shobyo.css">
   <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
 
 <body>
 
-  <header class="app-header">
-    <h1>傷病手当金の計算</h1>
-    <p class="subtitle">1日あたりの額と、休んだ日数ぶんの支給額を出します。</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <!-- 固定バー: 見出しの下に場所を取り、開いた時から例の答え（「例」付き）を出す。下へ送ると上端に貼り付き、結果が見えている間は消える（Q-2193） -->
-  <div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="topbar" role="status">
-    <span>1日あたり <strong id="topbar-num">—</strong></span>
-    <a href="#result">結果へ</a>
+  <!-- 答えの数字が画面の外にある間、上端に出す 1 行（SCREEN.md 1.1「v3 の頁」）。読み込み時は無い（CLS を出さない） -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span></a>
   </div>
 
-  <main class="app-main layout-2col">
-
-    <p class="badge" id="asof">協会けんぽ（健康保険法99条）・確認日 <span id="asof-date">2026年11月3日</span></p>
-
+  <main class="v3-tool">
     <form id="form" autocomplete="off" onsubmit="return false">
-      <fieldset class="card">
-        <legend>休んだ日</legend>
-        <div class="field">
-          <label for="from">休み始めた日</label>
-          <input type="date" id="from" data-k="from" min="2024-01-01" max="2099-12-31">
+
+      <section class="v3-first" aria-labelledby="h-tool">
+        <h1 id="h-tool">傷病手当金の計算</h1>
+        <div class="v3-out" id="result-card" tabindex="-1">
+          <div class="v3-stick"><div class="v3-live" aria-live="polite">
+            <p class="v3-lead"><span class="v3-cond" id="r-cond"></span><span id="r-lead"></span></p>
+            <p class="v3-num" id="result-main"><span id="r-big">—</span><small>円</small></p>
+            <p id="r-detail" hidden></p>
+            <p class="v3-next" id="next" hidden><span id="next-pre"></span><b id="next-yen"></b><span id="next-post"></span></p>
+            <details class="v3-rows" id="rows">
+              <summary>内訳</summary>
+              <dl><dt id="dt-start">支給開始日</dt><dd id="s-start">—</dd><dt id="dt-days">支給される日数</dt><dd id="s-days">—</dd><dt id="dt-month">30日分</dt><dd id="s-month">—</dd><dt id="dt-end">支給の最後の日（最長）</dt><dd id="s-end">—</dd></dl>
+            </details>
+          </div></div>
         </div>
-        <div class="field">
-          <label for="to">休んだ最後の日</label>
-          <input type="date" id="to" data-k="to" min="2024-01-01" max="2099-12-31">
+        <fieldset class="v3-in" id="req">
+          <legend class="visually-hidden">休んだ日と標準報酬月額</legend>
+          <div class="v3-f">
+            <label for="from">休み<wbr>始めた日</label>
+            <span class="v3-v is-date"><input type="date" id="from" data-k="from" min="2024-01-01" max="2099-12-31"><i></i></span>
+          </div>
+          <div class="v3-f">
+            <label for="to">休んだ<wbr>最後の日</label>
+            <span class="v3-v is-date"><input type="date" id="to" data-k="to" min="2024-01-01" max="2099-12-31"><i></i></span>
+          </div>
+          <div class="v3-f">
+            <label for="hyojun">標準報酬<wbr>月額</label>
+            <span class="v3-v is-yen"><input type="number" id="hyojun" data-k="hyojun" inputmode="numeric" min="0" step="1" placeholder="例：300000" aria-describedby="hyojun-sub"><i>円</i></span>
+            <p class="v3-sub" id="hyojun-sub">月の給与の総支給額でも、等級の額に直して計算します。</p>
+          </div>
+        </fieldset>
+      </section>
+
+      <div class="v3-rest">
+        <!-- くわしく入れる（SCREEN.md 1.1 の 4）。summary に今の状態を出す。開いた状態は保存しない -->
+        <div class="v3-opts" id="opts">
+          <details class="v3-opt print-state" id="d-months">
+            <summary>加入している期間 <span class="opt-state" id="sum-months">12か月以上</span></summary>
+            <div class="field">
+              <label for="months">加入している期間</label>
+              <select id="months" data-k="months"><option value="12">12か月以上</option><option value="11">11か月</option><option value="10">10か月</option><option value="9">9か月</option><option value="8">8か月</option><option value="7">7か月</option><option value="6">6か月</option><option value="5">5か月</option><option value="4">4か月</option><option value="3">3か月</option><option value="2">2か月</option><option value="1">1か月</option></select>
+            </div>
+          </details>
+          <details class="v3-opt" id="d-by">
+            <summary>途中で標準報酬月額が変わった <span class="opt-state" id="sum-by">なし</span></summary>
+            <div id="by-month"></div>
+          </details>
+          <details class="v3-opt" id="d-kyuyo">
+            <summary>休んだ日の給与 <span class="opt-state" id="sum-kyuyo">なし</span></summary>
+            <div class="field">
+            <label for="kyuyo">会社から出た給与（1日あたり）</label>
+            <div class="money"><input type="number" id="kyuyo" data-k="kyuyo" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span><output class="yomi" for="kyuyo"></output></div>
+            </div>
+          </details>
         </div>
-      </fieldset>
-      <fieldset class="card">
-        <legend>標準報酬月額</legend>
-        <div class="field">
-          <label for="hyojun">標準報酬月額</label>
-          <p class="hint">月の給与の総支給額でも、等級の額に直して計算します。</p>
-          <div class="money"><input type="number" id="hyojun" data-k="hyojun" inputmode="numeric" min="0" step="1" placeholder="例：300000"><span class="unit">円</span><output class="yomi" for="hyojun"></output></div>
+
+        <div class="v3-opts v3-sec">
+          <details class="v3-opt" id="steps-box">
+            <summary>途中の計算</summary>
+            <div class="table-wrap" tabindex="0">
+              <table class="steps" id="steps"><tbody></tbody></table>
+            </div>
+          </details>
+          <details class="v3-opt no-print" id="d-file">
+            <summary>入力の保存・書き出し</summary>
+            <p class="small">この端末のブラウザに保存します。</p>
+            <div class="btn-row">
+              <button type="button" class="btn" id="export">ファイルに書き出す</button>
+              <button type="button" class="btn" id="import">ファイルから読み込む</button>
+              <button type="button" class="btn" data-reset-storage="seido-keisan_shobyo_draft">保存した内容をすべて消す（初期状態に戻す）</button>
+              <input type="file" id="import-file" accept="application/json,.json" hidden>
+            </div>
+            <p class="small" id="file-msg" role="status"></p>
+          </details>
+
+          <!-- about-tool: 道具の説明（使い方ページの要約） -->
+          <details class="about-tool v3-opt no-print" id="about-tool">
+            <summary>この道具について（使い方・計算のしくみ・注意）</summary>
+            <h3>傷病手当金の計算でわかること</h3>
+            <p>会社員が病気やけがで仕事を休み、給与が出ないときに健康保険から出る傷病手当金の、1日あたりの額と休んだ期間の支給額を出します。協会けんぽに加入している人の式です。</p>
+            <h3>使い方の要点</h3>
+            <ul>
+              <li>標準報酬月額は健康保険料を決めるもとになる額で、会社の給与の担当に聞くとわかります。わからなければ月の総支給額でもかまいません。等級の額に直します。</li>
+              <li>休み始めた日から連続して3日休むと待期が終わり、4日目から支給されます。土日・祝日・有給休暇の日も3日に数えます。</li>
+              <li>加入して12か月たっていない人は期間を選びます。その期間の平均と、全被保険者の平均（32万円）の低いほうで計算します。</li>
+            </ul>
+            <h3>計算のしくみ</h3>
+            <p>支給開始日の月以前12か月の標準報酬月額の平均を30で割って10円単位にし、その3分の2を1円単位にしたものが1日あたりの額です。協会けんぽの計算例（3,780円）はテストで1円まで再現しています。</p>
+            <h3>注意</h3>
+            <p>健康保険組合の上乗せ（付加給付）は入れていません。支給は支給開始日から通算1年6か月までです。</p>
+            <p class="link-row"><a href="./guide.html">使い方・根拠・よくある質問（土日の数え方・12か月未満・給与が出た日）</a></p>
+          </details>
+          <!-- /about-tool -->
         </div>
-        <div class="field">
-          <label for="months">加入している期間</label>
-          <select id="months" data-k="months">
-            <option value="12">12か月以上</option>
-            <option value="11">11か月</option><option value="10">10か月</option><option value="9">9か月</option>
-            <option value="8">8か月</option><option value="7">7か月</option><option value="6">6か月</option>
-            <option value="5">5か月</option><option value="4">4か月</option><option value="3">3か月</option>
-            <option value="2">2か月</option><option value="1">1か月</option>
-          </select>
+
+        <div class="v3-end">
+          <p>この計算は目安です。実際の額は、加入している協会けんぽの支部が決めます。</p>
+          <p class="badge" id="asof">協会けんぽ（健康保険法99条）・確認日 <span id="asof-date">2026年11月3日</span></p>
+          <p class="link-row"><a href="./guide.html#basis">使い方・根拠・よくある質問</a></p>
+          <p class="link-row"><a href="../ikukyu/">産休中の出産手当金（育休・産休の計算）</a></p>
         </div>
-        <details class="opt" id="d-months">
-          <summary>途中で標準報酬月額が変わった</summary>
-          <div id="by-month"></div>
-        </details>
-      </fieldset>
-      <fieldset class="card">
-        <legend>休んだ日の給与</legend>
-        <div class="field">
-          <label for="kyuyo">会社から出た給与（1日あたり）</label>
-          <div class="money"><input type="number" id="kyuyo" data-k="kyuyo" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span><output class="yomi" for="kyuyo"></output></div>
-        </div>
-      </fieldset>
+      </div>
+
     </form>
-
-    <section class="card result-card" id="result" aria-labelledby="h-result">
-      <div class="result-head"><h2 id="h-result">傷病手当金</h2><p class="example-line" id="r-example" hidden></p></div>
-      <div class="result-main" id="result-main" aria-live="polite">
-        <p class="lead">1日あたり</p>
-        <p class="big" id="r-big">—</p>
-        <p class="detail" id="r-detail">標準報酬月額を入れると出ます。</p>
-      </div>
-      <div class="table-wrap" tabindex="0">
-        <table class="steps" id="steps"><tbody></tbody></table>
-      </div>
-      <p class="small">この計算は目安です。根拠と注意は<a href="./guide.html#basis">使い方ページ</a>に。産休中の出産手当金は → <a href="../ikukyu/">育休・産休の計算</a></p>
-    </section>
-
-    <div>
-      <details class="card opt no-print" id="d-file">
-        <summary>入力の保存・書き出し</summary>
-        <p class="small">この端末のブラウザに保存します。</p>
-        <div class="btn-row">
-          <button type="button" class="btn" id="export">ファイルに書き出す</button>
-          <button type="button" class="btn" id="import">ファイルから読み込む</button>
-          <button type="button" class="btn" data-reset-storage="seido-keisan_shobyo_draft">保存した内容をすべて消す（初期状態に戻す）</button>
-          <input type="file" id="import-file" accept="application/json,.json" hidden>
-        </div>
-        <p class="small" id="file-msg" role="status"></p>
-      </details>
-
-      <!-- about-tool: 道具の説明（使い方ページの要約） -->
-      <details class="about-tool card opt no-print" id="about-tool">
-        <summary>この道具について（使い方・計算のしくみ・注意）</summary>
-        <h3>傷病手当金の計算でわかること</h3>
-        <p>会社員が病気やけがで仕事を休み、給与が出ないときに健康保険から出る傷病手当金の、1日あたりの額と休んだ期間の支給額を出します。協会けんぽに加入している人の式です。</p>
-        <h3>使い方の要点</h3>
-        <ul>
-          <li>標準報酬月額は健康保険料を決めるもとになる額で、会社の給与の担当に聞くとわかります。わからなければ月の総支給額でもかまいません。等級の額に直します。</li>
-          <li>休み始めた日から連続して3日休むと待期が終わり、4日目から支給されます。土日・祝日・有給休暇の日も3日に数えます。</li>
-          <li>加入して12か月たっていない人は期間を選びます。その期間の平均と、全被保険者の平均（32万円）の低いほうで計算します。</li>
-        </ul>
-        <h3>計算のしくみ</h3>
-        <p>支給開始日の月以前12か月の標準報酬月額の平均を30で割って10円単位にし、その3分の2を1円単位にしたものが1日あたりの額です。協会けんぽの計算例（3,780円）はテストで1円まで再現しています。</p>
-        <h3>注意</h3>
-        <p>健康保険組合の上乗せ（付加給付）は入れていません。支給は支給開始日から通算1年6か月までです。</p>
-        <p class="link-row"><a href="./guide.html">使い方・根拠・よくある質問（土日の数え方・12か月未満・給与が出た日）</a></p>
-      </details>
-      <!-- /about-tool -->
-    </div>
-
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -174,6 +193,8 @@
   <script src="../lib/ikukyu-values.js"></script>
   <script src="../lib/ikukyu.js"></script>
   <script src="../lib/shobyo.js"></script>
+  <script src="../lib/screen-parts.js"></script>
+  <script src="../screen-v3.js"></script>
   <script src="../reset-storage.js"></script>
   <script src="./app.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
