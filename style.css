@@ -172,7 +172,6 @@ h3.sub { margin: var(--sp-4) 0 var(--sp-2); }
 .result-main .lead { color: var(--muted); }
 .result-main .big { font-size: var(--fs-xl); font-weight: 800; line-height: var(--lh-tight); color: var(--accent); overflow-wrap: anywhere; }
 .result-main.is-refund .big { color: var(--ok); }
-.result-main.is-short .big { color: var(--error); }
 .result-main .detail { color: var(--muted); margin-top: var(--sp-1); }
 .steps, .sum, .cmp, .tbl { width: 100%; border-collapse: collapse; }
 .steps th, .steps td, .sum th, .sum td, .cmp th, .cmp td, .tbl th, .tbl td { border-bottom: 1px solid var(--border); padding: var(--sp-2) var(--sp-1); vertical-align: top; text-align: left; }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-field="shinkoku">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,7 +21,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -45,98 +45,79 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
   <!-- 家族の行と結果は app.js で描くので、描き終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
   <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>年末調整の計算（令和8年分）</h1>
-    <p class="subtitle">年末調整で税金がいくら戻るか・足りないかを、国税庁の表どおりに計算します。</p>
-    <!-- 今年の変更点（D341・QUEUE Q-041）。数字は国税庁「令和8年分 年末調整のしかた」102.pdf 3〜4 ページで確認（2026-10-22） -->
-    <!-- 最初の入力を 1 画面目に残すため折りたたみにする（D384。開いた形だと最初の操作がスマホ 0.8 画面・PC 491px で線を越えた） -->
-    <details class="changes small">
-      <summary><h2 class="changes-h" style="display:inline;font-size:1rem">今年の変更点（令和8年分）</h2></summary>
-      <p style="text-align:left">令和8年分の年末調整は、去年から次の点が変わりました。基礎控除は、合計所得金額 489 万円以下の人で 104 万円になりました（去年は所得に応じて 95 万円・88 万円・68 万円）。給与所得控除の最低保障額は 65 万円から 74 万円に、扶養親族などの所得の要件は 58 万円以下から 62 万円以下に、勤労学生の所得の要件は 85 万円以下から 89 万円以下になりました。23 歳未満の扶養親族がいる人は、新生命保険料（一般）の控除の上限が 4 万円から 6 万円になりました。</p>
-    </details>
-    <p class="lang-switch small"><a href="../en/take-home-pay/" hreflang="en" lang="en">English: Japan Take-Home Pay Calculator</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+    <a class="v3-lang" href="../en/take-home-pay/" lang="en" hreflang="en">English</a>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.1・D59）: 結果が出たあと、結果が画面の外にあるときだけ上端に出す。読み込み時は無い（CLS を出さない） -->
-  <div class="fixed-bar fixbar-narrow" id="fixbar" role="status" hidden>
-    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span> ▸ 結果へ</a>
+  <!-- 答えの数字が画面の外にある間、上端に出す 1 行（SCREEN.md 1.1「v3 の頁」）。読み込み時は無い（CLS を出さない） -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span></a>
   </div>
 
-  <main class="app-main layout-2col">
-
-    <p class="badge" id="asof">令和8年分の制度（国税庁『令和8年分 年末調整のしかた』）で計算・確認日 <span id="asof-date">2026年11月12日</span></p>
-
+  <main class="v3-tool">
     <form id="form" autocomplete="off" onsubmit="return false">
 
-      <!-- 必須の入力（SCREEN.md 1.1 の 2）。一部の人だけの入力は結果の後ろの「くわしく入れる」へ -->
-      <fieldset class="card req" id="req">
-        <legend>収入と源泉徴収税額・社会保険料</legend>
-        <div class="field">
-          <label for="income">1年間の給与の収入金額（賞与を含む。12月分の見込みも）</label>
-          <p class="hint">源泉徴収票の「支払金額」にあたる額で、交通費（非課税分）は含めません。</p>
-          <div class="money"><input type="number" id="income" data-k="income" inputmode="numeric" min="0" step="1" placeholder="例：5000000"><span class="unit">円</span><output class="yomi" for="income"></output></div>
+      <!-- 1 画面目: 答えの面と、必須の 3 つの入力 -->
+      <section class="v3-first" aria-labelledby="h-tool">
+        <h1 id="h-tool"><span>年末調整の計算</span><span>（令和8年分）</span></h1>
+        <div class="v3-out" id="result-card" tabindex="-1">
+          <div class="v3-stick"><div class="v3-live" aria-live="polite">
+            <p class="v3-lead"><span id="r-cond"></span><span id="r-lead"></span></p>
+            <p class="v3-num" id="result-main"><span id="r-big">—</span><small>円</small></p>
+            <p id="r-detail" hidden></p>
+            <p id="r-haigusha" hidden></p>
+            <div class="v3-say" id="msgs" hidden></div>
+            <details class="v3-rows" id="rows">
+              <summary>内訳</summary>
+              <dl><dt>源泉徴収された所得税</dt><dd id="r-withheld">—</dd><dt>年調年税額</dt><dd id="r-nenzei">—</dd><dt>所得控除の合計</dt><dd id="r-kojo">—</dd></dl>
+            </details>
+          </div></div>
         </div>
-        <div class="field">
-          <label for="withheld">給与・賞与から源泉徴収された所得税の合計</label>
-          <p class="hint">給与明細の「所得税」を1年分足した金額（12月分の見込みも）。</p>
-          <div class="money"><input type="number" id="withheld" data-k="withheld" inputmode="numeric" min="0" step="1" placeholder="例：120000"><span class="unit">円</span><output class="yomi" for="withheld"></output></div>
-        </div>
-        <div class="field">
-          <label for="shakai">社会保険料（給与から引かれた分＋自分で払った分）</label>
-          <p class="hint">健康保険（<a href="../shienkin/">子ども・子育て支援金</a>を含む）・厚生年金・雇用保険・介護保険の合計。国民年金・国民健康保険を自分で払った分も足します。</p>
-          <div class="money"><input type="number" id="shakai" data-k="shakai" inputmode="numeric" min="0" step="1" placeholder="例：720000"><span class="unit">円</span><output class="yomi" for="shakai"></output></div>
-        </div>
-        <div class="field" id="chosei-field" hidden>
-          <label class="inline"><input type="checkbox" id="chosei" data-k="choseiFamily" aria-describedby="chosei-hint"> 23歳未満の扶養親族か、特別障害者（本人・配偶者・扶養親族）がいる</label>
-          <p class="hint" id="chosei-hint">配偶者の扶養に入れている子も数えます。配偶者・親族は合計所得62万円以下の人だけです。</p>
-        </div>
-      </fieldset>
-
-      <section class="card result-card" aria-labelledby="h-result" id="result-card" tabindex="-1">
-        <div class="result-head"><h2 id="h-result">計算の結果（令和8年分）</h2><p class="example-line" id="r-example" hidden></p></div>
-        <div id="msgs" class="notice" hidden></div>
-        <div class="result-main" id="result-main" aria-live="polite">
-          <p class="lead" id="r-lead">年末調整で</p>
-          <p class="big" id="r-big">—</p>
-          <p class="detail" id="r-detail"></p>
-          <p class="detail" id="r-haigusha" hidden></p>
-        </div>
-        <p class="small" id="relay" hidden><button type="button" class="btn" id="relay-use"></button></p>
-        <details class="rels">
-          <summary>途中の計算</summary>
-          <table class="steps" id="steps">
-            <caption class="small" style="caption-side:bottom;text-align:left">金額の下の小さな字は、使った表や規則です。</caption>
-            <tbody></tbody>
-          </table>
-        </details>
-        <details class="rels" id="rel-detail" hidden>
-          <summary>親族ごとの判定</summary>
-          <ul id="rel-list"></ul>
-        </details>
-        <details class="rels">
-          <summary>令和7年分の制度との比較</summary>
-          <p class="small">同じ入力を、令和7年分の制度で計算した場合との違いです。</p>
-          <div class="table-wrap" tabindex="0">
-            <table class="cmp" id="cmp">
-              <thead><tr><th scope="col">項目</th><th scope="col">令和8年分</th><th scope="col">令和7年分</th><th scope="col">差</th></tr></thead>
-              <tbody></tbody>
-            </table>
+        <fieldset class="v3-in" id="req">
+          <legend class="visually-hidden">収入と源泉徴収税額・社会保険料</legend>
+          <div class="v3-f">
+            <label for="income">給与の収入</label>
+            <span class="v3-v is-yen"><input type="number" id="income" data-k="income" inputmode="numeric" min="0" step="1" placeholder="例：5000000" aria-describedby="income-sub"><i>円</i></span>
+            <p class="v3-sub" id="income-sub">賞与と12月分の見込みを含む1年分。交通費（非課税分）は含めない。</p>
           </div>
-        </details>
-        <p class="small">この計算は目安です。実際の年末調整は勤め先が行います。根拠と注意は<a href="./guide.html#basis">使い方ページ</a>に。</p>
-        <p class="small">同じ入力で → <a href="../juminzei/">住民税（令和9年度）と非課税になるか</a></p>
-        <p class="small" id="to-shaho" hidden>配偶者がパートなら → <a href="../../shaho-check/">来年の社会保険の加入判定</a></p>
+          <div class="v3-f">
+            <label for="withheld">源泉徴収<wbr>された<wbr>所得税</label>
+            <span class="v3-v is-yen"><input type="number" id="withheld" data-k="withheld" inputmode="numeric" min="0" step="1" placeholder="例：120000" aria-describedby="withheld-sub"><i>円</i></span>
+            <p class="v3-sub" id="withheld-sub">給与と賞与の明細の「所得税」を1年分足した額（12月分の見込みも）。</p>
+          </div>
+          <div class="v3-f">
+            <label for="shakai">社会保険料</label>
+            <span class="v3-v is-yen"><input type="number" id="shakai" data-k="shakai" inputmode="numeric" min="0" step="1" placeholder="例：720000" aria-describedby="shakai-sub"><i>円</i></span>
+            <p class="v3-sub" id="shakai-sub">健康保険（<a href="../shienkin/">子ども・子育て支援金</a>を含む）・厚生年金・雇用保険・介護保険の1年分。自分で払った国民年金・国民健康保険も足す。</p>
+          </div>
+          <div class="field" id="chosei-field" hidden>
+            <label class="inline"><input type="checkbox" id="chosei" data-k="choseiFamily" aria-describedby="chosei-hint"> 23歳未満の扶養親族か、特別障害者（本人・配偶者・扶養親族）がいる</label>
+            <p class="hint" id="chosei-hint">配偶者の扶養に入れている子も数えます。配偶者・親族は合計所得62万円以下の人だけです。</p>
+          </div>
+        </fieldset>
       </section>
 
+      <div class="v3-rest">
+      <p class="v3-relay" id="relay" hidden><button type="button" class="btn" id="relay-use"></button></p>
+
       <!-- くわしく入れる（SCREEN.md 1.1 の 4）。summary に今の状態を出す。開いた状態は保存しない -->
-      <div class="opts" id="opts">
-        <details class="card opt" id="opt-hoken">
-          <summary>生命保険料・地震保険料: <span class="opt-state" id="sum-hoken">入力なし</span></summary>
+      <div class="v3-opts" id="opts">
+        <details class="v3-opt" id="opt-hoken">
+          <summary>生命保険料・地震保険料 <span class="opt-state" id="sum-hoken">入力なし</span></summary>
           <p class="small">控除証明書の「本年中に支払った保険料（見込み）」を、区分ごとに入れます。</p>
           <details class="rels">
             <summary>新・旧の区別と、23歳未満の扶養親族がいるとき</summary>
@@ -156,16 +137,16 @@
           <p class="small link-row"><a href="./hoken/">保険料控除申告書に写す数字（①〜⑧・㋑㋺㋩）は保険料控除の計算で</a></p>
         </details>
 
-        <details class="card opt" id="opt-shokibo">
-          <summary>小規模企業共済等掛金（iDeCo など）: <span class="opt-state" id="sum-shokibo">入力なし</span></summary>
+        <details class="v3-opt" id="opt-shokibo">
+          <summary>小規模企業共済等掛金（iDeCo など） <span class="opt-state" id="sum-shokibo">入力なし</span></summary>
           <div class="field">
             <label for="shokibo">小規模企業共済等掛金（iDeCo など）</label>
             <div class="money"><input type="number" id="shokibo" data-k="shokibo" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span><output class="yomi" for="shokibo"></output></div>
           </div>
         </details>
 
-        <details class="card opt" id="opt-spouse">
-          <summary>配偶者: <span class="opt-state" id="sum-spouse">なし</span></summary>
+        <details class="v3-opt" id="opt-spouse">
+          <summary>配偶者 <span class="opt-state" id="sum-spouse">なし</span></summary>
           <label class="inline"><input type="checkbox" id="sp-has" data-k="spouse.has"> 生計を一にする配偶者がいる</label>
           <div class="sub-block" id="sp-block">
             <div class="field">
@@ -192,8 +173,8 @@
           </div>
         </details>
 
-        <details class="card opt" id="opt-rel">
-          <summary>扶養親族・特定親族: <span class="opt-state" id="sum-rel">0 人</span></summary>
+        <details class="v3-opt" id="opt-rel">
+          <summary>扶養親族・特定親族 <span class="opt-state" id="sum-rel">0 人</span></summary>
           <p class="small">生計を一にする親族（配偶者を除く）を1人ずつ足します。16歳未満の子も、23歳未満の判定と障害者控除のために入れます。</p>
           <details class="rels">
             <summary>年齢の区分と同居老親等</summary>
@@ -203,8 +184,8 @@
           <button type="button" class="btn" id="add-rel">＋ 親族を足す</button>
         </details>
 
-        <details class="card opt" id="opt-self">
-          <summary>障害者・寡婦・ひとり親・勤労学生（本人）: <span class="opt-state" id="sum-self">なし</span></summary>
+        <details class="v3-opt" id="opt-self">
+          <summary>障害者・寡婦・ひとり親・勤労学生（本人） <span class="opt-state" id="sum-self">なし</span></summary>
           <div class="grid2">
             <div class="field">
               <label for="self-shogai">本人の障害</label>
@@ -226,8 +207,8 @@
           <label class="inline"><input type="checkbox" id="self-kinro" data-k="self.kinro"> 勤労学生</label>
         </details>
 
-        <details class="card opt" id="opt-jutaku">
-          <summary>住宅ローン控除: <span class="opt-state" id="sum-jutaku">なし</span></summary>
+        <details class="v3-opt" id="opt-jutaku">
+          <summary>住宅ローン控除 <span class="opt-state" id="sum-jutaku">なし</span></summary>
           <div class="field">
             <label for="jutaku">住宅借入金等特別控除額</label>
             <p class="hint">「住宅借入金等特別控除申告書」の控除額の欄の金額をそのまま入れます。</p>
@@ -236,9 +217,34 @@
         </details>
       </div>
 
-    </form>
-
-    <details class="card opt no-print" id="file-box">
+      <div class="v3-opts v3-sec">
+        <details class="v3-opt">
+          <summary>途中の計算</summary>
+          <table class="steps" id="steps">
+            <caption class="small" style="caption-side:bottom;text-align:left">金額の下の小さな字は、使った表や規則です。</caption>
+            <tbody></tbody>
+          </table>
+        </details>
+        <details class="v3-opt" id="rel-detail" hidden>
+          <summary>親族ごとの判定</summary>
+          <ul id="rel-list"></ul>
+        </details>
+        <details class="v3-opt">
+          <summary>令和7年分の制度との比較</summary>
+          <p class="small">同じ入力を、令和7年分の制度で計算した場合との違いです。</p>
+          <div class="table-wrap" tabindex="0">
+            <table class="cmp" id="cmp">
+              <thead><tr><th scope="col">項目</th><th scope="col">令和8年分</th><th scope="col">令和7年分</th><th scope="col">差</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </details>
+        <!-- 今年の変更点（D341・QUEUE Q-041）。数字は国税庁「令和8年分 年末調整のしかた」102.pdf 3〜4 ページで確認（2026-10-22） -->
+        <details class="v3-opt changes">
+          <summary>今年の変更点（令和8年分）</summary>
+          <p>令和8年分の年末調整は、去年から次の点が変わりました。基礎控除は、合計所得金額 489 万円以下の人で 104 万円になりました（去年は所得に応じて 95 万円・88 万円・68 万円）。給与所得控除の最低保障額は 65 万円から 74 万円に、扶養親族などの所得の要件は 58 万円以下から 62 万円以下に、勤労学生の所得の要件は 85 万円以下から 89 万円以下になりました。23 歳未満の扶養親族がいる人は、新生命保険料（一般）の控除の上限が 4 万円から 6 万円になりました。</p>
+        </details>
+        <details class="v3-opt no-print" id="file-box">
       <summary>入力の保存・書き出し</summary>
       <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去はこの画面のボタンから。</p>
       <div class="btn-row">
@@ -250,15 +256,15 @@
       <p class="small" id="file-msg" role="status"></p>
     </details>
 
-    <!-- about-tool: 道具の説明（使い方ページの要約。AdSense 審査 2026-10-04） -->
-    <details class="about-tool card opt no-print" id="about-tool">
+        <!-- about-tool: 道具の説明（使い方ページの要約。AdSense 審査 2026-10-04） -->
+    <details class="about-tool v3-opt no-print" id="about-tool">
       <summary>この道具について（使い方・計算のしくみ・注意）</summary>
       <h3>年末調整の計算でわかること</h3>
       <p>令和8年分の年末調整で、給与から源泉徴収された所得税が戻る見込み（還付）か、足りない見込み（不足）かを金額で出します。勤め先の年末調整の前に結果の見当をつけたいときや、家族の収入で控除がどう変わるかを見たいときに使います。</p>
       <h3>使い方の要点</h3>
       <ul>
       <li>給与の収入（賞与と12月分の見込みを含む）、源泉徴収された所得税の合計、社会保険料の3つで結果が出ます。</li>
-      <li>生命保険料・地震保険料、iDeCo などの掛金、配偶者、扶養親族、本人の障害・寡婦・ひとり親・勤労学生、住宅ローン控除は、結果の下の折りたたみに入れます。</li>
+      <li>生命保険料・地震保険料、iDeCo などの掛金、配偶者、扶養親族、本人の障害・寡婦・ひとり親・勤労学生、住宅ローン控除は、入力の下の折りたたみに入れます。</li>
       <li>親族は年齢の区分と収入を入れると、扶養控除か特定親族特別控除かを自動で判定します。</li>
       </ul>
       <h3>計算のしくみ</h3>
@@ -268,13 +274,21 @@
       <p>主な値の表とよくある質問は<a href="./guide.html">年末調整の計算の使い方</a>に。</p>
     </details>
     <!-- /about-tool -->
-    <p class="small guide-link"><a href="./guide.html">使い方・根拠・よくある質問</a></p>
-    <!-- ド派手版への 1 行（yorozu-plans ROADMAP 7.39.1 K170、D300。まじめな版はこの 1 行のほか変えない） -->
+      </div>
 
+      <div class="v3-end">
+        <p>この計算は目安です。実際の年末調整は勤め先が行います。</p>
+        <p class="small" id="asof">令和8年分の制度（国税庁『令和8年分 年末調整のしかた』）で計算・確認日 <span id="asof-date">2026年11月12日</span></p>
+        <p class="link-row guide-link"><a href="./guide.html">使い方・根拠・よくある質問</a></p>
+        <p class="link-row"><a href="../juminzei/">住民税（令和9年度）と非課税になるか</a></p>
+        <p class="link-row" id="to-shaho" hidden><a href="../../shaho-check/">配偶者のパートの、来年の社会保険の加入判定</a></p>
+      </div>
+      </div>
+
+    </form>
   </main>
 
-
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -299,6 +313,7 @@
   <script src="../lib/tax2026.js"></script>
   <script src="../lib/nenmatsu.js"></script>
   <script src="../lib/screen-parts.js"></script>
+  <script src="../screen-v3.js"></script>
   <script src="../reset-storage.js"></script>
   <script src="./app.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->

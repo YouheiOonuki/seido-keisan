@@ -67,6 +67,7 @@ function openPage(libs, appFile, saved, opt, hash) {
   vm.createContext(sb);
   libs.forEach(f => vm.runInContext(read(f), sb, { filename: f }));
   sb.ScreenParts = { setText(id, t) { doc.getElementById(id).textContent = t; }, optText() { return ''; }, fixbar() { return t => { bar.text = t; }; } };
+  sb.ScreenV3 = { num(id, t) { doc.getElementById(id).textContent = t; } };
   vm.runInContext(read(appFile), sb, { filename: appFile });
   const $ = id => doc.getElementById(id);
   return { sb, $, bar, store };
@@ -144,40 +145,61 @@ test('保険料控除: 保存した入力がある時は、例を出さない', 
   assert.equal(p.$('r-big').textContent, yen(r.shotoku.total));
 });
 
-test('年末調整: 開いた時、lib に placeholder の例の値を渡した結果が出て、例の 1 行が付く', () => {
+// 年末調整（v3 の頁）: 例の値を必須の 3 つの欄に入れて開く（yorozu-plans SCREEN 1.1「v3 の頁」）
+const answer = p => [p.$('r-cond').textContent + p.$('r-lead').textContent, p.$('r-big').textContent];
+test('年末調整: 開いた時、必須の 3 つに例の値が入り、lib に同じ値を渡した答えが出る。保存は触るまで書かない', () => {
   const p = openPage(NENMATSU, 'nenmatsu/app.js');
   const N = p.sb.Nenmatsu, T = p.sb.TaxValues;
   const r = N.calc(N.normalizeInput({ income: 5000000, withheld: 120000, shakai: 720000 }), T.CURRENT);
-  assert.equal(r.ok, true);
-  assert.ok(r.diff !== 0);
-  const big = p.$('r-big').textContent;
-  assert.equal(big, (r.diff > 0 ? '戻る見込み ' : '足りない見込み ') + yen(Math.abs(r.diff)));
-  assert.equal(p.$('r-example').hidden, false);
-  assert.equal(p.$('r-example').textContent, '例: 給与 500 万円・源泉徴収 12 万円・社会保険料 72 万円の場合');
+  assert.equal(r.diff, 28200);
+  assert.deepEqual(answer(p), ['給与500万円・源泉徴収12万円・社会保険料72万円なら、戻る見込み', '28,200']);
+  assert.deepEqual(['r-withheld', 'r-nenzei', 'r-kojo'].map(k => p.$(k).textContent), [yen(120000), yen(r.nenzei), yen(r.kojo)]);
+  assert.equal(p.bar.text, '戻る見込み 28,200円');
+  assert.equal(p.store['seido-keisan_nenmatsu_draft'], undefined);
+});
+
+test('年末調整: 1 つ替えると、残りの欄は画面に見えている値のままで計算する。空にすると答えは出ない', () => {
+  const p = openPage(NENMATSU, 'nenmatsu/app.js');
+  const put = v => p.$('form').fire('input', { target: { dataset: { k: 'income' }, type: 'number', value: v, id: 'income', closest: () => null } });
+  put('3000000');
+  const N = p.sb.Nenmatsu, T = p.sb.TaxValues;
+  const r = N.calc(N.normalizeInput({ income: 3000000, withheld: 120000, shakai: 720000 }), T.CURRENT);
+  assert.equal(p.$('r-big').textContent, Math.abs(r.diff).toLocaleString('ja-JP'));
+  put('');
+  assert.deepEqual(answer(p), ['給与の収入を入れると計算します', '—']);
   assert.equal(p.bar.text, '');
 });
 
-test('年末調整: 入力が 1 つ入ると例の 1 行が消え、入れた値の結果になる', () => {
-  const p = openPage(NENMATSU, 'nenmatsu/app.js');
-  p.$('form').fire('input', { target: { dataset: { k: 'income' }, type: 'number', value: '3000000', id: 'income', closest: () => null } });
-  const N = p.sb.Nenmatsu, T = p.sb.TaxValues;
-  const r = N.calc(N.normalizeInput({ income: 3000000 }), T.CURRENT);
-  assert.equal(p.$('r-example').hidden, true);
-  assert.equal(p.$('r-big').textContent, yen(r.nenzei));
-});
-
-test('年末調整: 保存した入力がある時は、例を出さない', () => {
+test('年末調整: 保存した入力がある時は、例の値を入れない', () => {
   const p = openPage(NENMATSU, 'nenmatsu/app.js', { nenmatsu_draft: { income: 3000000, withheld: 0, shakai: 0 } });
-  assert.equal(p.$('r-example').hidden, true);
-  assert.notEqual(p.$('r-big').textContent, '—');
+  const N = p.sb.Nenmatsu, T = p.sb.TaxValues;
+  assert.deepEqual(answer(p), ['給与300万円なら、年調年税額（1年間の所得税と復興特別所得税）', N.calc(N.normalizeInput({ income: 3000000 }), T.CURRENT).nenzei.toLocaleString('ja-JP')]);
 });
 
-test('3 枚とも、入力欄の placeholder の例は今のまま、例の 1 行の入れ物がある', () => {
+test('年末調整: 足りない・ちょうど・対象外の字', () => {
+  const at = d => { const p = openPage(NENMATSU, 'nenmatsu/app.js', { nenmatsu_draft: d }); return [p.$('r-lead').textContent, p.$('r-big').textContent, p.$('r-detail').textContent, p.bar.text]; };
+  assert.deepEqual(at({ income: 5000000, withheld: 90000, shakai: 720000 }), ['足りない見込み', '1,800', '12月の給与などから差し引かれます。', '足りない見込み 1,800円']);
+  assert.deepEqual(at({ income: 5000000, withheld: 91800, shakai: 720000 }), ['年末調整で', '過不足なし', '', '過不足なし']);
+  assert.deepEqual(at({ income: 25000000, withheld: 1, shakai: 1 }), ['このツールでは計算できません', '対象外', '', '']);
+});
+
+test('年末調整（v3 の頁）: 面と必須の 3 つは 1 つの section の直の子で、間に何も無い。皮は style.css の後。頭の探す窓が在る', () => {
+  const html = read('nenmatsu/index.html');
+  assert.match(html, /<html lang="ja" data-field="shinkoku">/);
+  assert.ok(html.indexOf('../skin-v3.css') > html.indexOf('../style.css'));
+  const first = html.match(/<section class="v3-first"[\s\S]*?<\/section>/)[0];
+  assert.match(first, /<\/h1>\s*<div class="v3-out"[\s\S]*<\/div><\/div>\s*<\/div>\s*<fieldset class="v3-in"/);
+  assert.deepEqual([...first.matchAll(/<input type="number" id="([a-z]+)"/g)].map(m => m[1]), ['income', 'withheld', 'shakai']);
+  assert.match(html, /<div class="yt-search" role="search" data-base="\/" data-lazy>/);
+  assert.ok(!html.includes('▸'));
+});
+
+test('3 枚とも、入力欄の placeholder の例は今のまま、例の 1 行の入れ物がある（年末調整は面の 1 行が言う）', () => {
   const ph = { 'juminzei/index.html': ['例：3000000', '例：450000'], 'nenmatsu/hoken/index.html': ['例：80000'], 'nenmatsu/index.html': ['例：5000000', '例：120000', '例：720000'] };
   Object.keys(ph).forEach(f => {
     const html = read(f);
     ph[f].forEach(s => assert.ok(html.includes(`placeholder="${s}"`), f + ' ' + s));
-    assert.match(html, /<div class="result-head"><h2 id="h-result">[^<]+<\/h2><p class="example-line" id="r-example" hidden><\/p><\/div>/, f);
+    if (f !== 'nenmatsu/index.html') assert.match(html, /<div class="result-head"><h2 id="h-result">[^<]+<\/h2><p class="example-line" id="r-example" hidden><\/p><\/div>/, f);
   });
 });
 
@@ -743,8 +765,7 @@ test('年末調整: 住民税から来ると、開いた時点で、その給与
   const p = openPage(NENMATSU, 'nenmatsu/app.js', { juminzei_draft: { income: 1200000 } }, undefined, '#juminzei');
   const N = p.sb.Nenmatsu, V = p.sb.TaxValues;
   const r = N.calc(N.normalizeInput({ income: 5000000, withheld: 120000, shakai: 720000, spouse: { has: true, amount: 1200000 } }), V.CURRENT, { chosei: 'auto' });
-  assert.equal(p.$('r-example').textContent, '例: 給与 500 万円・源泉徴収 12 万円・社会保険料 72 万円・配偶者の給与 120万円の場合');
-  assert.equal(p.$('r-big').textContent, (r.diff > 0 ? '戻る見込み ' : '足りない見込み ') + yen(Math.abs(r.diff)));
+  assert.deepEqual(answer(p), ['給与500万円・源泉徴収12万円・社会保険料72万円なら、戻る見込み', r.diff.toLocaleString('ja-JP')]);
   assert.equal(r.steps.find((s) => s.key === 'haigusha').amount, 380000);
   assert.equal(p.$('r-haigusha').textContent, '配偶者の給与 120万円 → 配偶者控除 380,000円');
   assert.equal(p.$('r-haigusha').hidden, false);
@@ -752,7 +773,6 @@ test('年末調整: 住民税から来ると、開いた時点で、その給与
   assert.equal(p.store['seido-keisan_nenmatsu_draft'], undefined);
   // 自分（配偶者の側）の給与を入れると例が消え、持ってきた配偶者の給与のまま計算する
   p.$('form').fire('input', { target: { dataset: { k: 'income' }, type: 'number', value: '12000000', id: 'income', closest: () => null } });
-  assert.equal(p.$('r-example').hidden, true);
   assert.equal(p.$('r-haigusha').textContent, '配偶者の給与 120万円 → 配偶者控除 0円');
 });
 
@@ -773,7 +793,7 @@ test('年末調整: 自分の入力の保存が在る時は書き換えず、入
 test('年末調整: 印が無い・住民税の保存が無い時は、ふつうの例で開く', () => {
   [[{ juminzei_draft: { income: 1200000 } }, ''], [{}, '#juminzei'], [{ juminzei_draft: { income: 0 } }, '#juminzei']].forEach(([saved, hash]) => {
     const p = openPage(NENMATSU, 'nenmatsu/app.js', saved, undefined, hash);
-    assert.equal(p.$('r-example').textContent, '例: 給与 500 万円・源泉徴収 12 万円・社会保険料 72 万円の場合');
+    assert.equal(p.$('r-big').textContent, '28,200');
     assert.equal(p.$('r-haigusha').hidden, true);
     assert.equal(p.$('relay').hidden, true);
   });
