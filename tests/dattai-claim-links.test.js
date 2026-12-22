@@ -1,5 +1,5 @@
 // 脱退一時金の画面（日本語・英語）の答えの所から、日本年金機構の請求書の頁と、出す先・添える書類の頁へ 1 回で着ける（yorozu-plans Q-2208）
-// (1) 2 つのリンクは結果の箱の中、請求の期限の行のすぐ後ろ
+// (1) 2 つのリンクは結果の箱の中、請求の期限の行のすぐ後ろ。出す先は、英語の頁では英語の請求書の PDF（添える書類と宛先が英語で在る）
 // (2) 請求書の頁の URL は lib/dattai-values.js の SOURCES（key: payment）と同じ（値を写さない）
 // (3) リンク先は日本年金機構（www.nenkin.go.jp）だけ
 const test = require('node:test');
@@ -11,7 +11,9 @@ const V = require('../lib/dattai-values.js');
 const root = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const PAGES = ['dattai-ichiji/index.html', 'en/pension-refund/index.html'];
-const WHERE = 'https://www.nenkin.go.jp/service/jukyu/tetsuduki/sonota-kyufu/20140710.html';
+const WHERE_JA = 'https://www.nenkin.go.jp/service/jukyu/tetsuduki/sonota-kyufu/20140710.html';
+
+const WHERE = { 'dattai-ichiji/index.html': WHERE_JA, 'en/pension-refund/index.html': V.SOURCES.find((s) => s.key === 'form').url };
 
 function href(html, id) {
   const m = html.match(new RegExp('<p class="small link-row" id="' + id + '"><a href="([^"]+)" target="_blank" rel="noopener noreferrer">[^<]+</a></p>'));
@@ -29,7 +31,7 @@ for (const page of PAGES) {
     assert.ok(deadline > 0 && form > deadline && where > form);
     assert.ok(card.indexOf('id="steps-box"') > where);
     assert.equal(href(html, 'claim-form'), V.SOURCES.find((s) => s.key === 'payment').url);
-    assert.equal(href(html, 'claim-where'), WHERE);
+    assert.equal(href(html, 'claim-where'), WHERE[page]);
     for (const id of ['claim-form', 'claim-where']) assert.match(href(html, id), /^https:\/\/www\.nenkin\.go\.jp\//);
   });
 }

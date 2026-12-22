@@ -371,6 +371,19 @@ test('脱退一時金: 保存した入力がある時は例を出さない。英
   assert.equal(en.$('r-example').textContent, '');
 });
 
+test('脱退一時金: 順の日付は転出の日から出る。国民年金だけの人に税の 2 つは出さない。請求できない人に振り込みは出さない', () => {
+  const ep = { ep: { months: '60', salary: '220000', last: '2027-02' }, left: '2027-03-20' };
+  let p = openPage(DATTAI, 'dattai-ichiji/app.js', { dattai_draft: ep }, 'ja');
+  assert.equal(p.$('r-big').textContent, '962,918円');
+  assert.equal(p.$('r-pay').textContent, '2027年3月20日に受け付けられると2027年7月ごろです。');
+  assert.equal(p.$('r-taxfrom').textContent, '2027年に振り込まれると2028年1月1日からです。');
+  assert.deepEqual(['o-agent', 'o-pay', 'o-tax'].map(i => p.$(i).hidden), [false, false, false]);
+  p = openPage(DATTAI, 'dattai-ichiji/app.js', { dattai_draft: { np: { months: '12', last: '2026-05' }, left: '2027-03-20' } }, 'ja');
+  assert.deepEqual(['o-agent', 'o-pay', 'r-notice', 'o-tax'].map(i => p.$(i).hidden), [true, false, true, true]);
+  p = openPage(DATTAI, 'dattai-ichiji/app.js', { dattai_draft: { ...ep, japanese: true } }, 'ja');
+  assert.deepEqual(['o-agent', 'o-pay', 'o-tax'].map(i => p.$(i).hidden), [true, true, true]);
+});
+
 const INVOICE = ['lib/invoice-values.js', 'lib/invoice.js'];
 test('インボイス: 開いた時、課税売上 770 万・第 5 種・仕入れ 330 万の 3 方式の答えが出て、例の 1 行が付く', () => {
   const p = openPage(INVOICE, 'invoice/app.js');
