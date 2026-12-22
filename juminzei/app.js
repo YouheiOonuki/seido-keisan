@@ -305,6 +305,8 @@
     // 所得金額調整控除の問い: 給与が 850 万円を超え、入れた家族だけでは当たるか分からないときだけ出す
     $('chosei-field').hidden = !(d.income > window.TaxValues.years[y.taxYear].chosei.from && !r.choseiMaybe);
 
+    updateNext(ex, d, r);
+
     // 「くわしく入れる」の summary に今の状態を出す（SCREEN.md 1.1 の 4）
     updateSummaries(J.normalizeInput(state));
     // 固定バーの文言は結果の大きな数字に名前を付けたもの。例の結果は出さない
@@ -538,6 +540,24 @@
   }
   markBtn.addEventListener('pointerup', markUp);
   markBtn.addEventListener('pointercancel', markUp);
+
+  // --- 答えの下の送り（yorozu-plans Q-2321） ---
+  // 給与が、配偶者（特別）控除の対象になる額（合計所得金額 133 万円以下）までの人には、同じ給与のまま社会保険の加入判定と、配偶者の側の控除（年末調整の計算）へ。
+  // それより多い人・例の結果・寡婦とひとり親（配偶者がいない）には、本人の所得税の 1 行。導線は 1 画面に 2 つまで（youheioonuki.github.io の README 21）。
+  // 給与の額は URL に入れない。行き先が、この画面の保存（seido-keisan_juminzei_draft）を読む（#juminzei は、ここから来た印だけ）
+  function updateNext(ex, d, r) {
+    var part = !ex && d.income > 0 && r.goukei <= r.y.haigushaTokubetsuMax;
+    var spouse = part && d.self.kafu === 'none';
+    $('to-shaho').hidden = !part;
+    $('to-haigusha').hidden = !spouse;
+    $('to-nenmatsu').hidden = spouse;
+  }
+  // 保存は入力の 300 ms 後なので、押した時に今の入力を先に保存しておく
+  ['to-shaho', 'to-haigusha'].forEach(function (id) {
+    ['click', 'auxclick'].forEach(function (type) {
+      $(id).addEventListener(type, function () { store.set(DRAFT, saveData()); });
+    });
+  });
 
   // --- 「くわしく入れる」の summary（入力の状態。控除が付くかどうかは結果の「途中の計算」で見る） ---
   var setText = window.ScreenParts.setText, optText = window.ScreenParts.optText;
