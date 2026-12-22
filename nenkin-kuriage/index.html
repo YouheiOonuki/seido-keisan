@@ -106,13 +106,30 @@
         <div class="table-wrap" id="sum-wrap">
           <table class="cmp sum" id="sum">
             <tbody>
-              <tr><th scope="row">損益分岐の年齢</th><td id="t-be">—</td></tr>
+              <tr><th scope="row" id="th-be">損益分岐の年齢</th><td id="t-be">—</td></tr>
               <tr><th scope="row" id="th-kiso">老齢基礎年金</th><td id="t-kiso">—</td></tr>
               <tr><th scope="row" id="th-kosei">老齢厚生年金</th><td id="t-kosei">—</td></tr>
               <tr class="ref"><th scope="row">65歳から受け取る場合</th><td id="t-base">—</td></tr>
               <tr class="ref"><th scope="row">最初に受け取る月の分</th><td id="t-start">—</td></tr>
             </tbody>
           </table>
+        </div>
+        <div id="kakyu-box" hidden>
+          <div class="table-wrap">
+            <table class="cmp sum">
+              <tbody>
+                <tr id="kakyu-lost-row"><th scope="row">待つ間に受け取れない加給年金</th><td id="t-kakyu-lost">—</td></tr>
+                <tr><th scope="row">加給年金の額</th><td id="t-kakyu">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap" tabindex="0" id="kakyu-cmp-wrap">
+            <table class="tbl num kakyu-cmp" id="kakyu-cmp">
+              <thead><tr><th scope="col">受け取り方</th><th scope="col">年額</th><th scope="col">受け取れない加給年金</th><th scope="col">損益分岐</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="small">加給年金は、厚生年金に20年以上入った人が65歳になった時に、65歳未満の配偶者の生計を維持していると付きます。配偶者が厚生年金20年以上の老齢年金を受け取れるか、障害年金を受けている間は止まります。</p>
         </div>
         <ul class="msgs" id="r-msgs"></ul>
         <div class="zu-box" id="zu-box" hidden>
@@ -152,6 +169,14 @@
       </div>
     </details>
 
+    <details class="card opt" id="d-spouse">
+      <summary>年下の配偶者がいる（加給年金）: <span class="opt-state" id="s-spouse">入れていない</span></summary>
+      <div class="field">
+        <label for="spouse">配偶者の生年月日</label>
+        <input type="date" id="spouse" data-k="spouse" min="1940-01-01" max="2010-12-31">
+      </div>
+    </details>
+
     <details class="card opt" id="d-work">
       <summary>65歳以降も会社で働く（在職老齢年金）: <span class="opt-state" id="s-work">働かない</span></summary>
       <div class="field">
@@ -171,7 +196,7 @@
       <p class="small">今の額で、基礎と厚生を同じ年齢で受け取り始めた場合です。</p>
       <div class="table-wrap" tabindex="0">
         <table class="tbl num" id="compare">
-          <thead><tr><th scope="col">開始</th><th scope="col">増減</th><th scope="col">年額</th><th scope="col">損益分岐</th></tr></thead>
+          <thead><tr><th scope="col">開始</th><th scope="col">増減</th><th scope="col">年額</th><th scope="col" id="th-cmp-be">損益分岐</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -181,7 +206,7 @@
       <summary>税・保険料・加給年金など、額のほかの注意</summary>
       <ul class="small">
         <li>年金が増えると、所得税・住民税、介護保険料、国民健康保険料（後期高齢者医療の保険料）も増えることがあります。手取りで比べると、損益分岐はこの計算より遅くなります。</li>
-        <li>加給年金額と振替加算は増えず、繰下げの待機中は受け取れません。</li>
+        <li>加給年金額と振替加算は増えず、繰下げの待機中は受け取れません。加給年金の額は「年下の配偶者がいる」の欄で出ます。</li>
         <li>繰上げは取り消せません。事後重症などの障害年金を請求できない、寡婦年金を受けられないなどの制限があります。</li>
         <li>繰下げの待機中に亡くなると、未支給年金は65歳の額で計算され、5年より前の分は時効で受け取れません。</li>
       </ul>

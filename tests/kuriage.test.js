@@ -278,3 +278,68 @@ test('年金の額が空のときは calc が ready にならない（図を出�
   assert.match(html, /<input type="range" id="zu-pick" min="60" max="100" step="1"/);
   assert.doesNotMatch(html, /id="zu-pick"[^>]*data-k/);
 });
+
+// --- 加給年金（Q-2342）: 配偶者の生年月日を入れた人だけ。額は日本年金機構「加給年金額と振替加算」（令和8年4月から） ---
+const KK = { birth: '1962-05-10', kiso: 800000, kosei: 1200000, age: 70, spouse: '1967-05-10' };
+test('加給年金: 5歳下の配偶者・70歳から → 待つ60か月分 2,118,500円を受け取れず、追いつくのは84歳6か月。基礎だけ70歳なら全部受け取れて81歳11か月', () => {
+  const r = C.calc(KK);
+  assert.equal(r.total, 2840000);
+  assert.equal(r.kakyu.year, 423700);        // 243,800 ＋ 179,900
+  assert.equal(r.kakyu.months, 60);          // 2027年6月分〜2032年5月分
+  assert.equal(r.kakyu.untilYm, '2032-05');
+  assert.equal(r.kakyu.lost, 2118500);       // 423,700 × 5年
+  // （200万 × 5年 ＋ 2,118,500）÷ 月 70,000円の差 ＝ 173.1 → 174か月。60 ＋ 174 ＝ 234か月 ＝ 84歳6か月
+  assert.deepEqual(r.breakEven.age, { y: 84, m: 6 });
+  const [sel, kiso, base] = r.kakyu.rows;
+  assert.deepEqual([sel.key, sel.total, sel.lost, sel.breakEven.t], ['sel', 2840000, 2118500, 234]);
+  // 基礎だけ: 80万 × 5年 ÷ 月 28,000円の差 ＝ 142.9 → 143か月 → 81歳11か月
+  assert.deepEqual([kiso.key, kiso.total, kiso.lost, kiso.breakEven.age], ['kiso', 2336000, 0, { y: 81, m: 11 }]);
+  assert.deepEqual([base.key, base.total, base.lost, base.breakEven], ['base', 2000000, 0, null]);
+});
+test('加給年金: 配偶者が65歳に達した月の分まで。待つ月より短ければその月数だけ、長ければ待った月数だけ受け取れない', () => {
+  assert.equal(C.calc({ ...KK, spouse: '1965-05-10' }).kakyu.lost, 423700 * 3);
+  const ten = C.calc({ ...KK, spouse: '1972-05-10' }).kakyu;
+  assert.deepEqual([ten.months, ten.lostMonths, ten.lost, ten.sum], [120, 60, 2118500, 4237000]);
+  // 1日生まれは前の月に65歳に達する（5月1日 → 4月）
+  assert.equal(C.calc({ ...KK, spouse: '1967-05-01' }).kakyu.months, 59);
+  // 年上・同じ月は受け取る月がない
+  for (const s of ['1960-01-01', '1962-05-10', '1962-05-31']) assert.equal(C.calc({ ...KK, spouse: s }).kakyu.months, 0, s);
+  // 欄の上限より後の日は読まない
+  assert.equal(C.normalizeInput({ ...KK, spouse: '2010-12-31' }).spouse, '2010-12-31');
+  for (const s of ['2011-01-01', '2099-01-01']) assert.equal(C.normalizeInput({ ...KK, spouse: s }).spouse, undefined, s);
+});
+test('加給年金: 65歳に達した日が 2028年4月1日より前（1963年4月1日以前生まれ）は今の額、後は見直し後の額（令和7年法律第74号附則12条4項）', () => {
+  const y = birth => { const k = C.kakyu(C.normalizeInput({ birth, kosei: 1, spouse: '1990-01-01' })); return [k.year, k.revised]; };
+  assert.deepEqual(y('1963-04-01'), [423700, false]);   // 65歳に達するのは 2028年3月31日
+  assert.deepEqual(y('1963-04-02'), [367200, true]);    // 2028年4月1日
+  assert.deepEqual(y('1943-04-02'), [423700, false]);
+  assert.deepEqual(y('1943-04-01'), [387700, false]);
+  assert.deepEqual(y('1942-04-01'), [351800, false]);
+  assert.deepEqual(y('1941-04-01'), [315700, false]);
+  assert.deepEqual(y('1940-04-01'), [279800, false]);
+});
+test('加給年金: 繰上げは65歳から付くので比べ方は変わらない。在職で厚生年金が全部止まる月は加給年金も止まる', () => {
+  const early = C.calc({ ...KK, age: 62 });
+  assert.equal(early.kakyu.lost, 0);
+  assert.deepEqual(early.breakEven, C.calc({ ...KK, age: 62, spouse: '' }).breakEven);
+  // 基本月額 10万・賃金 90万 → 止まる額 (10＋90−65)÷2 ＝ 17.5万 ＞ 10万 で全部停止。67歳まで働く 23か月（1〜23か月目）は 65歳からでも付かない
+  const w = C.calc({ ...KK, wage: 900000, workTo: 67 }).kakyu;
+  assert.deepEqual([w.lostMonths, w.lost], [37, Math.round(423700 * 37 / 12)]);
+  // 一部だけ止まる人（賃金 60万 → 2.5万円停止）は加給年金は全部付く
+  assert.equal(C.calc({ ...KK, wage: 600000, workTo: 67 }).kakyu.lostMonths, 60);
+});
+test('加給年金: 配偶者の生年月日が無ければ、受け取りも結果も足さない（乱数 300 回）。入れた人の差は、受け取れない額の分だけ', () => {
+  let seed = 2342; const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+  for (let i = 0; i < 300; i++) {
+    const a = { birth: (1945 + rnd(35)) + '-0' + (1 + rnd(9)) + '-1' + rnd(10), kiso: rnd(900000), kosei: 1 + rnd(2500000), age: 60 + rnd(16), mon: rnd(12), sep: !!rnd(2), kAge: 65 + rnd(11), kMon: rnd(12), wage: rnd(2) ? rnd(1000000) : 0, workTo: 66 + rnd(15) };
+    const n = C.calc(a), s = C.calc({ ...a, spouse: (1950 + rnd(50)) + '-06-15' });
+    assert.equal('kakyu' in n, false);
+    assert.deepEqual([s.total, s.kiso, s.kosei, s.baseTotal, s.avg, s.stop], [n.total, n.kiso, n.kosei, n.baseTotal, n.avg, n.stop]);
+    s.totals.forEach((t, j) => { if (t.age >= 100 && s.kakyu.months <= 420) assert.ok(Math.abs((n.totals[j].diff - t.diff) - s.kakyu.lost) <= 3, JSON.stringify(a)); });
+  }
+});
+test('加給年金: 画面は、配偶者の欄が空の間は加給年金の枠を出さない（index.html の既定も hidden）', () => {
+  const h = fs.readFileSync(path.join(__dirname, '..', 'nenkin-kuriage', 'index.html'), 'utf8');
+  assert.match(h, /<div id="kakyu-box" hidden>/);
+  assert.match(h, /<input type="date" id="spouse" data-k="spouse"/);
+});

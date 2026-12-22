@@ -44,6 +44,7 @@
   }
   function pctStr(p) { return p === 0 ? '±0%' : (p > 0 ? '＋' : '−') + Math.abs(p).toLocaleString('ja-JP', { maximumFractionDigits: 1 }) + '%'; }
   function ageStr(a) { return a.y + '歳' + (a.m ? a.m + 'か月' : ''); }
+  function ymdStr(s) { var p = s.split('-'); return p[0] + '年' + (+p[1]) + '月' + (+p[2]) + '日'; }
   function ymStr(ym) { var p = ym.split('-'); return p[0] + '年' + (+p[1]) + '月'; }
 
   // 年齢と月の選択肢
@@ -99,6 +100,32 @@
     tb.appendChild(row);
   }
 
+  // 加給年金（配偶者の生年月日を入れた人だけ）。損益分岐・累計・図は、入れた人だけ加給年金を足した計算（lib の plan）
+  function drawKakyu(r) {
+    var k = r.ready && r.kakyu && r.kakyu.months ? r.kakyu : null;
+    var waits = !!k && Math.max(r.k1, r.k2) > 0;
+    $('kakyu-box').hidden = !k;
+    $('th-be').textContent = k ? '損益分岐の年齢（加給年金を入れて）' : '損益分岐の年齢';
+    $('th-cmp-be').textContent = k ? '損益分岐（加給年金を入れて）' : '損益分岐';
+    $('kakyu-lost-row').hidden = !waits;
+    $('kakyu-cmp-wrap').hidden = !waits;
+    var tb = $('kakyu-cmp').tBodies[0];
+    tb.textContent = '';
+    if (!k) return;
+    $('t-kakyu').textContent = '年' + yen(k.year) + '・' + ymStr(k.untilYm) + '分まで' + k.months + 'か月' + (k.revised ? '（2028年4月からの新しい額。' + V.kakyu.after.price + 'の価格）' : '（' + V.kakyu.fiscalYear + 'の額）');
+    $('t-kakyu-lost').textContent = k.lost ? yen(k.lost) + '（' + k.lostMonths + 'か月分）' : 'なし';
+    if (!waits) return;
+    var a1 = ageStr(C.ageOf(r.k1)), a2 = ageStr(C.ageOf(r.k2));
+    var names = {
+      sel: !r.input.kiso ? '厚生を' + a2 + 'から' : r.k1 === r.k2 ? '基礎も厚生も' + a1 + 'から' : r.k2 === 0 ? '基礎だけ' + a1 + 'から' : '基礎は' + a1 + '・厚生は' + a2 + 'から',
+      kiso: '基礎だけ' + a1 + 'から', base: '65歳から',
+    };
+    k.rows.forEach(function (x) {
+      var b = x.breakEven ? (x.breakEven.never ? '100歳まで逆転なし' : ageStr(x.breakEven.age)) : '—';
+      tr(tb, [names[x.key], man(x.total), x.lost ? man(x.lost) : 'なし', b], x.key === 'sel' ? 'cur' : '');
+    });
+  }
+
   function render() {
     var ex = exampleOn();
     var r = C.calc(ex ? EXAMPLE : state, todayYm);
@@ -112,6 +139,7 @@
     document.querySelectorAll('[data-need=amount]').forEach(function (el) { el.classList.toggle('is-missing', !(d.kiso || d.kosei)); });
     $('s-sep').textContent = d.sep ? '厚生年金は' + d.kAge + '歳' + (d.kMon ? d.kMon + 'か月' : '') + 'から' : '同じ年齢';
     $('s-work').textContent = d.wage ? '賃金 ' + man(d.wage) + '・' + d.workTo + '歳まで' : '働かない';
+    $('s-spouse').textContent = d.spouse ? '配偶者 ' + ymdStr(d.spouse) + '生まれ' : '入れていない';
     $('totals-box').hidden = !r.ready;
     $('steps-box').hidden = !r.ready;
     $('zu-box').hidden = !r.ready;
@@ -124,6 +152,7 @@
       $('compare').tBodies[0].textContent = '';
       $('work-note').textContent = '';
       $('zu').textContent = '';
+      drawKakyu(r);
       zu = null;
       setBar('');
       return;
@@ -149,6 +178,10 @@
     $('t-kosei').textContent = d.kosei ? yen(r.kosei) : 'なし';
     $('t-base').textContent = yen(r.baseTotal);
     $('t-start').textContent = ymStr(r.startYm) + '分（' + ageStr(startAge) + 'の翌月）';
+
+    drawKakyu(r);
+    if (d.spouse && !d.kosei) msg('加給年金は老齢厚生年金に付くので、老齢厚生年金の額を入れると出ます。');
+    else if (r.kakyu && !r.kakyu.months) msg('あなたが65歳になる月までに配偶者も65歳になるので、加給年金を受け取る月はありません。');
 
     r.msgs.forEach(function (m) {
       if (MSG[m]) msg(MSG[m]);

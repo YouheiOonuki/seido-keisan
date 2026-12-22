@@ -49,7 +49,7 @@
       {
         "@type": "Question",
         "name": "繰り下げると加給年金はどうなりますか？",
-        "acceptedAnswer": { "@type": "Answer", "text": "加給年金額と振替加算は増えず、繰下げの待機中は受け取れません。加給年金がある人は、厚生年金は65歳から受け取り、基礎年金だけ繰り下げる方法もあります。" }
+        "acceptedAnswer": { "@type": "Answer", "text": "加給年金額と振替加算は増えず、繰下げの待機中は受け取れません。5歳下の配偶者がいて厚生年金を70歳まで待つと、年423,700円の5年分で約212万円です。加給年金がある人は、厚生年金は65歳から受け取り、基礎年金だけ繰り下げる方法もあります。" }
       }
     ]
   }
@@ -83,7 +83,7 @@
         <li>受け取り始める年齢（請求する月）を選びます。</li>
         <li>年額と、65歳からと累計が逆転する年齢を見ます。</li>
         <li>図の下のつまみを動かすと、その年齢までに受け取る額の合計を読めます。</li>
-        <li>働き続ける人・別々に繰り下げる人は結果の下の欄を開きます。</li>
+        <li>働き続ける人・別々に繰り下げる人・年下の配偶者がいる人は結果の下の欄を開きます。</li>
       </ol>
     </article>
 
@@ -116,6 +116,7 @@
         <li>年額は今の額のままで、毎年の改定（物価・賃金）は入れません。</li>
         <li>働く人は、賃金が毎月同じで、65歳から選んだ年齢の前月まで在職するとします（令和8年度の基準額65万円）。</li>
         <li>老齢厚生年金の月額を基本月額（報酬比例部分）とみなします。</li>
+        <li>配偶者の生年月日を入れた時だけ、加給年金（年423,700円。1963年4月2日以後生まれの人は年367,200円・2024年度の価格）を65歳に達した月の翌月分から配偶者が65歳に達した月の分まで、損益分岐と累計に入れます。</li>
       </ul>
       <details class="rels">
         <summary>対象外のもの</summary>
@@ -138,6 +139,9 @@
           <li>日本年金機構「<a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-01.html" target="_blank" rel="noopener noreferrer">年金の繰上げ受給</a>」（0.4%、昭和37年4月1日以前生まれは0.5%、同時に請求、取消し不可、注意点）と<a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-01.files/hayami_S37.4iko.pdf" target="_blank" rel="noopener noreferrer">減額率早見表</a>（<a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-01.files/hayami_S37.4izen.pdf" target="_blank" rel="noopener noreferrer">0.5%の表</a>）</li>
           <li>日本年金機構「<a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-02.html" target="_blank" rel="noopener noreferrer">年金の繰下げ受給</a>」（2026年8月12日更新。0.7%・75歳まで、別々に繰下げ、在職で止まる分は平均支給率で除く、加給年金・振替加算、5年前のみなし）と<a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-02.files/hayamihyo.pdf" target="_blank" rel="noopener noreferrer">増額率早見表</a>。3つの早見表の全月をこのツールのテストで再現しています</li>
           <li>日本年金機構「<a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/zaishoku/20150401-01.html" target="_blank" rel="noopener noreferrer">在職老齢年金の計算方法</a>」（令和8年度の支給停止調整額65万円、（基本月額＋総報酬月額相当額−65万円）÷2）、「<a href="https://www.nenkin.go.jp/oshirase/taisetu/kojin/2026/202604/0401.html" target="_blank" rel="noopener noreferrer">令和8年4月分からの年金額等について</a>」（老齢基礎年金の満額 月70,608円）</li>
+          <li>日本年金機構「<a href="https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kakyu-hurikae/20150401.html" target="_blank" rel="noopener noreferrer">加給年金額と振替加算</a>」（令和8年4月からの額、生年月日ごとの特別加算、付く条件と止まる場合）。確認日 <time datetime="2026-12-22">2026-12-22</time></li>
+          <li>厚生労働省「<a href="https://www.mhlw.go.jp/content/12500000/001537487.pdf" target="_blank" rel="noopener noreferrer">年金制度改正法の主な改正内容</a>」（13ページ。2028年4月からの配偶者の加算 367,200円、2024年度価格。既受給者は現行の額のまま）。確認日 <time datetime="2026-12-22">2026-12-22</time></li>
+          <li><a href="https://laws.e-gov.go.jp/law/329AC0000000115/20280401_507AC0000000074" target="_blank" rel="noopener noreferrer">厚生年金保険法（令和10年4月1日施行の版）</a>（44条4項 配偶者が65歳に達した月の翌月から改定、附則7条の3第6項 繰上げの人の加給年金、令和7年法律第74号附則12条4項 見直しの前の額のままの人）。確認日 <time datetime="2026-12-22">2026-12-22</time></li>
           <li><a href="https://laws.e-gov.go.jp/law/334AC0000000141" target="_blank" rel="noopener noreferrer">国民年金法</a>（17条 端数、28条 繰下げ、附則9条の2 繰上げ）、<a href="https://laws.e-gov.go.jp/law/334CO0000000184" target="_blank" rel="noopener noreferrer">国民年金法施行令</a>（4条の5 千分の七・120か月まで、12条 千分の四）、<a href="https://laws.e-gov.go.jp/law/329AC0000000115" target="_blank" rel="noopener noreferrer">厚生年金保険法</a>（44条の3 繰下げ、46条 在職の支給停止、附則8条の2 特別支給の受給開始年齢）</li>
         </ul>
       </details>
@@ -155,7 +159,7 @@
         <dt>老齢基礎年金と老齢厚生年金を別々に繰り下げられますか？</dt>
         <dd>繰下げは別々にできます。たとえば厚生年金は65歳から受け取り、基礎年金だけ70歳まで繰り下げられます。繰上げは両方を同時に請求します。</dd>
         <dt>繰り下げると加給年金はどうなりますか？</dt>
-        <dd>加給年金額と振替加算は増えず、繰下げの待機中は受け取れません。加給年金がある人は、厚生年金は65歳から受け取り、基礎年金だけ繰り下げる方法もあります。</dd>
+        <dd>加給年金額と振替加算は増えず、繰下げの待機中は受け取れません。5歳下の配偶者がいて厚生年金を70歳まで待つと、年423,700円の5年分で約212万円です。加給年金がある人は、厚生年金は65歳から受け取り、基礎年金だけ繰り下げる方法もあります。</dd>
       </dl>
     </article>
 
@@ -164,7 +168,7 @@
       <ul>
         <li>この計算は目安です。実際の額は日本年金機構が決めます。</li>
         <li>入力内容はこの端末のブラウザ（localStorage、キー <code>seido-keisan_kuriage_draft</code>）にだけ保存されます。「声で入れる」を使った時だけ、録った声を文字にするためにサーバーへ送ります。サーバーは、声も文字も保存しません。書き出し・読み込み・消去は計算の画面のボタンから。</li>
-        <li>書き出したファイル（<code>seido-keisan-kuriage-backup-年月日.json</code>）には生年月日と年金額が入ります。共有リンクの機能はありません。</li>
+        <li>書き出したファイル（<code>seido-keisan-kuriage-backup-年月日.json</code>）には、生年月日と年金額、配偶者の生年月日（入れたとき）が入ります。共有リンクの機能はありません。</li>
       </ul>
       <!-- cite -->
       <details class="rels cite" id="cite">
@@ -185,6 +189,7 @@
     <article class="card content" id="changelog">
       <h2>更新履歴</h2>
       <ul>
+        <li><time datetime="2026-12-22">2026年12月22日</time> 配偶者の生年月日から、待つ間に受け取れない加給年金の額と、それを入れた損益分岐を足した</li>
         <li><time datetime="2026-11-18">2026年11月18日</time> 受け取る額の累計の図を足した</li>
         <li><time datetime="2026-10-01">2026年10月1日</time> 「リンク・引用・埋め込みのしかた」を追加</li>
         <li><time datetime="2026-09-25">2026年9月25日</time> 公開（繰上げ0.4%・0.5%、繰下げ0.7%、在職老齢年金の基準額65万円。日本年金機構・e-Gov で確認）</li>
