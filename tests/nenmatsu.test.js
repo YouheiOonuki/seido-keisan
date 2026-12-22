@@ -229,8 +229,7 @@ test('国税庁の設例（110rei.pdf 57〜59 ページ）を再現する', () =
     ],
     jutaku: 76500,
   };
-  // 設例は所得金額調整控除（このツールの画面では対象外）を含むので、テスト用のオプションで入れる
-  const r = N.calc(input, 2026, { chosei: true });
+  const r = N.calc(input, 2026, { chosei: 'auto' });   // 画面と同じ呼び方
   const step = (k) => r.steps.find((s) => s.key === k).amount;
   assert.equal(r.kyuyoShotoku, 7020000);
   assert.equal(step('chosei'), 47000);
@@ -251,9 +250,60 @@ test('国税庁の設例（110rei.pdf 57〜59 ページ）を再現する', () =
   assert.equal(r.nenzei, 41400);
   assert.equal(r.diff, 115270);
   assert.equal(r.choseiMaybe, true);
-  // 画面と同じ（所得金額調整控除なし）で計算すると、控除の分だけ税額が多くなる
-  const plain = N.calc(input, 2026);
-  assert.ok(plain.nenzei > r.nenzei);
+  // 指定が無い呼び方（手取り・住民税・API）では入れない
+  assert.equal(N.calc(input, 2026).nenzei, 46200);
+});
+
+const choseiOf = (r) => (r.steps.find((s) => s.key === 'chosei') || { amount: 0 }).amount;
+// 租税特別措置法 41 条の 3 の 11 第 1 項、国税庁 No.1411、109.pdf 37 ページ（2026-12-22 に原文で確認）
+test('所得金額調整控除の額: 850 万円ちょうど・1 円超え・1,000 万円・1,000 万円超・国税庁の計算例', () => {
+  const kids = [{ age: 'u16', amount: 0 }];
+  const ch = (income) => choseiOf(N.calc({ income, relatives: kids }, 2026, { chosei: 'auto' }));
+  assert.equal(ch(8500000), 0);
+  assert.equal(ch(8500001), 1);          // 0.1 円 → 切り上げ
+  assert.equal(ch(8765432), 26544);      // 109.pdf の例（26,543.2 円 → 26,544 円）
+  assert.equal(ch(8970000), 47000);
+  assert.equal(ch(10000000), 150000);
+  assert.equal(ch(10000001), 150000);
+  assert.equal(ch(20000000), 150000);
+});
+
+test('所得金額調整控除に当たる人: 入れた家族から分かるとき・問いに答えたとき', () => {
+  const run = (o, opt = { chosei: 'auto' }) => N.calc({ income: 10000000, shakai: 1400000, ...o }, 2026, opt);
+  const yes = (o, m) => { const r = run(o); assert.equal(choseiOf(r), 150000, m); assert.equal(r.choseiMaybe, true, m); };
+  const no = (o, m) => {
+    const r = run(o);
+    assert.equal(choseiOf(r), 0, m); assert.equal(r.choseiMaybe, false, m);
+    assert.deepEqual(r, run(o, undefined), m + '（控除を入れない計算と同じ）');
+  };
+  for (const age of ['u16', '16-18', '19-22']) yes({ relatives: [{ age }] }, age);
+  yes({ self: { shogai: 'tokubetsu' } }, '本人が特別障害者');
+  yes({ spouse: { has: true, incomeType: 'shotoku', amount: 620000, shogai: 'tokubetsu' } }, '配偶者 62 万円');
+  yes({ relatives: [{ age: '70dokyo', shogai: 'dokyo' }] }, '同居特別障害者の親');
+  no({}, '家族なし');
+  no({ relatives: [{ age: '23-69' }, { age: '70' }] }, '23 歳以上だけ');
+  no({ relatives: [{ age: '19-22', incomeType: 'shotoku', amount: 620001 }] }, '特定親族は扶養親族でない');
+  no({ self: { shogai: 'ippan' } }, '一般の障害者');
+  no({ spouse: { has: true, incomeType: 'shotoku', amount: 620001, shogai: 'tokubetsu' } }, '配偶者が 62 万円を超える');
+  no({ spouse: { has: false, shogai: 'tokubetsu' } }, '配偶者なし');
+  no({ relatives: [{ age: '23-69', incomeType: 'shotoku', amount: 620001, shogai: 'tokubetsu' }] }, '親族が 62 万円を超える');
+  // 問いの答え（配偶者の扶養に入れた子など）
+  const q = run({ choseiFamily: true });
+  assert.equal(choseiOf(q), 150000);
+  assert.equal(q.choseiMaybe, false);
+  assert.equal(q.taxable, run({}).taxable - 150000);
+  assert.equal(choseiOf(N.calc({ income: 8500000, choseiFamily: true }, 2026, { chosei: 'auto' })), 0);
+  // 書き出し・読み込みで残る
+  assert.equal(N.fromExportFile(N.toExportFile({ choseiFamily: true })).data.choseiFamily, true);
+  assert.equal(N.normalizeInput({ choseiFamily: 'x' }).choseiFamily, false);
+});
+
+test('年末調整の画面と使い方に「所得金額調整控除は計算しない」の字が無い・問いが 1 つ在る', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'nenmatsu', f), 'utf8');
+  for (const f of ['index.html', 'guide.html', 'app.js']) assert.doesNotMatch(read(f), /計算に入れていない|このツールでは計算しません/, f);
+  assert.equal(read('index.html').split('data-k="choseiFamily"').length - 1, 1);
+  assert.match(read('index.html'), /id="chosei-field" hidden/);
 });
 
 test('住宅借入金等特別控除は算出所得税額まで', () => {

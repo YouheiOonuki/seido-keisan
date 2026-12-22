@@ -91,6 +91,10 @@
           <p class="hint">健康保険（<a href="../shienkin/">子ども・子育て支援金</a>を含む）・厚生年金・雇用保険・介護保険の合計。国民年金・国民健康保険を自分で払った分も足します。</p>
           <div class="money"><input type="number" id="shakai" data-k="shakai" inputmode="numeric" min="0" step="1" placeholder="例：720000"><span class="unit">円</span><output class="yomi" for="shakai"></output></div>
         </div>
+        <div class="field" id="chosei-field" hidden>
+          <label class="inline"><input type="checkbox" id="chosei" data-k="choseiFamily" aria-describedby="chosei-hint"> 23歳未満の扶養親族か、特別障害者（本人・配偶者・扶養親族）がいる</label>
+          <p class="hint" id="chosei-hint">配偶者の扶養に入れている子も数えます。配偶者・親族は合計所得62万円以下の人だけです。</p>
+        </div>
       </fieldset>
 
       <section class="card result-card" aria-labelledby="h-result" id="result-card" tabindex="-1">
@@ -258,7 +262,7 @@
       <h3>計算のしくみ</h3>
       <p>給与の収入を国税庁の「給与所得控除後の給与等の金額の表」に当てはめ、所得控除の合計を引いて課税給与所得金額を出します。速算表で求めた税額から住宅ローン控除を引き、102.1%（復興特別所得税を含む）を掛けて100円未満を切り捨てたものが年調年税額で、源泉徴収された額との差が過不足です。令和8年分は、合計所得金額489万円以下の人の基礎控除が104万円、給与所得控除の最低額が74万円です。根拠は国税庁「令和8年分 年末調整のしかた」で、最終確認日は<span id="about-checked">2026年11月12日</span>です。</p>
       <h3>注意</h3>
-      <p>給与の収入が2,000万円を超える人、所得金額調整控除、2か所以上からの給与の合算は対象外で、給与のほかに所得がない前提です。</p>
+      <p>給与の収入が2,000万円を超える人、2か所以上からの給与の合算は対象外で、給与のほかに所得がない前提です。</p>
       <p>主な値の表とよくある質問は<a href="./guide.html">年末調整の計算の使い方</a>に。</p>
     </details>
     <!-- /about-tool -->

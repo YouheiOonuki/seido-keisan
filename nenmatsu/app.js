@@ -200,8 +200,8 @@
   function render() {
     var ex = exampleOn();
     var d = N.normalizeInput(ex ? EXAMPLE : state);
-    var r = N.calc(d, CUR);
-    var p = N.calc(d, PREV);
+    var r = N.calc(d, CUR, { chosei: 'auto' });
+    var p = N.calc(d, PREV, { chosei: 'auto' });
     var msgs = [];
     $('r-example').hidden = !ex;
     $('r-example').textContent = ex ? '例: 給与 ' + EXAMPLE.income / 10000 + ' 万円・源泉徴収 ' + EXAMPLE.withheld / 10000 + ' 万円・社会保険料 ' + EXAMPLE.shakai / 10000 + ' 万円の場合' : '';
@@ -238,8 +238,10 @@
         $('r-detail').textContent = '年調年税額 ' + yen(r.nenzei);
       }
       if (r.jutakuLeft > 0) msgs.push('住宅ローン控除のうち ' + yen(r.jutakuLeft) + ' は所得税から引ききれませんでした（住民税から引かれる場合があります）。');
-      if (r.choseiMaybe) msgs.push('給与が850万円を超え、23歳未満の扶養親族か特別障害者がいるため「所得金額調整控除」の対象になる可能性があります。このツールでは計算に入れていないので、実際の税額はこれより少なくなることがあります。');
     }
+
+    // 所得金額調整控除の問い: 給与が 850 万円を超え、入れた家族だけでは当たるか分からないときだけ出す
+    $('chosei-field').hidden = !(r.ok && d.income > TAX.years[CUR].chosei.from && !r.choseiMaybe);
 
     // 配偶者の収入を入れたときだけ、社会保険の加入判定（shaho-check）への導線を出す
     $('to-shaho').hidden = !(r.ok && d.income && d.spouse.has && d.spouse.amount > 0);
@@ -298,6 +300,7 @@
       var diffCell = function (a, b) { var v = a - b; return v === 0 ? '0円' : (v > 0 ? '+' : '−') + yen(Math.abs(v)); };
       [
         ['給与所得控除後の金額', r.kyuyoShotoku, p.kyuyoShotoku],
+        get(r, 'chosei') || get(p, 'chosei') ? ['所得金額調整控除', get(r, 'chosei'), get(p, 'chosei')] : null,
         ['基礎控除', get(r, 'kiso'), get(p, 'kiso')],
         ['配偶者（特別）控除', get(r, 'haigusha'), get(p, 'haigusha')],
         ['扶養控除＋特定親族特別控除', get(r, 'fuyo') + get(r, 'tokutei'), get(p, 'fuyo') + get(p, 'tokutei')],
@@ -305,7 +308,7 @@
         ['所得控除の合計', r.kojo, p.kojo],
         ['課税給与所得金額', r.taxable, p.taxable],
         ['年調年税額', r.nenzei, p.nenzei],
-      ].forEach(function (c) { row(cb, [c[0], yen(c[1]), yen(c[2]), diffCell(c[1], c[2])], c[0] === '年調年税額' ? 'total' : ''); });
+      ].filter(Boolean).forEach(function (c) { row(cb, [c[0], yen(c[1]), yen(c[2]), diffCell(c[1], c[2])], c[0] === '年調年税額' ? 'total' : ''); });
       var tr = cb.lastChild;
       tr.querySelectorAll('td, th').forEach(function (c) { c.style.fontWeight = '700'; });
       var cap = document.createElement('tr');
