@@ -6,6 +6,7 @@
 /* どちらの名前だと多いか: 1 文を 1 行に。強く見せるのは差の額 */
 #second-other { display: inline-block; }
 .v3-second b { font-size: 1.15em; white-space: nowrap; }
+@media screen and (max-width: 374px) { html .v3-out .v3-second { font-size: 16px; } }
 #futari thead th:not(:first-child) { text-align: right; white-space: nowrap; }
 #futari :is(th, td):not(:first-child) { padding-left: var(--sp-2); }
 #futari td.is-best { color: var(--accent); font-weight: 700; }
