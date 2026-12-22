@@ -75,7 +75,7 @@
           <div class="v3-stick"><div class="v3-live" aria-live="polite">
             <p class="v3-lead"><span class="v3-cond" id="r-cond"></span><span id="r-lead"></span></p>
             <p class="v3-num" id="result-main"><span id="r-big">—</span><small>円</small></p>
-            <p class="v3-second" id="r-second" hidden></p>
+            <p class="v3-second" id="r-second" hidden><span id="second-pre"></span><b id="second-yen"></b><span id="second-post"></span> <span id="second-other"></span></p>
             <p id="r-detail" hidden></p>
             <p class="v3-next" id="next" hidden><span id="next-if"></span><span><span id="next-pre"></span><b id="next-yen"></b><span id="next-post"></span></span></p>
             <details class="v3-rows" id="rows">
@@ -87,9 +87,9 @@
         <fieldset class="v3-in" id="req">
           <legend class="visually-hidden">令和8年（1〜12月）の医療費と所得</legend>
           <div class="v3-f" data-need="hiyo">
-            <label for="hiyo">支払った<wbr>医療費の<wbr>合計</label>
+            <label for="hiyo">医療費の<wbr>合計</label>
             <span class="v3-v is-yen"><input type="number" id="hiyo" data-k="hiyo" inputmode="numeric" min="0" step="1" placeholder="例：300000" aria-describedby="hiyo-sub"><i>円</i></span>
-            <p class="v3-sub" id="hiyo-sub">家族の分も合わせる。治療のための市販薬も含む。</p>
+            <p class="v3-sub" id="hiyo-sub">1年に支払った額。家族の分も合わせる。治療のための市販薬も含む。</p>
           </div>
           <div class="v3-f">
             <label for="hoten">補てん<wbr>される<wbr>金額</label>
@@ -121,14 +121,6 @@
       </section>
 
       <div class="v3-rest">
-        <p class="small note" id="r-note"></p>
-        <!-- 声で入力（yorozu-plans ROADMAP 7.37.1 K148）。必須の欄の後ろに置く（Q-2187）。対応しないブラウザでは出さない（lib/voice-input.js） -->
-        <div class="voice-box" data-voice-form="iryohi" hidden>
-          <button type="button" class="btn voice-btn">声で入れる</button>
-          <p class="hint">例：「医療費は1年で25万円、保険で5万円戻る、給料は年450万円」。声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。</p>
-          <p class="voice-status" aria-live="polite"></p>
-        </div>
-
         <!-- くわしく入れる（SCREEN.md 1.1 の 4）。summary に今の状態を出す。開いた状態は保存しない -->
         <div class="v3-opts" id="opts">
           <details class="v3-opt print-state" id="d-kojo">
@@ -223,11 +215,19 @@
           <h2 id="h-futari">どちらの名前で申告するか</h2>
           <div class="table-wrap" tabindex="0">
             <table class="cmp" id="futari-table">
-              <thead><tr><th scope="col">申告する人</th><th scope="col">1人目</th><th scope="col">2人目</th></tr></thead>
+              <thead><tr><td></td><th scope="col">1人目</th><th scope="col">2人目</th></tr></thead>
               <tbody></tbody>
             </table>
           </div>
         </section>
+
+        <p class="small note" id="r-note"></p>
+        <!-- 声で入力（yorozu-plans ROADMAP 7.37.1 K148）。「くわしく」の畳みの後ろに置く。対応しないブラウザでは出さない（lib/voice-input.js） -->
+        <div class="voice-box" data-voice-form="iryohi" hidden>
+          <button type="button" class="btn voice-btn">声で入れる</button>
+          <p class="hint">例：「医療費は1年で25万円、保険で5万円戻る、給料は年450万円」。声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。</p>
+          <p class="voice-status" aria-live="polite"></p>
+        </div>
 
         <div class="v3-opts v3-sec">
           <details class="v3-opt" id="steps-box">

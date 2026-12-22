@@ -366,12 +366,12 @@ test('Q-2214: 本人の区分は知らない値・無い時は「当たらない
 });
 
 // 375 幅で最初の入力欄が 1 画面目の下の端（y 748／812）にあった（yorozu-plans Q-2187）。声の箱（ボタンと 4 行の例・断り）を必須の欄の後ろへ
-test('画面: 最初の入力（医療費）は声の箱より前、声の箱は必須の欄のすぐ後ろ（フォームの中）', () => {
+test('画面: 最初の入力（医療費）は声の箱より前、声の箱は「くわしく」の後ろ（フォームの中）', () => {
   const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'iryohi', 'index.html'), 'utf8');
   const at = s => { const i = html.indexOf(s); assert.ok(i >= 0, s); return i; };
   assert.ok(at('id="hiyo"') < at('<div class="voice-box"'));
   assert.ok(at('<div class="voice-box"') < at('</form>'));
-  assert.ok(at('</section>') < at('<div class="voice-box"') && at('<div class="voice-box"') < at('id="opts"'));
+  assert.ok(at('id="opts"') < at('<div class="voice-box"'));
 });
 
 // --- Q-2187: 同じ医療費を 2 人それぞれの名前で申告した時を比べる（calc を 2 回） ---
