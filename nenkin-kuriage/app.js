@@ -113,7 +113,7 @@
     min: '繰上げは60歳からです。',
     together: '繰上げは老齢基礎年金と老齢厚生年金を同時に請求します。厚生年金も同じ年齢で計算しました。',
     workEarly: '65歳前から受け取る場合の在職老齢年金はこの計算に入れていません（働く人の欄は使いません）。',
-    past: 'この請求の月はもう過ぎています。繰上げはさかのぼって請求できません。',
+    past: '繰上げは、さかのぼって請求できません。',
   };
 
   function tr(tb, cells, cls) {
@@ -154,6 +154,9 @@
     $('tax-row-be').hidden = r.ready && !t;
     $('s-tax').textContent = state.kyuchi ? state.kyuchi + '級地' : '級地は選んでいない';
     $('tax-note').hidden = !t;
+    var turn = t && t.breakEven;
+    $('tax-turn').hidden = !turn;
+    $('tax-turn').textContent = !turn ? '' : '税を引いた後は、' + (turn.never ? '100歳までに逆転しない。' : ageStr(turn.age) + (Math.max(r.k1, r.k2) > 0 ? 'で65歳からの場合を追い越す。' : 'で65歳からの場合に追い越される。'));
     if (!t) return;
     $('t-net').textContent = yen(t.sel.net);
     $('t-base-net').textContent = yen(t.base.net);
@@ -208,7 +211,9 @@
     $('r-lead').textContent = from + '受け取る年金、年に';
     V3.num('r-big', Math.round(r.total).toLocaleString('ja-JP'), '円');
     var be = r.breakEven, turn = be && !be.never ? ageStr(be.age) : '';
-    nextText('65歳から受け取る場合' + (late ? 'を、' : 'に、'), turn, late ? 'で追い越す。' : 'で追い越される。');
+    // 選んだ年齢の請求の月が過ぎている人には、追い越される年齢より先に、その事を書く
+    if (r.msgs.indexOf('past') >= 0) nextText('この年齢で請求する月は、', ymStr(r.requestYm), '。もう過ぎています。');
+    else nextText('65歳から受け取る場合' + (late ? 'を、' : 'に、'), turn, late ? 'で追い越す。' : 'で追い越される。');
     $('dt-kiso').textContent = '老齢基礎年金（' + pctStr(r.pct1) + '）';
     $('s-kiso').textContent = d.kiso ? yen(r.kiso) : 'なし';
     $('dt-kosei').textContent = '老齢厚生年金（' + pctStr(r.pct2) + (r.avg < 1 && r.k2 > 0 ? '×平均支給率' : '') + '）';

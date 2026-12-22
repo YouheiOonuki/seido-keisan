@@ -121,7 +121,7 @@
       var noShiire = k === 'honsoku' && !x.shiireEntered;
       $('t-' + k).textContent = $('s-' + k).textContent = off ? '使えない' : noShiire ? '仕入れが未入力' : amt(x.r.total);
       var diff = best && !off && !noShiire ? x.r.total - best.r.total : null;
-      $('d-' + k).textContent = diff === null ? '' : diff === 0 ? 'いちばん\u200b少ない' : (diff > 0 ? '+' : '−') + yen(Math.abs(diff));
+      $('d-' + k).textContent = diff === null ? '' : diff === 0 ? 'いちばん少ない' : (diff > 0 ? '+' : '−') + yen(Math.abs(diff));
       if ($('why-' + k)) $('why-' + k).textContent = off ? x.why : '';
       $('row-' + k).classList.toggle('is-best', k === r.best || r.ties.indexOf(k) >= 0);
       $('row-' + k).classList.toggle('is-off', off);
@@ -129,9 +129,10 @@
 
     // 面: 使った条件と、いちばん少ない額と、その方式。還付の時は額を正の数で出し、何の額かを替える
     var refund = !!best && best.r.total < 0;
+    $('rows').hidden = !best;
     $('r-cond').textContent = !best ? '' : (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [
-      d.uriage ? '課税売上' + yomi(d.uriage) : '', d.shokuUri ? '飲食料品の売上' + yomi(d.shokuUri) : '', d.shiire ? '仕入れ' + yomi(d.shiire) : '', '第' + d.kubun + '種'].filter(Boolean).join('・') + 'なら、';
-    $('r-lead').textContent = !best ? '仕入れ・経費を入れると計算します' : refund ? '還付される額' : 'いちばん少ない納付税額';
+      d.uriage ? '売上' + yomi(d.uriage) : '', d.shokuUri ? '飲食料品の売上' + yomi(d.shokuUri) : '', d.shiire ? '仕入れ' + yomi(d.shiire) : ''].filter(Boolean).join('・') + 'なら、';
+    $('r-lead').textContent = !best ? '仕入れ・経費を入れると計算します' : '第' + d.kubun + '種で、' + (refund ? '還付される額' : 'いちばん少ない納付税額');
     V3.num('r-big', best ? Math.abs(best.r.total).toLocaleString('ja-JP') : '—', '円');
     $('r-detail').hidden = !best;
     if (best) $('r-detail').textContent = [best].concat(r.ties.map(function (k) { return m[k]; })).map(shortName).join('・') + '（' + r.yearLabel + '）';

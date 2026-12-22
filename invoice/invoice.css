@@ -4,14 +4,16 @@
 .sum .why { display: block; font-size: var(--fs-s); font-weight: 400; color: var(--muted); }
 .sum .why:empty { display: none; }
 /* 折るのは語の間だけ。額は割らない */
-:is(#sum, #todoke-table) :is(th, td) { word-break: keep-all; overflow-wrap: break-word; }
+:is(#sum, #todoke-table) :is(th, td) { word-break: keep-all; }
 :is(#sum, #todoke-table) td { text-align: right; }
-/* 次の 1 文: 折れる時は額の前で。「増える。」だけを次の行に落とさない */
-.next-back { white-space: nowrap; }
+/* 差は、額の下の行 */
+#sum td > span { display: block; white-space: nowrap; }
+#sum .diff { font-size: var(--fs-s); font-weight: 400; color: var(--muted); }
+#sum .is-best .diff { font-weight: 700; color: inherit; }
+#sum .diff:empty { display: none; }
 .v3-sub .yomi { font-size: inherit; font-weight: 400; }
 .deadline { margin-top: var(--sp-3); }
 .yomi:empty { display: none; }
-@media (max-width: 359px) { :is(#sum, #todoke-table) :is(th, td) { font-size: 14px; padding-inline: 2px; } #sum :is(th, td) { font-size: 13px; padding-inline: 1px; } #sum td:last-child { white-space: normal; } }
-@media (max-width: 374px) { html .v3-tool select:is(#kubun, #year, #kijun) { font-size: 15px; padding: 0 0 0 5px; } }   /* 一番長い選択肢の字が切れない */
+@media (max-width: 359px) { :is(#sum, #todoke-table) :is(th, td) { font-size: 14px; padding-inline: 2px; } }
 .v3-v.is-sel:has(#year, #kijun) i { display: none; }
 #steps h3 { margin: var(--sp-3) 0 var(--sp-1); }

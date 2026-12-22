@@ -76,7 +76,7 @@
             <p class="v3-lead"><span class="v3-cond" id="r-cond"></span><span id="r-lead"></span></p>
             <p class="v3-num" id="result-main"><span id="r-big">—</span><small>円</small></p>
             <p id="r-why" hidden></p>
-            <p class="v3-next" id="next" hidden><span id="next-pre"></span><span class="next-back"><b id="next-yen"></b>。</span></p>
+            <p class="v3-next" id="next" hidden><span id="next-pre"></span><span class="next-back"><b id="next-yen"></b><span id="next-post"></span></span> <span id="next-back"></span></p>
             <details class="v3-rows" id="rows">
               <summary>内訳</summary>
               <dl><dt id="dt-fee">授業料</dt><dd id="s-fee">—</dd><dt id="dt-kuni">国の就学支援金</dt><dd id="s-kuni">—</dd><dt id="dt-pref">都府県の上乗せ</dt><dd id="s-pref">—</dd><dt id="dt-total">3年間の自己負担</dt><dd id="s-total">—</dd></dl>
@@ -241,22 +241,21 @@
             </div>
           </details>
         </div>
-        <p class="small" id="r-nendo">2027年4月の入学なら1年目は令和9年度の制度で、国の上限（公立<span id="r-nendo-koritsu"></span>・私立<span id="r-nendo-shiritsu"></span>）は<a id="r-nendo-src" href="https://www.mext.go.jp/content/20260901-mxt_shuukyo03-100002595_7.pdf" target="_blank" rel="noopener noreferrer">令和9年度の概算要求</a>でも同じ額です（予算は未成立）。都府県の上乗せは令和8年度の額で計算しています。</p>
-
         <section class="v3-sec" id="haru-box" aria-labelledby="h-haru" hidden>
           <h2 id="h-haru">春に払う額と、<span class="v3-nb">後で戻る額</span></h2>
           <div class="table-wrap" tabindex="0">
             <table class="steps cmp" id="haru">
                         <caption id="haru-cap"></caption>
-                        <thead><tr><th scope="col">集め方</th><th scope="col">春に払う<span class="rule">年1回の学校</span></th><th scope="col">後で<span class="rule">年1回の学校</span></th></tr></thead>
+                        <thead><tr><th scope="col">春に払う<span class="rule">年1回の学校</span></th><th scope="col">後で<span class="rule">年1回の学校</span></th></tr></thead>
                         <tbody></tbody>
                       </table>
           </div>
           <p class="small" id="haru-ask"></p>
         </section>
 
-        <section class="v3-sec" id="shinsei-box" aria-labelledby="shinsei-cap" hidden>
-          <h2 id="shinsei-cap"></h2>
+        <div class="v3-opts v3-sec">
+          <details class="v3-opt" id="shinsei-box" hidden>
+            <summary><span id="shinsei-cap"></span></summary>
           <div class="table-wrap" tabindex="0">
             <table class="steps cmp" id="shinsei">
                         <caption id="shinsei-per"></caption>
@@ -264,14 +263,16 @@
                         <tbody></tbody>
                       </table>
           </div>
-        </section>
-
-        <div class="v3-opts v3-sec">
+          </details>
           <details class="v3-opt" id="pay-box">
             <summary>申請の後と、支援の受け取り方</summary>
             <p class="small" id="shinsei-later"></p>
             <p class="small" id="shinsei-yamu"></p>
             <ul class="small pay" id="r-pay"></ul>
+          </details>
+          <details class="v3-opt">
+            <summary>2027年4月に入学する人</summary>
+            <p class="small" id="r-nendo">2027年4月の入学なら1年目は令和9年度の制度で、国の上限（公立<span id="r-nendo-koritsu"></span>・私立<span id="r-nendo-shiritsu"></span>）は<a id="r-nendo-src" href="https://www.mext.go.jp/content/20260901-mxt_shuukyo03-100002595_7.pdf" target="_blank" rel="noopener noreferrer">令和9年度の概算要求</a>でも同じ額です（予算は未成立）。都府県の上乗せは令和8年度の額で計算しています。</p>
           </details>
         </div>
         <p class="small note" id="r-note"></p>
@@ -280,6 +281,7 @@
           <details class="v3-opt">
             <summary>この計算機の対象外</summary>
             <ul class="small">
+              <li>教材費・修学旅行費など。入学金・施設費は、「入学金・施設費」に入れると合計に足します（大阪府の推進校の施設整備費等は、授業料と合わせて計算します）。</li>
               <li>東京都・大阪府・神奈川県・埼玉県・愛知県・兵庫県以外の道府県の上乗せ。埼玉県の通信制・高等専修学校、愛知県の通信制併修の上乗せ、3県の外国籍の生徒の補助。<a href="https://www.mext.go.jp/a_menu/shotou/mushouka/1292214.htm" target="_blank" rel="noopener noreferrer">都道府県の問合せ先（文部科学省）</a>へ。</li>
               <li>公立高校の都道府県ごとの減免、高校生等奨学給付金（教科書代などの支援）、埼玉県・愛知県・兵庫県以外の入学金の補助。</li>
               <li>高専の4・5年、専攻科、サポート校の費用。</li>
@@ -301,6 +303,7 @@
           <details class="about-tool v3-opt no-print" id="about-tool">
             <summary>この道具について（使い方・計算のしくみ・注意）</summary>
             <h3>高校無償化の計算でわかること</h3>
+            <p>授業料と住んでいる都道府県を入れると、2026年度の高校無償化（国の就学支援金と都府県の上乗せ）を引いた授業料の自己負担が、年額と3年間で出ます。</p>
             <p>2026年4月からの高等学校等就学支援金（所得制限なし）と都府県の上乗せを当てはめて、授業料の自己負担と卒業までの合計の目安を出します。募集要項の金額から実際の負担を比べたい保護者や生徒向けです。</p>
             <h3>使い方の要点</h3>
             <ul>
@@ -318,9 +321,7 @@
         </div>
 
         <div class="v3-end">
-          <p>授業料と住んでいる都道府県を入れると、2026年度の高校無償化（国の就学支援金と都府県の上乗せ）を引いた授業料の自己負担が、年額と3年間で出ます。</p>
-          <p class="small">入学金・施設費・教材費・修学旅行費などは含みません（大阪府の施設整備費等を除く。入学金・施設費は「入学金・施設費」に入れると合計に足します）。</p>
-          <p class="small">この計算は目安です。実際の額は都道府県と学校が決めます。根拠と注意は<a href="./guide.html#basis">使い方ページ</a>に。</p>
+          <p>この計算は目安です。実際の額は都道府県と学校が決めます。</p>
           <p class="badge" id="asof">2026年4月からの新制度（所得制限なし）・確認日 <span id="asof-date">2026年11月12日</span></p>
           <p class="link-row"><a href="./guide.html">使い方・根拠・よくある質問（所得制限・通信制・手続きの時期）</a></p>
         </div>

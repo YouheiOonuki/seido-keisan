@@ -69,7 +69,7 @@
     <form id="form" autocomplete="off" onsubmit="return false">
 
       <section class="v3-first" aria-labelledby="h-tool">
-        <h1 id="h-tool"><span>2割特例の終了後の</span><span>消費税</span></h1>
+        <h1 id="h-tool"><span>インボイスの消費税</span><span>（2割特例の後）</span></h1>
         <div class="v3-out" id="result-card" tabindex="-1">
           <div class="v3-stick"><div class="v3-live" aria-live="polite">
             <p class="v3-lead"><span class="v3-cond" id="r-cond"></span><span id="r-lead"></span></p>
@@ -101,12 +101,12 @@
             </select><i></i></span>
           </div>
           <div class="v3-f is-top">
-            <label for="shiire">インボイスのある<wbr>仕入れ・経費<wbr>（税込）</label>
+            <label for="shiire">インボイスの<wbr>ある仕入れ・経費<wbr>（税込）</label>
             <span class="v3-v is-yen"><input type="number" id="shiire" data-k="shiire" inputmode="numeric" min="0" step="1" placeholder="例：3300000" aria-describedby="shiire-sub"><i>円</i></span>
             <p class="v3-sub" id="shiire-sub">消費税10%がかかる分。本則課税の計算だけに使う。</p>
           </div>
           <div class="v3-f is-top">
-            <label for="noinv">インボイスのない<wbr>仕入れ・経費<wbr>（税込）</label>
+            <label for="noinv">インボイスの<wbr>ない仕入れ・経費<wbr>（税込）</label>
             <span class="v3-v is-yen"><input type="number" id="noinv" data-k="noinv" inputmode="numeric" min="0" step="1" placeholder="0" aria-describedby="noinv-sub"><i>円</i></span>
             <p class="v3-sub" id="noinv-sub"><span id="noinv-hint">免税事業者などから。本則課税で70%だけ控除。</span><output class="yomi" for="noinv"></output></p>
           </div>
@@ -174,12 +174,12 @@
           <h2 id="h-hikaku">方式ごとの納付税額</h2>
           <div class="table-wrap" tabindex="0">
             <table class="cmp sum" id="sum">
-              <thead><tr><th scope="col">方式</th><th scope="col">納付税額</th><th scope="col">差</th></tr></thead>
+              <thead><tr><th scope="col">方式</th><th scope="col">納付税額と差</th></tr></thead>
               <tbody>
-                <tr id="row-sanwari"><th scope="row">3割特例<span class="why" id="why-sanwari"></span></th><td id="t-sanwari">—</td><td id="d-sanwari"></td></tr>
-                <tr id="row-kani"><th scope="row"><span id="name-kani">簡易課税</span><span class="why" id="why-kani"></span></th><td id="t-kani">—</td><td id="d-kani"></td></tr>
-                <tr id="row-honsoku"><th scope="row">本則課税<span class="why" id="why-honsoku"></span></th><td id="t-honsoku">—</td><td id="d-honsoku"></td></tr>
-                <tr id="row-niwari" class="ref"><th scope="row">参考: 2割特例<span class="why">令和8年分まで</span></th><td id="t-niwari">—</td><td id="d-niwari"></td></tr>
+                <tr id="row-sanwari"><th scope="row">3割特例<span class="why" id="why-sanwari"></span></th><td><span id="t-sanwari">—</span><span class="diff" id="d-sanwari"></span></td></tr>
+                <tr id="row-kani"><th scope="row"><span id="name-kani">簡易課税</span><span class="why" id="why-kani"></span></th><td><span id="t-kani">—</span><span class="diff" id="d-kani"></span></td></tr>
+                <tr id="row-honsoku"><th scope="row">本則課税<span class="why" id="why-honsoku"></span></th><td><span id="t-honsoku">—</span><span class="diff" id="d-honsoku"></span></td></tr>
+                <tr id="row-niwari" class="ref"><th scope="row">参考: 2割特例<span class="why">令和8年分まで</span></th><td><span id="t-niwari">—</span><span class="diff" id="d-niwari"></span></td></tr>
               </tbody>
             </table>
           </div>

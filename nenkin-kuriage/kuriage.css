@@ -38,11 +38,10 @@
 
 /* --- 年金の繰上げ・繰下げの頁だけ（このファイルは住民税・高額療養費も読むので、id で絞る） --- */
 /* 受け取り始める年齢: 歳と月の 2 つの箱を、同じ幅で 1 行に */
-@media (max-width: 374px) { html .v3-tool #kyuchi { font-size: 14px; padding: 0 0 0 5px; } }   /* 一番長い選択肢の字が切れない */
+@media (max-width: 374px) { html .v3-tool #kyuchi { font-size: 14px; } }   /* 一番長い選択肢の字が切れない */
 #age-pick select { flex: 1 1 0; }
-.next-back { white-space: nowrap; }
 /* 比べの表・途中の計算: 折るのは語の間だけ */
-:is(#sum, #be-table, #totals, #compare, #kakyu-cmp, .kuri-steps) :is(th, td) { word-break: keep-all; overflow-wrap: break-word; }
+:is(#sum, #be-table, #totals, #compare, #kakyu-cmp, .kuri-steps) :is(th, td) { word-break: keep-all; }
 :is(#totals, #compare) tbody th { white-space: nowrap; }
 #zu-pick { accent-color: var(--field-ink); }
 @media (max-width: 800px) { :is(#totals, #compare, #kakyu-cmp) :is(th, td) { font-size: 15px; } }

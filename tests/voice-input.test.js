@@ -53,7 +53,7 @@ test('3 ページ: 声の箱（最初は隠す）・例外文・voice-input.js�
   for (const [form, dir] of Object.entries(PAGES)) {
     const html = fs.readFileSync(path.join(ROOT, dir, 'index.html'), 'utf8');
     assert.match(html, new RegExp(`<div class="voice-box" data-voice-form="${form}" hidden>`), dir);
-    assert.ok(html.includes('声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。'), dir);
+    assert.ok(html.includes(form === 'kuriage' ? '>声で入れる（声はサーバーへ・保存しない）</button>' : '声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。'), dir);
     assert.ok(html.indexOf('<script src="../lib/voice-input.js"></script>') > html.indexOf('<script src="./app.js"></script>'), dir);
     const ids = { kogaku: ['ageplan', 'cost0'], kuriage: ['birth', 'kiso', 'kosei', 'age', 'mon'], iryohi: ['hiyo', 'hoten', 'mode', 'income'] }[form];
     for (const id of ids) assert.ok(html.includes(`id="${id}"`) || dir === 'nenkin-kuriage', `${dir} #${id}`);

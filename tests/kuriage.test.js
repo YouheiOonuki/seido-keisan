@@ -189,7 +189,9 @@ test('値の表と画面（広告なし D118）', () => {
   }
   {
     const h = fs.readFileSync(path.join(__dirname, '..', 'nenkin-kuriage', 'index.html'), 'utf8');
-    assert.ok(h.includes('声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。'), '声の箱の下の字');
+    assert.ok(h.includes('<button type="button" class="btn voice-btn">声で入れる（声はサーバーへ・保存しない）</button>'), '声のボタンに、送り先と保存しない事');
+    const y = require('../lib/kuriage-values.js').mangaku.monthly * 12;
+    assert.ok(h.includes(`満額は<span class="v3-nb">年${y.toLocaleString('ja-JP')}円（令和8年度）</span>`), '満額は年額');
   }
 });
 

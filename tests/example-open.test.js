@@ -665,13 +665,33 @@ test('脱退一時金: 順の日付は転出の日から出る。国民年金だ
   assert.deepEqual(['o-agent', 'o-pay', 'o-tax'].map(i => p.$(i).hidden), [true, true, true]);
 });
 
+test('脱退一時金: 請求の期限を過ぎた人には、日本語でも英語でも額を主役にしない。日本を出た後まで厚生年金に入っていた人は、やめた月から数える', () => {
+  const late = { ep: { months: '36', salary: '200000', last: '2020-12' }, left: '2021-01-10' };
+  let p = openDattai(late);
+  assert.equal(face(p) + p.$('r-big').textContent, '日本を出た日が2021年1月10日なら、請求の期限（2023年1月10日）を過ぎています');
+  assert.deepEqual([dattaiNext(p), p.$('rows').hidden, p.bar.text, p.$('r-pay').textContent], [null, true, '請求の期限を過ぎています', '']);
+  assert.match(p.$('r-deadline').textContent, /2023年1月10日です。過ぎています。$/);
+  assert.equal(p.$('o-tax').hidden, false, '税の還付の申告は残す');
+  p = openPage(DATTAI, 'dattai-ichiji/app.js', { dattai_draft: late }, 'en');
+  assert.deepEqual([p.$('r-lead').textContent, p.$('r-big').textContent, p.$('r-refund').textContent, p.bar.text], ['The two years to claim ended on January 10, 2023.', 'Claim deadline has passed', '', 'Claim deadline has passed']);
+  const y = new Date().getFullYear() - 1;
+  assert.equal(openDattai({ ...late, ep: { ...late.ep, last: y + '-06' } }).$('rows').hidden, false);
+  assert.equal(openDattai({ ...late, japanese: true }).$('r-big').textContent, 'なし');
+  assert.equal(openDattai({ left: '2021-01-10' }).$('r-big').textContent, '過ぎています', '最終月が例のままなら、日本を出た日だけで決める');
+});
+test('脱退一時金: 60 か月で打ち切りになる時は、面に書く。下の注意には重ねない', () => {
+  const p = openDattai({ ep: { months: '72', salary: '200000', last: '2027-02' } });
+  assert.equal(p.$('r-detail').textContent, '厚生年金の支給は60か月分まで。72か月すべてが年金の加入期間でなくなります。');
+  assert.equal(p.$('r-detail').hidden, false);
+});
+
 const INVOICE = ['lib/invoice-values.js', 'lib/invoice.js'];
 const openInv = saved => openPage(INVOICE, 'invoice/app.js', saved ? { invoice_draft: saved } : {}, 'save');
 test('インボイス: 開いた時、課税売上 770 万・第 5 種・仕入れ 330 万の 3 方式の答えが出て、3 つの欄に「例」が付く。端末には保存しない', () => {
   const p = openInv();
   const m = p.sb.Invoice.calc({ uriage: 7700000, kubun: 5, shiire: 3300000 }).methods;
   assert.deepEqual([m.sanwari.r.total, m.kani.r.total, m.honsoku.r.total, m.niwari.r.total], [210000, 350000, 400000, 140000]);
-  assert.equal(face(p), '例:\u00a0課税売上770万円・仕入れ330万円・第5種なら、いちばん少ない納付税額');
+  assert.equal(face(p), '例:\u00a0売上770万円・仕入れ330万円なら、第5種で、いちばん少ない納付税額');
   assert.deepEqual([p.$('r-big').textContent, p.$('r-detail').textContent], ['210,000', '3割特例（令和9年分）']);
   assert.equal(nextLine(p).replace(/\s/g, ' '), '2割特例のときより、年 70,000円増える。');
   assert.deepEqual(['t-sanwari', 't-kani', 't-honsoku'].map(id => p.$(id).textContent), [210000, 350000, 400000].map(yen));
@@ -705,16 +725,16 @@ test('インボイス: 前の形の保存（全部の欄が在る）は触った
 
 const KOKO = ['lib/koko-values.js', 'lib/koko.js'];
 const openKoko = saved => openPage(KOKO, 'koko-mushoka/app.js', saved ? { koko_draft: saved } : {}, 'save');
-const kokoNext = p => (p.$('next').hidden ? null : p.$('next-pre').textContent + p.$('next-yen').textContent);
+const kokoNext = p => (p.$('next').hidden ? null : ['next-pre', 'next-yen', 'next-post', 'next-back'].map(id => p.$(id).textContent).join(''));
 test('高校無償化: 開いた時、私立の全日制・授業料 60 万円（都道府県は選ばない）の答えが出て、3 つの欄に「例」が付く。端末には保存しない', () => {
   const p = openKoko();
   const r = p.sb.Koko.calc({ setchi: 'shiritsu', type: 'zen', fee: 600000 });
   assert.deepEqual([r.first.kuni.amount, r.first.selfFee, r.total], [457200, 142800, 428400]);
-  assert.equal(face(p), '例:\u00a0私立の高校（全日制）・授業料60万円なら、授業料の自己負担、年に');
+  assert.equal(face(p), '例:\u00a0私立の高校・授業料60万円なら、授業料の自己負担、年に');
   assert.equal(p.$('r-big').textContent, '142,800');
   assert.deepEqual(['s-fee', 's-kuni', 's-total'].map(id => p.$(id).textContent), ['600,000円', '−457,200円', '428,400円']);
   assert.equal(p.$('s-pref').hidden, true);
-  assert.equal(kokoNext(p), null, '入学金も毎年納めるものも入っていない');
+  assert.equal(kokoNext(p), '春に先に集める学校なら、多くて\u00a0600,000円（入学金は別）。');
   assert.equal(p.bar.text, '自己負担 年 142,800円');
   assert.deepEqual(p.marks, { setchi: true, type: true, fee: true });
   assert.equal(draft(p, 'koko'), undefined);
@@ -724,7 +744,7 @@ test('高校無償化: 1 つ直すとその印だけ消え、触っていない�
   const p = openKoko();
   put(p, 'pref', '東京都', 'select-one'); put(p, 'fee', '480000');
   assert.deepEqual(p.marks, { setchi: true, type: true, fee: false });
-  assert.equal(face(p), '一部は例:\u00a0私立の高校（全日制）・授業料48万円・東京都なら、授業料の自己負担、年に');
+  assert.equal(face(p), '一部は例:\u00a0私立の高校・授業料48万円・東京都なら、授業料の自己負担、年に');
   const saved = draft(p, 'koko');
   assert.deepEqual([saved.fee, saved.pref], [480000, '東京都']);
   assert.ok(!('setchi' in saved) && !('type' in saved));
@@ -743,14 +763,31 @@ test('高校無償化: 前の形の保存（全部の欄が在る）は触った
   p = openKoko({ type: 'tsu', feeMode: 'unit', unitFee: 12000, units: 25, setchi: 'shiritsu' });
   assert.equal(face(p), '私立の高校（通信制）・1単位12,000円×25単位なら、授業料の自己負担、年に');
 });
-test('高校無償化の次の 1 文: 入学金か毎年納めるものが入っている時だけ。学校の集め方で変わるので lib の spring の最小〜最大、1 通りなら 1 つ', () => {
+test('高校無償化の次の 1 文: 春に用意する額は、lib の spring の集め方のうちいちばん多い額。入学金が未入力なら別と書く。1 通りなら「多くて」を付けない', () => {
   const K = require('../lib/koko.js');
   const o = { setchi: 'shiritsu', type: 'zen', fee: 600000, pref: '東京都', nyugaku: 250000, shisetsu: 200000 };
   const nows = K.spring(K.calc(o)).rows.map(x => x.now);
   assert.deepEqual([Math.min(...nows), Math.max(...nows)], [450000, 1050000]);
-  assert.equal(kokoNext(openKoko(o)), '入学の春に先に払う額は、学校の集め方で\u00a0450,000〜1,050,000円');
-  assert.equal(kokoNext(openKoko({ ...o, pref: '大阪府' })), '入学の春に先に払う額は、250,000円');
+  assert.equal(kokoNext(openKoko(o)), '入学の春に用意する額は、多くて\u00a01,050,000円。うち457,200円は後で戻る。');
+  assert.equal(kokoNext(openKoko({ ...o, pref: '大阪府' })), '入学の春に用意する額は、250,000円。');
+  assert.equal(kokoNext(openKoko({ ...o, nyugaku: undefined, pref: '大阪府', osakaSuishin: true })), null, '春に払う額が 0 円なら置かない');
   assert.equal(kokoNext(openKoko({ ...o, status: 'gai' })), null, '新制度の対象外の生徒は、集め方の額を出していない');
+});
+
+test('高校無償化: 公立・国立を選ぶと、授業料の例は支給限度額（月額 × 12）。私立に戻すと元の例。入れた授業料は変えない', () => {
+  const V = require('../lib/koko-values.js');
+  const p = openKoko();
+  put(p, 'setchi', 'koritsu', 'select-one');
+  assert.equal(face(p), '一部は例:\u00a0公立の高校・授業料11万8,800円なら、授業料の自己負担、年に');
+  assert.deepEqual([p.$('r-big').textContent, p.$('fee').value, p.marks.fee], ['0', String(V.MONTHLY.koritsu.zen * 12), true]);
+  assert.ok(!('fee' in draft(p, 'koko')));
+  put(p, 'type', 'tei', 'select-one');
+  assert.equal(p.$('fee').value, String(V.MONTHLY.koritsu.tei * 12));
+  put(p, 'setchi', 'shiritsu', 'select-one');
+  assert.equal(p.$('fee').value, '600000');
+  assert.equal(face(openKoko({ setchi: 'koritsu' })), '一部は例:\u00a0公立の高校・授業料11万8,800円なら、授業料の自己負担、年に');
+  put(p, 'fee', '480000'); put(p, 'setchi', 'koritsu', 'select-one');
+  assert.match(face(p), /授業料48万円/);
 });
 
 const SHIENKIN = ['lib/ikukyu-values.js', 'lib/shienkin-values.js', 'lib/shienkin.js'];
@@ -859,7 +896,8 @@ test('繰上げ繰下げ: 前の形の保存（全部の欄が在る）は触っ
   assert.equal(openKuriage(C.normalizeInput({})).marks.birth, true);
 });
 test('繰上げ繰下げの次の 1 文: 繰上げは追い越される側の文', () => {
-  const at = age => nextLine(openKuriage({ birth: '1964-04-02', kiso: 800000, kosei: 400000, age }));
+  const at = (age, birth) => nextLine(openKuriage({ birth: birth || new Date().getFullYear() - 60 + '-06-15', kiso: 800000, kosei: 400000, age }));
+  assert.match(at(60, '1964-04-02'), /^この年齢で請求する月は、2024年4月。もう過ぎています。$/);
   assert.match(at(62), /^65歳から受け取る場合に、\d+歳(\d+か月)?で追い越される。$/);
   assert.match(at(68), /^65歳から受け取る場合を、\d+歳(\d+か月)?で追い越す。$/);
 });

@@ -90,7 +90,7 @@
           <div class="v3-f">
             <label for="kiso">老齢<wbr>基礎年金</label>
             <span class="v3-v is-yen"><input type="number" id="kiso" data-k="kiso" inputmode="numeric" min="0" step="1" placeholder="例：800000" aria-describedby="kiso-sub"><i>円</i></span>
-            <p class="v3-sub" id="kiso-sub">65歳からの年額。ねんきん定期便の見込額。満額は<span class="v3-nb">月70,608円（令和8年度）</span>。</p>
+            <p class="v3-sub" id="kiso-sub">65歳からの年額。ねんきん定期便の見込額。満額は<span class="v3-nb">年847,296円（令和8年度）</span>。</p>
           </div>
           <div class="v3-f">
             <label for="kosei">老齢<wbr>厚生年金</label>
@@ -164,36 +164,13 @@
 
         <!-- 声で入力（yorozu-plans ROADMAP 7.37.1 K148）。対応しないブラウザでは出さない（lib/voice-input.js） -->
         <div class="voice-box" data-voice-form="kuriage" hidden>
-                <button type="button" class="btn voice-btn">声で入れる</button>
-                <p class="hint">例：「昭和35年4月2日生まれ、基礎年金は80万円、厚生年金は100万円、70歳から」。声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。</p>
+                <button type="button" class="btn voice-btn">声で入れる（声はサーバーへ・保存しない）</button>
                 <p class="voice-status" aria-live="polite"></p>
               </div>
 
         <ul class="msgs" id="r-msgs"></ul>
 
-        <section class="v3-sec" id="kurabe" aria-labelledby="h-kurabe">
-          <h2 id="h-kurabe">65歳からとの比べ</h2>
-          <div class="table-wrap" tabindex="0">
-            <table class="tbl num" id="sum">
-              <thead><tr><td></td><th scope="col">この<wbr>受け取り方</th><th scope="col">65歳から</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">年額</th><td id="t-total">—</td><td id="t-base">—</td></tr>
-                <tr><th scope="row">1か月<wbr>あたり</th><td id="t-month">—</td><td id="t-base-month">—</td></tr>
-                <tr id="tax-row-net"><th scope="row">税を<wbr>引いた後</th><td id="t-net">—</td><td id="t-base-net">—</td></tr>
-                <tr><th scope="row">最初の<wbr>月の分</th><td id="t-start">—</td><td id="t-base-start">—</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="small" id="tax-note"><span id="tax-early"></span>税は所得税と住民税。国民健康保険・後期高齢者医療・介護の保険料は引いていません。</p>
-          <table class="cmp" id="be-table">
-            <thead><tr><th scope="col" id="th-be">損益分岐</th><th scope="col" id="be-head">追いつく年齢</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">税を引く前</th><td id="t-be">—</td></tr>
-              <tr id="tax-row-be"><th scope="row">税を引いた後</th><td id="t-net-be">—</td></tr>
-            </tbody>
-          </table>
-          <p class="small" id="be-note" hidden>加給年金を入れて比べた年齢です。</p>
-        </section>
+        <p id="tax-turn" hidden></p>
 
         <div id="kakyu-box" hidden>
                   <div class="table-wrap">
@@ -223,6 +200,29 @@
         </section>
 
         <div class="v3-opts">
+          <details class="v3-opt" id="kurabe">
+            <summary><span id="h-kurabe">65歳からとの比べ</span></summary>
+            <div class="table-wrap" tabindex="0">
+              <table class="tbl num" id="sum">
+                <thead><tr><td></td><th scope="col">この<wbr>受け取り方</th><th scope="col">65歳から</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">年額</th><td id="t-total">—</td><td id="t-base">—</td></tr>
+                  <tr><th scope="row">1か月<wbr>あたり</th><td id="t-month">—</td><td id="t-base-month">—</td></tr>
+                  <tr id="tax-row-net"><th scope="row">税を<wbr>引いた後</th><td id="t-net">—</td><td id="t-base-net">—</td></tr>
+                  <tr><th scope="row">最初の<wbr>月の分</th><td id="t-start">—</td><td id="t-base-start">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="small" id="tax-note"><span id="tax-early"></span>税は所得税と住民税。国民健康保険・後期高齢者医療・介護の保険料は引いていません。</p>
+            <table class="cmp" id="be-table">
+              <thead><tr><th scope="col" id="th-be">損益分岐</th><th scope="col" id="be-head">追いつく年齢</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">税を引く前</th><td id="t-be">—</td></tr>
+                <tr id="tax-row-be"><th scope="row">税を引いた後</th><td id="t-net-be">—</td></tr>
+              </tbody>
+            </table>
+            <p class="small" id="be-note" hidden>加給年金を入れて比べた年齢です。</p>
+          </details>
           <details class="v3-opt" id="totals-box">
             <summary><span>年齢ごとの累計<wbr>（65歳からとの差）</span></summary>
             <p class="small">その年齢に達した月の分までの合計です。</p>

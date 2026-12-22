@@ -36,7 +36,7 @@
     var saved = store.get(DRAFT, {});
     if (!saved || typeof saved !== 'object' || blank(saved)) saved = {};   // 何も入れていない保存は、初めて開いた時と同じ
     var s = K.normalizeInput(saved);
-    Object.keys(EXAMPLE).forEach(function (k) { if (saved[k] === undefined) { ex[k] = true; s[k] = EXAMPLE[k]; } });
+    Object.keys(EXAMPLE).forEach(function (k) { if (saved[k] === undefined) { ex[k] = true; s[k] = k === 'fee' ? exampleFee(s) : EXAMPLE[k]; } });
     return s;
   })();
   function blank(d) { return JSON.stringify(K.normalizeInput(d)) === JSON.stringify(K.normalizeInput({})); }
@@ -77,7 +77,10 @@
     if (el.dataset.k === 'years') v = Number(v);
     setPath(state, el.dataset.k, v);
     delete ex[el.dataset.k];
+    if (ex.fee && state.fee !== exampleFee(state)) { state.fee = exampleFee(state); $('fee').value = String(state.fee); }
   }
+  // 国公立を選んだ時の授業料の例は、支給限度額（月額 × 12）。私立は EXAMPLE の額
+  function exampleFee(s) { return s.setchi === 'shiritsu' ? EXAMPLE.fee : V.MONTHLY[s.setchi][s.type] * 12; }
   function optState(detailsId, t) { var s = $(detailsId).querySelector('.opt-state'); if (s.textContent !== t) s.textContent = t; }
 
   function updateUi() {
@@ -174,13 +177,14 @@
     [['入学金', d.nyugaku], ['施設費など', d.shisetsu]].slice(0, r.first.pref.withShisetsu ? 1 : 2).forEach(function (x) { if (x[1] === null) none.push(x[0]); else inc.push(x[0] + ' ' + yen(x[1])); });
     $('haru-cap').textContent = [inc.length ? inc.join('・') + 'を含む' : '', none.length ? none.join('・') + 'は未入力' : ''].filter(Boolean).join('。');
     function tr(label, rule, now, subs, later) {
-      var el = document.createElement('tr');
-      var th = document.createElement('th'); th.scope = 'row'; th.textContent = label;
+      var head = document.createElement('tr'), el = document.createElement('tr');   // 名前は額の上に、行の横いっぱい
+      head.className = 'haru-name';
+      var th = document.createElement('th'); th.scope = 'rowgroup'; th.colSpan = 2; th.textContent = label;
       if (rule) { var u = document.createElement('span'); u.className = 'rule'; u.textContent = rule; th.appendChild(u); }
       var a = document.createElement('td'); a.textContent = now;
       subs.forEach(function (t) { var x = document.createElement('span'); x.className = 'rule'; x.textContent = t; a.appendChild(x); });
       var b = document.createElement('td'); b.textContent = later;
-      el.appendChild(th); el.appendChild(a); el.appendChild(b); tb.appendChild(el);
+      head.appendChild(th); tb.appendChild(head); el.appendChild(a); el.appendChild(b); tb.appendChild(el);
     }
     s.rows.forEach(function (x) {
       tr(x.label, '', yen(x.now), x.half === x.now ? [] : ['半年ごと ' + yen(x.half), '毎月 ' + yen(x.month)],
@@ -210,7 +214,7 @@
     sum.textContent = ''; yb.textContent = '';
     var note = [];
     $('r-cond').textContent = !r.ready ? '' : (allEx ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '')
-      + [K.SETCHI_LABEL[d.setchi] + 'の' + K.TYPE_LABEL[d.type], unit ? '1単位' + yen(d.unitFee) + '×' + d.units + '単位' : '授業料' + man(d.fee), d.pref].filter(Boolean).join('・') + 'なら、';
+      + [K.SETCHI_LABEL[d.setchi] + 'の' + K.TYPE_LABEL[d.type].replace('（全日制）', ''), unit ? '1単位' + yen(d.unitFee) + '×' + d.units + '単位' : '授業料' + man(d.fee), d.pref].filter(Boolean).join('・') + 'なら、';
     var need = { fee: '授業料', unitFee: '1単位の授業料', units: '1年の単位数' }[r.missing[0]];
     $('r-lead').textContent = r.ready ? '授業料の自己負担、年に' : need ? need + 'を入れると計算します' : 'この条件は計算しません';
     $('r-why').textContent = r.ready ? '' : r.why || '';
@@ -231,13 +235,15 @@
     var f = r.first, p = f.pref;
     var osakaAll = p.withShisetsu && p.status === 'ok';
     V3.num('r-big', Math.round(f.selfFee).toLocaleString('ja-JP'), '円');
-    // 次の 1 文: 入学金か毎年納めるものが入っている時だけ。先に払う額は学校の集め方で変わるので、K.spring の形の最小と最大を出す
-    var spring = r.nyugaku > 0 || (d.shisetsu || 0) > 0 ? K.spring(r) : null;
-    var nows = spring ? spring.rows.map(function (x) { return x.now; }) : [];
-    var lo = Math.min.apply(null, nows), hi = Math.max.apply(null, nows);
-    $('next').hidden = !spring;
-    $('next-pre').textContent = !spring ? '' : '入学の春に先に払う額は、' + (lo === hi ? '' : '学校の集め方で\u00a0');
-    $('next-yen').textContent = !spring ? '' : (lo === hi ? '' : Math.round(lo).toLocaleString('ja-JP') + '〜') + yen(hi);
+    // 次の 1 文: 入学の春に用意する額。学校の集め方で変わるので、K.spring の形のうちいちばん多い額を出す。入学金が未入力なら「入学金は別」
+    var spring = K.spring(r), max = spring ? spring.rows.reduce(function (a, x) { return x.now > a.now ? x : a; }) : null;
+    if (max && !(max.now > 0)) max = null;
+    var nyu = d.nyugaku !== null, many = !!max && spring.rows.length > 1;
+    $('next').hidden = !max;
+    $('next-pre').textContent = !max ? '' : (nyu ? '入学の春に用意する額は、' : '春に先に集める学校なら、') + (many ? '多くて\u00a0' : '');
+    $('next-yen').textContent = max ? yen(max.now) : '';
+    $('next-post').textContent = !max ? '' : nyu ? '。' : '（入学金は別）。';
+    $('next-back').textContent = max && nyu && max.back > 0 ? 'うち' + yen(max.back) + 'は後で戻る。' : '';
     // 内訳（面の下）。大阪府の推進校は施設整備費等も対象なので、授業料と合わせて引く
     var osakaShi = osakaAll ? d.shisetsu || 0 : 0;
     $('dt-fee').textContent = osakaShi ? '授業料・施設整備費等' : '授業料';
