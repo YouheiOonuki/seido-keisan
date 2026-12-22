@@ -138,7 +138,7 @@
       $('check-wrap').hidden = false;
     }
 
-    setBar('1年の手取り ' + yen(r.tedori));
+    setBar((r.juminYear === null ? '手取り（住民税前） ' : '1年の手取り ') + yen(r.tedori));
     window.yzUsed?.();
   }
 
