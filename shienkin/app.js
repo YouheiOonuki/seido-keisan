@@ -177,7 +177,7 @@
     row('2026年分 ＝ 毎月 × ' + r.months2026 + (r.bonusStd ? ' ＋ 賞与分' : ''), own(y1(r.y2026Sen)));
     t.appendChild(tb2); box.appendChild(t);
 
-    if (!ninkei && !ex) setRef('この率なら、あなたの毎月は ' + y1(r.ref2028Sen) + 'です（決まった率ではありません）。');
+    if (!ninkei && !ex) setRef('この率なら、あなたの毎月は ' + about(yen(r.ref2028Yen)) + 'です（決まった率ではありません）。');
 
     // 例の答えは固定バーに出さない
     setBar(ex ? '' : '毎月 ' + own(yen(r.deductYen)));

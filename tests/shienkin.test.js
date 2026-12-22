@@ -52,7 +52,7 @@ test('手で確かめた例 1: 月給30万円・賞与なし（会社員）', ()
   assert.equal(r.yearSen, 414000);       // 345 × 12 ＝ 4,140円
   assert.equal(r.months2026, 8);
   assert.equal(r.y2026Sen, 276000);      // 5〜12月の給与 8 か月 ＝ 2,760円
-  assert.equal(r.ref2028Sen, 60000);     // 参考: 本人 0.2% なら 600円
+  assert.equal(r.ref2028Yen, 600);       // 参考: 本人 0.2% なら 600円
 });
 
 test('手で確かめた例 2: 月給31万円は等級 32万円になる（月給 × 率ではない）', () => {
@@ -143,6 +143,16 @@ test('協会けんぽの任意継続の表（東京、10.08%）と同じ向き�
   // 令和8年4月分〜 の表から（等級 1・5・9・11・17・23）
   for (const [g, yen] of [[58000, 5846], [98000, 9878], [126000, 12700], [142000, 14313], [200000, 20160], [320000, 32256]]) {
     assert.equal(Math.floor(g * 1008 / 10000), yen, String(g));
+  }
+});
+
+test('令和10年度の参考の額は、全部の等級で、今年度の月の額と同じ丸めの整数の円（Q-2331。D1960）', () => {
+  for (const [, g] of IV.hoken.hyojunKenpo) {
+    const full = C.rateSen(g, V.MIKOMI.refRate2028);
+    assert.equal(C.calc({ kind: 'kaisha', mode: 'hyojun', amount: g }).ref2028Yen, C.deductYen(full / 2));
+    const n = C.calc({ kind: 'ninkei', mode: 'hyojun', amount: g });
+    assert.equal(n.ref2028Yen, Math.floor(C.rateSen(n.hyojun, V.MIKOMI.refRate2028) / 100));
+    assert.ok(Number.isInteger(n.ref2028Yen));
   }
 });
 
