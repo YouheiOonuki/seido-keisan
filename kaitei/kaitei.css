@@ -1,6 +1,8 @@
 /* 制度の改定カレンダーだけの見た目（値は style.css のトークンだけを使う） */
 .kt-controls .btn { width: 100%; margin: var(--sp-2) 0 var(--sp-1); }
-.kt-next { font-weight: 700; margin-bottom: var(--sp-2); }
+.kt-next { margin-bottom: var(--sp-2); }
+.kt-next p { font-weight: 700; margin: 0; }
+.kt-next ul { list-style: none; padding: 0; margin: 0; }
 .kt-next:empty { display: none; }
 .kt-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-1) 0 var(--sp-2); }
 .kt-chip { font: inherit; cursor: pointer; min-width: var(--tap); justify-content: center; }
@@ -14,16 +16,16 @@
 .kt-item p { margin: var(--sp-1) 0; overflow-wrap: anywhere; }
 .kt-head { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); align-items: baseline; }
 .kt-head time { font-weight: 700; }
-.kt-cat, .kt-past, .kt-status {
+.kt-cat, .kt-status {
   font-size: var(--fs-s); border: 1px solid var(--border); border-radius: var(--radius); padding: 0 var(--sp-2); color: var(--muted);
 }
-.kt-past { border-style: dashed; }
+/* 施行済みの行の折りたたみ（中の年ごとの枠は、折りたたみの枠と二重にしない） */
+.kt-past .kt-year { border: 0; box-shadow: none; padding: 0; margin: 0 0 var(--sp-3); }
 .kt-status { color: var(--accent); border-color: var(--accent); }
 .kt-title { font-weight: 700; }
 .kt-who, .kt-tools, .kt-src { color: var(--muted); }
 .kt-src { font-size: var(--fs-s) !important; }
 .kt-add { margin-top: var(--sp-1); }
-.kt-item.is-past .kt-title { color: var(--muted); }
 .kt-simple li { margin: var(--sp-2) 0; overflow-wrap: anywhere; }
 
 @media print {
