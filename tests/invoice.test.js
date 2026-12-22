@@ -282,7 +282,7 @@ test('画面と使い方の字: 飲食料品を扱う形になっている', () 
   const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
   const html = read('invoice/index.html'), guide = read('invoice/guide.html');
   for (const k of ['shokuUri', 'shokuShi', 'shokuNoinv', 'shokuQ1']) assert.match(html, new RegExp(`id="${k}" data-k="${k}"`));
-  assert.match(html, /<details class="opt" id="d-shoku">/, '食品を扱わない人には閉じている');
+  assert.match(html, /<details class="v3-opt" id="d-shoku">/, '食品を扱わない人には閉じている');
   for (const t of [html, guide]) assert.ok(!/<li>飲食料品（8%|飲食料品・新聞の取引|この計算では扱わない|標準税率10%の取引/.test(t));
   for (const key of ['hikisageLeaflet', 'hikisageQa', 'hikisageYoshiki', 'hikisageLaw']) assert.ok(guide.includes(V.SOURCES.find((s) => s.key === key).url), key);
   const ld = JSON.parse(guide.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);

@@ -28,7 +28,7 @@ test('「このツールで計算」の行は、値を持つ都府県（PREF_KEY
   const keyed = Object.keys(V.PREF_KEY).sort();
   assert.deepEqual(calc, keyed);
   assert.deepEqual(Object.values(V.PREF_KEY).sort(), Object.keys(V.PREF).sort());
-  for (const r of rows) if (!V.PREF_KEY[r.pref]) assert.equal(r.calc, '計算に入れていません', r.pref);
+  for (const r of rows) if (!V.PREF_KEY[r.pref]) assert.equal(r.calc, '計算に含めていません', r.pref);
 });
 
 test('窓口の列は課の名前だけで、電話番号を載せない', () => {

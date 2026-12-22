@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-field="kyufu">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,7 +18,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -42,240 +42,271 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
   <link rel="stylesheet" href="./kuriage.css">
   <!-- 結果は app.js で描くので、描き終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
   <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>年金の繰上げ・繰下げの計算</h1>
-    <p class="subtitle">受け取り始める年齢ごとの年額と、65歳からと累計が逆転する年齢を出します。</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.1・D59）: 見出しの下に場所を取り、開いた時から例の答え（「例」付き）を出す。下へ送ると上端に貼り付き、結果が見えている間は消える（Q-2191・Q-2193） -->
-  <div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="fixbar" role="status">
-    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span> ▸ 結果へ</a>
+  <!-- 答えの数字が画面の外にある間、上端に出す 1 行（SCREEN.md 1.1「v3 の頁」）。読み込み時は無い（CLS を出さない） -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span></a>
   </div>
 
-  <main class="app-main layout-2col">
-
-    <p class="badge" id="asof">率は法令で決まった値（繰上げ0.4%・繰下げ0.7%）・確認日 <span id="asof-date">2026年11月11日</span>・入力はこの端末にだけ保存</p>
-
+  <main class="v3-tool">
     <form id="form" autocomplete="off" onsubmit="return false">
 
-      <!-- 声で入力（yorozu-plans ROADMAP 7.37.1 K148）。対応しないブラウザでは出さない（lib/voice-input.js） -->
-      <div class="voice-box" data-voice-form="kuriage" hidden>
-        <button type="button" class="btn voice-btn">🎤 声で入れる</button>
-        <p class="hint">例：「昭和35年4月2日生まれ、基礎年金は80万円、厚生年金は100万円、70歳から」。声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。</p>
-        <p class="voice-status" aria-live="polite"></p>
-      </div>
-      <fieldset class="card req">
-        <legend>生年月日と65歳からの年金</legend>
-        <div class="field" data-need="birth">
-          <label for="birth">生年月日</label>
-          <input type="date" id="birth" data-k="birth" min="1940-01-01" max="2010-12-31">
+      <section class="v3-first" aria-labelledby="h-tool">
+        <h1 id="h-tool"><span>年金の繰上げ・</span><span>繰下げの計算</span></h1>
+        <div class="v3-out" id="result-card" tabindex="-1">
+          <div class="v3-stick"><div class="v3-live" aria-live="polite">
+            <p class="v3-lead"><span class="v3-cond" id="r-cond"></span><span id="r-lead"></span></p>
+            <p class="v3-num" id="result-main"><span id="r-big">—</span><small>円</small></p>
+            <p class="v3-next" id="next" hidden><span id="next-pre"></span><span class="next-back"><b id="next-yen"></b><span id="next-post"></span></span></p>
+            <details class="v3-rows" id="rows">
+              <summary>内訳</summary>
+              <dl><dt id="dt-kiso">老齢基礎年金</dt><dd id="s-kiso">—</dd><dt id="dt-kosei">老齢厚生年金</dt><dd id="s-kosei">—</dd><dt id="dt-month">1か月あたり</dt><dd id="s-month">—</dd><dt id="dt-base">65歳から受け取る場合</dt><dd id="s-base">—</dd></dl>
+            </details>
+          </div></div>
         </div>
-        <div class="field" data-need="amount">
-          <label for="kiso">老齢基礎年金（65歳からの年額）</label>
-          <p class="hint">ねんきん定期便の見込額。満額は月70,608円（令和8年度）。</p>
-          <div class="money"><input type="number" id="kiso" data-k="kiso" inputmode="numeric" min="0" step="1" placeholder="例：800000"><span class="unit">円</span><output class="yomi" for="kiso"></output></div>
-        </div>
-        <div class="field" data-need="amount">
-          <label for="kosei">老齢厚生年金（65歳からの年額）</label>
-          <p class="hint">加給年金額を除く。会社員の期間がなければ空欄。</p>
-          <div class="money"><input type="number" id="kosei" data-k="kosei" inputmode="numeric" min="0" step="1" placeholder="例：1000000"><span class="unit">円</span><output class="yomi" for="kosei"></output></div>
-        </div>
-        <div class="field">
-          <label for="age">受け取り始める年齢（請求する月）</label>
-          <div class="agepick">
-            <select id="age" data-k="age" aria-describedby="age-hint"></select>
-            <select id="mon" data-k="mon" aria-label="何か月"></select>
+        <fieldset class="v3-in" id="req">
+          <legend class="visually-hidden">生年月日と65歳からの年金と、受け取り始める年齢</legend>
+          <div class="v3-f">
+            <label for="birth">生年月日</label>
+            <span class="v3-v is-date"><input type="date" id="birth" data-k="birth" min="1940-01-01" max="2010-12-31"><i></i></span>
           </div>
-          <p class="hint" id="age-hint">0か月は誕生日の前日の月。66〜75歳は繰下げ（増える）。</p>
-        </div>
-      </fieldset>
+          <div class="v3-f">
+            <label for="kiso">老齢<wbr>基礎年金</label>
+            <span class="v3-v is-yen"><input type="number" id="kiso" data-k="kiso" inputmode="numeric" min="0" step="1" placeholder="例：800000" aria-describedby="kiso-sub"><i>円</i></span>
+            <p class="v3-sub" id="kiso-sub">65歳からの年額。ねんきん定期便の見込額。満額は<span class="v3-nb">年847,296円（令和8年度）</span>。</p>
+          </div>
+          <div class="v3-f">
+            <label for="kosei">老齢<wbr>厚生年金</label>
+            <span class="v3-v is-yen"><input type="number" id="kosei" data-k="kosei" inputmode="numeric" min="0" step="1" placeholder="例：400000" aria-describedby="kosei-sub"><i>円</i></span>
+            <p class="v3-sub" id="kosei-sub">65歳からの年額。加給年金額を除く。会社員の期間がなければ空欄。</p>
+          </div>
+          <div class="v3-f">
+            <label for="age">受け取り始める年齢</label>
+            <span class="v3-v is-sel" id="age-pick"><select id="age" data-k="age" aria-describedby="age-hint"></select><select id="mon" data-k="mon" aria-label="何か月"></select><i></i></span>
+            <input type="range" data-for="age" min="60" max="75" step="1" aria-label="受け取り始める年齢のつまみ">
+            <p class="v3-sub" id="age-hint">60〜64歳は繰上げ（減る）、66〜75歳は繰下げ（増える）。0か月は誕生日の前日の月。</p>
+          </div>
+        </fieldset>
+      </section>
 
-      <section class="card result-card" aria-labelledby="h-result" id="result-card" tabindex="-1">
-        <div class="result-head"><h2 id="h-result">受け取る年金（年額）</h2><p class="example-line" id="r-example" hidden></p></div>
-        <div class="result-main" id="result-main" aria-live="polite">
-          <p class="lead" id="r-lead">受け取り始める年齢を選ぶと</p>
-          <p class="big" id="r-big">—</p>
-          <p class="detail" id="r-detail">生年月日と年金額を入れると出ます。</p>
+      <div class="v3-rest">
+        <!-- くわしく入れる（SCREEN.md 1.1 の 4）。summary に今の状態を出す。開いた状態は保存しない -->
+        <div class="v3-opts" id="opts">
+          <details class="v3-opt" id="d-sep">
+            <summary>厚生年金だけ別の年齢で繰り下げる <span class="opt-state" id="s-sep">同じ年齢</span></summary>
+            <div class="field">
+              <label class="inline"><input type="checkbox" id="sep" data-k="sep"> 老齢厚生年金は別の年齢で受け取り始める</label>
+              <p class="hint">繰下げは基礎と厚生を別々にできる。繰上げは同時。</p>
+            </div>
+            <div class="field">
+              <label for="kAge">老齢厚生年金を受け取り始める年齢</label>
+              <div class="agepick">
+                <select id="kAge" data-k="kAge"></select>
+                <select id="kMon" data-k="kMon" aria-label="何か月"></select>
+              </div>
+            </div>
+          </details>
+          <details class="v3-opt" id="d-spouse">
+            <summary><span>年下の配偶者がいる<wbr>（加給年金）</span> <span class="opt-state" id="s-spouse">入力なし</span></summary>
+            <div class="field">
+              <label for="spouse">配偶者の生年月日</label>
+              <input type="date" id="spouse" data-k="spouse" min="1940-01-01" max="2010-12-31">
+            </div>
+          </details>
+          <details class="v3-opt" id="d-work">
+            <summary><span>65歳以降も会社で働く<wbr>（在職老齢年金）</span> <span class="opt-state" id="s-work">働かない</span></summary>
+            <div class="field">
+              <label for="wage">賃金（総報酬月額相当額）</label>
+              <p class="hint">標準報酬月額 ＋ 1年の賞与 ÷ 12。働かないなら空欄。</p>
+              <div class="money"><input type="number" id="wage" data-k="wage" inputmode="numeric" min="0" step="1" placeholder="例：400000"><span class="unit">円</span><output class="yomi" for="wage"></output></div>
+            </div>
+            <div class="field">
+              <label for="workTo">何歳まで働く（その年齢に達する前の月まで）</label>
+              <select id="workTo" data-k="workTo"></select>
+            </div>
+            <p class="small" id="work-note"></p>
+          </details>
+          <details class="v3-opt" id="d-tax">
+            <summary>税を引く時の前提 <span class="opt-state" id="s-tax">級地は選んでいない</span></summary>
+            <div class="field">
+              <label for="kyuchi">生活保護の級地（均等割の非課税の基準）</label>
+              <select id="kyuchi" data-k="kyuchi">
+                <option value="">選んでいない</option>
+                <option value="1">1級地（東京23区・指定都市など）</option>
+                <option value="2">2級地（県庁所在市・一部の市など）</option>
+                <option value="3">3級地（一般の市・町村）</option>
+              </select>
+              <p class="hint">お住まいの市区町村の「均等割の非課税」の案内で確かめられます。未選択なら1級地で計算。</p>
+            </div>
+            <ul class="small">
+              <li>年金のほかに所得がなく、扶養する人がいない。</li>
+              <li>住民税は標準の税率。所得税は<span id="tax-year"></span>、住民税は<span id="tax-nendo"></span>の決まり。</li>
+            </ul>
+          </details>
         </div>
-        <div class="table-wrap" id="sum-wrap">
-          <table class="cmp sum" id="sum">
-            <tbody>
-              <tr><th scope="row" id="th-be">損益分岐の年齢</th><td id="t-be">—</td></tr>
-              <tr id="tax-row-net"><th scope="row">所得税・住民税を引いた後の年額</th><td><span id="t-net">—</span><span class="small tax-note">国民健康保険・後期高齢者医療・介護の保険料は引いていない額</span></td></tr>
-              <tr id="tax-row-be"><th scope="row">税を引いた後の損益分岐</th><td id="t-net-be">—</td></tr>
-              <tr><th scope="row" id="th-kiso">老齢基礎年金</th><td id="t-kiso">—</td></tr>
-              <tr><th scope="row" id="th-kosei">老齢厚生年金</th><td id="t-kosei">—</td></tr>
-              <tr class="ref"><th scope="row">65歳から受け取る場合</th><td id="t-base">—</td></tr>
-              <tr class="ref"><th scope="row">最初に受け取る月の分</th><td id="t-start">—</td></tr>
-            </tbody>
-          </table>
-        </div>
+
+        <!-- 声で入力（yorozu-plans ROADMAP 7.37.1 K148）。対応しないブラウザでは出さない（lib/voice-input.js） -->
+        <div class="voice-box" data-voice-form="kuriage" hidden>
+                <button type="button" class="btn voice-btn">音声で入力</button>
+                <p>音声はサーバーで文字にします。保存しません。</p>
+                <p class="voice-status" aria-live="polite"></p>
+              </div>
+
+        <ul class="msgs" id="r-msgs"></ul>
+
+        <p id="tax-turn" hidden></p>
+
         <div id="kakyu-box" hidden>
-          <div class="table-wrap">
-            <table class="cmp sum">
+                  <div class="table-wrap">
+                    <table class="cmp sum">
+                      <tbody>
+                        <tr id="kakyu-lost-row"><th scope="row">待つ間に受け取れない加給年金</th><td id="t-kakyu-lost">—</td></tr>
+                        <tr><th scope="row">加給年金の額</th><td id="t-kakyu">—</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="table-wrap" tabindex="0" id="kakyu-cmp-wrap">
+                    <table class="tbl num kakyu-cmp" id="kakyu-cmp">
+                      <thead><tr><th scope="col">受け取り方</th><th scope="col">年額</th><th scope="col">受け取れ<wbr>ない<wbr>加給年金</th><th scope="col">損益<wbr>分岐</th></tr></thead>
+                      <tbody></tbody>
+                    </table>
+                  </div>
+                  <p class="small">加給年金は、厚生年金に20年以上入った人が65歳になった時に、65歳未満の配偶者の生計を維持していると付きます。配偶者が厚生年金20年以上の老齢年金を受け取れるか、障害年金を受けている間は止まります。</p>
+                </div>
+
+        <section class="v3-sec" id="ruikei" aria-labelledby="h-ruikei">
+          <h2 id="h-ruikei">受け取る額の累計</h2>
+          <div class="zu-box" id="zu-box" hidden>
+            <div id="zu"></div>
+            <input type="range" id="zu-pick" min="60" max="100" step="1" value="70" aria-label="累計を読む年齢">
+            <p class="zu-line" id="zu-line" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <div class="v3-opts">
+          <details class="v3-opt" id="kurabe">
+            <summary><span id="h-kurabe">65歳から受け取る場合との比較</span></summary>
+            <div class="table-wrap" tabindex="0">
+              <table class="tbl num" id="sum">
+                <thead><tr><td></td><th scope="col">この<wbr>受け取り方</th><th scope="col">65歳から</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">年額</th><td id="t-total">—</td><td id="t-base">—</td></tr>
+                  <tr><th scope="row">1か月<wbr>あたり</th><td id="t-month">—</td><td id="t-base-month">—</td></tr>
+                  <tr id="tax-row-net"><th scope="row">税を<wbr>引いた後</th><td id="t-net">—</td><td id="t-base-net">—</td></tr>
+                  <tr><th scope="row">最初の<wbr>月の分</th><td id="t-start">—</td><td id="t-base-start">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="small" id="tax-note"><span id="tax-early"></span>税は所得税と住民税。国民健康保険・後期高齢者医療・介護の保険料は引いていません。</p>
+            <table class="cmp" id="be-table">
+              <thead><tr><th scope="col" id="th-be">損益分岐</th><th scope="col" id="be-head">追いつく年齢</th></tr></thead>
               <tbody>
-                <tr id="kakyu-lost-row"><th scope="row">待つ間に受け取れない加給年金</th><td id="t-kakyu-lost">—</td></tr>
-                <tr><th scope="row">加給年金の額</th><td id="t-kakyu">—</td></tr>
+                <tr><th scope="row">税引き前</th><td id="t-be">—</td></tr>
+                <tr id="tax-row-be"><th scope="row">税引き後</th><td id="t-net-be">—</td></tr>
               </tbody>
             </table>
-          </div>
-          <div class="table-wrap" tabindex="0" id="kakyu-cmp-wrap">
-            <table class="tbl num kakyu-cmp" id="kakyu-cmp">
-              <thead><tr><th scope="col">受け取り方</th><th scope="col">年額</th><th scope="col">受け取れない加給年金</th><th scope="col">損益分岐</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-          <p class="small">加給年金は、厚生年金に20年以上入った人が65歳になった時に、65歳未満の配偶者の生計を維持していると付きます。配偶者が厚生年金20年以上の老齢年金を受け取れるか、障害年金を受けている間は止まります。</p>
+            <p class="small" id="be-note" hidden>加給年金を含めて比べた年齢です。</p>
+          </details>
+          <details class="v3-opt" id="totals-box">
+            <summary><span>年齢ごとの累計<wbr>（65歳からとの差）</span></summary>
+            <p class="small">その年齢に達した月の分までの合計（万円）です。</p>
+            <div class="table-wrap" tabindex="0">
+              <table class="tbl num" id="totals">
+                <thead><tr><th scope="col">年齢</th><th scope="col">この<wbr>受け取り方</th><th scope="col">65歳から</th><th scope="col">差</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </details>
+          <details class="v3-opt" id="d-compare">
+            <summary>受け取り始める年齢ごとの比較</summary>
+            <p class="small">今の額で、基礎と厚生を同じ年齢で受け取り始めた場合です。<span id="cmp-note" hidden>損益分岐は、加給年金を含めて比べた年齢です。</span></p>
+            <div class="table-wrap" tabindex="0">
+              <table class="tbl num" id="compare">
+                <thead><tr><th scope="col">開始</th><th scope="col">増減</th><th scope="col">年額</th><th scope="col">損益分岐</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </details>
+          <details class="v3-opt" id="steps-box">
+            <summary>途中の計算</summary>
+            <div id="steps" class="kuri-steps"></div>
+          </details>
+          <details class="v3-opt">
+            <summary><span>税・保険料・加給年金など、<wbr>額のほかの注意</span></summary>
+            <ul class="small">
+              <li>年金が増えると、介護保険料、国民健康保険料（後期高齢者医療の保険料）も増えることがあります。市区町村で違うので、この計算には含めていません。</li>
+              <li>加給年金額と振替加算は増えず、繰下げの待機中は受け取れません。加給年金の額は「年下の配偶者がいる」の欄で計算できます。</li>
+              <li>繰上げは取り消せません。事後重症などの障害年金を請求できない、寡婦年金を受けられないなどの制限があります。</li>
+              <li>繰下げの待機中に亡くなると、未支給年金は65歳の額で計算され、5年より前の分は時効で受け取れません。</li>
+            </ul>
+          </details>
+          <details class="v3-opt">
+            <summary>この計算機の対象外</summary>
+            <ul class="small">
+              <li>特別支給の老齢厚生年金を受けられる人（1966年4月1日以前生まれの女性で厚生年金1年以上など）の繰上げ。</li>
+              <li>65歳前に働く人の在職老齢年金、在職定時改定・退職改定による年金額の見直し、経過的加算を分けた計算。</li>
+              <li>共済組合・厚生年金基金の年金、付加年金、年金生活者支援給付金、遺族年金・障害年金がある人。</li>
+              <li>70歳を過ぎてから65歳からの分をさかのぼって受け取る場合（5年前に繰り下げたとみなす特例）。</li>
+            </ul>
+          </details>
+          <details class="v3-opt no-print" id="d-file">
+            <summary>入力の保存・書き出し</summary>
+            <p class="small">入力内容はこの端末のブラウザにだけ保存されます。「音声で入力」を使った時だけ、録音した音声を文字にするためにサーバーへ送信します。サーバーは、音声も文字も保存しません。書き出し・読み込み・消去は下のボタンから。</p>
+            <div class="btn-row">
+              <button type="button" class="btn" id="export">ファイルに書き出す</button>
+              <button type="button" class="btn" id="import">ファイルから読み込む</button>
+              <button type="button" class="btn" data-reset-storage="seido-keisan_kuriage_draft">保存した内容をすべて消す（初期状態に戻す）</button>
+              <input type="file" id="import-file" accept="application/json,.json" hidden>
+            </div>
+            <p class="small" id="file-msg" role="status"></p>
+          </details>
+
+          <!-- about-tool: 道具の説明（使い方ページの要約） -->
+          <details class="about-tool v3-opt no-print" id="about-tool">
+            <summary>この道具について（使い方・計算のしくみ・注意）</summary>
+            <h3>年金の繰上げ・繰下げの計算でわかること</h3>
+            <p>老齢年金を受け取り始める年齢を早めたとき・遅らせたときの年額と、65歳から受け取った場合と累計が逆転する年齢を出します。基礎年金と厚生年金を別々に繰り下げる場合と、働きながら繰り下げる場合も計算します。</p>
+            <h3>使い方の要点</h3>
+            <ul>
+              <li>生年月日と、ねんきん定期便の65歳からの見込額（年額）を基礎・厚生に分けて入れます。</li>
+              <li>受け取り始める年齢（請求する月）を選び、年額と逆転する年齢を見ます。</li>
+            </ul>
+            <h3>計算のしくみ</h3>
+            <p>繰上げは1か月0.4%減（昭和37年4月1日以前生まれは0.5%）、繰下げは1か月0.7%増で、率は一生変わりません。逆転する年齢は額によらず決まります。日本年金機構の早見表の全月をテストで再現しています。</p>
+            <h3>注意</h3>
+            <p>年額は今の額のままで、毎年の改定と保険料は含めていません。特別支給の老齢厚生年金を受けられる人の繰上げは対象外です。</p>
+          </details>
+          <!-- /about-tool -->
         </div>
-        <ul class="msgs" id="r-msgs"></ul>
-        <div class="zu-box" id="zu-box" hidden>
-          <div id="zu"></div>
-          <input type="range" id="zu-pick" min="60" max="100" step="1" value="70" aria-label="累計を読む年齢">
-          <p class="zu-line" id="zu-line" aria-live="polite"></p>
+
+        <div class="v3-end">
+          <p>この計算は目安です。実際の額は日本年金機構が決めます。</p>
+          <p class="badge" id="asof">率は法令で決まった値（繰上げ0.4%・繰下げ0.7%）・確認日 <span id="asof-date">2026年11月11日</span>・入力はこの端末にだけ保存</p>
+          <p class="link-row"><a href="./guide.html">使い方・根拠・よくある質問（増額率・減額率の表、損益分岐の年齢の表）</a></p>
         </div>
-        <details class="rels" id="totals-box">
-          <summary>年齢ごとの累計（65歳からとの差）</summary>
-          <div class="table-wrap" tabindex="0">
-            <table class="tbl num" id="totals">
-              <thead><tr><th scope="col">年齢（に達した月の分まで）</th><th scope="col">この受け取り方</th><th scope="col">65歳から</th><th scope="col">差</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </details>
-        <details class="rels" id="steps-box">
-          <summary>途中の計算</summary>
-          <div id="steps"></div>
-        </details>
-        <p class="small">この計算は目安です。実際の額は日本年金機構が決めます。根拠と注意は<a href="./guide.html">使い方ページ</a>に。</p>
-      </section>
+      </div>
+
     </form>
-
-    <details class="card opt" id="d-sep">
-      <summary>厚生年金だけ別の年齢で繰り下げる: <span class="opt-state" id="s-sep">同じ年齢</span></summary>
-      <div class="field">
-        <label class="inline"><input type="checkbox" id="sep" data-k="sep"> 老齢厚生年金は別の年齢で受け取り始める</label>
-        <p class="hint">繰下げは基礎と厚生を別々にできる。繰上げは同時。</p>
-      </div>
-      <div class="field">
-        <label for="kAge">老齢厚生年金を受け取り始める年齢</label>
-        <div class="agepick">
-          <select id="kAge" data-k="kAge"></select>
-          <select id="kMon" data-k="kMon" aria-label="何か月"></select>
-        </div>
-      </div>
-    </details>
-
-    <details class="card opt" id="d-spouse">
-      <summary>年下の配偶者がいる（加給年金）: <span class="opt-state" id="s-spouse">入れていない</span></summary>
-      <div class="field">
-        <label for="spouse">配偶者の生年月日</label>
-        <input type="date" id="spouse" data-k="spouse" min="1940-01-01" max="2010-12-31">
-      </div>
-    </details>
-
-    <details class="card opt" id="d-work">
-      <summary>65歳以降も会社で働く（在職老齢年金）: <span class="opt-state" id="s-work">働かない</span></summary>
-      <div class="field">
-        <label for="wage">賃金（総報酬月額相当額）</label>
-        <p class="hint">標準報酬月額 ＋ 1年の賞与 ÷ 12。働かないなら空欄。</p>
-        <div class="money"><input type="number" id="wage" data-k="wage" inputmode="numeric" min="0" step="1" placeholder="例：400000"><span class="unit">円</span><output class="yomi" for="wage"></output></div>
-      </div>
-      <div class="field">
-        <label for="workTo">何歳まで働く（その年齢に達する前の月まで）</label>
-        <select id="workTo" data-k="workTo"></select>
-      </div>
-      <p class="small" id="work-note"></p>
-    </details>
-
-    <details class="card opt" id="d-tax">
-      <summary>税を引いた後の額の前提: <span class="opt-state" id="s-tax">級地は選んでいない</span></summary>
-      <div class="field">
-        <label for="kyuchi">生活保護の級地（均等割の非課税の基準）</label>
-        <select id="kyuchi" data-k="kyuchi">
-          <option value="">選んでいない</option>
-          <option value="1">1級地（東京23区・指定都市など）</option>
-          <option value="2">2級地（県庁所在市・一部の市など）</option>
-          <option value="3">3級地（一般の市・町村）</option>
-        </select>
-        <p class="hint">お住まいの市区町村の「均等割の非課税」の案内で確かめられます。選ばない間は1級地で計算。</p>
-      </div>
-      <ul class="small">
-        <li>年金のほかに所得がなく、扶養する人がいない。</li>
-        <li>住民税は標準の税率。所得税は<span id="tax-year"></span>、住民税は<span id="tax-nendo"></span>の決まり。</li>
-      </ul>
-    </details>
-
-    <details class="card opt" id="d-compare">
-      <summary>受け取り始める年齢ごとの比較（表）</summary>
-      <p class="small">今の額で、基礎と厚生を同じ年齢で受け取り始めた場合です。</p>
-      <div class="table-wrap" tabindex="0">
-        <table class="tbl num" id="compare">
-          <thead><tr><th scope="col">開始</th><th scope="col">増減</th><th scope="col">年額</th><th scope="col" id="th-cmp-be">損益分岐</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </details>
-
-    <details class="card opt">
-      <summary>税・保険料・加給年金など、額のほかの注意</summary>
-      <ul class="small">
-        <li>年金が増えると、介護保険料、国民健康保険料（後期高齢者医療の保険料）も増えることがあります。市区町村で違うので、この計算には入れていません。</li>
-        <li>加給年金額と振替加算は増えず、繰下げの待機中は受け取れません。加給年金の額は「年下の配偶者がいる」の欄で出ます。</li>
-        <li>繰上げは取り消せません。事後重症などの障害年金を請求できない、寡婦年金を受けられないなどの制限があります。</li>
-        <li>繰下げの待機中に亡くなると、未支給年金は65歳の額で計算され、5年より前の分は時効で受け取れません。</li>
-      </ul>
-    </details>
-
-    <details class="card opt">
-      <summary>この計算機の対象外</summary>
-      <ul class="small">
-        <li>特別支給の老齢厚生年金を受けられる人（1966年4月1日以前生まれの女性で厚生年金1年以上など）の繰上げ。</li>
-        <li>65歳前に働く人の在職老齢年金、在職定時改定・退職改定による年金額の見直し、経過的加算を分けた計算。</li>
-        <li>共済組合・厚生年金基金の年金、付加年金、年金生活者支援給付金、遺族年金・障害年金がある人。</li>
-        <li>70歳を過ぎてから65歳からの分をさかのぼって受け取る場合（5年前に繰り下げたとみなす特例）。</li>
-      </ul>
-    </details>
-
-    <details class="card opt no-print" id="d-file">
-      <summary>入力の保存・書き出し</summary>
-      <p class="small">入力内容はこの端末のブラウザにだけ保存されます。「声で入れる」を使った時だけ、録った声を文字にするためにサーバーへ送ります。サーバーは、声も文字も保存しません。書き出し・読み込み・消去はこの画面のボタンから。</p>
-      <div class="btn-row">
-        <button type="button" class="btn" id="export">ファイルに書き出す</button>
-        <button type="button" class="btn" id="import">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="seido-keisan_kuriage_draft">保存した内容をすべて消す（初期状態に戻す）</button>
-        <input type="file" id="import-file" accept="application/json,.json" hidden>
-      </div>
-      <p class="small" id="file-msg" role="status"></p>
-    </details>
-
-    <!-- about-tool: 道具の説明（使い方ページの要約。WRITING 1 章） -->
-    <details class="about-tool card opt no-print" id="about-tool">
-      <summary>この道具について（使い方・計算のしくみ・注意）</summary>
-      <h3>年金の繰上げ・繰下げの計算でわかること</h3>
-      <p>老齢年金を受け取り始める年齢を早めたとき・遅らせたときの年額と、65歳から受け取った場合と累計が逆転する年齢を出します。基礎年金と厚生年金を別々に繰り下げる場合と、働きながら繰り下げる場合も計算します。</p>
-      <h3>使い方の要点</h3>
-      <ul>
-        <li>生年月日と、ねんきん定期便の65歳からの見込額（年額）を基礎・厚生に分けて入れます。</li>
-        <li>受け取り始める年齢（請求する月）を選び、年額と逆転する年齢を見ます。</li>
-      </ul>
-      <h3>計算のしくみ</h3>
-      <p>繰上げは1か月0.4%減（昭和37年4月1日以前生まれは0.5%）、繰下げは1か月0.7%増で、率は一生変わりません。逆転する年齢は額によらず決まります。日本年金機構の早見表の全月をテストで再現しています。</p>
-      <h3>注意</h3>
-      <p>年額は今の額のままで、毎年の改定と保険料は入れていません。特別支給の老齢厚生年金を受けられる人の繰上げは対象外です。</p>
-    </details>
-    <!-- /about-tool -->
-
-    <p class="small link-row"><a href="./guide.html">使い方・根拠・よくある質問（増額率・減額率の表、損益分岐の年齢の表）</a></p>
-
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -291,7 +322,6 @@
   </footer>
 
   <script src="../used.js"></script>
-  <script src="../lib/screen-parts.js"></script>
   <script src="../lib/kuriage-values.js"></script>
   <script src="../lib/kuriage.js"></script>
   <script src="../lib/tax2026.js"></script>
@@ -302,6 +332,8 @@
   <script src="../lib/nenkin-tax-values.js"></script>
   <script src="../lib/nenkin-tax.js"></script>
   <script src="./chart.js"></script>
+  <script src="../lib/screen-parts.js"></script>
+  <script src="../screen-v3.js"></script>
   <script src="../reset-storage.js"></script>
   <script src="./app.js"></script>
   <script src="../lib/voice-input.js"></script>

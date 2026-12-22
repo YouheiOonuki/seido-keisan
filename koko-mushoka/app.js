@@ -22,23 +22,27 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var page = document.querySelector('main');
-  var state = K.normalizeInput(store.get(DRAFT, {}));
   var yen = K.yen;
   // 比べるために残した学校（yorozu-plans Q-2188）。キーは draft の続きにして、共通の「保存した内容をすべて消す」で一緒に消える
   var KEPT = DRAFT + '_compare';
   var kept = (function (a) { return Array.isArray(a) ? a.slice(0, K.COMPARE_MAX - 1).map(K.normalizeInput) : []; })(store.get(KEPT, []));
 
-  // --- 開いた時の例（yorozu-plans Q-2185）: 入力が何も無い（保存した入力も無い）間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
+  // --- 開いた時の例（SCREEN 1.1「v3 の頁」、D2024・D2036）: 保存に無い欄は例の値を入れて開く。保存に在る欄は人が触った値 ---
+  // ex は人が触っていない例の欄。画面に印を出し、端末には保存しない
+  var V3 = window.ScreenV3;
   var EXAMPLE = { setchi: 'shiritsu', type: 'zen', fee: 600000 };
-  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
-  function exampleOn() { return !touched && !hasInput(); }
+  var ex = {};
+  var state = (function () {
+    var saved = store.get(DRAFT, {});
+    if (!saved || typeof saved !== 'object' || blank(saved)) saved = {};   // 何も入れていない保存は、初めて開いた時と同じ
+    var s = K.normalizeInput(saved);
+    Object.keys(EXAMPLE).forEach(function (k) { if (saved[k] === undefined) { ex[k] = true; s[k] = k === 'fee' ? exampleFee(s) : EXAMPLE[k]; } });
+    return s;
+  })();
+  function blank(d) { return JSON.stringify(K.normalizeInput(d)) === JSON.stringify(K.normalizeInput({})); }
+  function draftOf(s) { var d = K.normalizeInput(s); Object.keys(ex).forEach(function (k) { delete d[k]; }); return d; }
 
-  function yomi(n) {
-    n = Number(n) || 0;
-    if (n < 10000) return n ? n.toLocaleString('ja-JP') + '円' : '';
-    var m = Math.floor(n / 10000), r = n % 10000;
-    return m.toLocaleString('ja-JP') + '万' + (r ? r.toLocaleString('ja-JP') : '') + '円';
-  }
+  function man(n) { var m = Math.floor(n / 10000), r = n % 10000; return (m ? m.toLocaleString('ja-JP') + '万' : '') + (r ? r.toLocaleString('ja-JP') : m ? '' : '0') + '円'; }
   function getPath(obj, path) { return path.split('.').reduce(function (o, k) { return o ? o[k] : undefined; }, obj); }
   function setPath(obj, path, v) {
     var ks = path.split('.'), o = obj;
@@ -65,7 +69,6 @@
       else if (el.type === 'radio') el.checked = String(v) === el.value;
       else el.value = v === undefined || v === null ? '' : String(v);
     });
-    updateYomi();
     updateUi();
   }
   function readField(el) {
@@ -73,13 +76,11 @@
     var v = el.type === 'checkbox' ? el.checked : el.value;
     if (el.dataset.k === 'years') v = Number(v);
     setPath(state, el.dataset.k, v);
+    delete ex[el.dataset.k];
+    if (ex.fee && state.fee !== exampleFee(state)) { state.fee = exampleFee(state); $('fee').value = String(state.fee); }
   }
-  function updateYomi() {
-    page.querySelectorAll('output.yomi').forEach(function (o) {
-      var input = $(o.getAttribute('for'));
-      o.textContent = input && input.value ? '（' + yomi(Number(input.value)) + '）' : '';
-    });
-  }
+  // 国公立を選んだ時の授業料の例は、支給限度額（月額 × 12）。私立は EXAMPLE の額
+  function exampleFee(s) { return s.setchi === 'shiritsu' ? EXAMPLE.fee : V.MONTHLY[s.setchi][s.type] * 12; }
   function optState(detailsId, t) { var s = $(detailsId).querySelector('.opt-state'); if (s.textContent !== t) s.textContent = t; }
 
   function updateUi() {
@@ -111,7 +112,7 @@
     if (d.pref && !key) msg = K.otherPrefMsg(d);
     else if (key === 'aichi') msg = '愛知県の2026年度の授業料の補助は、国の就学支援金と同じ上限（全日制 457,200円）です。県独自の分は入学納付金（全日制 200,000円まで）。';
     else if (key === 'hyogo') msg = '兵庫県の2026年度の授業料の支援は、国の就学支援金と同じ上限（全日制 457,200円）です。入学金支援は条件のある世帯だけ。';
-    else if (key === 'saitama') msg = '埼玉県は、授業料の上乗せは生活保護・家計急変の世帯だけで、基準①・②は施設費等と入学金の補助です（入学金・施設費は「入学金・施設費」に入れると引きます）。';
+    else if (key === 'saitama') msg = '埼玉県は、授業料の上乗せは生活保護・家計急変の世帯だけで、基準①・②は施設費等と入学金の補助です（入学金・施設費は「入学金・施設費」に入力すると差し引きます）。';
     else if (key === 'tokyo') msg = '東京都は、生徒と保護者が都内に住んでいれば都外の学校も対象です（通信制は都認可のみで、上乗せなし）。';
     else if (!d.pref) msg = '住んでいる都道府県を選ぶと、ここに条件が出ます。';
     $('pref-msg').textContent = msg;
@@ -126,7 +127,7 @@
   }
 
   // --- 結果の表示 ---
-  var setBar = SP.fixbar();
+  var setBar = SP.fixbar({ waitForUser: true });
   function row(tb, label, amount, rule, cls) {
     var tr = document.createElement('tr');
     if (cls) tr.className = cls;
@@ -142,10 +143,11 @@
   };
 
   // 比べの表: 残した学校と今の入力で 2 校以上の時だけ出す。行の値は K.compare（学校ごとに calc を単独で呼ぶ）
-  function renderCompare(ex, ready) {
-    $('cmp-add').disabled = ex || !ready || kept.length >= K.COMPARE_MAX - 1;
+  // 触っていない例は学校として扱わない: 授業料が例のままなら残せず、3 つとも例のままなら比べの表も出さない
+  function renderCompare(allEx, feeEx, ready) {
+    $('cmp-add').disabled = feeEx || !ready || kept.length >= K.COMPARE_MAX - 1;
     $('cmp-clear').hidden = kept.length === 0;
-    var rows = ex ? [] : K.compare(kept.concat([K.normalizeInput(state)]));
+    var rows = allEx ? [] : K.compare(kept.concat([K.normalizeInput(state)]));
     $('cmp-box').hidden = rows.length === 0;
     var tb = $('cmp').tBodies[0];
     tb.textContent = '';
@@ -175,19 +177,20 @@
     [['入学金', d.nyugaku], ['施設費など', d.shisetsu]].slice(0, r.first.pref.withShisetsu ? 1 : 2).forEach(function (x) { if (x[1] === null) none.push(x[0]); else inc.push(x[0] + ' ' + yen(x[1])); });
     $('haru-cap').textContent = [inc.length ? inc.join('・') + 'を含む' : '', none.length ? none.join('・') + 'は未入力' : ''].filter(Boolean).join('。');
     function tr(label, rule, now, subs, later) {
-      var el = document.createElement('tr');
-      var th = document.createElement('th'); th.scope = 'row'; th.textContent = label;
+      var head = document.createElement('tr'), el = document.createElement('tr');   // 名前は額の上に、行の横いっぱい
+      head.className = 'haru-name';
+      var th = document.createElement('th'); th.scope = 'rowgroup'; th.colSpan = 2; th.textContent = label;
       if (rule) { var u = document.createElement('span'); u.className = 'rule'; u.textContent = rule; th.appendChild(u); }
       var a = document.createElement('td'); a.textContent = now;
       subs.forEach(function (t) { var x = document.createElement('span'); x.className = 'rule'; x.textContent = t; a.appendChild(x); });
       var b = document.createElement('td'); b.textContent = later;
-      el.appendChild(th); el.appendChild(a); el.appendChild(b); tb.appendChild(el);
+      head.appendChild(th); tb.appendChild(head); el.appendChild(a); el.appendChild(b); tb.appendChild(el);
     }
     s.rows.forEach(function (x) {
       tr(x.label, '', yen(x.now), x.half === x.now ? [] : ['半年ごと ' + yen(x.half), '毎月 ' + yen(x.month)],
-        x.back > 0 ? yen(x.back) + 'が戻る' : x.pay > 0 ? yen(x.pay) + 'を払う' : '—');
+        x.back > 0 ? yen(x.back) + '\u200bが戻る' : x.pay > 0 ? yen(x.pay) + '\u200bを払う' : '—');
     });
-    if (s.aid) tr(s.aid.name + 'の分', 'どの形でも', '—', [], yen(s.aid.amount) + AID_LATER[s.aid.key]);
+    if (s.aid) tr(s.aid.name + 'の分', 'どの形でも', '—', [], yen(s.aid.amount) + '\u200b' + AID_LATER[s.aid.key]);
   }
 
   // 申請の月と、遅れた時に受け取れなくなる額（Q-2323）。額は K.shinsei、字は V.SHINSEI
@@ -196,28 +199,33 @@
     tb.textContent = '';
     $('shinsei-box').hidden = !s;
     if (!s) return;
-    $('shinsei-per').textContent = '締め切りは学校ごと。1か月遅れるごとに ' + yen(s.perMonth) + ' 少なくなる' + (r.input.feeMode === 'unit' ? '（12か月で履修する科目の時）' : '');
+    $('shinsei-per').textContent = '締め切りは学校ごと。1か月遅れるごとに ' + yen(s.perMonth) + '少なくなる' + (r.input.feeMode === 'unit' ? '（12か月で履修する科目の時）' : '');
     s.rows.forEach(function (x) { var tr = row(tb, x.month + '月', yen(x.get)), td = document.createElement('td'); td.textContent = yen(x.lost); tr.appendChild(td); });
   }
 
   function render() {
-    var ex = exampleOn();
-    var r = K.calc(ex ? EXAMPLE : state);
-    renderCompare(ex, r.ready);
-    var d = r.input;
-    $('r-example').hidden = !ex;
-    $('r-example').textContent = ex ? '例: ' + K.SETCHI_LABEL[EXAMPLE.setchi] + 'の' + K.TYPE_LABEL[EXAMPLE.type] + '・授業料 ' + EXAMPLE.fee / 10000 + ' 万円の場合' : '';
-    document.querySelectorAll('[data-need]').forEach(function (el) {
-      el.classList.toggle('is-missing', r.missing.indexOf(el.dataset.need) >= 0);
-    });
+    var r = K.calc(state);
+    var d = r.input, keys = Object.keys(EXAMPLE), unit = d.feeMode === 'unit';
+    var used = keys.filter(function (k) { return !(unit && k === 'fee'); }), exs = used.filter(function (k) { return ex[k]; });
+    var allEx = exs.length === used.length;
+    keys.forEach(function (k) { V3.example(k, !!ex[k]); });
+    renderCompare(allEx, !unit && !!ex.fee, r.ready);
     var sum = $('sum').tBodies[0], yb = $('years').tBodies[0];
     sum.textContent = ''; yb.textContent = '';
     var note = [];
-    var big = $('r-big'), detail = $('r-detail');
+    $('r-cond').textContent = !r.ready ? '' : (allEx ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '')
+      + [K.SETCHI_LABEL[d.setchi] + 'の' + K.TYPE_LABEL[d.type].replace('（全日制）', ''), unit ? '1単位' + yen(d.unitFee) + '×' + d.units + '単位' : '授業料' + man(d.fee), d.pref].filter(Boolean).join('・') + 'なら、';
+    var need = { fee: '授業料', unitFee: '1単位の授業料', units: '1年の単位数' }[r.missing[0]];
+    $('r-lead').textContent = r.ready ? '授業料の自己負担、年に' : need ? need + 'を入力すると計算します' : 'この条件は計算しません';
+    $('r-why').textContent = r.ready ? '' : r.why || '';
+    $('r-why').hidden = !$('r-why').textContent;
+    $('rows').hidden = $('years-box').hidden = !r.ready;
+    $('pay-box').hidden = !K.payLines(r).length;
+    $('shinsei-later').hidden = $('shinsei-yamu').hidden = !K.shinsei(r);
 
     if (!r.ready) {
-      big.textContent = '—';
-      detail.textContent = r.why || '授業料を入れると出ます。';
+      V3.num('r-big', '—', '円');
+      $('next').hidden = true;
       setBar('');
       $('r-note').textContent = '';
       $('r-pay').textContent = '';
@@ -226,8 +234,27 @@
     }
     var f = r.first, p = f.pref;
     var osakaAll = p.withShisetsu && p.status === 'ok';
-    big.textContent = yen(f.selfFee);
-    detail.textContent = K.SETCHI_LABEL[d.setchi] + '・' + K.TYPE_LABEL[d.type] + (d.pref ? '・' + d.pref : '') + '（' + V.nendo + 'の制度）';
+    V3.num('r-big', Math.round(f.selfFee).toLocaleString('ja-JP'), '円');
+    // 次の 1 文: 入学の春に用意する額。学校の集め方で変わるので、K.spring の形のうちいちばん多い額を出す。入学金が未入力なら「入学金は別」
+    var spring = K.spring(r), max = spring ? spring.rows.reduce(function (a, x) { return x.now > a.now ? x : a; }) : null;
+    if (max && !(max.now > 0)) max = null;
+    var nyu = d.nyugaku !== null, many = !!max && spring.rows.length > 1;
+    $('next').hidden = !max;
+    $('next-pre').textContent = !max ? '' : (nyu ? '入学の春に用意する額は、' : '授業料を春にまとめて払う学校なら、') + (many ? '多くて\u00a0' : '');
+    $('next-yen').textContent = max ? yen(max.now) : '';
+    $('next-post').textContent = !max ? '' : nyu ? '。' : '（入学金は別）。';
+    $('next-back').textContent = max && nyu && max.back > 0 ? 'うち' + yen(max.back) + 'は後で戻る。' : '';
+    // 内訳（面の下）。大阪府の推進校は施設整備費等も対象なので、授業料と合わせて引く
+    var osakaShi = osakaAll ? d.shisetsu || 0 : 0;
+    $('dt-fee').textContent = osakaShi ? '授業料・施設整備費等' : '授業料';
+    $('s-fee').textContent = yen(f.fee + osakaShi);
+    $('s-kuni').textContent = (f.kuni.amount > 0 ? '−' : '') + yen(f.kuni.amount);
+    var add = p.status === 'ok' ? p.add + p.school : 0;
+    $('dt-pref').hidden = $('s-pref').hidden = !(add > 0);
+    $('dt-pref').textContent = p.name ? p.name + (p.school > 0 ? 'と学校の負担' : 'の上乗せ') : '';
+    $('s-pref').textContent = add > 0 ? '−' + yen(add) : '';
+    $('dt-total').textContent = d.years + '年間の自己負担' + (r.sum.shisetsu > 0 || r.nyugaku > 0 ? '（入学金・施設費を含む）' : '');
+    $('s-total').textContent = yen(r.total);
 
     row(sum, '授業料（' + r.feeLabel + '）', yen(f.fee));
     if (osakaAll && (d.shisetsu || 0) > 0) row(sum, '施設整備費等（大阪府は対象）', yen(d.shisetsu));
@@ -242,7 +269,7 @@
         + (r.nyugakuAid > 0 ? '・入学金 ' + yen(r.nyugaku) + ' − ' + p.name + 'の補助 ' + yen(r.nyugakuAid) : '・入学金 ' + yen(r.nyugaku));
       row(sum, '入学金・施設費を含む（' + d.years + '年間）', yen(r.total), '施設費など ' + yen(r.sum.selfShisetsu) + aidNote, 'total');
     } else if (p.status === 'ok' && (p.nyugakuCap || p.shisetsuAid !== undefined && V.PREF.saitama.kubun[d.saitamaKubun].shisetsu)) {
-      note.push(p.name + 'の入学金・施設費の補助は、「入学金・施設費」に額を入れると引きます。');
+      note.push(p.name + 'の入学金・施設費の補助は、「入学金・施設費」に額を入力すると差し引きます。');
     }
 
     r.years.forEach(function (y) {
@@ -258,7 +285,7 @@
     if (p.status === 'notype' && p.key === 'tokyo' && d.type === 'tsu') note.push('東京都の上乗せは通信制にはありません（都認可の通信制は国の支援の上限まで）。');
     if (d.years > r.supportYears) note.push('国の支援は' + V.MONTHS[d.type] + 'か月までです。');
     if (d.status === 'gai') note.push('新制度の対象外の生徒は、旧制度と同じ水準の支援（年収の目安で判定）で計算しています。');
-    if (f.selfFee > 0) note.push('授業料が支援の上限を超える分が自己負担です。');
+    $('sum-note').hidden = !(f.selfFee > 0);
     $('r-note').textContent = note.join(' ');
     renderSpring(r);
     renderShinsei(r);
@@ -266,26 +293,23 @@
     var pay = $('r-pay');
     pay.textContent = '';
     K.payLines(r).forEach(function (t) { var li = document.createElement('li'); li.textContent = t; pay.appendChild(li); });
-    // 例の答えは固定バーに出さない
-    setBar((ex ? '例 ' : '') + '自己負担（1年） ' + yen(f.selfFee));   // 例の答えも「例」を付けてバーに出す（Q-2191）
-    if (!ex) window.yzUsed?.();
+    setBar('自己負担 年 ' + yen(f.selfFee));
+    if (!allEx) window.yzUsed?.();
   }
 
   var saveTimer = null, lastSig = '';
   function update() {
-    var sig = JSON.stringify(K.normalizeInput(state));
+    var sig = JSON.stringify(K.normalizeInput(state)) + JSON.stringify(ex);
     if (sig === lastSig) return;
     lastSig = sig;
-    touched = true;
     render();
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () { store.set(DRAFT, K.normalizeInput(state)); }, 300);
+    saveTimer = setTimeout(function () { store.set(DRAFT, draftOf(state)); }, 300);
   }
-  function renderNow() { lastSig = JSON.stringify(K.normalizeInput(state)); render(); }
 
   page.addEventListener('input', function (e) {
     if (!e.target.dataset || !e.target.dataset.k) return;
-    readField(e.target); updateYomi(); updateUi(); update();
+    readField(e.target); updateUi(); update();
   });
   page.addEventListener('change', function (e) {
     if (!e.target.dataset || !e.target.dataset.k) return;
@@ -312,7 +336,6 @@
   });
 
   // --- ファイルへの書き出し・読み込み（D31） ---
-  function hasInput() { return JSON.stringify(K.normalizeInput(state)) !== JSON.stringify(K.normalizeInput({})); }
   function fileMsg(t) { $('file-msg').textContent = t; }
   $('export').addEventListener('click', function () {
     var data = K.toExportFile(state);
@@ -339,8 +362,9 @@
       try { obj = JSON.parse(String(reader.result)); } catch (err) { fileMsg('ファイルを読み込めませんでした（JSON の形式ではありません）。'); return; }
       var res = K.fromExportFile(obj);
       if (!res.ok) { fileMsg(res.message); return; }
-      if (hasInput() && !window.confirm('今の入力内容を、ファイルの内容で置き換えます。よろしいですか？')) { fileMsg('読み込みをやめました。'); return; }
+      if (!blank(draftOf(state)) && !window.confirm('今の入力内容を、ファイルの内容で置き換えます。よろしいですか？')) { fileMsg('読み込みをやめました。'); return; }
       state = res.data;
+      ex = {};
       fillForm();
       update();
       fileMsg('読み込みました（' + file.name + '）。');
@@ -364,6 +388,6 @@
   })();
 
   fillForm();
-  renderNow();
+  render();
   document.documentElement.classList.remove('js-loading');
 })();

@@ -1,13 +1,19 @@
 /* ===========================
-   2割特例の終了後の消費税（invoice）だけの見た目。値は ../style.css のトークンだけを使う
-   骨組みは style.css の SCREEN.md 1.1 の部品（.req・.fixed-bar・.layout-2col・details.card.opt）
+   2割特例の終了後の消費税（invoice）だけの見た目。骨組みは ../skin-v3.css、値は ../style.css のトークンだけを使う
    =========================== */
 .sum .why { display: block; font-size: var(--fs-s); font-weight: 400; color: var(--muted); }
 .sum .why:empty { display: none; }
-.sum tr.is-best th::after { content: ' ← いちばん少ない'; font-size: var(--fs-s); }
+/* 折るのは語の間だけ。額は割らない */
+:is(#sum, #todoke-table) :is(th, td) { word-break: keep-all; }
+:is(#sum, #todoke-table) td { text-align: right; }
+/* 差は、額の下の行 */
+#sum td > span { display: block; white-space: nowrap; }
+#sum .diff { font-size: var(--fs-s); font-weight: 400; color: var(--muted); }
+#sum .is-best .diff { font-weight: 700; color: inherit; }
+#sum .diff:empty { display: none; }
+.v3-sub .yomi { font-size: inherit; font-weight: 400; }
 .deadline { margin-top: var(--sp-3); }
-.deadline:empty { display: none; }
-/* 飲食料品の欄（必須の入力の中の折りたたみ）。開いた中は字下げの線で、10% の欄と分ける */
-#d-shoku { margin-bottom: var(--sp-4); }
-#d-shoku .field { margin: 0 0 var(--sp-3); padding-left: var(--sp-3); border-left: 2px solid var(--border); }
-#steps h3 { margin: var(--sp-3) 0 var(--sp-1); color: var(--accent); }
+.yomi:empty { display: none; }
+@media (max-width: 374px) { #steps th { word-break: normal; word-break: auto-phrase; overflow-wrap: anywhere; } :is(#sum, #todoke-table) :is(th, td) { font-size: 14px; padding-inline: 2px; } }
+.v3-v.is-sel:has(#year, #kijun) i { display: none; }
+#steps h3 { margin: var(--sp-3) 0 var(--sp-1); }

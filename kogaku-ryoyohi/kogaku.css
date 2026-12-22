@@ -15,8 +15,6 @@ html .v3-rest .cat-tbl :is(td, thead th:not(:first-child)) { text-align: left; }
 #d-table h3 { margin: 20px 0 0; break-after: avoid; }
 @media (max-width: 800px) { .cat-tbl :is(td, th) { font-size: 14px; padding: 8px 2px; } }
 @media print { .cat-tbl :is(td, th) { font-size: 9pt; padding: 3pt 4pt; } }
-/* 次の 1 文: 折れる時は額の前で。「戻る。」だけを次の行に落とさない */
-.next-back { white-space: nowrap; }
 
 /* 医療費と払う額の図（Q-480）。図の線・目盛りは ../nenkin-kuriage/kuriage.css の .zu-*。印は図の上のボタン（当たり 44px）。図も印も紙には出さない（紙の枚数を変えない） */
 .kzu { position: relative; }
@@ -39,4 +37,3 @@ html .v3-v.is-radio label { margin: 0; min-height: var(--tap); white-space: nowr
 /* 答えの 2 つの読み方の表（Q-2197・D1868 案 B）。見出しは 390 幅で折り返す */
 #two-table :is(th, td):not(:first-child) { text-align: right; }
 #two-table thead th { white-space: normal; word-break: keep-all; }
-@media (max-width: 359px) { html .v3-v.is-sel select:is(#ageplan, #cat) { padding: 0 0 0 5px; } }   /* 一番長い区分の名が切れない */

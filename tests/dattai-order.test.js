@@ -30,9 +30,9 @@ test('画面の字', () => {
   assert.equal(TEXT.en.pay('2027-03-20', '2027-07'), 'Accepted on March 20, 2027: around July 2027.');
 });
 for (const [lang, page] of Object.entries(PAGES)) {
-  test(page + ': 届出 → 請求 → 振り込み → 申告の順で、内訳の表より前。リンクは値の表の出典', () => {
+  test(page + ': 届出 → 請求 → 振り込み → 申告の順で、答えの後（英語の頁は内訳の表より前）。リンクは値の表の出典', () => {
     const h = read(page);
-    const at = ['id="r-big"', 'id="order"', 'id="o-agent"', 'id="o-claim"', 'id="o-pay"', 'id="o-tax"', 'id="s-ep"'].map((s) => h.indexOf(s));
+    const at = ['id="r-big"', 'id="order"', 'id="o-agent"', 'id="o-claim"', 'id="o-pay"', 'id="o-tax"', lang === 'en' ? 'id="s-ep"' : 'id="steps-box"'].map((s) => h.indexOf(s));
     assert.ok(at.every((x, i) => x > 0 && (i === 0 || x > at[i - 1])), String(at));
     const url = (key) => { const s = V.SOURCES.find((x) => x.key === key); return lang === 'en' && s.urlEn ? s.urlEn : s.url; };
     const href = (id) => h.match(new RegExp('id="' + id + '"><a href="([^"]+)"'))[1];

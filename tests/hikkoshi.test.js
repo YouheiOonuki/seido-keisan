@@ -216,18 +216,18 @@ test('保存: 箱の区画は形と大きさだけを保つ（長い id・多す
 test('行ごとの 3 つ: 国の原文で確かめた物だけ出す。電気ガス水道・銀行・同じ市区町村のカードは持たない', () => {
   const how = (b, id) => Object.fromEntries(item(b, id).how.map((x) => [x.label, x.text]));
   const b = H.build({ kind: 'other' }), s = H.build({ kind: 'same' });
-  assert.match(how(b, 'tenshutsu')['窓口に行かずに'], /マイナポータルから出せます/);
-  assert.match(how(b, 'tennyu')['窓口に行かずに'], /オンラインでは出せません/);
-  assert.match(how(b, 'tennyu')['代わりの人'], /同じ世帯の人は委任状なしで。ほかの人は委任状。/);
-  assert.match(how(b, 'tennyu')['要るもの'], /転出証明書.*マイナンバーカード.*暗証番号/);
-  assert.match(how(s, 'tenkyo')['窓口に行かずに'], /オンラインでは出せません/);
-  assert.match(how(b, 'cardIn')['要るもの'], /暗証番号/);
-  assert.match(how(b, 'shako')['窓口に行かずに'], /e-Gov電子申請/);
-  assert.deepEqual(how(b, 'jidou'), { '窓口に行かずに': '市区町村によっては、マイナポータルから出せます。' });   // できる市区町村が在る事だけ
+  assert.match(how(b, 'tenshutsu')['窓口に行かない方法'], /マイナポータルから出せます/);
+  assert.match(how(b, 'tennyu')['窓口に行かない方法'], /オンラインでは出せません/);
+  assert.match(how(b, 'tennyu')['代理人'], /同じ世帯の人は委任状なしで。ほかの人は委任状。/);
+  assert.match(how(b, 'tennyu')['必要なもの'], /転出証明書.*マイナンバーカード.*暗証番号/);
+  assert.match(how(s, 'tenkyo')['窓口に行かない方法'], /オンラインでは出せません/);
+  assert.match(how(b, 'cardIn')['必要なもの'], /暗証番号/);
+  assert.match(how(b, 'shako')['窓口に行かない方法'], /e-Gov電子申請/);
+  assert.deepEqual(how(b, 'jidou'), { '窓口に行かない方法': '市区町村によっては、マイナポータルから出せます。' });   // できる市区町村が在る事だけ
   for (const id of ['lifeline', 'bank']) assert.deepEqual(item(b, id).how, [], id);
   assert.deepEqual(item(s, 'cardSame').how, []);
-  assert.equal(how(b, 'kokuho')['代わりの人'], undefined);   // 市区町村で違うので書かない
-  assert.equal(how(b, 'menkyo')['代わりの人'], undefined);
+  assert.equal(how(b, 'kokuho')['代理人'], undefined);   // 市区町村で違うので書かない
+  assert.equal(how(b, 'menkyo')['代理人'], undefined);
   for (const it of V.ITEMS) for (const k of Object.keys(it.how || {})) assert.ok(V.HOW.some((h) => h[0] === k), it.id + ' ' + k);
 });
 
@@ -328,7 +328,7 @@ test('画面: 読む script が全部あり、どこにも送信しない。自�
 test('一覧の外に出す 1 文: 児童手当・国民年金・マイナンバーカードは、出典の条件より言い過ぎない（Q-2401）', () => {
   const b = H.build({ moveDate: '2026-11-05' }), first = (id) => item(b, id).text.split('。')[0];
   assert.equal(first('jidou'), '新しい市区町村で請求し直します（15日を過ぎると、受け取れる月が遅れることがあります）');
-  assert.equal(first('nenkin'), '原則として、届け出が要るのは、マイナンバーと基礎年金番号が結びついていない人です');
+  assert.equal(first('nenkin'), '原則として、届け出が必要なのは、マイナンバーと基礎年金番号が結びついていない人です');
   assert.equal(first('cardIn'), '転入届から90日たってもカードを出さないと、カードは使えなくなります');
 });
 
