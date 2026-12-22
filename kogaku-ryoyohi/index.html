@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-field="kyufu">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,7 +21,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -46,189 +46,221 @@
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../nenkin-kuriage/kuriage.css">
+  <link rel="stylesheet" href="../skin-v3.css">
   <link rel="stylesheet" href="./kogaku.css">
   <!-- 結果は app.js で描くので、描き終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
   <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>高額療養費の計算</h1>
-    <p class="subtitle">1か月の医療費の自己負担の上限額と、戻る額（高額療養費）を出します。</p>
-    <p class="lang-switch small"><a href="../en/high-cost-medical/" hreflang="en" lang="en">English: Japan High-Cost Medical Expense Benefit Calculator</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+    <a class="v3-lang" href="../en/high-cost-medical/" lang="en" hreflang="en">English</a>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.1・D59）: 見出しの下に場所を取り、開いた時から例の答え（「例」付き）を出す。下へ送ると上端に貼り付き、結果が見えている間は消える（Q-2191・Q-2193） -->
-  <div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="fixbar" role="status">
-    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span> ▸ 結果へ</a>
+  <!-- 答えの数字が画面の外にある間、上端に出す 1 行（SCREEN.md 1.1「v3 の頁」）。読み込み時は無い（CLS を出さない） -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span></a>
   </div>
 
-  <main class="app-main layout-2col">
-
-    <p class="badge" id="asof">2026年8月診療分からの上限額・確認日 <span id="asof-date">2026年11月12日</span>・入力はこの端末にだけ保存</p>
-
+  <main class="v3-tool">
     <form id="form" autocomplete="off" onsubmit="return false">
 
-      <!-- 声で入力（yorozu-plans ROADMAP 7.37.1 K148）。対応しないブラウザでは出さない（lib/voice-input.js） -->
-      <div class="voice-box" data-voice-form="kogaku" hidden>
-        <button type="button" class="btn voice-btn">🎤 声で入れる</button>
-        <p class="hint">例：「78歳、入院して医療費は30万円」。声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。</p>
-        <p class="voice-status" aria-live="polite"></p>
-      </div>
-      <fieldset class="card req">
-        <legend>医療費と所得区分</legend>
-        <div class="field">
-          <label for="ageplan">年齢と入っている保険（本人）</label>
-          <select id="ageplan">
-            <option value="u70">70歳未満（健康保険・国民健康保険）</option>
-            <option value="o70">70〜74歳（健康保険・国民健康保険）</option>
-            <option value="kouki">75歳以上（後期高齢者医療）</option>
-          </select>
+      <section class="v3-first" aria-labelledby="h-tool">
+        <h1 id="h-tool">高額療養費の計算</h1>
+        <div class="v3-out" id="result-card" tabindex="-1">
+          <div class="v3-stick"><div class="v3-live" aria-live="polite">
+            <p class="v3-lead"><span class="v3-cond" id="r-cond"></span><span id="r-lead"></span></p>
+            <p class="v3-num" id="result-main"><span id="r-big">—</span><small>円</small></p>
+            <p id="r-detail" hidden></p>
+            <p class="v3-next" id="next" hidden><span id="next-pre"></span><span class="next-back"><b id="next-yen"></b> <span id="next-post"></span></span></p>
+            <p class="v3-second" id="r-second" hidden></p>
+            <details class="v3-rows" id="face-rows">
+              <summary>内訳</summary>
+              <dl><dt>窓口の負担（割合どおり）</dt><dd id="t-paid">—</dd><dt>高額療養費（戻る額）</dt><dd id="t-refund">—</dd><dt id="dt-gairai">外来の上限（1人ごと）</dt><dd id="t-gairai">—</dd><dt id="dt-year">年間上限（8月〜翌7月）</dt><dd id="t-year">—</dd></dl>
+            </details>
+          </div></div>
         </div>
-        <div class="field" data-need="cat">
-          <label for="cat">所得区分</label>
-          <select id="cat"></select>
-          <p class="hint" id="cat-hint">健保は標準報酬月額で決まる。分け方は下の「区分の表」に。</p>
-        </div>
-        <!-- 窓口で払った額と 10 割の医療費は、どちらから入れてもよい。片方を入れると、もう片方に割合で換えた額が入る（Q-2197） -->
-        <div class="field" data-need="cost">
-          <label for="paid0">1か月に窓口で払った額（保険の対象分）</label>
-          <p class="hint">食事代・差額ベッド代は入れない。</p>
-          <div class="money"><input type="number" id="paid0" inputmode="numeric" min="0" step="1" placeholder="例：300000"><span class="unit">円</span><output class="yomi" for="paid0"></output></div>
-          <label for="rate0" class="inline rate-pick">窓口の割合 <select id="rate0"><option value="0.3">3割</option><option value="0.2">2割</option><option value="0.1">1割</option></select></label>
-        </div>
-        <div class="field" data-need="cost">
-          <label for="cost0">1か月の医療費（10割）</label>
-          <p class="hint">領収書の点数 × 10円。</p>
-          <div class="money"><input type="number" id="cost0" inputmode="numeric" min="0" step="1" placeholder="例：1000000"><span class="unit">円</span><output class="yomi" for="cost0"></output></div>
-        </div>
-        <div class="field" role="radiogroup" aria-labelledby="place-label">
-          <p class="label" id="place-label">入院か外来か</p>
-          <label class="inline"><input type="radio" name="place0" value="in"> 入院</label>
-          <label class="inline"><input type="radio" name="place0" value="out"> 外来・薬局</label>
-        </div>
-      </fieldset>
-
-      <section class="card result-card" aria-labelledby="h-result" id="result-card" tabindex="-1">
-        <div class="result-head"><h2 id="h-result">この月の自己負担</h2><p class="example-line" id="r-example" hidden></p></div>
-        <div class="result-main" id="result-main" aria-live="polite">
-          <p class="lead" id="r-lead">自己負担の上限</p>
-          <p class="big" id="r-big">—</p>
-          <p class="detail" id="r-detail">所得区分と医療費を入れると出ます。</p>
-          <!-- 窓口の額が上限の式で出うる額の時は、答えを 2 つ並べる（Q-2197・D1868 案 B）。10 割の額を領収書の点数と見比べる -->
-          <div class="two" id="r-two" hidden>
-            <div class="two-i"><p class="two-h">割合どおりに払った時</p><p class="two-big" id="r-two-a">—</p><p class="two-sub" id="r-two-a-sub"></p></div>
-            <div class="two-i"><p class="two-h">窓口で上限まで払っていた時</p><p class="two-big" id="r-two-b">—</p><p class="two-sub" id="r-two-b-sub"></p></div>
+        <fieldset class="v3-in" id="req">
+          <legend class="visually-hidden">医療費と所得区分</legend>
+          <div class="v3-f">
+            <label for="ageplan">年齢と<wbr>入っている<wbr>保険<wbr>（本人）</label>
+            <span class="v3-v is-sel"><select id="ageplan"><option value="u70">70歳未満（健保・国保）</option><option value="o70">70〜74歳（健保・国保）</option><option value="kouki">75歳以上（後期高齢者）</option></select><i></i></span>
           </div>
-        </div>
-        <div class="table-wrap" id="sum-wrap">
-          <table class="cmp sum" id="sum">
-            <tbody>
-              <tr><th scope="row">窓口の負担（割合どおり）</th><td id="t-paid">—</td></tr>
-              <tr><th scope="row">高額療養費（戻る額）</th><td id="t-refund">—</td></tr>
-              <tr class="ref" id="row-gairai" hidden><th scope="row">外来の上限（1人ごと）</th><td id="t-gairai">—</td></tr>
-              <tr class="ref" id="row-formula"><th scope="row">上限額の式</th><td id="t-formula">—</td></tr>
-              <tr class="ref" id="row-year"><th scope="row">年間上限（8月〜翌7月）</th><td id="t-year">—</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="zu-box" id="kzu-box" hidden>
-          <div class="kzu" id="kzu"><button type="button" class="kzu-mark" id="kzu-mark"><span class="kzu-mark-dot" aria-hidden="true"></span></button></div>
-        </div>
-        <ul class="msgs" id="r-msgs"></ul>
-        <details class="rels" id="steps-box">
-          <summary>途中の計算</summary>
-          <div id="steps"></div>
-        </details>
-        <p class="small">この計算は目安です。実際の額は加入先の保険者（協会けんぽ・健康保険組合・市区町村・後期高齢者医療広域連合）が決めます。根拠と注意は<a href="./guide.html">使い方ページ</a>に。</p>
-        <p class="small">戻った後の自己負担は、<a href="../iryohi/">医療費控除の計算</a>に入れられます。</p>
+          <div class="v3-f" data-need="cat">
+            <label for="cat">所得区分</label>
+            <span class="v3-v is-sel"><select id="cat" aria-describedby="cat-hint"></select><i></i></span>
+            <p class="v3-sub" id="cat-hint">健保は標準報酬月額、国保は世帯の所得で決まる。</p>
+          </div>
+          <!-- 窓口で払った額と 10 割の医療費は、どちらから入れてもよい。片方を入れると、もう片方に割合で換えた額が入る（Q-2197） -->
+          <div class="v3-f" data-need="cost">
+            <label for="paid0">窓口で<wbr>払った額</label>
+            <span class="v3-v is-yen"><input type="number" id="paid0" inputmode="numeric" min="0" step="1" placeholder="例：300000" aria-describedby="paid0-sub"><i>円</i></span>
+            <p class="v3-sub" id="paid0-sub">1か月分。保険の対象分。食事代・差額ベッド代は入れない。</p>
+          </div>
+          <div class="v3-f">
+            <label for="rate0">窓口の割合</label>
+            <span class="v3-v is-sel is-short"><select id="rate0"><option value="0.3">3割</option><option value="0.2">2割</option><option value="0.1">1割</option></select><i></i></span>
+          </div>
+          <div class="v3-f" data-need="cost">
+            <label for="cost0">医療費<wbr>（10割）</label>
+            <span class="v3-v is-yen"><input type="number" id="cost0" inputmode="numeric" min="0" step="1" placeholder="例：1000000" aria-describedby="cost0-sub"><i>円</i></span>
+            <p class="v3-sub" id="cost0-sub">領収書の点数 × 10円。</p>
+          </div>
+          <div class="v3-f" role="radiogroup" aria-labelledby="place-label">
+            <p class="place-label" id="place-label">入院か外来か</p>
+            <span class="v3-v is-radio"><label class="inline"><input type="radio" name="place0" value="in"> 入院</label><label class="inline"><input type="radio" name="place0" value="out"> 外来・薬局</label></span>
+          </div>
+        </fieldset>
       </section>
+
+      <div class="v3-rest">
+        <ul class="msgs" id="r-msgs"></ul>
+        <!-- 窓口の額が上限の式で出うる額の時は、もう 1 つの読み方を並べる（Q-2197・D1868 案 B）。10 割の額を領収書の点数と見比べる -->
+        <section class="v3-sec" id="r-two" aria-labelledby="h-two" hidden>
+          <h2 id="h-two">窓口での払い方</h2>
+          <div class="table-wrap" tabindex="0">
+            <table class="cmp" id="two-table">
+              <thead><tr><th scope="col">1か月</th><th scope="col">割合どおりに払った</th><th scope="col">上限まで払って止まった</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">自己負担</th><td id="r-two-a-self">—</td><td id="r-two-b-self">—</td></tr>
+                <tr><th scope="row">戻る額</th><td id="r-two-a">—</td><td id="r-two-b">—</td></tr>
+                <tr><th scope="row">医療費（10割）</th><td id="r-two-a-cost">—</td><td id="r-two-b-cost">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="small">領収書の点数 × 10円が、どちらの医療費に近いかで見分けます。</p>
+        </section>
+
+        <!-- くわしく入れる（SCREEN.md 1.1 の 4）。summary に今の状態を出す。開いた状態は保存しない -->
+        <div class="v3-opts" id="opts">
+          <details class="v3-opt print-state" id="d-when">
+            <summary>診療月・多数回該当 <span class="opt-state" id="s-when"></span></summary>
+            <div class="field">
+              <label for="period">診療月</label>
+              <select id="period"></select>
+              <p class="hint">2026年7月までと8月からで上限額が違う。</p>
+            </div>
+            <div class="field">
+              <label class="inline"><input type="checkbox" id="many"> 直近12か月に3回以上、高額療養費を受けた（多数回該当）</label>
+            </div>
+          </details>
+          <details class="v3-opt" id="d-rows">
+            <summary><span>ほかの病院・家族の分を<wbr>合算（世帯合算）</span> <span class="opt-state" id="s-rows">なし</span></summary>
+            <p class="small">同じ月・同じ保険の家族の分、別の病院の分を足します。70歳未満は1つの病院（入院・外来・歯科は別）で21,000円以上の分だけ合算。</p>
+            <ol class="rows" id="rows"></ol>
+            <div class="btn-row"><button type="button" class="btn" id="add-row">＋ 足す</button></div>
+          </details>
+          <details class="v3-opt" id="d-year">
+            <summary><span>年間上限<wbr>（2026年8月から）</span> <span class="opt-state" id="s-year">入力なし</span></summary>
+            <p class="small" id="year-note"></p>
+            <div class="field">
+              <label for="yearPaid">8月からの自己負担の合計（高額療養費を引いたあと）</label>
+              <div class="money"><input type="number" id="yearPaid" inputmode="numeric" min="0" step="1" placeholder="例：600000"><span class="unit">円</span><output class="yomi" for="yearPaid"></output></div>
+            </div>
+            <p class="small" id="year-result"></p>
+          </details>
+        </div>
+
+        <!-- 声で入力（yorozu-plans ROADMAP 7.37.1 K148）。対応しないブラウザでは出さない（lib/voice-input.js） -->
+        <div class="voice-box" data-voice-form="kogaku" hidden>
+          <button type="button" class="btn voice-btn">声で入れる</button>
+          <p class="hint">例：「78歳、入院して医療費は30万円」。声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。</p>
+          <p class="voice-status" aria-live="polite"></p>
+        </div>
+
+        <div class="v3-opts v3-sec">
+          <details class="v3-opt no-print" id="d-zu" hidden>
+            <summary>医療費と自己負担の図</summary>
+            <div class="zu-box" id="kzu-box" hidden>
+                      <div class="kzu" id="kzu"><button type="button" class="kzu-mark" id="kzu-mark"><span class="kzu-mark-dot" aria-hidden="true"></span></button></div>
+                    </div>
+          </details>
+          <details class="v3-opt" id="steps-box">
+            <summary>途中の計算</summary>
+            <table class="cmp sum" id="sum">
+              <tbody><tr class="ref" id="row-formula"><th scope="row">上限額の式</th><td id="t-formula">—</td></tr></tbody>
+            </table>
+            <div id="steps"></div>
+          </details>
+          <details class="v3-opt" id="d-table">
+            <summary><span>区分の表<wbr>（所得の目安・<wbr>上限額）</span></summary>
+            <p class="small" id="table-note"></p>
+            <h3>区分の目安</h3>
+            <div class="table-wrap" tabindex="0">
+              <table class="tbl cat-tbl" id="cat-table">
+                <thead><tr><th scope="col">区分</th><th scope="col"><span>健保</span><span>（標準</span><span>報酬</span><span>月額）</span></th><th scope="col"><span>国保</span><span>（旧</span><span>ただし</span><span>書き</span><span>所得）</span></th><th scope="col"><span>70歳</span><span>以上の</span><span>国保・</span><span>後期</span><span>（課税</span><span>所得）</span></th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <h3>上限額</h3>
+            <div class="table-wrap" tabindex="0">
+              <table class="tbl cat-tbl" id="cap-table">
+                <thead><tr><th scope="col">区分</th><th scope="col">70歳未満</th><th scope="col">70歳以上</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </details>
+          <details class="v3-opt">
+            <summary>この計算機の対象外</summary>
+            <ul class="small">
+              <li>入院中の食事代・差額ベッド代・先進医療など保険の対象外の費用。</li>
+              <li>健康保険組合などの付加給付、75歳になる月の上限の特例（半額）、長期高額疾病（人工透析など）の特例。</li>
+              <li>高額介護合算療養費、公費負担医療、月をまたぐ入院の分け方。</li>
+              <li>70歳以上で「収入が520万円未満」などで一般になる人の判定（区分を選ぶ時点で判断）。</li>
+            </ul>
+          </details>
+          <details class="v3-opt no-print" id="d-file">
+            <summary>入力の保存・書き出し</summary>
+            <p class="small">入力内容はこの端末のブラウザにだけ保存されます。「声で入れる」を使った時だけ、録った声を文字にするためにサーバーへ送ります。サーバーは、声も文字も保存しません。書き出し・読み込み・消去はこの画面のボタンから。</p>
+            <div class="btn-row">
+              <button type="button" class="btn" id="export">ファイルに書き出す</button>
+              <button type="button" class="btn" id="import">ファイルから読み込む</button>
+              <button type="button" class="btn" data-reset-storage="seido-keisan_kogaku_draft">保存した内容をすべて消す（初期状態に戻す）</button>
+              <input type="file" id="import-file" accept="application/json,.json" hidden>
+            </div>
+            <p class="small" id="file-msg" role="status"></p>
+          </details>
+
+          <!-- about-tool: 道具の説明（使い方ページの要約。WRITING 1 章） -->
+          <details class="about-tool v3-opt no-print" id="about-tool">
+            <summary>この道具について（使い方・計算のしくみ・注意）</summary>
+            <h3>高額療養費の計算でわかること</h3>
+            <p>1か月に窓口で払った額か医療費（10割）から、高額療養費の自己負担の上限額と、戻る額の目安を出します。2026年8月診療分からの上限額で計算し、診療月を選べば前の表と2027年8月からの表でも計算できます。</p>
+            <h3>使い方の要点</h3>
+            <ul>
+              <li>本人の年齢と入っている保険、所得区分を選びます。分からなければ区分の表で確かめられます。</li>
+              <li>窓口で払った額と割合（または1か月の医療費）と、入院か外来かを入れます。家族や別の病院の分は「世帯合算」の欄に足します。</li>
+            </ul>
+            <h3>計算のしくみ</h3>
+            <p>上限額は所得区分ごとの式で出し、70歳以上は外来（個人ごと）、70歳以上の世帯、世帯全体の順に計算します。1%の額は50銭以上を切り上げます。国民健康保険・後期高齢者医療の上限額も健康保険と同じ額です。厚生労働省の計算例（92,940円など）をテストで再現しています。</p>
+            <h3>注意</h3>
+            <p>食事代・差額ベッド代など保険の対象外の費用と、健康保険組合などの付加給付は入れていません。</p>
+          </details>
+          <!-- /about-tool -->
+        </div>
+
+        <div class="v3-end">
+          <p class="no-print" id="mynahoken" hidden>マイナ保険証なら、窓口で払うのは上限までです。</p>
+          <p>1か月の医療費の自己負担の上限額と、戻る額（高額療養費）を出します。</p>
+          <p>この計算は目安です。実際の額は加入先の保険者（協会けんぽ・健康保険組合・市区町村・後期高齢者医療広域連合）が決めます。</p>
+          <p class="badge" id="asof">2026年8月診療分からの上限額・確認日 <span id="asof-date">2026年11月12日</span>・入力はこの端末にだけ保存</p>
+          <p class="link-row"><a href="./guide.html">使い方・根拠・よくある質問（上限額の一覧・2027年8月からの変更）</a></p>
+          <p class="link-row"><a href="../iryohi/">戻った後の自己負担を、医療費控除の計算に入れる</a></p>
+        </div>
+      </div>
+
     </form>
-
-    <details class="card opt" id="d-when">
-      <summary>診療月・多数回該当: <span class="opt-state" id="s-when"></span></summary>
-      <div class="field">
-        <label for="period">診療月</label>
-        <select id="period"></select>
-        <p class="hint">2026年7月までと8月からで上限額が違う。</p>
-      </div>
-      <div class="field">
-        <label class="inline"><input type="checkbox" id="many"> 直近12か月に3回以上、高額療養費を受けた（多数回該当）</label>
-      </div>
-    </details>
-
-    <details class="card opt" id="d-rows">
-      <summary>ほかの病院・家族の分を合算（世帯合算）: <span class="opt-state" id="s-rows">なし</span></summary>
-      <p class="small">同じ月・同じ保険の家族の分、別の病院の分を足します。70歳未満は1つの病院（入院・外来・歯科は別）で21,000円以上の分だけ合算。</p>
-      <ol class="rows" id="rows"></ol>
-      <div class="btn-row"><button type="button" class="btn" id="add-row">＋ 足す</button></div>
-    </details>
-
-    <details class="card opt" id="d-year">
-      <summary>年間上限（2026年8月から）: <span class="opt-state" id="s-year">入力なし</span></summary>
-      <p class="small" id="year-note"></p>
-      <div class="field">
-        <label for="yearPaid">8月からの自己負担の合計（高額療養費を引いたあと）</label>
-        <div class="money"><input type="number" id="yearPaid" inputmode="numeric" min="0" step="1" placeholder="例：600000"><span class="unit">円</span><output class="yomi" for="yearPaid"></output></div>
-      </div>
-      <p class="small" id="year-result"></p>
-    </details>
-
-    <details class="card opt" id="d-table">
-      <summary>区分の表（標準報酬月額・国保・後期の所得の目安）</summary>
-      <p class="small" id="table-note"></p>
-      <div class="table-wrap" tabindex="0">
-        <table class="tbl" id="cat-table">
-          <thead><tr><th scope="col">区分</th><th scope="col">健保（標準報酬月額）</th><th scope="col">国保（旧ただし書き所得）</th><th scope="col">70歳以上の国保・後期（課税所得）</th><th scope="col">70歳未満の上限（多数回）</th><th scope="col">70歳以上（外来）</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </details>
-
-    <details class="card opt">
-      <summary>この計算機の対象外</summary>
-      <ul class="small">
-        <li>入院中の食事代・差額ベッド代・先進医療など保険の対象外の費用。</li>
-        <li>健康保険組合などの付加給付、75歳になる月の上限の特例（半額）、長期高額疾病（人工透析など）の特例。</li>
-        <li>高額介護合算療養費、公費負担医療、月をまたぐ入院の分け方。</li>
-        <li>70歳以上で「収入が520万円未満」などで一般になる人の判定（区分を選ぶ時点で判断）。</li>
-      </ul>
-    </details>
-
-    <details class="card opt no-print" id="d-file">
-      <summary>入力の保存・書き出し</summary>
-      <p class="small">入力内容はこの端末のブラウザにだけ保存されます。「声で入れる」を使った時だけ、録った声を文字にするためにサーバーへ送ります。サーバーは、声も文字も保存しません。書き出し・読み込み・消去はこの画面のボタンから。</p>
-      <div class="btn-row">
-        <button type="button" class="btn" id="export">ファイルに書き出す</button>
-        <button type="button" class="btn" id="import">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="seido-keisan_kogaku_draft">保存した内容をすべて消す（初期状態に戻す）</button>
-        <input type="file" id="import-file" accept="application/json,.json" hidden>
-      </div>
-      <p class="small" id="file-msg" role="status"></p>
-    </details>
-
-    <!-- about-tool: 道具の説明（使い方ページの要約。WRITING 1 章） -->
-    <details class="about-tool card opt no-print" id="about-tool">
-      <summary>この道具について（使い方・計算のしくみ・注意）</summary>
-      <h3>高額療養費の計算でわかること</h3>
-      <p>1か月に窓口で払った額か医療費（10割）から、高額療養費の自己負担の上限額と、戻る額の目安を出します。2026年8月診療分からの上限額で計算し、診療月を選べば前の表と2027年8月からの表でも計算できます。</p>
-      <h3>使い方の要点</h3>
-      <ul>
-        <li>本人の年齢と入っている保険、所得区分を選びます。分からなければ区分の表で確かめられます。</li>
-        <li>窓口で払った額と割合（または1か月の医療費）と、入院か外来かを入れます。家族や別の病院の分は「世帯合算」の欄に足します。</li>
-      </ul>
-      <h3>計算のしくみ</h3>
-      <p>上限額は所得区分ごとの式で出し、70歳以上は外来（個人ごと）、70歳以上の世帯、世帯全体の順に計算します。1%の額は50銭以上を切り上げます。国民健康保険・後期高齢者医療の上限額も健康保険と同じ額です。厚生労働省の計算例（92,940円など）をテストで再現しています。</p>
-      <h3>注意</h3>
-      <p>食事代・差額ベッド代など保険の対象外の費用と、健康保険組合などの付加給付は入れていません。</p>
-    </details>
-    <!-- /about-tool -->
-
-    <p class="small link-row"><a href="./guide.html">使い方・根拠・よくある質問（上限額の一覧・2027年8月からの変更）</a></p>
-
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -244,10 +276,11 @@
   </footer>
 
   <script src="../used.js"></script>
-  <script src="../lib/screen-parts.js"></script>
   <script src="../lib/kogaku-values.js"></script>
   <script src="../lib/kogaku.js"></script>
   <script src="./chart.js"></script>
+  <script src="../lib/screen-parts.js"></script>
+  <script src="../screen-v3.js"></script>
   <script src="../reset-storage.js"></script>
   <script src="./app.js"></script>
   <script src="../lib/voice-input.js"></script>

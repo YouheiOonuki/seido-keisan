@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-field="kyufu">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,7 +21,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -45,342 +45,347 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
+  <link rel="stylesheet" href="./ikukyu.css">
   <!-- 結果は app.js で描くので、描き終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
   <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
 
 <body>
 
-  <header class="app-header">
-    <h1>育休・産休の給付金と手取りの計算</h1>
-    <p class="subtitle">会社員の育休・産休でもらえるお金（出産手当金・出産育児一時金・育児休業給付金・出生後休業支援給付金）と、社会保険料の免除、休業中の手取りの目安を計算します。月ごとの受け取りの目安まで。</p>
-    <p class="lang-switch small"><a href="../en/childcare-leave/" hreflang="en" lang="en">English: Japan Childcare Leave Benefit Calculator</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+    <a class="v3-lang" href="../en/childcare-leave/" lang="en" hreflang="en">English</a>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.1・D59）: 見出しの下に場所を取り、開いた時から例の答え（「例」付き）を出す。下へ送ると上端に貼り付き、結果が見えている間は消える（Q-2191） -->
-  <div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="fixbar" role="status">
-    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span> ▸ 結果へ</a>
+  <!-- 答えの数字が画面の外にある間、上端に出す 1 行（SCREEN.md 1.1「v3 の頁」）。読み込み時は無い（CLS を出さない） -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span></a>
   </div>
 
-  <main class="app-main layout-2col">
-
-    <p>毎月の給与と出産予定日を入れると、産休・育休の間に受け取る出産手当金と育児休業給付金、休業中の手取りの目安が月ごとに出ます。</p>
-    <p class="badge" id="asof">2026年8月1日からの上限額・法令と厚生労働省・協会けんぽの資料で計算・確認日 <span id="asof-date">2026年11月12日</span></p>
-
+  <main class="v3-tool">
     <form id="form" autocomplete="off" onsubmit="return false">
 
-      <!-- 必須の入力（SCREEN.md 1.1 の 2）。一部の人だけの入力は結果の後ろの「くわしく入れる」へ -->
-      <fieldset class="card req" id="req">
-        <legend>休む人・お給料・出産予定日</legend>
-        <div class="field">
-          <label for="role">あなたは</label>
-          <select id="role" data-k="role">
-            <option value="mother">出産する本人（産休のあと育休）</option>
-            <option value="father">配偶者が出産する（産後パパ育休・育休）</option>
-          </select>
+      <section class="v3-first" aria-labelledby="h-tool">
+        <h1 id="h-tool"><span>育休・産休の給付金と</span><span>手取りの計算</span></h1>
+        <div class="v3-out" id="result-card" tabindex="-1">
+          <div class="v3-stick"><div class="v3-live" aria-live="polite">
+            <p class="v3-lead"><span class="v3-cond" id="r-cond"></span><span id="r-lead"></span></p>
+            <p class="v3-num" id="result-main"><span id="r-big">—</span><small>円</small></p>
+            <div class="v3-say" id="msgs" hidden></div>
+            <p class="v3-next" id="next" hidden><span id="next-pre"></span><span class="v3-nb"><b id="next-yen"></b><span id="next-post"></span></span></p>
+            <details class="v3-rows" id="rows">
+              <summary>内訳</summary>
+              <dl><dt id="dt-own">出産手当金</dt><dd id="s-own">—</dd><dt id="dt-ichiji">出産育児一時金</dt><dd id="s-ichiji">—</dd><dt id="dt-leave">育児休業給付金</dt><dd id="s-leave">—</dd><dt id="dt-shien">出生後休業支援給付金</dt><dd id="s-shien">—</dd></dl>
+            </details>
+          </div></div>
         </div>
-        <details class="rels">
-          <summary>対象になる人</summary>
-          <p class="hint">会社員など、勤め先の健康保険・厚生年金・雇用保険に入っている人の計算です。自営業・フリーランス（国民健康保険）、公務員の共済組合は対象外です。</p>
-        </details>
-        <div class="field">
-          <label for="salary">毎月の給与（額面）</label>
-          <p class="hint">残業代・手当を含む、税や保険料を引く前の額。賞与は除く。</p>
-          <div class="money"><input type="number" id="salary" data-k="salary" inputmode="numeric" min="0" step="1" placeholder="例：300000"><span class="unit">円</span><output class="yomi" for="salary"></output></div>
-        </div>
-        <div class="field">
-          <label for="dueDate">出産予定日</label>
-          <input type="date" id="dueDate" data-k="dueDate">
-        </div>
-      </fieldset>
-
-      <section class="card result-card" aria-labelledby="h-result" id="result-card" tabindex="-1">
-        <div class="result-head"><h2 id="h-result">計算の結果</h2><p class="example-line" id="r-example" hidden></p></div>
-        <div id="msgs" class="notice" hidden></div>
-        <div class="result-main" id="result-main" aria-live="polite">
-          <p class="lead" id="r-lead">受け取る給付の合計（目安）</p>
-          <p class="big" id="r-big">—</p>
-          <p class="detail" id="r-detail"></p>
-        </div>
-
-        <details class="rels">
-          <summary>給付ごとの額と計算</summary>
-          <ul class="benefits" id="benefits"></ul>
-        </details>
-        <details class="rels">
-          <summary>出生後休業支援給付金（13%の上乗せ）の要件</summary>
-          <div class="judge" id="judge">
-            <div class="judge-box" id="j-days"><p class="judge-title">育休の日数（14日以上）</p><p class="judge-tag">—</p><p class="judge-why"></p></div>
-            <div class="judge-box" id="j-spouse"><p class="judge-title">配偶者の要件</p><p class="judge-tag">—</p><p class="judge-why"></p></div>
+        <fieldset class="v3-in" id="req">
+          <legend class="visually-hidden">休む人・お給料・出産予定日</legend>
+          <div class="v3-f">
+            <label for="role">あなたは</label>
+            <span class="v3-v is-sel"><select id="role" data-k="role"><option value="mother">出産する本人（産休と育休）</option><option value="father">配偶者が出産する（育休）</option></select><i></i></span>
           </div>
-        </details>
-        <details class="rels">
-          <summary>休業中の手取りの目安（1か月）</summary>
-          <div class="table-wrap" tabindex="0">
-            <table class="cmp" id="net">
-              <thead><tr><th scope="col">項目</th><th scope="col">金額</th></tr></thead>
-              <tbody></tbody>
-            </table>
+          <div class="v3-f">
+            <label for="salary">毎月の給与<wbr>（額面）</label>
+            <span class="v3-v is-yen"><input type="number" id="salary" data-k="salary" inputmode="numeric" min="0" step="1" placeholder="例：300000" aria-describedby="salary-sub"><i>円</i></span>
+            <p class="v3-sub" id="salary-sub">残業代・手当を含む、税や保険料を引く前の額。賞与は除く。</p>
           </div>
-          <p class="small" id="net-note"></p>
-        </details>
-        <details class="rels">
-          <summary>社会保険料の免除</summary>
-          <p class="small" id="exempt"></p>
-        </details>
-        <details class="rels">
-          <summary>月ごとの受け取りと住民税の目安</summary>
-          <p class="small">申請がふつうに進んだときの時期で、勤め先の手続きで前後します。<span id="jumin-how"></span></p>
-          <div class="izu-box" id="izu-box" hidden>
-            <div class="izu" id="izu"><button type="button" class="izu-mark" id="izu-mark"><span class="izu-mark-dot" aria-hidden="true"></span><span class="izu-mark-label" id="izu-mark-day" aria-hidden="true"></span></button></div>
+          <div class="v3-f">
+            <label for="dueDate">出産予定日</label>
+            <span class="v3-v is-date"><input type="date" id="dueDate" data-k="dueDate"><i></i></span>
           </div>
-          <div class="table-wrap" tabindex="0">
-            <table class="cmp sched" id="sched">
-              <thead><tr><th scope="col">月</th><th scope="col">休業</th><th scope="col">社会保険料</th><th scope="col">住民税（目安）</th><th scope="col">受け取り（目安）</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </details>
-
-        <details class="rels" id="period-detail">
-          <summary>育児休業給付金の支給単位期間ごとの額</summary>
-          <div class="table-wrap" tabindex="0">
-            <table class="cmp" id="periods">
-              <thead><tr><th scope="col">回</th><th scope="col">期間</th><th scope="col">日数</th><th scope="col">給付率</th><th scope="col">金額</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </details>
-
-        <details class="rels" id="jitan-result" hidden>
-          <summary>時短勤務で復帰した場合（育児時短就業給付金）</summary>
-          <p class="small" id="jitan-text"></p>
-        </details>
-        <details class="rels">
-          <summary>途中の計算</summary>
-          <table class="steps" id="steps">
-            <caption class="small" style="caption-side:bottom;text-align:left">金額の下の小さな字は、使った式と規則です。</caption>
-            <tbody></tbody>
-          </table>
-        </details>
-
-        <p class="small">この計算は目安です。実際の額は健康保険とハローワークが決めます。根拠と注意は<a href="./guide.html#basis">使い方ページ</a>に。</p>
-        <p class="small"><span id="jumin-line">休業中も住民税はかかります</span> → <a href="../juminzei/" id="to-juminzei">住民税の計算（令和9年度）</a></p>
+        </fieldset>
       </section>
 
-      <!-- くわしく入れる（SCREEN.md 1.1 の 4）。summary に今の状態を出す。開いた状態は保存しない -->
-      <div class="opts" id="opts">
-        <details class="card opt" id="opt-kyuyo">
-          <summary>給与明細の額でくわしく入れる（任意）: <span class="opt-state" id="sum-kyuyo">入力なし</span></summary>
-          <div class="field">
-            <label for="hyojun">標準報酬月額</label>
-            <p class="hint">「健康保険・厚生年金保険の標準報酬月額決定通知書」や給与明細の額。空なら毎月の給与から等級表で決めます。出産手当金と社会保険料に使います。</p>
-            <div class="money"><input type="number" id="hyojun" data-k="hyojun" inputmode="numeric" min="0" step="1" placeholder="自動"><span class="unit">円</span><output class="yomi" for="hyojun"></output></div>
-          </div>
-          <div class="field">
-            <label for="wage6">休業を始める前の6か月に支払われた給与の合計</label>
-            <p class="hint">賞与を除きます。出産する本人は、産休を始める前の6か月です。空なら「毎月の給与 × 6」で計算します。育児休業給付金に使います。</p>
-            <div class="money"><input type="number" id="wage6" data-k="wage6" inputmode="numeric" min="0" step="1" placeholder="自動"><span class="unit">円</span><output class="yomi" for="wage6"></output></div>
-          </div>
-          <label class="inline mother-only"><input type="checkbox" id="under12" data-k="under12"> 今の健康保険に入って12か月たっていない（出産手当金の計算が変わります）</label>
-        </details>
-
-        <details class="card opt" id="opt-birth">
-          <summary>出産: <span class="opt-state" id="sum-birth">1人</span></summary>
-        <div class="field">
-          <label for="birthDate">生まれた日（生まれていれば）</label>
-          <input type="date" id="birthDate" data-k="birthDate">
-          <p class="hint">空なら予定日に生まれたとして計算します。</p>
-        </div>
-        <div class="grid2">
-          <div class="field">
-            <label for="babies">生まれる子の数</label>
-            <select id="babies" data-k="babies">
-              <option value="1">1人</option>
-              <option value="2">2人（双子）</option>
-              <option value="3">3人</option>
-            </select>
-          </div>
-          <div class="field">
-            <span class="field-label">出産する病院など</span>
-            <label class="inline"><input type="checkbox" id="sanka" data-k="sanka"> 産科医療補償制度に入っている（多くの病院・産院が加入）</label>
-          </div>
-        </div>
-        </details>
-
-        <details class="card opt" id="opt-leave">
-          <summary>育休の予定: <span class="opt-state" id="sum-leave">入力なし</span></summary>
-        <p class="small mother-only">産休は予定日の42日前から産後8週まで、育休はその翌日から。</p>
-        <div class="father-only">
-          <label class="inline"><input type="checkbox" id="papa-use" data-k="papa.use"> 産後パパ育休（出生時育児休業）を取る</label>
-          <div class="sub-block" id="papa-block">
-            <p class="small">生まれてから8週間の中で28日まで。育休とは別です。</p>
-            <div class="grid2">
-              <div class="field"><label for="papa-start">産後パパ育休の開始日</label><input type="date" id="papa-start" data-k="papa.start"></div>
-              <div class="field"><label for="papa-end">産後パパ育休の終了日</label><input type="date" id="papa-end" data-k="papa.end"></div>
+      <div class="v3-rest">
+        <!-- くわしく入れる（SCREEN.md 1.1 の 4）。summary に今の状態を出す。開いた状態は保存しない -->
+        <div class="v3-opts" id="opts">
+          <details class="v3-opt" id="opt-kyuyo">
+            <summary><span>給与明細の額で<wbr>くわしく入れる</span> <span class="opt-state" id="sum-kyuyo">入力なし</span></summary>
+            <div class="field">
+              <label for="hyojun">標準報酬月額</label>
+              <p class="hint">「健康保険・厚生年金保険の標準報酬月額決定通知書」や給与明細の額。空なら毎月の給与から等級表で決めます。出産手当金と社会保険料に使います。</p>
+              <div class="money"><input type="number" id="hyojun" data-k="hyojun" inputmode="numeric" min="0" step="1" placeholder="自動"><span class="unit">円</span><output class="yomi" for="hyojun"></output></div>
             </div>
-          </div>
+            <div class="field">
+              <label for="wage6">休業を始める前の6か月に支払われた給与の合計</label>
+              <p class="hint">賞与を除きます。出産する本人は、産休を始める前の6か月です。空なら「毎月の給与 × 6」で計算します。育児休業給付金に使います。</p>
+              <div class="money"><input type="number" id="wage6" data-k="wage6" inputmode="numeric" min="0" step="1" placeholder="自動"><span class="unit">円</span><output class="yomi" for="wage6"></output></div>
+            </div>
+            <label class="inline mother-only"><input type="checkbox" id="under12" data-k="under12"> 今の健康保険に入って12か月たっていない（出産手当金の計算が変わります）</label>
+          </details>
+          <details class="v3-opt print-state" id="opt-birth">
+            <summary>出産 <span class="opt-state" id="sum-birth">1人</span></summary>
+            <div class="field">
+              <label for="birthDate">生まれた日（生まれていれば）</label>
+              <input type="date" id="birthDate" data-k="birthDate">
+              <p class="hint">空なら予定日に生まれたとして計算します。</p>
+            </div>
+            <div class="grid2">
+              <div class="field">
+                <label for="babies">生まれる子の数</label>
+                <select id="babies" data-k="babies">
+                  <option value="1">1人</option>
+                  <option value="2">2人（双子）</option>
+                  <option value="3">3人</option>
+                </select>
+              </div>
+              <div class="field">
+                <span class="field-label">出産する病院など</span>
+                <label class="inline"><input type="checkbox" id="sanka" data-k="sanka"> 産科医療補償制度に入っている（多くの病院・産院が加入）</label>
+              </div>
+            </div>
+          </details>
+          <details class="v3-opt" id="opt-leave">
+            <summary>育休の予定 <span class="opt-state" id="sum-leave">入力なし</span></summary>
+            <p class="small mother-only">産休は予定日の42日前から産後8週まで、育休はその翌日から。</p>
+            <div class="father-only">
+              <label class="inline"><input type="checkbox" id="papa-use" data-k="papa.use"> 産後パパ育休（出生時育児休業）を取る</label>
+              <div class="sub-block" id="papa-block">
+                <p class="small">生まれてから8週間の中で28日まで。育休とは別です。</p>
+                <div class="grid2">
+                  <div class="field"><label for="papa-start">産後パパ育休の開始日</label><input type="date" id="papa-start" data-k="papa.start"></div>
+                  <div class="field"><label for="papa-end">産後パパ育休の終了日</label><input type="date" id="papa-end" data-k="papa.end"></div>
+                </div>
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="field father-only">
+                <label for="leaveStart">育休の開始日</label>
+                <input type="date" id="leaveStart" data-k="leaveStart">
+                <p class="hint" id="leaveStart-hint">空なら生まれた日から。</p>
+              </div>
+              <div class="field">
+                <label for="leaveEnd">育休の終了日</label>
+                <input type="date" id="leaveEnd" data-k="leaveEnd">
+                <p class="hint" id="leaveEnd-hint">空なら子が1歳になる前日まで。保育所に入れないときなどは、1歳6か月、2歳まで延ばせます。</p>
+              </div>
+            </div>
+            <p class="small" id="stage-note" hidden></p>
+          </details>
+          <details class="v3-opt mother-only print-state" id="opt-spouse">
+            <summary><span>配偶者（パートナー）の状況</span> <span class="opt-state" id="sum-spouse"></span></summary>
+            <div class="field mother-only">
+              <label for="spouse">配偶者（パートナー）の状況</label>
+              <select id="spouse" data-k="spouse">
+                <option value="leave14">14日以上の育休を取る</option>
+                <option value="noLeave">育休なし・14日未満</option>
+                <option value="notEmployee">専業主婦（夫）・自営業など</option>
+                <option value="none">配偶者がいない</option>
+              </select>
+              <p class="hint">育休は、会社員などの人が、子が生まれてから8週間の間に取る分。13%の上乗せの判定に使います。</p>
+            </div>
+          </details>
+          <details class="v3-opt print-state" id="opt-net">
+            <summary>保険料と手取り <span class="opt-state" id="sum-net"></span></summary>
+            <div class="grid2">
+              <div class="field">
+                <label for="pref">健康保険</label>
+                <select id="pref" data-k="pref">
+                  <optgroup label="協会けんぽ（勤め先の都道府県・令和8年度の料率）">
+                  <option value="hokkaido">北海道（10.28%）</option>
+                  <option value="aomori">青森県（9.85%）</option>
+                  <option value="iwate">岩手県（9.51%）</option>
+                  <option value="miyagi">宮城県（10.10%）</option>
+                  <option value="akita">秋田県（10.01%）</option>
+                  <option value="yamagata">山形県（9.75%）</option>
+                  <option value="fukushima">福島県（9.50%）</option>
+                  <option value="ibaraki">茨城県（9.52%）</option>
+                  <option value="tochigi">栃木県（9.82%）</option>
+                  <option value="gunma">群馬県（9.68%）</option>
+                  <option value="saitama">埼玉県（9.67%）</option>
+                  <option value="chiba">千葉県（9.73%）</option>
+                  <option value="tokyo">東京都（9.85%）</option>
+                  <option value="kanagawa">神奈川県（9.92%）</option>
+                  <option value="niigata">新潟県（9.21%）</option>
+                  <option value="toyama">富山県（9.59%）</option>
+                  <option value="ishikawa">石川県（9.70%）</option>
+                  <option value="fukui">福井県（9.71%）</option>
+                  <option value="yamanashi">山梨県（9.55%）</option>
+                  <option value="nagano">長野県（9.63%）</option>
+                  <option value="gifu">岐阜県（9.80%）</option>
+                  <option value="shizuoka">静岡県（9.61%）</option>
+                  <option value="aichi">愛知県（9.93%）</option>
+                  <option value="mie">三重県（9.77%）</option>
+                  <option value="shiga">滋賀県（9.88%）</option>
+                  <option value="kyoto">京都府（9.89%）</option>
+                  <option value="osaka">大阪府（10.13%）</option>
+                  <option value="hyogo">兵庫県（10.12%）</option>
+                  <option value="nara">奈良県（9.91%）</option>
+                  <option value="wakayama">和歌山県（10.06%）</option>
+                  <option value="tottori">鳥取県（9.86%）</option>
+                  <option value="shimane">島根県（9.94%）</option>
+                  <option value="okayama">岡山県（10.05%）</option>
+                  <option value="hiroshima">広島県（9.78%）</option>
+                  <option value="yamaguchi">山口県（10.15%）</option>
+                  <option value="tokushima">徳島県（10.24%）</option>
+                  <option value="kagawa">香川県（10.02%）</option>
+                  <option value="ehime">愛媛県（9.98%）</option>
+                  <option value="kochi">高知県（10.05%）</option>
+                  <option value="fukuoka">福岡県（10.11%）</option>
+                  <option value="saga">佐賀県（10.55%）</option>
+                  <option value="nagasaki">長崎県（10.06%）</option>
+                  <option value="kumamoto">熊本県（10.08%）</option>
+                  <option value="oita">大分県（10.08%）</option>
+                  <option value="miyazaki">宮崎県（9.77%）</option>
+                  <option value="kagoshima">鹿児島県（10.13%）</option>
+                  <option value="okinawa">沖縄県（9.44%）</option>
+                  </optgroup>
+                  <option value="custom">健保組合など（料率を入れる）</option>
+                </select>
+              </div>
+              <div class="field" id="custom-rate-block">
+                <label for="customRate">健康保険料率（労使の合計）</label>
+                <div class="money"><input type="number" id="customRate" data-k="customRate" inputmode="decimal" min="0" max="20" step="0.01"><span class="unit">%</span></div>
+              </div>
+            </div>
+            <label class="inline"><input type="checkbox" id="over40" data-k="over40"> 40歳以上（介護保険料もかかる）</label>
+            <div class="grid2">
+              <div class="field">
+                <label for="juminzei">毎月の住民税</label>
+                <p class="hint">給与明細の「住民税」の額。空なら年収から見立てます。</p>
+                <div class="money"><input type="number" id="juminzei" data-k="juminzei" inputmode="numeric" min="0" step="1" placeholder="自動"><span class="unit">円</span></div>
+              </div>
+              <div class="field">
+                <label for="nenshu">休みに入る前の年の年収（額面）</label>
+                <p class="hint">賞与を含む額。空なら毎月の給与の12か月分。</p>
+                <div class="money"><input type="number" id="nenshu" data-k="nenshu" inputmode="numeric" min="0" step="1" placeholder="自動"><span class="unit">円</span><output class="yomi" for="nenshu"></output></div>
+              </div>
+              <div class="field">
+                <label for="tedori">休業前の毎月の手取り</label>
+                <p class="hint">給与明細の「差引支給額」。</p>
+                <div class="money"><input type="number" id="tedori" data-k="tedori" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span><output class="yomi" for="tedori"></output></div>
+              </div>
+            </div>
+          </details>
+          <details class="v3-opt" id="opt-jitan">
+            <summary><span>育休のあと、<wbr>時短勤務で復帰する</span> <span class="opt-state" id="sum-jitan">なし</span></summary>
+            <label class="inline"><input type="checkbox" id="jitan-use" data-k="jitan.use"> 育休のあと、時短勤務で復帰する（育児時短就業給付金も計算）</label>
+            <div class="sub-block" id="jitan-block">
+              <div class="field">
+                <label for="jitan-salary">時短勤務の毎月の給与（額面）</label>
+                <div class="money"><input type="number" id="jitan-salary" data-k="jitan.salary" inputmode="numeric" min="0" step="1" placeholder="例：220000"><span class="unit">円</span><output class="yomi" for="jitan-salary"></output></div>
+              </div>
+            </div>
+          </details>
         </div>
-        <div class="grid2">
-          <div class="field father-only">
-            <label for="leaveStart">育休の開始日</label>
-            <input type="date" id="leaveStart" data-k="leaveStart">
-            <p class="hint" id="leaveStart-hint">空なら生まれた日から。</p>
-          </div>
-          <div class="field">
-            <label for="leaveEnd">育休の終了日</label>
-            <input type="date" id="leaveEnd" data-k="leaveEnd">
-            <p class="hint" id="leaveEnd-hint">空なら子が1歳になる前日まで。保育所に入れないときなどは、1歳6か月、2歳まで延ばせます。</p>
-          </div>
-        </div>
-        </details>
 
-        <details class="card opt mother-only" id="opt-spouse">
-          <summary>配偶者（パートナー）の状況: <span class="opt-state" id="sum-spouse"></span></summary>
-        <div class="field mother-only">
-          <label for="spouse">配偶者（パートナー）の状況</label>
-          <select id="spouse" data-k="spouse">
-            <option value="leave14">会社員などで、生まれてから8週間の間に14日以上の育休を取る</option>
-            <option value="noLeave">会社員などで、育休を取らない・14日未満</option>
-            <option value="notEmployee">専業主婦（主夫）・自営業・フリーランスなど</option>
-            <option value="none">配偶者がいない（ひとり親など）</option>
-          </select>
-          <p class="hint">13%の上乗せの判定に使います。</p>
-        </div>
-        </details>
+        <div class="v3-opts v3-sec">
+          <details class="v3-opt">
+            <summary>給付ごとの額と計算</summary>
+            <ul class="benefits" id="benefits"></ul>
+            <p class="small">どれも非課税です。</p>
+            <div class="small" id="notes"></div>
+          </details>
+          <details class="v3-opt">
+            <summary><span>出生後休業支援給付金<wbr>（13%の上乗せ）の要件</span></summary>
+            <div class="judge" id="judge">
+              <div class="judge-box" id="j-days"><p class="judge-title">育休の日数（14日以上）</p><p class="judge-tag">—</p><p class="judge-why"></p></div>
+              <div class="judge-box" id="j-spouse"><p class="judge-title">配偶者の要件</p><p class="judge-tag">—</p><p class="judge-why"></p></div>
+            </div>
+          </details>
+          <details class="v3-opt">
+            <summary><span>休業中の手取りの目安<wbr>（1か月）</span></summary>
+            <div class="table-wrap" tabindex="0">
+              <table class="cmp" id="net">
+                <thead><tr><th scope="col">項目</th><th scope="col">金額</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="small" id="net-note"></p>
+          </details>
+          <details class="v3-opt">
+            <summary>社会保険料の免除</summary>
+            <p class="small" id="exempt"></p>
+          </details>
+          <details class="v3-opt">
+            <summary>月ごとの受け取りと住民税の目安</summary>
+            <p class="small">申請がふつうに進んだときの時期で、勤め先の手続きで前後します。<span id="jumin-how"></span></p>
+            <div class="izu-box" id="izu-box" hidden>
+              <div class="izu" id="izu"><button type="button" class="izu-mark" id="izu-mark"><span class="izu-mark-dot" aria-hidden="true"></span><span class="izu-mark-label" id="izu-mark-day" aria-hidden="true"></span></button></div>
+            </div>
+            <div class="table-wrap" tabindex="0">
+              <table class="cmp sched" id="sched">
+                <thead><tr><th scope="col">月</th><th scope="col">休業</th><th scope="col">社会保険料</th><th scope="col">住民税（目安）</th><th scope="col">受け取り（目安）</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </details>
+          <details class="v3-opt" id="period-detail">
+            <summary><span>育児休業給付金の<wbr>支給単位期間ごとの額</span></summary>
+            <div class="table-wrap" tabindex="0">
+              <table class="cmp" id="periods">
+                <thead><tr><th scope="col">回</th><th scope="col">期間</th><th scope="col">日数</th><th scope="col">給付率</th><th scope="col">金額</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </details>
+          <details class="v3-opt" id="jitan-result" hidden>
+            <summary><span>時短勤務で復帰した場合<wbr>（育児時短就業給付金）</span></summary>
+            <p class="small" id="jitan-text"></p>
+          </details>
+          <details class="v3-opt">
+            <summary>途中の計算</summary>
+            <table class="steps" id="steps">
+              <caption class="small" style="caption-side:bottom;text-align:left">金額の下の小さな字は、使った式と規則です。</caption>
+              <tbody></tbody>
+            </table>
+          </details>
+          <details class="v3-opt no-print" id="file-box">
+            <summary>入力の保存・書き出し</summary>
+            <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去はこの画面のボタンから。</p>
+            <div class="btn-row">
+              <button type="button" class="btn" id="export">ファイルに書き出す</button>
+              <button type="button" class="btn" id="import">ファイルから読み込む</button>
+              <button type="button" class="btn" data-reset-storage="seido-keisan_ikukyu_draft">保存した内容をすべて消す（初期状態に戻す）</button>
+              <input type="file" id="import-file" accept="application/json,.json" hidden>
+            </div>
+            <p class="small" id="file-msg" role="status"></p>
+          </details>
 
-        <details class="card opt" id="opt-net">
-          <summary>保険料と手取り（任意）: <span class="opt-state" id="sum-net"></span></summary>
-        <div class="grid2">
-          <div class="field">
-            <label for="pref">健康保険</label>
-            <select id="pref" data-k="pref">
-              <optgroup label="協会けんぽ（勤め先の都道府県・令和8年度の料率）">
-              <option value="hokkaido">北海道（10.28%）</option>
-              <option value="aomori">青森県（9.85%）</option>
-              <option value="iwate">岩手県（9.51%）</option>
-              <option value="miyagi">宮城県（10.10%）</option>
-              <option value="akita">秋田県（10.01%）</option>
-              <option value="yamagata">山形県（9.75%）</option>
-              <option value="fukushima">福島県（9.50%）</option>
-              <option value="ibaraki">茨城県（9.52%）</option>
-              <option value="tochigi">栃木県（9.82%）</option>
-              <option value="gunma">群馬県（9.68%）</option>
-              <option value="saitama">埼玉県（9.67%）</option>
-              <option value="chiba">千葉県（9.73%）</option>
-              <option value="tokyo">東京都（9.85%）</option>
-              <option value="kanagawa">神奈川県（9.92%）</option>
-              <option value="niigata">新潟県（9.21%）</option>
-              <option value="toyama">富山県（9.59%）</option>
-              <option value="ishikawa">石川県（9.70%）</option>
-              <option value="fukui">福井県（9.71%）</option>
-              <option value="yamanashi">山梨県（9.55%）</option>
-              <option value="nagano">長野県（9.63%）</option>
-              <option value="gifu">岐阜県（9.80%）</option>
-              <option value="shizuoka">静岡県（9.61%）</option>
-              <option value="aichi">愛知県（9.93%）</option>
-              <option value="mie">三重県（9.77%）</option>
-              <option value="shiga">滋賀県（9.88%）</option>
-              <option value="kyoto">京都府（9.89%）</option>
-              <option value="osaka">大阪府（10.13%）</option>
-              <option value="hyogo">兵庫県（10.12%）</option>
-              <option value="nara">奈良県（9.91%）</option>
-              <option value="wakayama">和歌山県（10.06%）</option>
-              <option value="tottori">鳥取県（9.86%）</option>
-              <option value="shimane">島根県（9.94%）</option>
-              <option value="okayama">岡山県（10.05%）</option>
-              <option value="hiroshima">広島県（9.78%）</option>
-              <option value="yamaguchi">山口県（10.15%）</option>
-              <option value="tokushima">徳島県（10.24%）</option>
-              <option value="kagawa">香川県（10.02%）</option>
-              <option value="ehime">愛媛県（9.98%）</option>
-              <option value="kochi">高知県（10.05%）</option>
-              <option value="fukuoka">福岡県（10.11%）</option>
-              <option value="saga">佐賀県（10.55%）</option>
-              <option value="nagasaki">長崎県（10.06%）</option>
-              <option value="kumamoto">熊本県（10.08%）</option>
-              <option value="oita">大分県（10.08%）</option>
-              <option value="miyazaki">宮崎県（9.77%）</option>
-              <option value="kagoshima">鹿児島県（10.13%）</option>
-              <option value="okinawa">沖縄県（9.44%）</option>
-              </optgroup>
-              <option value="custom">健康保険組合など（料率を入れる）</option>
-            </select>
-          </div>
-          <div class="field" id="custom-rate-block">
-            <label for="customRate">健康保険料率（労使の合計）</label>
-            <div class="money"><input type="number" id="customRate" data-k="customRate" inputmode="decimal" min="0" max="20" step="0.01"><span class="unit">%</span></div>
-          </div>
+          <!-- about-tool: 道具の説明（使い方ページの要約。AdSense 審査 2026-10-04） -->
+          <details class="about-tool v3-opt no-print" id="about-tool">
+            <summary>この道具について（使い方・計算のしくみ・注意）</summary>
+            <h3>育休・産休の計算でわかること</h3>
+            <p>出産手当金・出産育児一時金・育児休業給付金などの給付の額と、休業中の手取りの目安、社会保険料の免除を出します。出産する本人や育休を取る配偶者が、休む前の家計の見通しに使います。</p>
+            <h3>使い方の要点</h3>
+            <ul>
+            <li>「出産する本人」か「配偶者が出産する」かを選び、毎月の給与（額面。賞与を除く）と出産予定日を入れます。</li>
+            <li>標準報酬月額や休業前6か月の給与の合計は、入力の下の「給与明細の額でくわしく入れる」に入れると、より近い額になります。</li>
+            <li>育休の日付や健康保険・住民税も入力の下で入れます。育休の終了日が空なら、子が1歳になる前日までです。2歳まで延ばしたときの給付も出ます。</li>
+            </ul>
+            <h3>計算のしくみ</h3>
+            <p>出産手当金は、標準報酬月額 ÷ 30 × 2/3 を1日あたりの額とし、産前・産後の日数を掛けます。育児休業給付金は、休業開始時賃金日額（休業前6か月の給与 ÷ 180）× 30日 × 67%で、通算181日目からは50%です。出生後休業支援給付金は、要件を満たせば最大28日分に13%が上乗せされます。休業中は社会保険料と所得税がかからず、手取りは非課税の給付から住民税を引いて出します。上限額は2026年8月1日からの値（毎年8月1日に改定）です。根拠は健康保険法・雇用保険法などと厚生労働省・協会けんぽの資料で、最終確認日は<span id="about-checked">2026年11月12日</span>です。</p>
+            <h3>注意</h3>
+            <p>実際の額は、加入している健康保険（出産手当金・出産育児一時金）とハローワーク（育児休業給付金など）が決めます。自営業・フリーランス（国民健康保険）と公務員の共済組合は対象外です。</p>
+            <p>給付ごとの式と振り込みの時期は<a href="./guide.html">育休・産休の計算の使い方</a>に。</p>
+          </details>
+          <!-- /about-tool -->
         </div>
-        <label class="inline"><input type="checkbox" id="over40" data-k="over40"> 40歳以上（介護保険料もかかる）</label>
-        <div class="grid2">
-          <div class="field">
-            <label for="juminzei">毎月の住民税</label>
-            <p class="hint">給与明細の「住民税」の額。空なら年収から見立てます。</p>
-            <div class="money"><input type="number" id="juminzei" data-k="juminzei" inputmode="numeric" min="0" step="1" placeholder="自動"><span class="unit">円</span></div>
-          </div>
-          <div class="field">
-            <label for="nenshu">休みに入る前の年の年収（額面）</label>
-            <p class="hint">賞与を含む額。空なら毎月の給与の12か月分。</p>
-            <div class="money"><input type="number" id="nenshu" data-k="nenshu" inputmode="numeric" min="0" step="1" placeholder="自動"><span class="unit">円</span><output class="yomi" for="nenshu"></output></div>
-          </div>
-          <div class="field">
-            <label for="tedori">休業前の毎月の手取り</label>
-            <p class="hint">給与明細の「差引支給額」。</p>
-            <div class="money"><input type="number" id="tedori" data-k="tedori" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span><output class="yomi" for="tedori"></output></div>
-          </div>
-        </div>
-        </details>
 
-        <details class="card opt" id="opt-jitan">
-          <summary>育休のあと、時短勤務で復帰する: <span class="opt-state" id="sum-jitan">なし</span></summary>
-        <label class="inline"><input type="checkbox" id="jitan-use" data-k="jitan.use"> 育休のあと、時短勤務で復帰する（育児時短就業給付金も計算）</label>
-        <div class="sub-block" id="jitan-block">
-          <div class="field">
-            <label for="jitan-salary">時短勤務の毎月の給与（額面）</label>
-            <div class="money"><input type="number" id="jitan-salary" data-k="jitan.salary" inputmode="numeric" min="0" step="1" placeholder="例：220000"><span class="unit">円</span><output class="yomi" for="jitan-salary"></output></div>
-          </div>
+        <div class="v3-end">
+          <p id="jumin-line">休業中も住民税はかかります</p>
+          <p class="link-row"><a href="../juminzei/" id="to-juminzei">住民税の計算（令和9年度）</a></p>
+          <p>毎月の給与と出産予定日を入れると、産休・育休の間に受け取る出産手当金と育児休業給付金、休業中の手取りの目安が月ごとに出ます。</p>
+          <p>会社員など、勤め先の健康保険・厚生年金・雇用保険に入っている人の計算です。自営業・フリーランス（国民健康保険）、公務員の共済組合は対象外です。</p>
+          <p>この計算は目安です。実際の額は健康保険とハローワークが決めます。</p>
+          <p class="badge" id="asof">2026年8月1日からの上限額・法令と厚生労働省・協会けんぽの資料で計算・確認日 <span id="asof-date">2026年11月12日</span></p>
+          <p class="link-row guide-link"><a href="./guide.html">使い方・根拠・よくある質問（手取り・いつ振り込まれるか・上限額）</a></p>
         </div>
-        </details>
       </div>
 
     </form>
-
-    <details class="card opt no-print" id="file-box">
-      <summary>入力の保存・書き出し</summary>
-      <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去はこの画面のボタンから。</p>
-      <div class="btn-row">
-        <button type="button" class="btn" id="export">ファイルに書き出す</button>
-        <button type="button" class="btn" id="import">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="seido-keisan_ikukyu_draft">保存した内容をすべて消す（初期状態に戻す）</button>
-        <input type="file" id="import-file" accept="application/json,.json" hidden>
-      </div>
-      <p class="small" id="file-msg" role="status"></p>
-    </details>
-
-    <!-- about-tool: 道具の説明（使い方ページの要約。AdSense 審査 2026-10-04） -->
-    <details class="about-tool card opt no-print" id="about-tool">
-      <summary>この道具について（使い方・計算のしくみ・注意）</summary>
-      <h3>育休・産休の計算でわかること</h3>
-      <p>出産手当金・出産育児一時金・育児休業給付金などの給付の額と、休業中の手取りの目安、社会保険料の免除を出します。出産する本人や育休を取る配偶者が、休む前の家計の見通しに使います。</p>
-      <h3>使い方の要点</h3>
-      <ul>
-      <li>「出産する本人」か「配偶者が出産する」かを選び、毎月の給与（額面。賞与を除く）と出産予定日を入れます。</li>
-      <li>標準報酬月額や休業前6か月の給与の合計は、結果の下の「給与明細の額でくわしく入れる」に入れると、より近い額になります。</li>
-      <li>育休の日付や健康保険・住民税も結果の下で入れます。育休の終了日が空なら、子が1歳になる前日までです。2歳まで延ばしたときの給付も出ます。</li>
-      </ul>
-      <h3>計算のしくみ</h3>
-      <p>出産手当金は、標準報酬月額 ÷ 30 × 2/3 を1日あたりの額とし、産前・産後の日数を掛けます。育児休業給付金は、休業開始時賃金日額（休業前6か月の給与 ÷ 180）× 30日 × 67%で、通算181日目からは50%です。出生後休業支援給付金は、要件を満たせば最大28日分に13%が上乗せされます。休業中は社会保険料と所得税がかからず、手取りは非課税の給付から住民税を引いて出します。上限額は2026年8月1日からの値（毎年8月1日に改定）です。根拠は健康保険法・雇用保険法などと厚生労働省・協会けんぽの資料で、最終確認日は<span id="about-checked">2026年11月12日</span>です。</p>
-      <h3>注意</h3>
-      <p>実際の額は、加入している健康保険（出産手当金・出産育児一時金）とハローワーク（育児休業給付金など）が決めます。自営業・フリーランス（国民健康保険）と公務員の共済組合は対象外です。</p>
-      <p>給付ごとの式と振り込みの時期は<a href="./guide.html">育休・産休の計算の使い方</a>に。</p>
-    </details>
-    <!-- /about-tool -->
-    <p class="small guide-link"><a href="./guide.html">使い方・根拠・よくある質問（手取り・いつ振り込まれるか・上限額）</a></p>
-
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -412,6 +417,7 @@
   <script src="../lib/ikukyu-jumin.js"></script>
   <script src="./chart.js"></script>
   <script src="../lib/screen-parts.js"></script>
+  <script src="../screen-v3.js"></script>
   <script src="../reset-storage.js"></script>
   <script src="./app.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->

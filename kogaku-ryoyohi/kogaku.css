@@ -2,16 +2,21 @@
    高額療養費（kogaku-ryoyohi）だけの見た目。共通の部品は ../nenkin-kuriage/kuriage.css と ../style.css
    =========================== */
 .rows { list-style: none; margin: var(--sp-2) 0; }
-.rows .row { border: 1px solid var(--border); border-radius: var(--radius); padding: var(--sp-2); margin-bottom: var(--sp-2); }
+.rows .row { border-top: 1px solid var(--border); padding: var(--sp-3) 0; margin-bottom: var(--sp-2); }
 .row-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
 .row-grid label { display: flex; flex-direction: column; font-size: var(--fs-s); gap: var(--sp-1); }
 .row-grid label.wide { grid-column: 1 / -1; }
 .row-grid select, .row-grid input { width: 100%; }
 .rows .del { margin-top: var(--sp-2); }
-.field label.inline select { margin-left: var(--sp-1); }
-.field label.inline:has(> select) { margin-top: var(--sp-1); }   /* 上の丸（外来・薬局）と割合の欄の間 8px（押す所の間。Q-488） */
-#cat { width: 100%; }
-#cat-table td, #cat-table th { font-size: var(--fs-s); }
+/* 区分の表: 折るのは span の間だけ（数字の列でなく、範囲と式の字の列なので左寄せ） */
+.cat-tbl :is(td, th) { font-size: var(--fs-s); padding: 8px 4px; }
+html .v3-rest .cat-tbl :is(td, thead th:not(:first-child)) { text-align: left; }
+.cat-tbl span { display: inline-block; white-space: nowrap; }
+#d-table h3 { margin: 20px 0 0; break-after: avoid; }
+@media (max-width: 800px) { .cat-tbl :is(td, th) { font-size: 14px; padding: 8px 2px; } }
+@media print { .cat-tbl :is(td, th) { font-size: 9pt; padding: 3pt 4pt; } }
+/* 次の 1 文: 折れる時は額の前で。「戻る。」だけを次の行に落とさない */
+.next-back { white-space: nowrap; }
 
 /* 医療費と払う額の図（Q-480）。図の線・目盛りは ../nenkin-kuriage/kuriage.css の .zu-*。印は図の上のボタン（当たり 44px）。図も印も紙には出さない（紙の枚数を変えない） */
 .kzu { position: relative; }
@@ -26,13 +31,12 @@
 .kzu-mark-dot { width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--card); border: 3px solid var(--accent); }
 .kzu-mark:hover .kzu-mark-dot, .kzu-mark:active .kzu-mark-dot { background: var(--accent); }
 @media print { #kzu-box { display: none; } }
-/* 窓口の割合は窓口の額の欄の下に 1 行で（Q-2197） */
-.rate-pick { display: inline-flex; align-items: center; gap: 0.5em; white-space: nowrap; margin-top: 0.5rem; }
-.rate-pick select { width: auto; }
-/* 答えを 2 つ並べる（Q-2197・D1868 案 B）。390 幅でも横に 2 つ */
-.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); margin-top: var(--sp-1); }
-.two[hidden] { display: none; }
-.two-i { background: var(--card); border-radius: var(--radius); padding: var(--sp-2); }
-.two-h { font-size: var(--fs-s); color: var(--muted); }
-.two-big { font-size: 1.35rem; font-weight: 800; line-height: var(--lh-tight); color: var(--accent); overflow-wrap: anywhere; }
-.two-sub { font-size: var(--fs-s); color: var(--muted); overflow-wrap: anywhere; }
+/* 入院か外来か: 欄の名前の横（狭い幅は下）に 2 つ */
+.place-label { font-size: 18px; font-weight: 700; }
+.v3-v.is-radio { align-items: center; gap: 20px; }
+html .v3-v.is-radio label { margin: 0; min-height: var(--tap); white-space: nowrap; }
+@media (max-width: 359px) { .v3-f:has(> .is-radio) { grid-template-columns: minmax(0, 1fr); } .place-label { font-size: 16px; } }
+/* 答えの 2 つの読み方の表（Q-2197・D1868 案 B）。見出しは 390 幅で折り返す */
+#two-table :is(th, td):not(:first-child) { text-align: right; }
+#two-table thead th { white-space: normal; word-break: keep-all; }
+@media (max-width: 359px) { html .v3-v.is-sel select:is(#ageplan, #cat) { padding: 0 0 0 5px; } }   /* 一番長い区分の名が切れない */

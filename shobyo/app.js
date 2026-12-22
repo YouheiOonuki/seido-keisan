@@ -18,7 +18,11 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var page = document.querySelector('main');
-  var state = S.normalizeInput(store.get({}));
+  var saved = store.get(null) || {};
+  if (blank(saved)) saved = {};
+  var state = S.normalizeInput(saved);
+  var V3 = window.ScreenV3;
+  var setBar = window.ScreenParts.fixbar({ waitForUser: true });
 
   function today() {
     var d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -31,7 +35,29 @@
     var m = Math.floor(n / 10000), r = n % 10000;
     return m.toLocaleString('ja-JP') + '万' + (r ? r.toLocaleString('ja-JP') : '') + '円';
   }
-  function jpDate(s) { return (+s.slice(0, 4)) + '年' + (+s.slice(5, 7)) + '月' + (+s.slice(8, 10)) + '日'; }
+  // 面の条件の行は、今年の日付なら年を略す（short）
+  function jpDate(s, short) { return (short && s.slice(0, 4) === today().slice(0, 4) ? '' : (+s.slice(0, 4)) + '年') + (+s.slice(5, 7)) + '月' + (+s.slice(8, 10)) + '日'; }
+
+  // --- 開いた時の例（SCREEN 1.1「v3 の頁」、D2024・D2036）: 保存に無い必須の欄は例の値を入れて開く。保存に在る欄は人が触った値 ---
+  // ex は人が触っていない例の欄。画面に印を出し、端末には保存しない
+  // 休みは、支給がちょうど 30 日分になる長さ（待期 3 日 ＋ 30 日）で、開いた日まで。片方の日だけ触った時は、もう片方の例を同じ長さで合わせる
+  var EXAMPLE = { hyojun: 300000, from: '', to: '' };
+  var EXAMPLE_DAYS = S.TAIKI + S.MONTH_DAYS;
+  var ex = {};
+  Object.keys(EXAMPLE).forEach(function (k) { if (saved[k] === undefined) ex[k] = true; });
+  if (ex.hyojun) state.hyojun = EXAMPLE.hyojun;
+  exampleDates();
+  function shift(s, n) { return new Date(Date.parse(s + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
+  function exampleDates() {
+    if (ex.to) state.to = !ex.from && state.from ? shift(state.from, EXAMPLE_DAYS - 1) : today();
+    if (ex.from) state.from = shift(state.to || today(), 1 - EXAMPLE_DAYS);
+  }
+  function draftOf(s) {
+    var d = S.normalizeInput(s);
+    Object.keys(ex).forEach(function (k) { delete d[k]; });
+    return d;
+  }
+  function blank(d) { return JSON.stringify(S.normalizeInput(d)) === JSON.stringify(S.normalizeInput({})); }
 
   function fillForm() {
     page.querySelectorAll('[data-k]').forEach(function (el) {
@@ -69,7 +95,6 @@
     });
   }
 
-  var shown = false;
   function row(tb, label, value, cls) {
     var tr = document.createElement('tr');
     if (cls) tr.className = cls;
@@ -77,31 +102,36 @@
     var td = document.createElement('td'); td.textContent = value;
     tr.appendChild(th); tr.appendChild(td); tb.appendChild(tr);
   }
-  // --- 開いた時の例（yorozu-plans Q-2193。Q-2185 と同じ形）: 入力も保存も無い間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
-  var EXAMPLE = { hyojun: 300000 };   // 標準報酬月額 30 万円・加入 12 か月以上
-  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
+  function show(id, text) { $('dt-' + id).hidden = $('s-' + id).hidden = !text; $('s-' + id).textContent = text || ''; }
   function render() {
-    var ex = !touched && S.calc(state, today()).empty;
-    var r = S.calc(ex ? EXAMPLE : state, today());
-    $('r-example').hidden = !ex;
-    $('r-example').textContent = ex ? '例: 標準報酬月額 ' + EXAMPLE.hyojun / 10000 + ' 万円・加入 12 か月以上の場合' : '';
+    var r = S.calc(state, today()), d = r.input;
+    var keys = Object.keys(EXAMPLE), exs = keys.filter(function (k) { return ex[k]; }), all = exs.length === keys.length;
+    keys.forEach(function (k) { V3.example(k, !!ex[k]); });
+    $('sum-months').textContent = r.under12 ? d.months + 'か月' : '12か月以上';
+    $('sum-by').textContent = d.byMonth.some(function (v) { return v !== null; }) ? '入力あり' : 'なし';
+    $('sum-kyuyo').textContent = d.kyuyo === null ? 'なし' : '1日 ' + yen(d.kyuyo);
     var tb = $('steps').tBodies[0];
     tb.textContent = '';
     row(tb, r.startAssumed ? '支給開始日（休み始めた日が空なので今日）' : '支給開始日（待期3日の次の日）', jpDate(r.start), 'is-sub');
+    $('rows').hidden = r.empty;
+    var next = !r.empty && r.perDay > 0 && r.paidDays !== 0;
+    $('next').hidden = !next;
+    ['1日あたり\u00a0', next ? yen(r.perDay) : '', '。'].forEach(function (t, i) { $(['next-pre', 'next-yen', 'next-post'][i]).textContent = next ? t : ''; });
     if (r.empty) {
-      $('r-big').textContent = '—';
-      $('r-detail').textContent = '標準報酬月額を入れると出ます。';
-      $('topbar-num').textContent = '—';
-      updateTopbar();
+      $('r-cond').textContent = '';
+      $('r-lead').textContent = '標準報酬月額を入れると計算します';
+      V3.num('r-big', '—', '円');
+      $('r-detail').hidden = true;
+      setBar('');
       return;
     }
     var hy = r.months.map(function (m) { return m.hyojun; });
     var same = hy.every(function (v) { return v === hy[0]; });
-    row(tb, same ? '標準報酬月額' : '標準報酬月額の平均（' + r.months.length + 'か月）', yen(r.avg));
+    row(tb, (same ? '標準報酬月額' : '標準報酬月額の平均（' + r.months.length + 'か月）') + (ex.hyojun ? '（例の金額）' : ''), yen(r.avg));
     row(tb, '÷30（10円未満四捨五入）', yen(r.per30));
     if (r.under12) row(tb, '全被保険者の平均 ' + yen(r.cap) + ' ÷30', yen(r.capPer30), 'is-sub');
     row(tb, '1日あたり（× 2/3）', yen(r.daily), 'is-key');
-    if (r.input.kyuyo !== null) row(tb, '給与との差額（1日あたり）', yen(r.perDay));
+    if (d.kyuyo !== null) row(tb, '給与との差額（1日あたり）', yen(r.perDay));
     if (r.days !== null) {
       row(tb, '休んだ日数', r.days + '日', 'is-sub');
       row(tb, '待期', Math.min(S.TAIKI, r.days) + '日', 'is-sub');
@@ -111,36 +141,46 @@
     row(tb, S.MONTH_DAYS + '日分', yen(r.month));
     if (r.end) row(tb, '休み続けた時の最後の日（支給開始から1年6か月）', jpDate(r.end));
 
-    $('r-big').textContent = yen(r.daily);
-    $('r-detail').textContent = r.total !== null
-      ? r.paidDays + '日分で ' + yen(r.total) + (r.input.kyuyo !== null ? '（給与との差額）' : '')
-      : S.MONTH_DAYS + '日分で ' + yen(r.month) + (r.input.kyuyo !== null ? '（給与との差額）' : '') + (r.end ? '・休み続けた時は ' + jpDate(r.end) + ' まで' : '');
-    $('topbar-num').textContent = (ex ? '例 ' : '') + yen(r.daily);
-    shown = true;
-    updateTopbar();
-    window.yzUsed?.();
-  }
-
-  var resultVisible = true;
-  function updateTopbar() { $('topbar').classList.toggle('is-off', !shown || resultVisible); }
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) { resultVisible = es[0].isIntersecting; updateTopbar(); }, { threshold: 0 }).observe($('result-main'));
+    // 面: 使った条件と、数字が何の額か。例のままの欄が在れば頭に「例:」「一部は例:」（D2036）。日付が足りない時は 30 日分の額
+    // graded: 入れた額が等級の額でなく、等級に直した額で計算している
+    var graded = same && d.hyojun !== null && d.hyojun !== r.avg && d.byMonth.every(function (v) { return v === null; });
+    var full = r.total !== null, period = full ? jpDate(d.from, true) + '〜' + jpDate(d.to, true) + 'の休み' : d.from ? jpDate(d.from, true) + 'からの休み' : '';
+    $('r-cond').textContent = (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [period, '標準報酬月額' + (same ? '' : 'の平均') + yomi(Math.round(r.avg)) + (graded ? '（等級）' : '')].filter(Boolean).join('・') + 'なら、';
+    $('r-lead').textContent = full ? '傷病手当金、合計' : '傷病手当金、' + S.MONTH_DAYS + '日分';
+    V3.num('r-big', (full ? r.total : r.month).toLocaleString('ja-JP'), '円');
+    var detail = !full && d.from && d.to ? '休んだ最後の日が、休み始めた日より前です。' : full && r.paidDays === 0 ? '待期の3日のうちなので、支給はありません。'
+      : d.kyuyo === null ? '' : r.perDay === 0 ? '給与が1日あたりの額以上なので、支給はありません。' : '休んだ日の給与を引いた差額。';
+    $('r-detail').textContent = detail;
+    $('r-detail').hidden = !detail;
+    show('start', d.from ? jpDate(r.start) : '');
+    show('days', full ? r.paidDays + '日' : '');
+    show('month', full && r.month !== r.total ? yen(r.month) : '');   // 大きい数字と同じ額は並べない
+    show('end', r.end ? jpDate(r.end) : '');
+    $('rows').hidden = !full && !d.from;
+    setBar('傷病手当金 ' + yen(full ? r.total : r.month) + (full ? '' : '（' + S.MONTH_DAYS + '日分）'));
+    if (!all) window.yzUsed?.();
   }
 
   var saveTimer = null;
   function onInput(e) {
     var el = e.target;
-    if (el.dataset && el.dataset.k) state[el.dataset.k] = el.value;
+    if (el.dataset && el.dataset.k) {
+      state[el.dataset.k] = el.value;
+      delete ex[el.dataset.k];
+    }
     else if (el.dataset && el.dataset.m) state.byMonth[+el.dataset.m] = el.value;
     else return;
-    touched = true;
     state = S.normalizeInput(state);
+    if (ex.from || ex.to) {
+      exampleDates();
+      ['from', 'to'].forEach(function (k) { if (ex[k]) $(k).value = state[k]; });
+    }
     updateYomi();
     buildMonths();
     if (el.id === 'hyojun') page.querySelectorAll('[data-m]').forEach(function (m) { m.placeholder = el.value; });
     render();
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () { store.set(state); }, 300);
+    saveTimer = setTimeout(function () { store.set(draftOf(state)); }, 300);
   }
   page.addEventListener('input', onInput);
   page.addEventListener('change', onInput);
@@ -170,8 +210,9 @@
       try { obj = JSON.parse(String(reader.result)); } catch (err) { fileMsg('ファイルを読み込めませんでした（JSON の形式ではありません）。'); return; }
       var res = S.fromExportFile(obj);
       if (!res.ok) { fileMsg(res.message); return; }
-      if (!S.calc(state, today()).empty && !window.confirm('今の入力内容を、ファイルの内容で置き換えます。よろしいですか？')) { fileMsg('読み込みをやめました。'); return; }
+      if (!blank(draftOf(state)) && !window.confirm('今の入力内容を、ファイルの内容で置き換えます。よろしいですか？')) { fileMsg('読み込みをやめました。'); return; }
       state = res.data;
+      ex = {};
       monthsKey = '';
       fillForm();
       render();

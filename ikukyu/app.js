@@ -30,17 +30,30 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var form = $('form');
-  var state = I.normalizeInput(store.get(DRAFT, {}));
+  var saved = store.get(DRAFT, null) || {};
+  if (blank(saved)) saved = {};
+  var state = I.normalizeInput(saved);
+  var V3 = window.ScreenV3;
+  var setBar = window.ScreenParts.fixbar({ waitForUser: true });
 
-  // --- 開いた時の例（yorozu-plans Q-2185）: 入力が何も無い（保存した入力も無い）間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
-  // 予定日は固定の日付にしない。開いた日の EXAMPLE_DAYS 日後
+  // --- 開いた時の例（SCREEN 1.1「v3 の頁」、D2024・D2036）: 保存に無い必須の欄は例の値を入れて開く。保存に在る欄は人が触った値 ---
+  // ex は人が触っていない例の欄。画面に印を出し、端末には保存しない。予定日は固定の日付にしない。開いた日の EXAMPLE_DAYS 日後
   var EXAMPLE_DAYS = 90;
   var EXAMPLE = (function () {
     var t = new Date();
     return { role: 'mother', salary: 300000, dueDate: I.fmt(Math.round(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 864e5) + EXAMPLE_DAYS) };
   })();
-  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
-  function exampleOn() { return !touched && !hasInput(); }
+  var ex = {};
+  Object.keys(EXAMPLE).forEach(function (k) { if (saved[k] === undefined) { ex[k] = true; state[k] = EXAMPLE[k]; } });
+  if (saved.hyojun) dropSalary();
+  // 標準報酬月額を入れた人の答えに、例の月給を混ぜない
+  function dropSalary() { if (ex.salary) { delete ex.salary; state.salary = null; } }
+  function draftOf(s) {
+    var d = I.normalizeInput(s);
+    Object.keys(ex).forEach(function (k) { delete d[k]; });
+    return d;
+  }
+  function blank(d) { return JSON.stringify(I.normalizeInput(d)) === JSON.stringify(I.normalizeInput({})); }
 
   function yen(n) { return Math.round(n).toLocaleString('ja-JP') + '円'; }
   function yomi(n) {
@@ -69,7 +82,11 @@
     updateYomi();
     updateUi();
   }
-  function readField(el) { setPath(state, el.dataset.k, el.type === 'checkbox' ? el.checked : el.value); }
+  function readField(el) {
+    setPath(state, el.dataset.k, el.type === 'checkbox' ? el.checked : el.value);
+    delete ex[el.dataset.k];
+    if (el.dataset.k === 'hyojun' && el.value && ex.salary) { dropSalary(); $('salary').value = ''; }
+  }
   function updateYomi() {
     form.querySelectorAll('output.yomi').forEach(function (o) {
       var input = $(o.getAttribute('for'));
@@ -113,7 +130,7 @@
         : p.pays.some(function (x) { return x.how === 'matome'; }) ? '5月分までを最後の給与からまとめて引き、6月から自分で納めます。5月分までも自分で納める市区町村もあります。'
           : '5月分までの残りも、6月からの分も自分で納めます。');
   }
-  // 住民税の計算へ行く時に、見立てた年収と社会保険料を持って行く。行き先に自分で入れた給与が在れば書き換えない。例の間は持って行かない
+  // 住民税の計算へ行く時に、見立てた年収と社会保険料を持って行く。行き先に自分で入れた給与が在れば書き換えない。給与が例のままの間は持って行かない
   var carry = null;
   ['click', 'auxclick'].forEach(function (type) {
     $('to-juminzei').addEventListener(type, function () {
@@ -159,30 +176,42 @@
 
   var checkedJp = (function () { var c = IV.CHECKED.split('-'); return c[0] + '年' + (+c[1]) + '月' + (+c[2]) + '日'; })();
 
+  // 次の 1 文: 月ごとの表の「受け取り」が空の月の数。1 つも無ければ、いちばん少ない月（同じ額の月が並ぶ時は出さない）
+  function nextLine(months) {
+    var got = months.map(function (m) { return m.receiptTotal; });
+    if (!got.some(Boolean)) return null;
+    var none = got.filter(function (v) { return !v; }).length;
+    if (none) return ['給付の入金が無い月が、', none + 'か月', 'ある。'];
+    var min = Math.min.apply(null, got), at = got.indexOf(min);
+    return at === got.lastIndexOf(min) ? ['いちばん少ない月は、' + (months[at].mi % 12 + 1) + '月の\u00a0', yen(min), '。'] : null;
+  }
+
   function render() {
-    var ex = exampleOn();
-    var view = ex ? I.normalizeInput(EXAMPLE) : state;
-    var r = I.calc(view, { extend: true });
-    $('r-example').hidden = !ex;
-    $('r-example').textContent = ex ? '例: 出産する本人・月給 ' + EXAMPLE.salary / 10000 + ' 万円・予定日 ' + jp(I.parseDate(EXAMPLE.dueDate)) + 'の場合' : '';
+    var r = I.calc(state, { extend: true }), d = r.input;
+    var keys = Object.keys(EXAMPLE), exs = keys.filter(function (k) { return ex[k]; }), all = exs.length === keys.length;
+    keys.forEach(function (k) { V3.example(k, !!ex[k]); });
     // 「くわしく入れる」の summary に今の状態を出す（SCREEN.md 1.1 の 4）
     updateSummaries(I.normalizeInput(state));
-    // 固定バーの文言は結果の大きな数字に名前を付けたもの
-    setBar(r.ok ? (ex ? '例 ' : '') + '受け取る給付の合計 ' + yen(r.totalWithIchiji) : '');   // 例の答えも「例」を付けてバーに出す（スマホの 1 画面目に数字を。Q-2191）
+    setBar(r.ok ? '受け取る合計 ' + yen(r.totalWithIchiji) : '');
     var box = $('msgs');
     box.textContent = '';
     var list = $('benefits');
     list.textContent = '';
     ['net', 'sched', 'periods', 'steps'].forEach(clearTable);
+    $('notes').textContent = ''; $('stage-note').hidden = true;
+    $('rows').hidden = !r.ok;
+    var next = r.ok ? nextLine(r.months) : null;
+    $('next').hidden = !next;
+    ['next-pre', 'next-yen', 'next-post'].forEach(function (id, i) { $(id).textContent = next ? next[i] : ''; });
     $('exempt').textContent = ''; $('net-note').textContent = ''; $('jumin-how').textContent = '';
     $('jumin-line').textContent = '休業中も住民税はかかります';
     carry = null;
     $('jitan-result').hidden = true;
 
     if (!r.ok) {
-      $('r-lead').textContent = r.need === 'due' ? '出産予定日と毎月の給与を入れると計算します' : '毎月の給与を入れると計算します';
-      $('r-big').textContent = '—';
-      $('r-detail').textContent = '';
+      $('r-cond').textContent = '';
+      $('r-lead').textContent = (r.need === 'due' ? '出産予定日' : '毎月の給与') + 'を入れると計算します';
+      V3.num('r-big', '—', '円');
       box.hidden = true;
       judge('j-days', false, '', false); judge('j-spouse', false, '', false);
       $('period-detail').hidden = true;
@@ -191,25 +220,32 @@
     }
     $('period-detail').hidden = !(r.leave && r.leave.periods.length);
     var jm = IJ.plan(r);   // 休む間の住民税（年額・払う月と額）
-    var perMonth = view.juminzei || jm.monthly;
-    if (!ex) carry = { income: jm.income, shakai: jm.shakai };
+    var perMonth = d.juminzei || jm.monthly;
+    if (!ex.salary) carry = { income: jm.income, shakai: jm.shakai };
     $('jumin-line').textContent = juminLine(jm);
     $('jumin-how').textContent = juminHow(jm);
 
-    var msgs = r.messages.concat(r.notes);
-    msgs.forEach(function (m) { var p = document.createElement('p'); p.textContent = m; box.appendChild(p); });
-    box.hidden = msgs.length === 0;
+    // 入力の直しは面に。前提の注は「給付ごとの額と計算」の後ろ、1歳を過ぎた育休の条件は育休の終了日の欄の下
+    var put = function (at, m) { var p = document.createElement('p'); p.textContent = m; at.appendChild(p); };
+    r.messages.forEach(function (m) { put(box, m); });
+    box.hidden = r.messages.length === 0;
+    r.notes.forEach(function (m) {
+      if (/^1歳を過ぎた/.test(m)) { $('stage-note').textContent = m; $('stage-note').hidden = false; } else put($('notes'), m);
+    });
 
-    // 合計
-    $('r-lead').textContent = '受け取る給付の合計（目安）';
-    $('r-big').textContent = yen(r.totalWithIchiji);
-    var parts = [];
-    if (r.teate) parts.push('出産手当金 ' + yen(r.teate.total));
-    parts.push('出産育児一時金 ' + yen(r.ichiji.total));
-    if (r.papa) parts.push('出生時育児休業給付金 ' + yen(r.papa.amount));
-    if (r.leave) parts.push('育児休業給付金 ' + yen(r.leave.total));
-    if (r.shien.ok) parts.push('出生後休業支援給付金 ' + yen(r.shien.amount));
-    $('r-detail').textContent = parts.join(' ＋ ') + '。どれも非課税です。ほかに社会保険料の免除が 約' + yen(r.exemptTotal) + '。';
+    // 面: 使った条件と、数字が何の額か。例のままの欄が在れば頭に「例:」「一部は例:」（D2036）
+    var pay = d.salary ? '月給' + yomi(d.salary) : d.hyojun ? '標準報酬月額' + yomi(d.hyojun) : '6か月の給与' + yomi(d.wage6);
+    $('r-cond').textContent = (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [r.mother ? '出産する本人' : '配偶者が出産', pay,
+      (r.born ? '生まれた日' : '予定日') + jp(r.birth), d.leaveEnd && r.leave ? '育休' + jp(r.leave.end) + 'まで' : ''].filter(Boolean).join('・') + 'なら、';
+    $('r-lead').textContent = '休んでいる間に受け取る合計';
+    V3.num('r-big', Math.round(r.totalWithIchiji).toLocaleString('ja-JP'), '円');
+    // 内訳: 出産する本人は出産手当金、配偶者が出産する人は産後パパ育休の給付が 1 行目
+    var own = r.teate ? ['出産手当金', r.teate.total] : r.papa ? ['出生時育児休業給付金', r.papa.amount] : null;
+    [['own', own], ['ichiji', ['出産育児一時金', r.ichiji.total]], ['leave', r.leave ? ['育児休業給付金', r.leave.total] : null],
+      ['shien', r.shien.ok ? ['出生後休業支援給付金', r.shien.amount] : null]].forEach(function (x) {
+      $('dt-' + x[0]).hidden = $('s-' + x[0]).hidden = !x[1];
+      if (x[1]) { $('dt-' + x[0]).textContent = x[1][0]; $('s-' + x[0]).textContent = yen(x[1][1]); }
+    });
 
     // 給付ごと
     if (r.teate) {
@@ -221,7 +257,7 @@
       ].filter(Boolean), '健康保険法102条・99条2項、協会けんぽ「出産手当金」');
     }
     benefit(list, r.mother ? '出産育児一時金（健康保険）' : '出産育児一時金（配偶者の健康保険、または家族出産育児一時金）', yen(r.ichiji.total), [
-      '1児につき ' + yen(r.ichiji.per) + (r.ichiji.babies > 1 ? ' × ' + r.ichiji.babies + '人' : '') + '（' + (view.sanka ? '産科医療補償制度の加入機関で在胎週数22週以降の出産' : '産科医療補償制度に入っていない機関、または22週未満の出産') + '）',
+      '1児につき ' + yen(r.ichiji.per) + (r.ichiji.babies > 1 ? ' × ' + r.ichiji.babies + '人' : '') + '（' + (d.sanka ? '産科医療補償制度の加入機関で在胎週数22週以降の出産' : '産科医療補償制度に入っていない機関、または22週未満の出産') + '）',
       '直接支払制度を使うと、健康保険から病院へ直接支払われます。出産費用が一時金より少なければ、差額を申請して受け取れます。',
     ], '健康保険法101条・同施行令36条、協会けんぽ「出産育児一時金」');
     if (r.papa) {
@@ -254,7 +290,7 @@
       row(nt, ['育児休業給付金（67%の期間・30日分）', yen(r.leave.monthlyHigh)]);
       if (r.shien.ok) row(nt, ['＋ 出生後休業支援給付金（13%。28日分まで）', '+' + yen(r.shien.amount)]);
       row(nt, ['社会保険料（免除）・所得税（非課税）', '0円']);
-      row(nt, ['住民税（' + (view.juminzei ? '入力' : '年 約' + yen(jm.yearly) + ' ÷ 12') + '）', '−' + yen(perMonth)]);
+      row(nt, ['住民税（' + (d.juminzei ? '入力' : '年 約' + yen(jm.yearly) + ' ÷ 12') + '）', '−' + yen(perMonth)]);
       var tr = row(nt, ['休業中の手取りの目安（67%の期間）', yen(r.leave.monthlyHigh - perMonth)], 'total');
       tr.querySelectorAll('td, th').forEach(function (c) { c.style.fontWeight = '700'; });
       row(nt, ['休業中の手取りの目安（50%の期間）', yen(r.leave.monthlyLow - perMonth)]);
@@ -285,7 +321,7 @@
       });
     });
     drawBars(r);
-    if (ex) $('izu-mark').hidden = true;   // 例の間は育休の終わりの印を引かせない（引くと入力の欄に入るため）
+    if (ex.dueDate) $('izu-mark').hidden = true;   // 予定日が例の間は育休の終わりの印を引かせない（引くと入力の欄に入るため）
 
     // 支給単位期間
     var pb = clearTable('periods');
@@ -313,7 +349,7 @@
       var frag = document.createDocumentFragment(); frag.appendChild(th); frag.appendChild(rule);
       row(st, [frag, s.amount === null ? s.days + '日' : yen(s.amount)]);
     });
-    if (!ex) window.yzUsed?.();
+    if (!all) window.yzUsed?.();
   }
 
   // --- 「くわしく入れる」の summary（入力の状態） ---
@@ -326,16 +362,13 @@
     if (!d.sanka) birth.push('産科医療補償制度に入っていない');
     setText('sum-birth', birth.join('・'));
     setText('sum-leave', d.leaveEnd || (!mother && (d.leaveStart || d.papa.use)) ? '入力あり' : '入力なし');
-    setText('sum-spouse', optText($('spouse')));
+    setText('sum-spouse', { leave14: '14日以上の育休', noLeave: '育休なし・14日未満', notEmployee: '会社員ではない', none: 'いない' }[d.spouse]);
     var net = [d.pref === 'custom' ? '健康保険組合など（' + d.customRate + '%）' : optText($('pref'))];
     if (d.over40) net.push('40歳以上');
     if (d.juminzei || d.nenshu || d.tedori) net.push('住民税・手取りの入力あり');
     setText('sum-net', net.join('・'));
     setText('sum-jitan', d.jitan.use ? (d.jitan.salary ? yen(d.jitan.salary) : 'あり') : 'なし');
   }
-
-  // --- 固定バー（SCREEN.md 1.1・D59）: 結果が出たあと、結果の数字が画面の外にあるときだけ上端に出す（../lib/screen-parts.js） ---
-  var setBar = window.ScreenParts.fixbar();
 
   // --- 月ごとの受け取りの棒（Q-481）: 棒は calc の months の receiptTotal、免除の月は棒の下に印。育休の終わりの月の印を左右に引く・← → で、#leaveEnd を 1 か月ずつ変える ---
   // 範囲は欄の min・max（属性から取る）と、calc が通る日（育休の始まりより後・2歳まで）。欄が空なら計算が使っている日の所に印を出し、動かした時にはじめて欄に入れる
@@ -446,15 +479,14 @@
   // 中身が同じなら描き直さない
   var saveTimer = null, lastSig = '';
   function update() {
-    var sig = JSON.stringify(I.normalizeInput(state));
+    var sig = JSON.stringify([I.normalizeInput(state), ex]);
     if (sig === lastSig) return;
     lastSig = sig;
-    touched = true;
     render();
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () { store.set(DRAFT, I.normalizeInput(state)); }, 300);
+    saveTimer = setTimeout(function () { store.set(DRAFT, draftOf(state)); }, 300);
   }
-  function renderNow() { lastSig = JSON.stringify(I.normalizeInput(state)); render(); }
+  function renderNow() { lastSig = JSON.stringify([I.normalizeInput(state), ex]); render(); }
 
   form.addEventListener('input', function (e) {
     if (!e.target.dataset.k) return;
@@ -466,7 +498,7 @@
   });
 
   // --- ファイルへの書き出し・読み込み（D31） ---
-  function hasInput() { return JSON.stringify(I.normalizeInput(state)) !== JSON.stringify(I.normalizeInput({})); }
+  function hasInput() { return !blank(draftOf(state)); }
   function fileMsg(t) { $('file-msg').textContent = t; }
 
   $('export').addEventListener('click', function () {
@@ -496,6 +528,7 @@
       if (!res.ok) { fileMsg(res.message); return; }
       if (hasInput() && !window.confirm('今の入力内容を、ファイルの内容で置き換えます。よろしいですか？')) { fileMsg('読み込みをやめました。'); return; }
       state = res.data;
+      ex = {};
       fillForm();
       update();
       fileMsg('読み込みました（' + f.name + '）。');
