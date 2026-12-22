@@ -128,6 +128,34 @@ test('年の額は、どの等級でも円にした月の額 × 12（賞与な�
   }
 });
 
+test('任意継続は1円未満を切り捨て（Q-2319。D1954）: 会社員の丸めと額が違う等級は 126,000円と 142,000円だけ', () => {
+  const at = (amount) => C.calc({ kind: 'ninkei', mode: 'hyojun', amount });
+  assert.equal(at(142000).deductYen, 326);      // 326.6円
+  assert.equal(at(142000).yearSen, 326 * 1200);
+  assert.equal(at(142000).y2026Sen, 326 * 900);
+  assert.equal(at(126000).deductYen, 289);      // 289.8円
+  const grades = IV.hoken.hyojunKenpo.map((r) => r[1]).filter((g) => g <= V.ninkeiMax);
+  assert.equal(grades.length, 23);
+  assert.deepEqual(grades.filter((g) => at(g).deductYen !== C.deductYen(at(g).selfSen)), [126000, 142000]);
+});
+
+test('協会けんぽの任意継続の表（東京、10.08%）と同じ向きの丸め: 足した率の1円未満を切り捨て', () => {
+  // 令和8年4月分〜 の表から（等級 1・5・9・11・17・23）
+  for (const [g, yen] of [[58000, 5846], [98000, 9878], [126000, 12700], [142000, 14313], [200000, 20160], [320000, 32256]]) {
+    assert.equal(Math.floor(g * 1008 / 10000), yen, String(g));
+  }
+});
+
+test('会社が払う分は本人の分と同じ整数の円、任意継続は 0（Q-2319。D1954）', () => {
+  assert.equal(C.calc({ mode: 'hyojun', amount: 142000 }).employerYen, 163);
+  for (const [, g] of IV.hoken.hyojunKenpo) {
+    const r = C.calc({ mode: 'hyojun', amount: g });
+    assert.equal(r.employerYen, r.deductYen);
+    assert.ok(Number.isInteger(r.employerYen));
+    assert.equal(C.calc({ kind: 'ninkei', mode: 'hyojun', amount: g }).employerYen, 0);
+  }
+});
+
 test('標準報酬月額の欄に等級に無い額 → 月給として等級に直す', () => {
   const r = C.calc({ mode: 'hyojun', amount: 305000 });
   assert.equal(r.hyojun, 300000);
