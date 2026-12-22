@@ -142,8 +142,10 @@
     if (r.end) row(tb, '休み続けた時の最後の日（支給開始から1年6か月）', jpDate(r.end));
 
     // 面: 使った条件と、数字が何の額か。例のままの欄が在れば頭に「例:」「一部は例:」（D2036）。日付が足りない時は 30 日分の額
+    // graded: 入れた額が等級の額でなく、等級に直した額で計算している
+    var graded = same && d.hyojun !== null && d.hyojun !== r.avg && d.byMonth.every(function (v) { return v === null; });
     var full = r.total !== null, period = full ? jpDate(d.from, true) + '〜' + jpDate(d.to, true) + 'の休み' : d.from ? jpDate(d.from, true) + 'からの休み' : '';
-    $('r-cond').textContent = (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [period, '標準報酬月額' + (same ? '' : 'の平均') + yomi(Math.round(r.avg))].filter(Boolean).join('・') + 'なら、';
+    $('r-cond').textContent = (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [period, '標準報酬月額' + (same ? '' : 'の平均') + yomi(Math.round(r.avg)) + (graded ? '（等級）' : '')].filter(Boolean).join('・') + 'なら、';
     $('r-lead').textContent = full ? '傷病手当金、合計' : '傷病手当金、' + S.MONTH_DAYS + '日分';
     V3.num('r-big', (full ? r.total : r.month).toLocaleString('ja-JP'), '円');
     var detail = !full && d.from && d.to ? '休んだ最後の日が、休み始めた日より前です。' : full && r.paidDays === 0 ? '待期の3日のうちなので、支給はありません。'
@@ -152,7 +154,7 @@
     $('r-detail').hidden = !detail;
     show('start', d.from ? jpDate(r.start) : '');
     show('days', full ? r.paidDays + '日' : '');
-    show('month', full ? yen(r.month) : '');
+    show('month', full && r.month !== r.total ? yen(r.month) : '');   // 大きい数字と同じ額は並べない
     show('end', r.end ? jpDate(r.end) : '');
     $('rows').hidden = !full && !d.from;
     setBar('傷病手当金 ' + yen(full ? r.total : r.month) + (full ? '' : '（' + S.MONTH_DAYS + '日分）'));

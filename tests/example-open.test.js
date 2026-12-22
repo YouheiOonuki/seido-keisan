@@ -737,10 +737,26 @@ test('高額療養費: 開いた時、70 歳未満・年収約 370 万〜約 770
   const now = K.calc({ cat, rows: [{ age: 'u70', place: 'in', cost: 1000000 }] }, ymNow());
   assert.equal(p.$('r-big').textContent, num(now.self));
   assert.match(face(p), /^例:\u00a070歳未満・年収約[^・]+・窓口で30万円なら、この月の自己負担$/);
-  assert.equal(nextLine(p), 'あとから\u00a0' + yen(now.refund) + '\u00a0戻る。');
+  assert.equal(nextLine(p), 'あとから\u00a0' + yen(now.refund) + '戻る。');
   assert.deepEqual(p.marks, { ageplan: true, cat: true, paid0: true, cost0: true });
   assert.equal(p.bar.text, '自己負担 ' + yen(now.self));
   assert.equal(draft(p, 'kogaku'), undefined);
+});
+test('高額療養費: 年齢と保険・所得区分の選択肢は、幅 320 の箱（字 16px で 13.9 字分）に収まる。「約」は残す', () => {
+  const src = read('kogaku-ryoyohi/app.js');
+  const opt = new Function(src.match(/  function shortName[\s\S]*?(?=  function fillCats)/)[0] + 'return optName;')();
+  const width = t => [...t].reduce((a, c) => a + (/[0-9]/.test(c) ? 0.58 : /[ ,]/.test(c) ? 0.28 : 1), 0);
+  const V = require('../lib/kogaku-values.js'), list = [...read('kogaku-ryoyohi/index.html').match(/<select id="ageplan">.*?<\/select>/)[0].matchAll(/<option[^>]*>([^<]+)/g)].map(m => m[1]);
+  V.PERIODS.forEach(p => p.cats.forEach(c => { if (!c.o70only) list.push(opt(c, false)); list.push(opt(c, true)); }));
+  assert.equal(list[0], '70歳未満（健保・国保）');
+  ['ウ 年収約370万〜770万円', '現役Ⅱ 約770万〜1,160万円', 'エ 年収〜約370万円', '低所得Ⅰ 所得が一定以下', '年収約1,410万〜1,650万円'].forEach(t => assert.ok(list.includes(t), t));
+  list.forEach(t => assert.ok(width(t) <= 13.9, t + ' ' + width(t).toFixed(1)));
+});
+test('高額療養費: 区分の表は「区分の目安」と「上限額」の 2 つ。声の入力とマイナ保険証の 1 文は、欄と畳みの間に置かない', () => {
+  const h = read('kogaku-ryoyohi/index.html');
+  const n = id => (h.match(new RegExp('<table[^>]*id="' + id + '">[\\s\\S]*?</thead>'))[0].match(/<th scope="col"/g) || []).length;
+  assert.deepEqual([n('cat-table'), n('cap-table')], [4, 3]);
+  assert.ok(h.indexOf('id="opts"') < h.indexOf('class="voice-box"') && h.indexOf('class="v3-end"') < h.indexOf('id="mynahoken"'));
 });
 test('高額療養費: 1 つ直すと、その印だけ消え、触っていない値は保存しない。次に開いても例のまま', () => {
   const p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', {}, 'save');
@@ -790,7 +806,7 @@ test('高額療養費: 区分ウ・窓口 92,940 円・3割を入れると、面
   enter(p, 'paid0', '92940');
   assert.equal(p.$('r-two').hidden, false);
   assert.equal(p.$('r-big').textContent, '86,038');
-  assert.equal(nextLine(p), 'あとから\u00a06,902円\u00a0戻る。');
+  assert.equal(nextLine(p), 'あとから\u00a06,902円戻る。');
   assert.deepEqual([p.$('r-second').hidden, p.$('r-second').textContent], [false, '窓口で上限まで払って止まっていたなら\u00a092,940円。']);
   assert.deepEqual(['r-two-a-self', 'r-two-a', 'r-two-a-cost', 'r-two-b-self', 'r-two-b', 'r-two-b-cost'].map(id => p.$(id).textContent),
     ['86,038円', '6,902円', '309,800円', '92,940円', '0円', '1,000,000円']);
@@ -814,7 +830,7 @@ test('高額療養費: 70歳以上の外来は、外来の上限の額と名前�
   const kouki = rows => ({ kogaku_draft: { plan: 'kouki', period: 'r8', cat: 'e', rows } });
   const out = { age: 'o70', place: 'out', rate: 0.1 };
   let p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', kouki([{ ...out, paid: 30000 }]));
-  assert.deepEqual([p.$('r-big').textContent, nextLine(p)], ['22,000', 'あとから\u00a08,000円\u00a0戻る。']);
+  assert.deepEqual([p.$('r-big').textContent, nextLine(p)], ['22,000', 'あとから\u00a08,000円戻る。']);
   assert.match(face(p), /^75歳以上・年収[^・]+・窓口で3万円なら、/);
   assert.equal(p.$('dt-gairai').hidden, false);
   assert.equal(p.$('t-gairai').textContent, '22,000円（一般）');
@@ -847,7 +863,7 @@ test('高額療養費の次の 1 文: 戻る額が在る時だけ「あとから
   assert.deepEqual([p.$('r-big').textContent, nextLine(p), p.$('r-detail').hidden, p.$('r-detail').textContent, p.bar.text],
     ['60,000', null, false, '上限に届かないので、戻る額はありません。', '自己負担 60,000円']);
   enter(p, 'cost0', '1000000');
-  assert.deepEqual([p.$('r-big').textContent, nextLine(p), p.$('r-detail').hidden, p.bar.text], ['92,940', 'あとから\u00a0207,060円\u00a0戻る。', true, '自己負担 92,940円']);
+  assert.deepEqual([p.$('r-big').textContent, nextLine(p), p.$('r-detail').hidden, p.bar.text], ['92,940', 'あとから\u00a0207,060円戻る。', true, '自己負担 92,940円']);
 });
 
 test('予防接種: 生年月日が空の間は、開いた日の 2 か月前に生まれた子の答えが出て、例の 1 行が付く。入れたら例は消え、空に戻しても例は出さない', () => {
@@ -910,7 +926,7 @@ test('傷病手当金: 開いた時、標準報酬月額 30 万・開いた日�
   assert.equal(p.$('r-big').textContent, num(r.total));
   assert.match(face(p), /^例:\u00a0.+〜\d+月\d+日の休み・標準報酬月額30万円なら、傷病手当金、合計$/);
   assert.equal(nextLine(p), '1日あたり\u00a06,667円。');
-  assert.deepEqual([p.$('s-days').textContent, p.$('s-month').textContent], ['30日', '200,010円']);
+  assert.deepEqual([p.$('s-days').textContent, p.$('s-month').hidden], ['30日', true]);   // 大きい数字と同じ 30 日分は出さない
   assert.deepEqual(p.marks, { hyojun: true, from: true, to: true });
   assert.equal(p.bar.text, '傷病手当金 200,010円');
   assert.equal(draft(p, 'shobyo'), undefined);
@@ -941,6 +957,12 @@ test('傷病手当金（Q-2198）: 最後の日が空の間は、30 日分の額
   assert.equal(nextLine(p), '1日あたり\u00a07,113円。');
   assert.equal(p.$('s-end').textContent, '2027年11月3日');
   assert.equal(p.bar.text, '傷病手当金 213,390円（30日分）');
+});
+test('傷病手当金: 入れた額が等級の額でない時は、条件の行の額に「（等級）」が付く。30 日分は、答えと違う日数の時だけ内訳に出る', () => {
+  const at = o => openPage(SHOBYO, 'shobyo/app.js', oldShobyo({ from: '2026-11-02', to: '2027-01-15', ...o }));
+  assert.match(face(at({ hyojun: 420000 })), /・標準報酬月額41万円（等級）なら、/);
+  assert.match(face(at({ hyojun: 410000 })), /・標準報酬月額41万円なら、/);
+  assert.deepEqual([at({ hyojun: 410000 }).$('s-month').hidden, at({ hyojun: 410000 }).$('s-month').textContent], [false, '273,390円']);
 });
 test('傷病手当金（Q-2198）: 休み始めた日が空なら、最後の日は出さず 30 日分だけ', () => {
   const p = openPage(SHOBYO, 'shobyo/app.js', oldShobyo({ hyojun: 300000 }));

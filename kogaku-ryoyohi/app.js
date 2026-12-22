@@ -75,6 +75,14 @@
   V.PERIODS.forEach(function (p) {
     var o = document.createElement('option'); o.value = p.id; o.textContent = p.label + (p.id === C.periodFor(todayYm).id ? '（今月）' : ''); $('period').appendChild(o);
   });
+  // 「約370万〜約770万円」の 2 つ目の「約」と、区分の名と重なる語を落とす
+  function shortName(t) { return t.replace(/(約[^〜]+〜)約/, '$1').replace('・70歳以上）', '）'); }
+  // 選択肢: 幅 320 の箱に収まる形。「ウ 年収約370万〜770万円」「現役Ⅱ 約770万〜1,160万円」（70歳以上の年収の字は、面の条件の行に出る）
+  function optName(c, o70) {
+    var m = /（(.*)）/.exec(shortName(c.name)), range = m ? m[1] : shortName(c.name);
+    if (!o70) return m ? c.name.split('（')[0] + ' ' + range : range;
+    return c.o70name.indexOf('現役並み') === 0 ? c.o70name.replace('並み', '') + ' ' + range.replace('年収', '') : c.o70name + ' ' + range;
+  }
   function fillCats() {
     var sel = $('cat'), p = period(), ap = ageplan();
     sel.textContent = '';
@@ -82,8 +90,7 @@
     p.cats.forEach(function (c) {
       if (ap === 'u70' && c.o70only) return;
       var o = document.createElement('option'); o.value = c.id;
-      var m = /（(.*)）/.exec(c.name);
-      o.textContent = ap === 'u70' ? c.name : c.o70name + '（' + (m ? m[1] : c.name) + '）';   // 標準報酬月額などの範囲は、選んだ後に欄の下と「区分の表」に出る
+      o.textContent = optName(c, ap !== 'u70');   // 標準報酬月額などの範囲は、選んだ後に欄の下と「区分の表」に出る
       sel.appendChild(o);
     });
     if (!C.catById(p, state.cat) || (ap === 'u70' && C.catById(p, state.cat).o70only)) state.cat = '';
@@ -216,14 +223,32 @@
     tb.appendChild(row);
   }
 
-  // 区分の表（選んでいる診療月の表）
+  // 表の升: 語と数の途中で折らない。行（lines）の中は、式の記号と「〜」の後などの語の切れ目でだけ折る
+  function cell(e, lines) {
+    lines.forEach(function (t) {
+      var p = document.createElement('div');
+      t.replace(/[〜＋−で ](?=.)/g, '$&\n').replace(/（|×1%|以上$|以下$|非課税|上限なし|約(?=\d)/g, '\n$&').split('\n').forEach(function (w) {
+        if (!w) return;
+        var s = document.createElement('span'); s.textContent = w; p.appendChild(s);
+        if (/ $/.test(w)) p.appendChild(document.createTextNode(' '));
+      });
+      e.appendChild(p);
+    });
+  }
+  function catRow(tb, cells) {
+    var row = document.createElement('tr');
+    cells.forEach(function (c, i) { var e = document.createElement(i === 0 ? 'th' : 'td'); if (i === 0) e.scope = 'row'; cell(e, c); row.appendChild(e); });
+    tb.appendChild(row);
+  }
+  // 区分の表（選んでいる診療月の表）: 区分の目安と、上限額
   function renderTable() {
-    var p = period(), tb = $('cat-table').tBodies[0];
-    tb.textContent = '';
+    var p = period(), tb = $('cat-table').tBodies[0], cap = $('cap-table').tBodies[0];
+    tb.textContent = cap.textContent = '';
     p.cats.forEach(function (c) {
-      tr(tb, [c.name, c.kenpo, c.kokuho, c.kouki,
-        c.o70only ? '—' : formula(c.u70) + '（' + (c.u70.many ? yen(c.u70.many) : '—') + '）',
-        c.o70name + ' ' + formula(c.o70) + (c.gairai ? '（外来 ' + yen(c.gairai) + '）' : '（外来の上限なし）')]);
+      var m = /^(.*?)（(.*)）$/.exec(shortName(c.name)), name = m ? [m[1], m[2]] : [c.name];
+      catRow(tb, [name, [c.kenpo], [c.kokuho], [c.kouki]]);
+      catRow(cap, [name, c.o70only ? ['—'] : [formula(c.u70)].concat(c.u70.many ? '多数回 ' + yen(c.u70.many) : []),
+        [c.o70name, formula(c.o70), c.gairai ? '外来 ' + yen(c.gairai) : '外来の上限なし']]);
     });
     $('table-note').textContent = p.label + 'の表。年収は目安で、区分は加入先の保険者が決めます。';
   }
@@ -266,8 +291,8 @@
     $('row-formula').hidden = onlyGairai;
     // 次の 1 文は、戻る額が在る時だけ
     var next = r.ready && r.refund > 0;
-    $('next').hidden = !next;
-    ['あとから\u00a0', next ? yen(r.refund) : '', '\u00a0戻る。'].forEach(function (t, i) { $(['next-pre', 'next-yen', 'next-post'][i]).textContent = next ? t : ''; });
+    $('next').hidden = $('mynahoken').hidden = !next;
+    ['あとから\u00a0', next ? yen(r.refund) : '', '戻る。'].forEach(function (t, i) { $(['next-pre', 'next-yen', 'next-post'][i]).textContent = next ? t : ''; });
     $('r-detail').hidden = !r.ready || next;
     $('r-detail').textContent = r.ready && !next ? '上限に届かないので、戻る額はありません。' : '';
     if (!r.ready) {
@@ -304,7 +329,6 @@
     if (r.year) $('t-year').textContent = yen(r.year.cap) + (r.year.gairaiYear && ageplan() !== 'u70' ? '（70歳以上の外来は' + yen(r.year.gairaiYear) + '）' : '');
     $('year-result').textContent = r.year && d.yearPaid ? (r.year.over > 0 ? '年間上限を' + yen(r.year.over) + '超えています。超えた分は申請で戻ります。' : '年間上限まで あと' + yen(r.year.cap - d.yearPaid) + 'です。') : '';
 
-    if (next) msg('マイナ保険証なら、窓口で払うのは上限までです。');
     if (r.msgs.indexOf('o1u70') >= 0) msg('「所得が一定以下」は70歳以上の区分です。70歳未満の人は住民税非課税の額で計算しました。');
     if (r.smallU70) msg('70歳未満で1か所21,000円未満の分（' + r.smallU70 + '件）は合算していません（その分は窓口の負担のまま）。');
     if (d.many && ageplan() !== 'u70' && c.o70.many === null) msg('この区分には多数回該当の額がありません。');
