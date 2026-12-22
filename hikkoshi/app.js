@@ -92,6 +92,35 @@
   // 開いている「くわしく」。一覧を描き直しても閉じない
   var opened = {};
 
+  // 窓口に行く手続き。面には数と、窓口ごとの件数・いちばん早い期限。名前と、代わりの人・オンラインの別は下の節に
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function drawDesks(b) {
+    var face = $('desks'), box = $('desk-list'), none = !b.visits;
+    face.hidden = $('desk-card').hidden = none;
+    face.textContent = box.textContent = '';
+    if (none) return;
+    var head = el('p', 'desk-all', '窓口に行く手続き ');
+    head.appendChild(el('b', '', b.visits + '件'));
+    face.appendChild(head);
+    b.desks.forEach(function (k) {
+      var when = k.first ? k.first.text.replace(/まで$/, '') + (k.first.overdue ? ' 過ぎた' : /以内$/.test(k.first.text) ? '' : 'まで') : k.items[0].when;
+      var p = el('p', 'desk-row');
+      p.appendChild(el('span', '', k.label + ' ' + k.items.length + '件'));
+      p.appendChild(el('span', 'nb', when));
+      face.appendChild(p);
+
+      var names = function (list) { return list.map(function (x) { return x.name; }).join('・'); };
+      box.appendChild(el('h3', 'h-group', k.label + ' ' + k.items.length + '件'));
+      var dl = el('dl', 'desk-more');
+      var row = function (t, v) { if (!v) return; dl.appendChild(el('dt', '', t)); var dd = el('dd'); put(dd, v); dl.appendChild(dd); };
+      row('出すもの', k.items.map(function (x) { return x.name + (x.when ? '（' + x.when + '）' : ''); }).join('・'));
+      if (k.first) row('いちばん早い期限', when + '（' + names(k.first.items) + '）');
+      row('代わりの人でも', names(k.items.filter(function (x) { return x.proxy; })));
+      row('オンラインでも', k.items.filter(function (x) { return x.net === 'some'; }).map(function (x) { return x.name + '（市区町村による）'; }).concat(k.online.map(function (x) { return x.name + '（' + x.text + '）'; })).join('・'));
+      box.appendChild(dl);
+    });
+  }
+
   function render() {
     var b = H.build(state, TODAY);
     // 答えの面: 使った条件・残りの件数・いちばん近い期限
@@ -107,6 +136,7 @@
     var over = b.groups.reduce(function (n, g) { return n + g.items.filter(function (it) { return it.overdue; }).length; }, 0);
     $('r-detail').textContent = over ? '期限を過ぎた手続きが ' + over + '件ある。' : next ? '' : !b.left ? '並んだ手続きは、どれも済みました。' : state.moveDate ? '日付の出る期限は過ぎたか、済んでいます。' : '引越しの日を入れると、期限が日付で出ます。';
     $('r-detail').hidden = !!next && !over;
+    drawDesks(b);
     setBar('残りの手続き ' + b.left + '件');
     var on = V.HAS.filter(function (h) { return state.has[h.id]; }).length;
     $('has-state').textContent = V.HAS.length + '項目のうち' + on;

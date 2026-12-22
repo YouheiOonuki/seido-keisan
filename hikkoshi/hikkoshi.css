@@ -38,6 +38,16 @@
 .step-meta { color: var(--muted); font-size: var(--fs-s); }
 .step.is-done .step-name, .step.is-done .step-body { color: var(--muted); }
 .step.is-done .step-name { text-decoration: line-through; }
+/* 面の、窓口ごとの件数と期限。下の節は 1 つを 1 行に */
+.desks { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgb(255 255 255 / 40%); }
+.desks p { margin: 0; line-height: 1.45; }
+.desk-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; max-width: 26em; }
+.desk-row > :last-child { margin-left: auto; }
+.desk-more { display: grid; grid-template-columns: 8.2em 1fr; margin: 0; }
+.desk-more dt, .desk-more dd { margin: 0; padding: 6px 0; border-top: 1px solid var(--border); }
+.desk-more dt { font-size: 15px; line-height: calc(17px * var(--lh-body)); color: var(--muted); }
+.desk-more dd { word-break: keep-all; }
+@media screen and (max-width: 359px) { .desk-more { display: block; } .desk-more dt { padding-bottom: 0; } .desk-more dd { padding-top: 0; border-top: 0; } }
 .print-only { display: none; }
 @media print {
   @page { size: A4 portrait; margin: 10mm; }
@@ -46,6 +56,12 @@
   html .v3-tool .v3-out { border-top-width: 3px; padding: 4pt 0 2pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   html .v3-out .v3-num[data-len] { font-size: 22pt; margin: 0; }
   html .v3-out :is(.v3-lead, .v3-next, #r-detail) { font-size: 10pt; line-height: 1.4; margin: 0; }
+  html .desks { margin: 2pt 0 0; padding: 0; border: 0; }
+  html .v3-out .desks p { font-size: 10pt; line-height: 1.4; }
+  .desk-more { font-size: 9pt; line-height: 1.4; }
+  .desk-more dt { font-size: 9pt; line-height: 1.4; }
+  .desk-more dt, .desk-more dd { padding: 0 var(--sp-2) 0 0; border: 0; }
+  #h-desk { font-size: 12pt; margin: 0 0 4px; }
   .step-name { margin-right: 0.8em; }
   .step-due { display: inline; }
   .step-due.is-date b { font-size: 12pt; }
