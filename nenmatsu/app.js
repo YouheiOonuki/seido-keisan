@@ -30,7 +30,8 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var form = $('form');
-  var state = N.normalizeInput(store.get(DRAFT, {}));
+  var saved = store.get(DRAFT, null) || {};
+  var state = N.normalizeInput(saved);
 
   // --- 住民税の計算の「配偶者の税がいくら減るか」から来た時（#juminzei。yorozu-plans Q-2321） ---
   // 住民税の画面の保存を読むだけ（書き換えない）。その給与を、この画面では配偶者の給与として使う。
@@ -42,11 +43,13 @@
   function setRelay() { state.spouse.has = true; state.spouse.incomeType = 'kyuyo'; state.spouse.amount = relay; }
   function relayed(d) { return relay > 0 && d.spouse.has && d.spouse.incomeType === 'kyuyo' && d.spouse.amount === relay; }
 
-  // --- 開いた時の例（SCREEN 1.1「v3 の頁」）: 保存した入力が無い時は、必須の 3 つに例の値を入れて開く。触るまでは保存しない ---
+  // --- 開いた時の例（SCREEN 1.1「v3 の頁」、D2024）: 必須の 3 つのうち、保存に無い欄は例の値を入れて開く。保存に在る欄は人が触った値 ---
+  // ex は人が触っていない例の欄。画面に印を出し、端末には保存しない
   var EXAMPLE = { income: 5000000, withheld: 120000, shakai: 720000 };
   var touched = false;
   var opened = relayExample || !hasInput();
-  if (opened) Object.keys(EXAMPLE).forEach(function (k) { state[k] = EXAMPLE[k]; });
+  var ex = {};
+  Object.keys(EXAMPLE).forEach(function (k) { if (saved[k] === undefined) { ex[k] = true; state[k] = EXAMPLE[k]; } });
   function exampleOn() { return !touched && opened; }
 
   function yen(n) { return Math.round(n).toLocaleString('ja-JP') + '円'; }
@@ -81,6 +84,7 @@
   function readField(el) {
     var v = el.type === 'checkbox' ? el.checked : el.value;
     setPath(state, el.dataset.k, v);
+    delete ex[el.dataset.k];
   }
 
   function updateYomi() {
@@ -210,14 +214,30 @@
     return tr;
   }
 
+  // 次の 1 文（SCREEN 1.1、D2023）: まだ入れていない物の頭から 1 つを今の入力に足して、同じ関数で計算し直した差。出せない時・差が 0 円の時は null
+  function nextLine(d, r) {
+    if (!r.ok || !d.income || !d.withheld) return null;
+    var more = N.normalizeInput(d), name;
+    if (!Object.keys(d.seimei).some(function (k) { return d.seimei[k] > 0; })) { more.seimei.newIppan = 80000; name = '生命保険料が年8万円あると、'; }
+    else if (!d.shokibo) { more.shokibo = 120000; name = 'iDeCo が年12万円あると、'; }
+    else return null;
+    var m = N.calc(more, CUR, { chosei: 'auto' });
+    if (!m.ok || m.diff === r.diff) return null;
+    if (r.diff < 0 && m.diff > 0) return [name, '足りない額がなくなり、', yen(m.diff), ' 戻る。'];
+    if (r.diff < 0 && m.diff === 0) return [name, '足りない額がなくなる。', '', ''];
+    return [name].concat(r.diff < 0 ? ['足りない額が ', yen(m.diff - r.diff), ' 減る。'] : r.diff > 0 ? ['戻る額が ', yen(m.diff - r.diff), ' 増える。'] : ['', yen(m.diff), ' 戻る。']);
+  }
+
   function render() {
     var d = N.normalizeInput(state);
     var r = N.calc(d, CUR, { chosei: 'auto' });
     var p = N.calc(d, PREV, { chosei: 'auto' });
     var msgs = [];
-    // 面の 1 行: 入れた 3 つの条件と、数字が何の額か
-    var cond = [['income', '給与'], ['withheld', '源泉徴収'], ['shakai', '社会保険料']].filter(function (x) { return d[x[0]] > 0; })
-      .map(function (x) { return x[1] + yomi(d[x[0]]); }).join('・') + 'なら、';
+    // 面の 1 行: 入れた 3 つの条件と、数字が何の額か。3 つとも例なら頭に 1 つ、一部だけなら例のままの値の頭に「例」
+    var exs = Object.keys(ex), all = exs.length === Object.keys(EXAMPLE).length;
+    var cond = (all ? '例:\u00a0' : '') + [['income', '給与'], ['withheld', '源泉徴収'], ['shakai', '社会保険料']].filter(function (x) { return d[x[0]] > 0; })
+      .map(function (x) { return (ex[x[0]] && !all ? '例\u00a0' : '') + x[1] + yomi(d[x[0]]); }).join('・') + 'なら、';
+    Object.keys(EXAMPLE).forEach(function (k) { window.ScreenV3.example(k, !!ex[k]); });
     var lead = '', big = '—', detail = '';
 
     if (!r.ok) {
@@ -250,6 +270,9 @@
     window.ScreenV3.num('r-big', big, '円');
     $('r-detail').textContent = detail;
     $('r-detail').hidden = !detail;
+    var next = nextLine(d, r);
+    $('next').hidden = !next;
+    ['next-if', 'next-pre', 'next-yen', 'next-post'].forEach(function (id, i) { $(id).textContent = next ? next[i] : ''; });
     $('rows').hidden = !(r.ok && d.income);
     $('r-withheld').textContent = yen(d.withheld);
     $('r-nenzei').textContent = yen(r.nenzei || 0);
@@ -377,17 +400,23 @@
   // （描き直すと結果の表が作り直されてスクロール位置がずれ、直後のボタンの押下が外れることがある）
   var saveTimer = null, lastSig = '';
   function update() {
-    var sig = JSON.stringify(N.normalizeInput(state));
+    var sig = JSON.stringify([N.normalizeInput(state), ex]);
     if (sig === lastSig) return;
     lastSig = sig;
     touched = true;
     render();
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () { store.set(DRAFT, N.normalizeInput(state)); }, 300);
+    saveTimer = setTimeout(function () { store.set(DRAFT, draftOf(state)); }, 300);
+  }
+
+  function draftOf(s) {
+    var d = N.normalizeInput(s);
+    Object.keys(ex).forEach(function (k) { delete d[k]; });
+    return d;
   }
 
   function renderNow() {
-    lastSig = JSON.stringify(N.normalizeInput(state));
+    lastSig = JSON.stringify([N.normalizeInput(state), ex]);
     render();
   }
 
@@ -447,6 +476,7 @@
       if (!res.ok) { fileMsg(res.message); return; }
       if (hasInput() && !exampleOn() && !window.confirm('今の入力内容を、ファイルの内容で置き換えます。よろしいですか？')) { fileMsg('読み込みをやめました。'); return; }
       state = res.data;
+      ex = {};
       fillForm();
       update();
       fileMsg('読み込みました（' + f.name + '）。');
