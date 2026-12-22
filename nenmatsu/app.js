@@ -32,10 +32,21 @@
   var form = $('form');
   var state = N.normalizeInput(store.get(DRAFT, {}));
 
+  // --- 住民税の計算の「配偶者の税がいくら減るか」から来た時（#juminzei。yorozu-plans Q-2321） ---
+  // 住民税の画面の保存を読むだけ（書き換えない）。その給与を、この画面では配偶者の給与として使う。
+  // この画面に自分の入力の保存が無ければ、例の人の配偶者として入れて開く。在れば、そのまま開いて、入れるボタンだけを出す
+  var relay = location.hash === '#juminzei' ? relayIncome(store.get('juminzei_draft', null)) : 0;
+  var relayExample = relay > 0 && !hasInput();
+  if (relayExample) setRelay();
+  function relayIncome(j) { return N.normalizeInput({ income: j && j.income }).income; }
+  function setRelay() { state.spouse.has = true; state.spouse.incomeType = 'kyuyo'; state.spouse.amount = relay; }
+  function relayed(d) { return relay > 0 && d.spouse.has && d.spouse.incomeType === 'kyuyo' && d.spouse.amount === relay; }
+
   // --- 開いた時の例（Q-1223・D1060）: 入力が何も無い（保存した入力も無い）間は、入力欄の placeholder の例と同じ値で計算した結果を出す。入れたら今の動き ---
   var EXAMPLE = { income: 5000000, withheld: 120000, shakai: 720000 };
   var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
-  function exampleOn() { return !touched && !hasInput(); }
+  function exampleOn() { return !touched && (relayExample || !hasInput()); }
+  function exampleInput() { return relayExample ? Object.assign({ spouse: state.spouse }, EXAMPLE) : EXAMPLE; }
 
   function yen(n) { return Math.round(n).toLocaleString('ja-JP') + '円'; }
   function yomi(n) {
@@ -199,12 +210,12 @@
 
   function render() {
     var ex = exampleOn();
-    var d = N.normalizeInput(ex ? EXAMPLE : state);
+    var d = N.normalizeInput(ex ? exampleInput() : state);
     var r = N.calc(d, CUR, { chosei: 'auto' });
     var p = N.calc(d, PREV, { chosei: 'auto' });
     var msgs = [];
     $('r-example').hidden = !ex;
-    $('r-example').textContent = ex ? '例: 給与 ' + EXAMPLE.income / 10000 + ' 万円・源泉徴収 ' + EXAMPLE.withheld / 10000 + ' 万円・社会保険料 ' + EXAMPLE.shakai / 10000 + ' 万円の場合' : '';
+    $('r-example').textContent = ex ? '例: 給与 ' + EXAMPLE.income / 10000 + ' 万円・源泉徴収 ' + EXAMPLE.withheld / 10000 + ' 万円・社会保険料 ' + EXAMPLE.shakai / 10000 + ' 万円' + (relayExample ? '・配偶者の給与 ' + yomi(relay) : '') + 'の場合' : '';
     var main = $('result-main');
     main.className = 'result-main';
 
@@ -239,6 +250,13 @@
       }
       if (r.jutakuLeft > 0) msgs.push('住宅ローン控除のうち ' + yen(r.jutakuLeft) + ' は所得税から引ききれませんでした（住民税から引かれる場合があります）。');
     }
+
+    // 住民税の計算から持ってきた給与: 配偶者の側の控除の額か、まだ入れていなければ入れるボタン
+    var hs = r.ok && d.income && relayed(d) ? r.steps.filter(function (s) { return s.key === 'haigusha'; })[0] : null;
+    $('r-haigusha').hidden = !hs;
+    $('r-haigusha').textContent = hs ? '配偶者の給与 ' + yomi(relay) + ' → ' + hs.label + ' ' + yen(hs.amount) : '';
+    $('relay').hidden = !(relay > 0 && !relayed(d));
+    $('relay-use').textContent = '配偶者の給与を、住民税の計算で入れた ' + yomi(relay) + ' にする';
 
     // 所得金額調整控除の問い: 給与が 850 万円を超え、入れた家族だけでは当たるか分からないときだけ出す
     $('chosei-field').hidden = !(r.ok && d.income > TAX.years[CUR].chosei.from && !r.choseiMaybe);
@@ -380,6 +398,13 @@
     readField(e.target);
     updateSpouseUi();
     update();
+  });
+
+  $('relay-use').addEventListener('click', function () {
+    setRelay();
+    fillForm();
+    update();
+    $('result-card').focus();
   });
 
   // --- ファイルへの書き出し・読み込み（D31） ---

@@ -48,7 +48,7 @@ function makeDoc() {
 }
 
 // 開いた時の画面を作る。saved は localStorage に入っている保存（キー → 値）
-function openPage(libs, appFile, saved, opt) {
+function openPage(libs, appFile, saved, opt, hash) {
   const doc = makeDoc();
   if (typeof opt === 'function') opt(doc);
   else if (opt) doc.documentElement.lang = opt;
@@ -58,6 +58,7 @@ function openPage(libs, appFile, saved, opt) {
   const sb = {
     document: doc,
     localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } },
+    location: { hash: hash || '' },
     performance: { now: () => 0 },
     setTimeout: () => 0, clearTimeout: () => {},
     console,
@@ -68,7 +69,7 @@ function openPage(libs, appFile, saved, opt) {
   sb.ScreenParts = { setText(id, t) { doc.getElementById(id).textContent = t; }, optText() { return ''; }, fixbar() { return t => { bar.text = t; }; } };
   vm.runInContext(read(appFile), sb, { filename: appFile });
   const $ = id => doc.getElementById(id);
-  return { sb, $, bar };
+  return { sb, $, bar, store };
 }
 
 const JUMIN = ['lib/kyuyo-table-2026.js', 'lib/kyuyo-table-2025.js', 'lib/tax2026.js', 'lib/nenmatsu.js', 'lib/juminzei-values.js', 'lib/juminzei.js', 'juminzei/chart.js'];
@@ -626,4 +627,72 @@ test('住民税（Q-2288）: 所得金額調整控除の問いは、850 万円�
     if (big) assert.equal(p.$('r-big').textContent, big);
   }
   assert.equal(openPage(JUMIN, 'juminzei/app.js', {}).$('chosei-field').hidden, true);
+});
+
+// --- 住民税の答えの下の送り（yorozu-plans Q-2321） ---
+const jumin = (o) => openPage(JUMIN, 'juminzei/app.js', { juminzei_draft: { city: { kyuchi: 1, chosen: true }, ...o } });
+const nextOf = (p) => ['to-shaho', 'to-haigusha', 'to-nenmatsu'].map((id) => !p.$(id).hidden);
+
+test('住民税の送り: 配偶者（特別）控除の対象になる給与までは社会保険と配偶者の側の 2 つ、超えると本人の所得税の 1 つ。例・寡婦とひとり親も', () => {
+  const p = jumin({ income: 1200000 });
+  const J = p.sb.Juminzei, V = p.sb.JuminzeiValues, max = V.nendo[V.CURRENT].haigushaTokubetsuMax;
+  const line = J.incomeLine(max, V.CURRENT);
+  assert.deepEqual(nextOf(p), [true, true, false]);
+  assert.deepEqual(nextOf(jumin({ income: line })), [true, true, false]);
+  assert.deepEqual(nextOf(jumin({ income: line + 4000 })), [false, false, true]);
+  assert.deepEqual(nextOf(jumin({ income: 1200000, self: { kafu: 'hitorioya' } })), [true, false, true]);
+  assert.deepEqual(nextOf(jumin({ income: 0, self: { seikatsuhogo: true } })), [false, false, true]);
+  assert.deepEqual(nextOf(openPage(JUMIN, 'juminzei/app.js')), [false, false, true]);
+});
+
+test('住民税の送り: 額は URL に無く、押した時に今の入力が保存される', () => {
+  const html = read('juminzei/index.html');
+  assert.match(html, /id="to-shaho" hidden>[^<]*<a href="\.\.\/\.\.\/shaho-check\/#juminzei">/);
+  assert.match(html, /id="to-haigusha" hidden>[^<]*<a href="\.\.\/nenmatsu\/#juminzei">/);
+  assert.ok(!/href\s*=[^=]/.test(read('juminzei/app.js').replace(/a\.href = URL\.createObjectURL/g, '')), '画面の js が送りの href を書き換えない');
+  const p = openPage(JUMIN, 'juminzei/app.js');
+  p.$('form').fire('input', { target: { dataset: { k: 'income' }, type: 'number', value: '1200000', id: 'income' } });
+  assert.equal(p.store['seido-keisan_juminzei_draft'], undefined);
+  p.$('to-haigusha').fire('click', {});
+  assert.equal(JSON.parse(p.store['seido-keisan_juminzei_draft']).income, 1200000);
+});
+
+test('年末調整: 住民税から来ると、開いた時点で、その給与の配偶者の控除の額が出る（保存はまだ書かない）', () => {
+  const p = openPage(NENMATSU, 'nenmatsu/app.js', { juminzei_draft: { income: 1200000 } }, undefined, '#juminzei');
+  const N = p.sb.Nenmatsu, V = p.sb.TaxValues;
+  const r = N.calc(N.normalizeInput({ income: 5000000, withheld: 120000, shakai: 720000, spouse: { has: true, amount: 1200000 } }), V.CURRENT, { chosei: 'auto' });
+  assert.equal(p.$('r-example').textContent, '例: 給与 500 万円・源泉徴収 12 万円・社会保険料 72 万円・配偶者の給与 120万円の場合');
+  assert.equal(p.$('r-big').textContent, (r.diff > 0 ? '戻る見込み ' : '足りない見込み ') + yen(Math.abs(r.diff)));
+  assert.equal(r.steps.find((s) => s.key === 'haigusha').amount, 380000);
+  assert.equal(p.$('r-haigusha').textContent, '配偶者の給与 120万円 → 配偶者控除 380,000円');
+  assert.equal(p.$('r-haigusha').hidden, false);
+  assert.equal(p.$('relay').hidden, true);
+  assert.equal(p.store['seido-keisan_nenmatsu_draft'], undefined);
+  // 自分（配偶者の側）の給与を入れると例が消え、持ってきた配偶者の給与のまま計算する
+  p.$('form').fire('input', { target: { dataset: { k: 'income' }, type: 'number', value: '12000000', id: 'income', closest: () => null } });
+  assert.equal(p.$('r-example').hidden, true);
+  assert.equal(p.$('r-haigusha').textContent, '配偶者の給与 120万円 → 配偶者控除 0円');
+});
+
+test('年末調整: 自分の入力の保存が在る時は書き換えず、入れるボタンを出す。押すと入る', () => {
+  const mine = { income: 6000000, withheld: 150000, shakai: 900000, spouse: { has: true, amount: 900000 } };
+  const p = openPage(NENMATSU, 'nenmatsu/app.js', { nenmatsu_draft: mine, juminzei_draft: { income: 1700000 } }, undefined, '#juminzei');
+  const plain = openPage(NENMATSU, 'nenmatsu/app.js', { nenmatsu_draft: mine });
+  assert.equal(p.$('r-big').textContent, plain.$('r-big').textContent);
+  assert.equal(p.$('r-haigusha').hidden, true);
+  assert.equal(p.$('relay').hidden, false);
+  assert.equal(p.$('relay-use').textContent, '配偶者の給与を、住民税の計算で入れた 170万円 にする');
+  assert.deepEqual(JSON.parse(p.store['seido-keisan_nenmatsu_draft']), mine);
+  p.$('relay-use').fire('click', {});
+  assert.equal(p.$('relay').hidden, true);
+  assert.match(p.$('r-haigusha').textContent, /^配偶者の給与 170万円 → 配偶者特別控除 [\d,]+円$/);
+});
+
+test('年末調整: 印が無い・住民税の保存が無い時は、ふつうの例で開く', () => {
+  [[{ juminzei_draft: { income: 1200000 } }, ''], [{}, '#juminzei'], [{ juminzei_draft: { income: 0 } }, '#juminzei']].forEach(([saved, hash]) => {
+    const p = openPage(NENMATSU, 'nenmatsu/app.js', saved, undefined, hash);
+    assert.equal(p.$('r-example').textContent, '例: 給与 500 万円・源泉徴収 12 万円・社会保険料 72 万円の場合');
+    assert.equal(p.$('r-haigusha').hidden, true);
+    assert.equal(p.$('relay').hidden, true);
+  });
 });
