@@ -420,6 +420,16 @@ test('支援金: 画面の額は整数の円（98,000円、150万円・賞与600
   t = at({ amount: 1500000, bonus: 6000000 });
   assert.deepEqual(['r-big', 't-month', 't-bonus', 't-year', 't-2026'].map(t), ['1,598円', '1,598円', '6,589円', '25,765円', '19,373円']);
 });
+test('支援金: 会社が払う分と任意継続の額は「約」と整数の円（Q-2319。D1954）', () => {
+  const at = draft => { const p = openPage(SHIENKIN, 'shienkin/app.js', { shienkin_draft: draft }); return { t: id => p.$(id).textContent, bar: p.bar.text }; };
+  let p = at({ mode: 'hyojun', amount: 142000 });
+  assert.deepEqual(['r-big', 't-month', 't-year', 't-employer'].map(p.t), ['163円', '163円', '1,956円', '約163円']);
+  p = at({ amount: 98000 });
+  assert.equal(p.t('t-employer'), '約113円');
+  p = at({ kind: 'ninkei', mode: 'hyojun', amount: 142000 });
+  assert.deepEqual(['r-big', 't-month', 't-year', 't-2026'].map(p.t), ['約326円', '約326円', '約3,912円', '約2,934円']);
+  assert.equal(p.bar, '毎月 約326円');
+});
 test('支援金: 保存した入力がある時は、例を出さない', () => {
   const p = openPage(SHIENKIN, 'shienkin/app.js', { shienkin_draft: { amount: 500000 } });
   const C = p.sb.Shienkin;
