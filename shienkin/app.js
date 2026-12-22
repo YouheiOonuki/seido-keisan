@@ -165,7 +165,6 @@
     if (r.regraded) msg('入れた額は標準報酬月額の等級にないので、月給として等級（' + yen(r.hyojun) + '）に直しました。');
     if (r.capped) msg('任意継続の標準報酬月額は協会けんぽでは' + yen(V.ninkeiMax) + 'が上限です（令和8年度）。健保組合は組合ごとに違います。');
     if (r.bonusCapped) msg('標準賞与額は年度（4月〜翌年3月）の合計' + yen(V.bonusCapYear) + 'までです。');
-    if (!ninkei && (r.selfSen % 100 !== 0 || r.bonusSelfSen % 100 !== 0)) msg('給与から引くときは円未満を処理するので（50銭以下は切り捨てなど）、明細と1円ずれることがあります。');
 
     // 途中の計算
     var box = $('steps');
@@ -190,6 +189,10 @@
     row('1年分 ＝ 毎月 × 12' + (r.bonusStd ? ' ＋ 賞与分' : ''), own(y1(r.yearSen)));
     row('2026年分 ＝ 毎月 × ' + r.months2026 + (r.bonusStd ? ' ＋ 賞与分' : ''), own(y1(r.y2026Sen)));
     t.appendChild(tb2); box.appendChild(t);
+    if (!ninkei && (r.selfSen % 100 !== 0 || r.bonusSelfSen % 100 !== 0)) {
+      var p = document.createElement('p'); p.className = 'small'; p.textContent = '給与から引くときは円未満を処理するので（50銭以下は切り捨てなど）、明細と1円ずれることがあります。';
+      box.appendChild(p);
+    }
 
     if (!ninkei && !ex.amount) setRef('この率なら、あなたの毎月は ' + about(yen(r.ref2028Yen)) + 'です（決まった率ではありません）。');
 

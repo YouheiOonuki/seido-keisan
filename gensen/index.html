@@ -74,7 +74,6 @@
           <div class="v3-stick"><div class="v3-live" aria-live="polite">
             <p class="v3-lead"><span class="v3-cond" id="r-cond"></span><span id="r-lead"></span></p>
             <p class="v3-num" id="result-main"><span id="r-big">—</span><small>円</small></p>
-            <p id="r-detail" hidden></p>
             <p class="v3-next" id="next" hidden><span id="next-if"></span><span><span id="next-pre"></span><b id="next-yen"></b><span id="next-post"></span></span></p>
             <details class="v3-rows" id="rows">
               <summary>内訳</summary>
@@ -84,18 +83,18 @@
         </div>
         <fieldset class="v3-in" id="req">
           <legend class="visually-hidden">源泉徴収票の欄の数字</legend>
-          <div class="v3-f">
-            <label for="shiharai">① 支払<wbr>金額</label>
+          <div class="v3-f is-top">
+            <label for="shiharai">① 支払金額</label>
             <span class="v3-v is-yen"><input type="number" id="shiharai" data-k="shiharai" inputmode="numeric" min="0" step="1" placeholder="例：5870000" aria-describedby="shiharai-sub"><i>円</i></span>
             <p class="v3-sub" id="shiharai-sub">年収（額面）。票の上の段の左。</p>
           </div>
-          <div class="v3-f">
-            <label for="gensen">④ 源泉<wbr>徴収税額</label>
+          <div class="v3-f is-top">
+            <label for="gensen">④ 源泉徴収税額</label>
             <span class="v3-v is-yen"><input type="number" id="gensen" data-k="gensen" inputmode="numeric" min="0" step="1" placeholder="例：82500" aria-describedby="gensen-sub"><i>円</i></span>
             <p class="v3-sub" id="gensen-sub">1年の所得税。票の上の段の右。</p>
           </div>
-          <div class="v3-f">
-            <label for="shakai">⑤ 社会<wbr>保険料等の<wbr>金額</label>
+          <div class="v3-f is-top">
+            <label for="shakai">⑤ 社会保険料等の金額</label>
             <span class="v3-v is-yen"><input type="number" id="shakai" data-k="shakai" inputmode="numeric" min="0" step="1" placeholder="例：836110" aria-describedby="shakai-sub"><i>円</i></span>
             <p class="v3-sub" id="shakai-sub">票の3段目の左。</p>
           </div>
@@ -234,7 +233,7 @@
               <dt>なくした</dt>
               <dd>会社に再発行を頼みます（届出書の対象外）。</dd>
               <dt>ふるさと納税の上限を今知りたい</dt>
-              <dd>今年の給与と社会保険料の見込みを入れて → <a href="../juminzei/">住民税の計算</a></dd>
+              <dd>今年の給与と社会保険料の見込みを、<a href="../juminzei/">住民税の計算</a>に入れます。</dd>
             </dl>
           </details>
           <details class="v3-opt" id="steps-box">

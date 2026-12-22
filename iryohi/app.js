@@ -210,7 +210,7 @@
     var inc = d.mode === 'kyuyo' ? '給与' + yomi0(d.income) : '所得' + yomi0(d.shotoku);
     $('r-cond').textContent = !r.ready ? '' : (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') +
       [d.hiyo ? '医療費' + yomi(d.hiyo) + (d.hoten ? '（補てん' + yomi(d.hoten) + '）' : '') : '', inc + (both.two ? 'と' + yomi0(d.p2.income) : ''),
-        d.kojo ? '所得控除' + yomi(d.kojo) + (both.two ? 'と' + yomi0(d.p2.kojo) : '') : ''].filter(Boolean).join('・') + 'なら、';
+        !both.two && d.kojo ? '所得控除' + yomi(d.kojo) : ''].filter(Boolean).join('・') + 'なら、';
     var NAME = { hiyo: '医療費の合計', income: '給与の収入', shotoku: '総所得金額等', kojo: '所得控除の合計' };
     $('r-lead').textContent = r.ready ? '戻る税金の目安' : NAME[both.first.missing[0]] + 'を入れると計算します';
     V3.num('r-big', r.ready ? Math.round(r.total).toLocaleString('ja-JP') : '—', '円');

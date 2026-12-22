@@ -89,7 +89,6 @@
     var next = r.empty ? null : nextLine(r);
     $('next').hidden = !next;
     ['next-if', 'next-pre', 'next-yen', 'next-post'].forEach(function (id, i) { $(id).textContent = next ? next[i] : ''; });
-    $('r-detail').hidden = r.empty || r.juminYear !== null;
     if (r.empty) {
       $('r-cond').textContent = '';
       $('r-lead').textContent = '支払金額を入れると計算します';
@@ -101,9 +100,8 @@
     // 面の 1 行: 写した欄と、数字が何の額か。例のままの欄が在れば頭に「例:」「一部は例:」（D2036）
     $('r-cond').textContent = (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') +
       [['shiharai', '年収'], ['gensen', '源泉徴収'], ['shakai', '社会保険料']].filter(function (x) { return d[x[0]] > 0; }).map(function (x) { return x[1] + yomi(d[x[0]]); }).join('・') + 'なら、';
-    $('r-lead').textContent = '1年の手取り';
+    $('r-lead').textContent = '1年の手取り' + (r.juminYear === null ? '（住民税を引く前）' : '');
     V3.num('r-big', Math.round(r.tedori).toLocaleString('ja-JP'), '円');
-    $('r-detail').textContent = '住民税を引く前の額。';
     $('dt-tax').textContent = d.mitei ? '所得税（④。確定申告で精算）' : '所得税（④）';
     $('g-tax').textContent = d.gensen === null ? '—' : yen(d.gensen);
     $('g-shakai').textContent = d.shakai === null ? '—' : yen(d.shakai);

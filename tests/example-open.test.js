@@ -504,7 +504,7 @@ test('医療費控除: 2 人目（Q-2187）は、2 人とも答えが出た時�
   assert.equal(p.$('r-big').textContent, '15,072');
   fire(p, { dataset: { k: 'p2.kojo' }, value: '1040000' });
   assert.equal(p.$('futari').hidden, false);
-  assert.equal(face(p), '医療費25万円（補てん5万円）・給与450万円と180万円・所得控除170万円と104万円なら、戻る税金の目安');
+  assert.equal(face(p), '医療費25万円（補てん5万円）・給与450万円と180万円なら、戻る税金の目安');
   assert.equal(p.$('r-second').textContent, '2人目の名前で申告した時。1人目なら\u00a015,072円。');
   assert.equal(p.$('r-big').textContent, '15,800');
   assert.equal(p.bar.text, '戻る税金の目安 15,800円（2人目）');
@@ -832,10 +832,10 @@ test('源泉徴収票: 開いた時、国税庁の記載例 2（支払金額 5,8
   const p = openPage(GENSEN, 'gensen/app.js', {}, 'save');
   const r = p.sb.Gensen.calc({ shiharai: 5870000, gensen: 82500, shakai: 836110 });
   assert.equal(r.tedori, 4951390);
-  assert.equal(face(p), '例:\u00a0年収587万円・源泉徴収8万2,500円・社会保険料83万6,110円なら、1年の手取り');
+  assert.equal(face(p), '例:\u00a0年収587万円・源泉徴収8万2,500円・社会保険料83万6,110円なら、1年の手取り（住民税を引く前）');
   assert.equal(p.$('r-big').textContent, '4,951,390');
   assert.equal(nextLine(p), '税と社会保険料で、年 918,610円 引かれている。');
-  assert.deepEqual(['g-tax', 'g-shakai', 'g-jumin', 'g-rate', 'r-detail'].map(id => p.$(id).textContent), ['82,500円', '836,110円', '入れていない', '84.4%', '住民税を引く前の額。']);
+  assert.deepEqual(['g-tax', 'g-shakai', 'g-jumin', 'g-rate'].map(id => p.$(id).textContent), ['82,500円', '836,110円', '入れていない', '84.4%']);
   assert.deepEqual(p.marks, { shiharai: true, gensen: true, shakai: true });
   assert.equal(p.bar.text, '1年の手取り 4,951,390円');
   assert.equal(draft(p, 'gensen'), undefined);
@@ -844,13 +844,13 @@ test('源泉徴収票: 1 つ直すと、その印だけ消え、触っていな�
   const p = openPage(GENSEN, 'gensen/app.js', {}, 'save');
   put(p, 'shiharai', '4000000');
   assert.deepEqual(p.marks, { shiharai: false, gensen: true, shakai: true });
-  assert.equal(face(p), '一部は例:\u00a0年収400万円・源泉徴収8万2,500円・社会保険料83万6,110円なら、1年の手取り');
+  assert.equal(face(p), '一部は例:\u00a0年収400万円・源泉徴収8万2,500円・社会保険料83万6,110円なら、1年の手取り（住民税を引く前）');
   const saved = draft(p, 'gensen');
   assert.equal(saved.shiharai, 4000000);
   assert.ok(!('gensen' in saved) && !('shakai' in saved));
   put(p, 'juminMonth', '20000');
   assert.equal(p.$('r-big').textContent, num(4000000 - 82500 - 836110 - 240000));
-  assert.equal(p.$('r-detail').hidden, true);
+  assert.match(face(p), /なら、1年の手取り$/);
   assert.equal(p.$('g-jumin').textContent, '240,000円');
   put(p, 'shiharai', '');
   assert.deepEqual([face(p), p.$('r-big').textContent, nextLine(p), p.bar.text], ['支払金額を入れると計算します', '—', null, '']);
@@ -859,7 +859,7 @@ test('源泉徴収票: 前の形の保存（全部の欄が在る）は触った
   const G = require('../lib/gensen.js'), none = { shiharai: false, gensen: false, shakai: false };
   const p = openPage(GENSEN, 'gensen/app.js', { gensen_draft: G.normalizeInput({ shiharai: 4000000 }) });
   assert.deepEqual(p.marks, none);
-  assert.deepEqual([face(p), p.$('r-big').textContent, nextLine(p)], ['年収400万円なら、1年の手取り', '4,000,000', null]);
+  assert.deepEqual([face(p), p.$('r-big').textContent, nextLine(p)], ['年収400万円なら、1年の手取り（住民税を引く前）', '4,000,000', null]);
   assert.deepEqual(openPage(GENSEN, 'gensen/app.js', { gensen_draft: G.normalizeInput({}) }).marks, { shiharai: true, gensen: true, shakai: true });
 });
 test('v3 の 4 頁: ファイルから読んだ値は、例として扱わない', () => {
@@ -1081,4 +1081,21 @@ test('年末調整の「途中の計算」: 触っていない欄は「例の金
   assert.deepEqual(rules(), ['例の金額', '例の金額（全額）', '入力した金額（全額）', jutaku, '例の金額']);
   assert.deepEqual(rules({ nenmatsu_draft: { income: 5000000 } }), ['入力した金額', '例の金額（全額）', '入力した金額（全額）', jutaku, '例の金額']);
   assert.deepEqual(rules({ nenmatsu_draft: { income: 5000000, withheld: 120000, shakai: 720000 } }), ['入力した金額', '入力した金額（全額）', '入力した金額（全額）', jutaku, '入力した金額']);
+});
+
+// --- 判定の直し（Q-2400） ---
+test('v3 の頁: 「→」のリンクが無い。畳みの見出しは、折る所を持つ', () => {
+  ['nenmatsu', 'juminzei', 'iryohi', 'gensen', 'shienkin'].forEach(d => assert.doesNotMatch(read(d + '/index.html'), /→\s*<a |<a [^>]*>[^<]*→/, d));
+  assert.match(read('skin-v3.css'), /\.v3-opt\.about-tool > summary \{ word-break: keep-all; \}/);
+});
+test('住民税: 給与 2,000 万円を超えた時の注意は 1 文', () => {
+  const made = [];
+  const p = openPage(JUMIN, 'juminzei/app.js', { juminzei_draft: { income: 25000000, shakai: 0 } }, doc => { const make = doc.createElement; doc.createElement = () => { const e = make(); made.push(e); return e; }; });
+  assert.equal(p.$('msgs').hidden, false);
+  assert.deepEqual(made.map(e => e.textContent).filter(t => /年末調整の対象外/.test(t)), ['給与2,000万円超は年末調整の対象外で、確定申告の内容によって税額が変わります。']);
+  assert.ok(made.some(e => /収入\u00a0−\u00a0195万円/.test(e.textContent)), '式は途中で折れない');
+});
+test('支援金: 明細と 1 円ずれる注意は「途中の計算」の中。円未満が無い時・任意継続は出ない', () => {
+  const at = d => { const made = []; const p = openPage(SHIENKIN, 'shienkin/app.js', { shienkin_draft: d }, doc => { const make = doc.createElement; doc.createElement = t => { const e = make(); e.tag = t; made.push(e); return e; }; }); return made.filter(e => /1円ずれる/.test(e.textContent)).map(e => e.tag); };
+  assert.deepEqual([at({ amount: 98000 }), at({ amount: 300000 }), at({ kind: 'ninkei', mode: 'hyojun', amount: 142000 })], [['p'], [], []]);
 });

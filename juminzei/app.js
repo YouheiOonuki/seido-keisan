@@ -366,7 +366,7 @@
     $('z-kinto').textContent = range(function (x) { return x.prefKinto + x.cityKinto; });
     $('z-shinrin').textContent = range(function (x) { return x.shinrin; });
     $('z-month').textContent = range(function (x) { return x.total > 0 ? x.installments.tokubetsu.rest : 0; });
-    if (d.income > 20000000) msgs.push('給与の収入が2,000万円を超えるため、年末調整の対象外です。住民税の計算は給与所得を「収入 − 195万円」として続けていますが、確定申告の内容によって変わります。');
+    if (d.income > 20000000) msgs.push('給与2,000万円超は年末調整の対象外で、確定申告の内容によって税額が変わります。');
     if (r.jutaku.note && d.jutaku.amount > 0 && r.jutaku.pref + r.jutaku.city === 0 && r.jutaku.left === 0) msgs.push('住宅ローン控除は所得税から全額引ききれる見込みのため、住民税からは引かれません。');
     if (d.city.custom) msgs.push('税率・均等割は、入力した値（' + d.city.prefRate + '%・' + d.city.cityRate + '%・' + d.city.prefKinto + '円・' + d.city.cityKinto + '円）で計算しています。');
 
@@ -442,7 +442,7 @@
       th.textContent = s.label;
       var rule = document.createElement('span');
       rule.className = 'rule';
-      rule.textContent = ex[s.key] ? s.rule.replace('入力した金額', '例の金額') : s.rule;
+      rule.textContent = ex[s.key] ? s.rule.replace('入力した金額', '例の金額') : s.rule.replace(/収入 − (\d+)万円/, '収入\u00a0−\u00a0$1万円');   // 式の途中で折らない
       var frag = document.createDocumentFragment();
       frag.appendChild(th); frag.appendChild(rule);
       var cls = s.sub ? 'sub' : (s.key === 'total' || s.key === 'kojo' || s.key === 'taxable') ? 'total' : '';
