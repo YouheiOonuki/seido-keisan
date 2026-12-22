@@ -118,7 +118,7 @@
     $('p2-torikumi-field').hidden = !(d.self.use && d.self.amount !== null);
     $('rate-block').hidden = d.rateMode !== 'manual';
     // details の summary に今の状態を出す（SCREEN 1.1 の 4）
-    setState('d-futari', d.p2.income !== null ? (ex['p2.income'] ? '例 ' : '') + '給与 ' + yen(d.p2.income) : d.p2.kojo !== null ? '給与が未入力' : '入力なし');
+    setState('d-futari', d.p2.income !== null ? (ex['p2.income'] ? '例 ' : '') + '給与 ' + yomi0(d.p2.income) : d.p2.kojo !== null ? '給与が未入力' : '入力なし');
     setState('d-self', !d.self.use ? '入力なし' : d.self.amount === null ? '購入額が未入力' : '購入額 ' + yen(d.self.amount) + (d.self.torikumi ? '' : '（取組なし）'));
     setState('d-kojo', d.kojo !== null ? (ex.kojo ? '例 ' : '') + yomi0(d.kojo) : d.shakai !== null ? '社会保険料 ' + yomi0(d.shakai) + 'で見積もる' : '入力なし');
     setState('d-mode', kyuyo ? '給与だけ' : '所得の金額');
@@ -225,8 +225,9 @@
     V3.num('r-big', r.ready ? Math.round(r.total).toLocaleString('ja-JP') : '—', '円');
     // 2 人とも答えが出た時: どちらの名前だと、いくら多いか、もう 1 人の額（D2034）
     $('r-second').hidden = !both.two;
-    $('r-second').textContent = !both.two ? '' : !both.best ? '1人目と2人目の、どちらの名前で申告しても同じ額。'
-      : both.best + '人目の名前で申告すると\u00a0' + yen(both.diff) + ' 多い。' + (3 - both.best) + '人目なら\u00a0' + yen((both.best === 1 ? both.second : both.first).total) + '。';
+    var second = !both.two ? [] : !both.best ? ['1人目と2人目の、どちらの名前で申告しても同じ額。']
+      : [both.best + '人目の名前なら\u00a0', yen(both.diff), ' 多い。', (3 - both.best) + '人目なら\u00a0' + yen((both.best === 1 ? both.second : both.first).total) + '。'];
+    ['second-pre', 'second-yen', 'second-post', 'second-other'].forEach(function (id, i) { $(id).textContent = second[i] || ''; });
     var detail = !r.ready ? '' : r.best === 'none' ? '医療費控除はありません。' : r.best === 'self' ? 'セルフメディケーション税制のほうで計算。' : '';
     $('r-detail').textContent = detail;
     $('r-detail').hidden = !detail;

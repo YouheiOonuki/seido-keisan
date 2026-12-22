@@ -3,6 +3,10 @@
    骨組み（答えの面 → 必須の入力 → くわしく入れる、上端の固定バー、PC の 2 列）は skin-v3.css
    =========================== */
 .v3-rest .note:empty { display: none; }
+/* どちらの名前だと多いか: 1 文を 1 行に。強く見せるのは差の額 */
+#second-other { display: inline-block; }
+.v3-second b { font-size: 1.15em; white-space: nowrap; }
+@media screen and (max-width: 374px) { html .v3-out .v3-second { font-size: 16px; } }
 #futari thead th:not(:first-child) { text-align: right; white-space: nowrap; }
 #futari :is(th, td):not(:first-child) { padding-left: var(--sp-2); }
 #futari td.is-best { color: var(--accent); font-weight: 700; }

@@ -82,6 +82,7 @@ const yen = n => Math.round(n).toLocaleString('ja-JP') + '円';
 const num = n => Math.round(n).toLocaleString('ja-JP');
 // v3 の頁の面: 条件の 1 行と何の額か・大きい数字・次の 1 文（無ければ null）
 const face = p => p.$('r-cond').textContent + p.$('r-lead').textContent;
+const secondLine = p => ['second-pre', 'second-yen', 'second-post', 'second-other'].map(id => p.$(id).textContent).join('');   // 医療費控除の 2 人の比べ
 const nextLine = p => (p.$('next').hidden ? null : ['next-if', 'next-pre', 'next-yen', 'next-post'].map(id => p.$(id).textContent).join(''));
 const put = (p, k, value, type) => { const t = { dataset: { k }, type: type || 'number', value, checked: value, id: k, closest: () => null }; p.$('form').fire('input', { target: t }); p.$('__main').fire('input', { target: t }); };
 const draft = (p, name) => { const v = p.store['seido-keisan_' + name + '_draft']; return v === undefined ? undefined : JSON.parse(v); };
@@ -488,7 +489,7 @@ test('医療費控除: 開いた時、2 人の例の答え（どちらの名前�
   assert.deepEqual([b.first.total, b.second.total, b.best, b.diff], [10162 + 20000, 24800, 1, 30162 - 24800]);
   assert.equal(face(p), '例:\u00a0医療費30万円・給与500万円と180万円なら、戻る税金の目安');
   assert.equal(p.$('r-big').textContent, '30,162');
-  assert.equal(p.$('r-second').textContent, '1人目の名前で申告すると\u00a05,362円 多い。2人目なら\u00a024,800円。');
+  assert.equal(secondLine(p), '1人目の名前なら\u00a05,362円 多い。2人目なら\u00a024,800円。');
   assert.deepEqual(['s-iryohi', 's-tax', 's-jumin'].map(id => p.$(id).textContent), [b.first.iryohi.kojo, b.first.tax.refund, b.first.jumin].map(yen));
   assert.deepEqual(['s-self', 's-jumin', 'futari', 'r-second', 'r-detail'].map(id => p.$(id).hidden), [true, false, false, false, true]);
   assert.deepEqual(p.marks, { hiyo: true, income: true, shotoku: true, kojo: true, 'p2-income': true, 'p2-kojo': true });
@@ -575,13 +576,13 @@ test('医療費控除: 2 人目（Q-2187）は、2 人とも答えが出た時�
   fire(p, { dataset: { k: 'p2.kojo' }, value: '1040000' });
   assert.equal(p.$('futari').hidden, false);
   assert.equal(face(p), '医療費25万円（補てん5万円）・給与450万円と180万円なら、戻る税金の目安');
-  assert.equal(p.$('r-second').textContent, '2人目の名前で申告すると\u00a0728円 多い。1人目なら\u00a015,072円。');
+  assert.equal(secondLine(p), '2人目の名前なら\u00a0728円 多い。1人目なら\u00a015,072円。');
   assert.equal(p.$('r-big').textContent, '15,800');
   assert.equal(p.bar.text, '戻る税金の目安 15,800円（2人目）');
   const I = p.sb.Iryohi, two = { ...IRYO_ONE, p2: { income: 1800000, kojo: 1040000 } };
   assert.equal(nextLine(p), `医療費があと1万円多いと、${yen(I.calcFutari({ ...two, hiyo: 260000 }).second.total - 15800)} 多く戻る。`);
   p = openPage(IRYOHI, 'iryohi/app.js', { iryohi_draft: { ...IRYO_ONE, p2: { income: 4500000, kojo: 1700000 } } });
-  assert.equal(p.$('r-second').textContent, '1人目と2人目の、どちらの名前で申告しても同じ額。');
+  assert.equal(secondLine(p), '1人目と2人目の、どちらの名前で申告しても同じ額。');
   assert.equal(p.bar.text, '戻る税金の目安 15,072円');
 });
 
