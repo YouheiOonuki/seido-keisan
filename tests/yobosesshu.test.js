@@ -102,6 +102,51 @@ test('小児の肺炎球菌: 始める月齢ごとの回数（実施要領 第2�
   assert.deepEqual(others, ['pcv-0'], 'ほかの行には付かない');
 });
 
+test('間隔の数え方: 27日以上は28日後から、3か月以上は3か月後の同じ日から（同じ日が無ければ翌月の1日）', () => {
+  assert.equal(Y.after('2026-10-01', { days: 27 }), '2026-10-29', '4 週間後の同じ曜日');
+  assert.equal(Y.after('2026-11-25', { days: 139 }), '2027-04-14', '20 週間後の同じ曜日');
+  assert.equal(Y.after('2026-10-15', { months: 1 }), '2026-11-15');
+  assert.equal(Y.after('2026-10-31', { months: 1 }), '2026-12-01', '11 月 31 日は無い');
+  assert.equal(Y.after('2026-11-30', { months: 3 }), '2027-03-01', '平年の 2 月');
+  assert.equal(Y.after('2027-11-29', { months: 3 }), '2028-02-29', 'うるう年の 2 月');
+  assert.equal(Y.after('2027-11-30', { months: 3 }), '2028-03-01');
+});
+
+test('全部の回が期間の内に入る 1 回目の最後の日', () => {
+  const at = (birth, today, id) => { const l = Y.schedule(birth, today).rows.find((x) => x.id === id).lastStart; return l && [l.to, l.passed]; };
+  // B型肝炎: 2026-04-15 生まれの期間は 2027-04-14 まで。140 日前は 2026-11-25
+  assert.deepEqual(at('2026-04-15', '2026-11-24', 'hepb-0'), ['2026-11-25', false], '前日');
+  assert.deepEqual(at('2026-04-15', '2026-11-25', 'hepb-0'), ['2026-11-25', false], '当日');
+  assert.deepEqual(at('2026-04-15', '2026-11-26', 'hepb-0'), ['2026-11-25', true], '翌日');
+  assert.deepEqual(at('2026-04-15', '2027-04-14', 'hepb-0'), ['2026-11-25', true], '期間の終わりの日');
+  assert.equal(at('2026-04-15', '2027-04-15', 'hepb-0'), null, '期間の後は出さない');
+  // 水痘: 期間の終わりの 3 か月前の同じ日。2 月 29 日生まれは 2027-02-28 まで
+  assert.deepEqual(at('2024-01-10', '2026-10-09', 'vari-0'), ['2026-10-09', false]);
+  assert.deepEqual(at('2024-01-10', '2026-10-10', 'vari-0'), ['2026-10-09', true]);
+  assert.deepEqual(at('2024-02-29', '2026-12-22', 'vari-0'), ['2026-11-28', true]);
+  assert.deepEqual(at('2025-03-01', '2026-12-22', 'vari-0'), ['2027-11-29', false], '期間の終わりがうるう年の 2 月 29 日');
+  assert.deepEqual(at('2023-06-01', '2026-02-28', 'vari-0'), ['2026-02-28', false], '終わりが 5 月 31 日: 2 月 28 日の 3 か月後は 5 月 28 日、3 月 1 日の 3 か月後は 6 月 1 日');
+  // 5種混合: 21 日・21 日・6 か月。2024-01-10 生まれは 2031-07-09 まで → 3 回目 2031-01-09 → 1 回目 2030-11-28
+  assert.deepEqual(at('2024-01-10', '2026-12-22', 'go-0'), ['2030-11-28', false]);
+  // 日本脳炎 1 期: 7 日・6 か月 → 2 回目 2031-01-09 → 1 回目 2031-01-02
+  assert.deepEqual(at('2024-01-10', '2026-12-22', 'je1-0'), ['2031-01-02', false]);
+  // HPV: 1 か月・3 か月。年度の末日 3 月 31 日の 4 か月前 → 11 月 30 日
+  assert.deepEqual(at('2010-06-10', '2026-11-30', 'hpv-0'), ['2026-11-30', false]);
+  assert.deepEqual(at('2010-06-10', '2026-12-01', 'hpv-0'), ['2026-11-30', true]);
+  // 1 日遅らせると期間を出る事を、生まれた日 2 年分で
+  for (let t = Date.UTC(2023, 0, 1); t < Date.UTC(2025, 0, 1); t += 86400000) {
+    const birth = new Date(t).toISOString().slice(0, 10);
+    for (const v of V.VACCINES.filter((x) => x.steps)) {
+      const r = Y.schedule(birth, birth).rows.find((x) => x.id === v.id + '-0');
+      const fin = (d) => { const ds = [d]; v.steps.forEach((s) => ds.push(Y.after(ds[s.from], s))); return ds.at(-1); };
+      const next = new Date(Date.parse(r.lastStart.to) + 86400000).toISOString().slice(0, 10);
+      assert.ok(fin(r.lastStart.to) <= r.target.to && fin(next) > r.target.to, birth + ' ' + v.id);
+    }
+  }
+  // 出さないもの: ロタ・肺炎球菌・1 回のワクチン
+  assert.deepEqual(Y.schedule('2026-04-15', '2026-12-22').rows.filter((r) => r.lastStart).map((r) => r.id), ['hepb-0', 'go-0', 'vari-0', 'je1-0', 'hpv-0']);
+});
+
 test('画面: すすめていない回は「まだ定期接種の期間内」の並びに出さない', () => {
   const vm = require('node:vm');
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
@@ -115,9 +160,10 @@ test('画面: すすめていない回は「まだ定期接種の期間内」の
     return { late: els['r-late'].innerHTML, table: els.sched.tBodies[0].innerHTML };
   };
   const LINE = '<li>ロタ（1回目）: 国は、出生15週0日後以降に1回目を始めることをすすめていません。まだ受けていなければ、医師に相談してください。</li>';
-  assert.equal(show('2026-08-01', '2026-11-13').late, '', '当日まで');
+  const LAST = '<li>全部の回が期間の内に入る、1回目の最後の日（間隔から数えた日）: B型肝炎 2027/3/13。</li>';
+  assert.equal(show('2026-08-01', '2026-11-13').late, LAST, '当日まで。標準の時期の 5種混合の、何年も先の日は出さない');
   const next = show('2026-08-01', '2026-11-14');
-  assert.equal(next.late, LINE, '翌日から');
+  assert.equal(next.late, LINE + LAST, '翌日から');
   assert.ok(next.table.includes('出生14週6日後まで。国は、出生15週0日後以降に'), '印刷する一覧にも出る');
   assert.ok(next.table.includes('27日以上（ロタリックスは2回、ロタテックは3回）'), '2・3回目の案内はそのまま');
   assert.ok(!show('2026-08-01', '2027-03-14').late.includes('ロタ'), '法の期間の後');
@@ -130,8 +176,17 @@ test('画面: すすめていない回は「まだ定期接種の期間内」の
   // 肺炎球菌の回数は、標準の時期の間は出ず、過ぎたら注意と一覧の両方に出る
   assert.ok(!/これから始める回数/.test(next.late + next.table));
   const pcv = show('2024-12-01', '2026-12-22');
-  assert.ok(pcv.late.endsWith('<li>小児肺炎球菌: まだ1回も受けていなければ、これから始める回数は1回（2029/11/30までに受ける時）。</li>'), pcv.late);
+  assert.ok(pcv.late.includes('<li>小児肺炎球菌: まだ1回も受けていなければ、これから始める回数は1回（2029/11/30までに受ける時）。</li>'), pcv.late);
   assert.equal(pcv.table.split('これから始める回数は1回').length, 2);
+  // 全部の回が期間の内に入る 1 回目の最後の日: 過ぎた子には相談の 1 文、まだの子には日付
+  const b = show('2026-04-15', '2026-12-22');
+  assert.ok(b.late.startsWith('<li>B型肝炎（1回目）: 全部の回が期間の内に入るのは、2026/11/25までに始めた時（間隔から数えた日）。この日を過ぎています。まだ1回目を受けていなければ、医師か市区町村に相談してください。</li>'), b.late);
+  assert.ok(b.late.endsWith('<li>全部の回が期間の内に入る、1回目の最後の日（間隔から数えた日）: 5種混合 2033/3/3。</li>'), b.late);
+  assert.equal(b.table.split('2026/11/25までに始めた時（間隔から数えた日）。この日を過ぎています').length, 2);
+  const v = show('2024-01-10', '2026-12-22').late;
+  assert.ok(v.includes('<li>水痘（1回目）: 全部の回が期間の内に入るのは、2026/10/9までに始めた時'), v);
+  assert.ok(!v.includes('水痘（1回目）2027/1/9まで'), '「まだ期間内」の並びには入れない');
+  assert.ok(!/受けられ|任意/.test(b.late + v), '受けられるかどうかは書かない（D1963）');
   // HPV は女子だけが対象（施行令 3 条）。幅で隠れない所と、過ぎた回の並びに「女子」が出る
   assert.ok(next.table.includes('<small>定期接種（女子） 2043/3/31まで</small>'));
   assert.equal(next.table.split('定期接種（女子）').length, 2, 'HPV の行だけ');

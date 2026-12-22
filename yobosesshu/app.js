@@ -32,6 +32,11 @@
     return 'まだ1回も受けていなければ、これから始める回数は' + l.times + '回（' + Y.short(l.to) + 'までに' + (l.times > 1 ? '始める' : '受ける') + '時' + (l.how ? '。' + l.how : '') + '）';
   }
 
+  // 全部の回が期間の内に入る 1 回目の最後の日。国の注意ではなく、間隔の足し算（yorozu-plans D1963）。過ぎた後は相談の 1 文まで
+  function lastText(r) {
+    return '全部の回が期間の内に入るのは、' + Y.short(r.lastStart.to) + 'までに始めた時（間隔から数えた日）' + (r.lastStart.passed ? '。この日を過ぎています。まだ1回目を受けていなければ、医師か市区町村に相談してください' : '');
+  }
+
   function render() {
     var today = todayJst();
     var ex = !touched && !$('birth').value;
@@ -65,14 +70,21 @@
       setBar('');
     }
     // 過ぎた後は国がすすめていない回（lateNote）は、「まだ期間内」の並びに入れずに 1 行ずつ出す
-    var open = s.late.filter(function (r) { return !r.lateNote; });
+    var passed = s.now.concat(s.late).filter(function (r) { return r.lastStart && r.lastStart.passed; });
+    var open = s.late.filter(function (r) { return !r.lateNote && passed.indexOf(r) < 0; });
+    // まだの日付は、標準の時期を過ぎた回と、標準の時期の内に最後の日が来る回だけ（標準の時期の子に、何年も先の日を並べない。一覧には全部出る）
+    var lasts = s.now.concat(s.late).filter(function (r) { return r.lastStart && !r.lastStart.passed && (r.status === 'late' || r.lastStart.to <= r.std.to); });
     $('r-late').innerHTML = s.late.filter(function (r) { return r.lateNote; }).map(function (r) {
       return '<li>' + esc(label(r) + ': ' + r.lateNote) + '。</li>';
+    }).join('') + passed.map(function (r) {
+      return '<li>' + esc(label(r) + ': ' + lastText(r)) + '。</li>';
     }).join('') + (open.length
       ? '<li>標準の時期を過ぎて、まだ定期接種の期間内: ' + open.map(function (r) { return esc(label(r) + Y.short(r.target.to) + 'まで'); }).join('、') + '。受けたかどうかは母子健康手帳で確かめてください。</li>'
       : '') + open.filter(function (r) { return r.lateStart; }).map(function (r) {
       return '<li>' + esc(r.short + ': ' + startText(r)) + '。</li>';
-    }).join('');
+    }).join('') + (lasts.length
+      ? '<li>全部の回が期間の内に入る、1回目の最後の日（間隔から数えた日）: ' + lasts.map(function (r) { return esc(r.short + (r.girls ? '（女子）' : '') + ' ' + Y.short(r.lastStart.to)); }).join('、') + '。</li>'
+      : '');
     // ワクチンごとに 1 行。回ごとの日付と間隔は行の中に並べる
     var groups = [];
     s.rows.forEach(function (r) { if (r.first) groups.push([r]); else groups[groups.length - 1].push(r); });
@@ -80,7 +92,7 @@
       var f = g[0];
       var lines = g.map(function (r) {
         var when = r.std ? Y.short(r.std.from) + '〜' + Y.short(r.std.to) : '';
-        var sub = (r.std && r.stdText ? esc(r.stdText) : '') + (r.std && r.stdText && r.gap ? '。' : '') + (r.gap ? esc(r.gap) : '') + (r.lateNote ? '。' + esc(r.lateNote) : '') + (r.lateStart ? '。' + esc(startText(r)) : '');
+        var sub = (r.std && r.stdText ? esc(r.stdText) : '') + (r.std && r.stdText && r.gap ? '。' : '') + (r.gap ? esc(r.gap) : '') + (r.lateNote ? '。' + esc(r.lateNote) : '') + (r.lateStart ? '。' + esc(startText(r)) : '') + (r.lastStart ? (r.stdText || r.gap ? '。' : '') + esc(lastText(r)) : '');
         var st = r.status === 'follow' ? '' : '<span class="st st-' + r.status + '">' + esc(STATUS[r.status]) + '</span>';
         return '<li><span class="dose">' + esc(r.dose) + '</span> ' + (when ? '<b>' + when + '</b>' : '') + st + (sub ? '<small>' + sub + '</small>' : '') + '</li>';
       }).join('');
