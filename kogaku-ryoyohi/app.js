@@ -235,16 +235,19 @@
     $('year-note').textContent = c && c.year ? p.label + 'の' + (c.o70name && ageplan() !== 'u70' ? c.o70name : c.name) + 'の年間上限は' + yen(c.year) + '。8月〜翌年7月の自己負担が超えた分は申請で戻ります（申請は2027年8月から）。' : '年間上限は2026年8月診療分からです。';
 
     // 窓口の額が上限の式で出うる額の時は、もう 1 つの読み方を出す（Q-2197・D1868 案 B）。
-    // 上限まで払っていた時の 10 割が線（lib の TWO_MAX_COST）以下なら 2 つを並べ、超えたら割合どおりの答えの下の 1 行（D1877）
-    var cap = !ex && r.ready ? C.capReading(state, todayYm) : null;
-    var alt = cap && cap.two ? cap : null;
+    // 上限まで払っていた時の 10 割が線（lib の TWO_MAX_COST）を超える額では、割合どおりの答えだけを出す（Q-2333）
+    var alt = !ex && r.ready ? C.capReading(state, todayYm) : null;
     // 窓口で払った額から入れた時は、大きい数字を戻る額にし、自己負担はその下の行（D1887）。10 割から入れた時は自己負担
     var fromPaid = r.ready && !!d.rows[0].paid;
     $('h-result').textContent = fromPaid ? '戻る額' : 'この月の自己負担';
     $('r-two').hidden = !alt;
     $('r-big').hidden = !!alt;
     $('r-detail').hidden = !!alt;
-    $('r-cap').hidden = !cap || !!alt;
+    // 70歳以上の外来は個人ごとの上限が先に効く（Q-2333）。外来だけで、世帯の上限で戻る分が無い時は、世帯の式の行を出さない
+    var gairai = r.ready && r.hasGairai;
+    var onlyGairai = gairai && r.rows.every(function (x) { return x.age === 'o70' && x.place === 'out'; }) && r.steps[r.steps.length - 1].refund === 0;
+    $('row-gairai').hidden = !gairai;
+    $('row-formula').hidden = onlyGairai;
     if (!r.ready) {
       $('r-lead').textContent = p.label;
       $('r-big').textContent = '—';
@@ -260,7 +263,6 @@
     $('r-big').textContent = yen(fromPaid ? r.refund : r.self);
     if (fromPaid) $('r-detail').textContent = 'この月の自己負担 ' + yen(r.self) + (r.refund > 0 ? '（マイナ保険証なら窓口で上限まで）。' : '。上限に届かないので、高額療養費はありません。');
     else $('r-detail').textContent = r.refund > 0 ? '窓口の' + yen(r.paid) + 'のうち' + yen(r.refund) + 'が戻ります（マイナ保険証なら窓口で上限まで）。' : '上限に届かないので、高額療養費はありません。';
-    if (cap && !alt) $('r-cap').textContent = '窓口で上限まで払っていた時は、戻る ' + yen(cap.refund) + '・10割 ' + yen(cap.cost);
     if (alt) {
       $('r-two-a').textContent = '戻る ' + yen(r.refund);
       $('r-two-a-sub').textContent = '自己負担 ' + yen(r.self) + '・10割 ' + yen(d.rows[0].cost);
@@ -271,6 +273,7 @@
     $('t-refund').textContent = yen(r.refund);
     var outer = d.plan === 'kouki' || !d.rows.some(function (x) { return x.age === 'u70' && x.cost; }) ? c.o70 : c.u70;
     $('t-formula').textContent = formula(outer, d.many) + (r.limit !== null ? ' ＝ ' + yen(r.limit) : '');
+    if (gairai) $('t-gairai').textContent = yen(c.gairai) + '（' + c.o70name + '）';
     $('row-year').hidden = !r.year;
     if (r.year) $('t-year').textContent = yen(r.year.cap) + (r.year.gairaiYear && ageplan() !== 'u70' ? '（70歳以上の外来は' + yen(r.year.gairaiYear) + '）' : '');
     $('year-result').textContent = r.year && d.yearPaid ? (r.year.over > 0 ? '年間上限を' + yen(r.year.over) + '超えています。超えた分は申請で戻ります。' : '年間上限まで あと' + yen(r.year.cap - d.yearPaid) + 'です。') : '';
