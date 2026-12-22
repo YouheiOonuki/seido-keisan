@@ -894,3 +894,23 @@ test('年末調整の次の 1 文: 生命保険料 → iDeCo の順に、入れ�
   assert.equal(line({ income: 1000000, shakai: 0, withheld: 5000 }), null, '税が 0 円で差が無い');
   assert.equal(line({}), null, '源泉徴収が空で、戻る・足りないが出ない');
 });
+
+test('年末調整: 足りない時の 1 行は、狭い幅では「内訳」の中に出す（面の側は .v3-wide）。源泉徴収が空の時の案内は面に残る', () => {
+  const at = d => { const p = openPage(NENMATSU, 'nenmatsu/app.js', { nenmatsu_draft: { income: 5000000, shakai: 720000, ...d } }); return [p.$('r-detail').className, p.$('r-detail').hidden, p.$('r-cut').hidden, p.$('r-cut').textContent]; };
+  assert.deepEqual(at({ withheld: 90000 }), ['v3-wide', false, false, '12月の給与などから差し引かれます。']);
+  assert.deepEqual(at({ withheld: 120000 }), ['', true, true, '']);
+  assert.deepEqual(at({ withheld: 0 }), ['', false, true, '']);
+  assert.match(read('nenmatsu/index.html'), /<summary>内訳<\/summary>\s*<p class="v3-narrow" id="r-cut" hidden><\/p>/);
+  const css = read('skin-v3.css');
+  assert.match(css, /html \.v3-live > \.v3-wide \{ display: none; \}/);
+  assert.match(css, /\.v3-rows > \.v3-narrow \{ display: none; \}/);
+});
+
+test('年末調整の「途中の計算」: 触っていない欄は「例の金額」、触った欄は「入力した金額」', () => {
+  const rules = saved => { const made = []; openPage(NENMATSU, 'nenmatsu/app.js', saved, doc => { const make = doc.createElement; doc.createElement = () => { const e = make(); made.push(e); return e; }; });
+    return made.filter(e => e.className === 'rule' && /^(例の|入力した)金額/.test(e.textContent)).map(e => e.textContent); };
+  const jutaku = '入力した金額（証明書・申告書の金額）';
+  assert.deepEqual(rules(), ['例の金額', '例の金額（全額）', '入力した金額（全額）', jutaku, '例の金額']);
+  assert.deepEqual(rules({ nenmatsu_draft: { income: 5000000 } }), ['入力した金額', '例の金額（全額）', '入力した金額（全額）', jutaku, '例の金額']);
+  assert.deepEqual(rules({ nenmatsu_draft: { income: 5000000, withheld: 120000, shakai: 720000 } }), ['入力した金額', '入力した金額（全額）', '入力した金額（全額）', jutaku, '入力した金額']);
+});

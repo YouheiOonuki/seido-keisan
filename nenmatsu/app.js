@@ -270,6 +270,11 @@
     window.ScreenV3.num('r-big', big, '円');
     $('r-detail').textContent = detail;
     $('r-detail').hidden = !detail;
+    // 足りない時の 1 行は、狭い幅では「内訳」の中に出す
+    var cut = !!d.withheld && r.diff < 0;
+    $('r-detail').className = cut ? 'v3-wide' : '';
+    $('r-cut').textContent = cut ? detail : '';
+    $('r-cut').hidden = !cut;
     var next = nextLine(d, r);
     $('next').hidden = !next;
     ['next-if', 'next-pre', 'next-yen', 'next-post'].forEach(function (id, i) { $(id).textContent = next ? next[i] : ''; });
@@ -310,7 +315,7 @@
       th.textContent = s.label;
       var rule = document.createElement('span');
       rule.className = 'rule';
-      rule.textContent = s.rule;
+      rule.textContent = ex[s.key] ? s.rule.replace('入力した金額', '例の金額') : s.rule;
       var frag = document.createDocumentFragment();
       frag.appendChild(th); frag.appendChild(rule);
       var cls = s.sub ? 'sub' : (s.key === 'nenzei' || s.key === 'kojo' || s.key === 'taxable') ? 'total' : '';
