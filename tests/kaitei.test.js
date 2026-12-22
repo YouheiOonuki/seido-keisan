@@ -136,7 +136,10 @@ test('折り返しは UTF-8 の文字の途中で切らない', () => {
 test('次の施行日・日数・確認日からの月数・絞り込み', () => {
   assert.equal(K.nextItems('2026-09-25')[0].date, '2026-10-01');
   assert.equal(K.nextItems('2026-09-30')[0].date, '2026-10-01');
-  assert.equal(K.nextItems('2026-10-01')[0].date, '2026-12-01'); // 当日は施行済み。次は後の行
+  assert.equal(K.nextItems('2026-10-01')[0].date, '2026-10-01'); // 当日はその日の行
+  assert.equal(K.nextItems('2026-10-02')[0].date, '2026-12-01');
+  assert.equal(K.isPast('2026-10-01', '2026-10-01'), false);
+  assert.equal(K.isPast('2026-10-01', '2026-10-02'), true);
   assert.equal(K.isEnforced('2026-10-01', '2026-10-01'), true);
   assert.equal(K.isEnforced('2026-10-01', '2026-09-30'), false);
   assert.deepEqual(K.nextItems('2030-01-01'), []);
@@ -158,18 +161,18 @@ test('頁の頭: 次に変わる日と、その日の全部の題（12-31・1-1�
   at('2026-12-22', '次に変わるのは 2027年1月1日（あと10日）', '2027-01-01');
   at('2026-12-30', '次に変わるのは 2027年1月1日（あと2日）', '2027-01-01');
   at('2026-12-31', '次に変わるのは 2027年1月1日（あと1日）', '2027-01-01');
-  at('2027-01-01', '次に変わるのは 2027年3月31日（あと89日）', '2027-03-31');
+  at('2027-01-01', '今日（2027年1月1日）変わること', '2027-01-01');
   at('2027-01-02', '次に変わるのは 2027年3月31日（あと88日）', '2027-03-31');
   at('2027-03-30', '次に変わるのは 2027年3月31日（あと1日）', '2027-03-31');
-  at('2027-03-31', '次に変わるのは 2027年4月1日（あと1日）', '2027-04-01');
-  at('2027-04-01', '次に変わるのは 2027年8月1日（あと122日）', '2027-08-01');
+  at('2027-03-31', '今日（2027年3月31日）変わること', '2027-03-31');
+  at('2027-04-01', '今日（2027年4月1日）変わること', '2027-04-01');
   at('2027-04-02', '次に変わるのは 2027年8月1日（あと121日）', '2027-08-01');
 });
 
 test('静的な HTML に、開いた日で変わる字が無い（script が無くても古い字が残らない。Q-2294）', () => {
   const html = fs.readFileSync(path.join(root, 'kaitei/index.html'), 'utf8');
   assert.match(html, /<div class="kt-next" id="next"><\/div>/);
-  assert.doesNotMatch(html.slice(html.indexOf('<body>')), /次に変わるのは|あと\d+日|施行済み（/);
+  assert.doesNotMatch(html.slice(html.indexOf('<body>')), /次に変わるのは|今日（|あと\d+日|施行済み（/);
 });
 
 test('頁の最終確認日は、頁の出典の確かめた日のうち、いちばん古い日（Q-2294）', () => {
@@ -227,4 +230,19 @@ test('飲食料品の消費税が 8% に戻る日（Q-2297）: 2029-04-01 の独
   const ev = read('data/kaitei.ics').replace(/\r\n /g, '').split('BEGIN:VEVENT').find(b => b.includes('UID:kaitei-2029-04-shokuhin@'));
   assert.match(ev, /DTSTART;VALUE=DATE:20290401\r\nDTEND;VALUE=DATE:20290402/);
   assert.match(read('kaitei/index.html'), /id="i-2029-04-shokuhin"/);
+});
+
+test('今日は日本時間で決める（Q-2318）: 2027-01-01 の 0 時は UTC では前の日の 15 時', () => {
+  assert.equal(K.todayJst(new Date('2026-12-31T14:59:59Z')), '2026-12-31');
+  assert.equal(K.todayJst(new Date('2026-12-31T15:00:00Z')), '2027-01-01');
+  assert.equal(K.todayJst(new Date('2027-01-01T14:59:59Z')), '2027-01-01');
+  assert.equal(K.todayJst(new Date('2027-01-01T15:00:00Z')), '2027-01-02');
+});
+
+test('一覧の畳み方と頭は同じ線（Q-2318）: 施行済みに畳むのは翌日から', () => {
+  const app = fs.readFileSync(path.join(__dirname, '..', 'kaitei', 'app.js'), 'utf8');
+  assert.match(app, /var today = K\.todayJst\(\);/);
+  assert.match(app, /return K\.isPast\(li\.getAttribute\('data-date'\), today\)/);
+  const open = (today) => V.ITEMS.filter((i) => i.date === '2027-01-01' && !K.isPast(i.date, today)).length;
+  assert.deepEqual(['2026-12-31', '2027-01-01', '2027-01-02'].map(open), [8, 8, 0]);
 });
