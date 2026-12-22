@@ -436,7 +436,7 @@ test('図は calc の months を使うだけ（足し算・給付の式を持た
   assert.ok(i > html.indexOf('../lib/ikukyu.js') && i < html.indexOf('./app.js'));
   assert.match(html, /<button type="button" class="izu-mark" id="izu-mark">/);
   // 図は「月ごとの受け取りの目安」の折りたたみの中、表の上
-  const sum = html.indexOf('<summary>月ごとの受け取りの目安</summary>');
+  const sum = html.indexOf('<summary>月ごとの受け取りと住民税の目安</summary>');
   assert.ok(sum > 0 && html.indexOf('id="izu-box"') > sum && html.indexOf('id="izu-box"') < html.indexOf('id="sched"'));
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8'), /@media print \{ #izu-box \{ display: none; \} \}/);
 });

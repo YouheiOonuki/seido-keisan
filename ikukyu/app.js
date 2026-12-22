@@ -7,6 +7,7 @@
 
   var I = window.Ikukyu;
   var IV = window.IkukyuValues;
+  var IJ = window.IkukyuJumin;
 
   // --- ブラウザへの保存（README「ツールを追加するとき」12） ---
   // キーは必ず "seido-keisan_" で始める。全ツールが同じオリジンで localStorage を共有しているため
@@ -91,6 +92,36 @@
     }
   }
 
+  // --- 休む間の住民税（../lib/ikukyu-jumin.js） ---
+  var HOW = { kyuyo: '給与から', matome: '最後の給与からまとめて', jibun: '自分で' };
+  function juminLine(p) {
+    if (p.stop === null) return '住民税は、休む間も給与から引かれます（1か月 約' + yen(p.monthly) + '）';
+    var parts = [];
+    ['matome', 'jibun'].forEach(function (how) {
+      var ps = p.pays.filter(function (x) { return x.how === how && x.mi <= p.end; });
+      if (!ps.length) return;
+      var sum = ps.reduce(function (n, x) { return n + x.amount; }, 0), a = I.monthLabel(ps[0].mi), b = I.monthLabel(ps[ps.length - 1].mi);
+      parts.push(HOW[how] + ' 約' + yen(sum) + '（' + (ps.length > 1 ? a + '〜' + b + 'の' + ps.length + '回' : a) + '）');
+    });
+    return parts.length ? '休む間に払う住民税の目安: ' + parts.join('、') : '休む間に払う住民税はない見込みです';
+  }
+  function juminHow(p) {
+    if (p.stop === null) return '';
+    var m = p.stop % 12 + 1;
+    return ' 住民税は、' + m + '月に休みに入ると、' + (m >= 6 ? '翌月の分から自分で納めます。勤め先に頼むと、最後の給与からまとめて引けます。'
+      : m === 5 ? '6月から自分で納めます。'
+        : p.pays.some(function (x) { return x.how === 'matome'; }) ? '5月分までを最後の給与からまとめて引き、6月から自分で納めます。5月分までも自分で納める市区町村もあります。'
+          : '5月分までの残りも、6月からの分も自分で納めます。');
+  }
+  // 住民税の計算へ行く時に、見立てた年収と社会保険料を持って行く。行き先に自分で入れた給与が在れば書き換えない。例の間は持って行かない
+  var carry = null;
+  ['click', 'auxclick'].forEach(function (type) {
+    $('to-juminzei').addEventListener(type, function () {
+      var had = store.get('juminzei_draft', null) || {};
+      if (carry && !had.income) store.set('juminzei_draft', Object.assign({}, had, { income: carry.income, shakai: had.shakai || carry.shakai }));
+    });
+  });
+
   // --- 結果の表示 ---
   function row(tbody, cells, cls) {
     var tr = document.createElement('tr');
@@ -143,7 +174,9 @@
     var list = $('benefits');
     list.textContent = '';
     ['net', 'sched', 'periods', 'steps'].forEach(clearTable);
-    $('exempt').textContent = ''; $('net-note').textContent = '';
+    $('exempt').textContent = ''; $('net-note').textContent = ''; $('jumin-how').textContent = '';
+    $('jumin-line').textContent = '休業中も住民税はかかります';
+    carry = null;
     $('jitan-result').hidden = true;
 
     if (!r.ok) {
@@ -157,6 +190,11 @@
       return;
     }
     $('period-detail').hidden = !(r.leave && r.leave.periods.length);
+    var jm = IJ.plan(r);   // 休む間の住民税（年額・払う月と額）
+    var perMonth = view.juminzei || jm.monthly;
+    if (!ex) carry = { income: jm.income, shakai: jm.shakai };
+    $('jumin-line').textContent = juminLine(jm);
+    $('jumin-how').textContent = juminHow(jm);
 
     var msgs = r.messages.concat(r.notes);
     msgs.forEach(function (m) { var p = document.createElement('p'); p.textContent = m; box.appendChild(p); });
@@ -216,12 +254,12 @@
       row(nt, ['育児休業給付金（67%の期間・30日分）', yen(r.leave.monthlyHigh)]);
       if (r.shien.ok) row(nt, ['＋ 出生後休業支援給付金（13%。28日分まで）', '+' + yen(r.shien.amount)]);
       row(nt, ['社会保険料（免除）・所得税（非課税）', '0円']);
-      row(nt, ['住民税（前の年の所得にかかる）', view.juminzei ? '−' + yen(view.juminzei) : '入力なし']);
-      var tr = row(nt, ['休業中の手取りの目安（67%の期間）', yen(r.tedori.high)], 'total');
+      row(nt, ['住民税（' + (view.juminzei ? '入力' : '年 約' + yen(jm.yearly) + ' ÷ 12') + '）', '−' + yen(perMonth)]);
+      var tr = row(nt, ['休業中の手取りの目安（67%の期間）', yen(r.leave.monthlyHigh - perMonth)], 'total');
       tr.querySelectorAll('td, th').forEach(function (c) { c.style.fontWeight = '700'; });
-      row(nt, ['休業中の手取りの目安（50%の期間）', yen(r.tedori.low)]);
-      $('net-note').textContent = (r.tedori.ratio !== null ? '67%の期間の手取りは、休業前の手取りの約' + r.tedori.ratio + '%です。' : '休業前の手取りを入れると、割合を出します。') +
-        '休業中は給与が出ないので雇用保険料もかかりません。住民税は、休業中は勤め先から請求されたり自分で納める形に切り替わったりします（勤め先に確認してください）。';
+      row(nt, ['休業中の手取りの目安（50%の期間）', yen(r.leave.monthlyLow - perMonth)]);
+      $('net-note').textContent = (r.tedori.before ? '67%の期間の手取りは、休業前の手取りの約' + Math.round((r.leave.monthlyHigh - perMonth) / r.tedori.before * 1000) / 10 + '%です。' : '休業前の手取りを入れると、割合を出します。') +
+        '休業中は給与が出ないので雇用保険料もかかりません。';
     }
 
     // 社会保険料の免除
@@ -238,7 +276,13 @@
     var sb = clearTable('sched');
     r.months.forEach(function (m) {
       var rc = m.receipts.map(function (p) { return p.name + ' ' + yen(p.amount); }).join('、');
-      row(sb, [m.label, m.state, m.exempt ? '免除' : '約' + yen(m.premium), rc || '—'], m.receipts.length ? 'has-pay' : '');
+      var jt = jm.pays.filter(function (p) { return p.mi === m.mi; }).map(function (p) { return HOW[p.how] + ' ' + yen(p.amount); }).join('、');
+      var tr = row(sb, [m.label, m.state, m.exempt ? '免除' : '約' + yen(m.premium), jt || '—', rc || '—'], m.receipts.length ? 'has-pay' : '');
+      ['社会保険料', '住民税', '受け取り'].forEach(function (l, i) {
+        var c = tr.cells[i + 2];
+        c.dataset.l = l;
+        if (c.textContent === '—') c.className = 'is-none';
+      });
     });
     drawBars(r);
     if (ex) $('izu-mark').hidden = true;   // 例の間は育休の終わりの印を引かせない（引くと入力の欄に入るため）
@@ -285,7 +329,7 @@
     setText('sum-spouse', optText($('spouse')));
     var net = [d.pref === 'custom' ? '健康保険組合など（' + d.customRate + '%）' : optText($('pref'))];
     if (d.over40) net.push('40歳以上');
-    if (d.juminzei || d.tedori) net.push('住民税・手取りの入力あり');
+    if (d.juminzei || d.nenshu || d.tedori) net.push('住民税・手取りの入力あり');
     setText('sum-net', net.join('・'));
     setText('sum-jitan', d.jitan.use ? (d.jitan.salary ? yen(d.jitan.salary) : 'あり') : 'なし');
   }

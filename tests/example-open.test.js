@@ -16,7 +16,7 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 function makeDoc() {
   const els = {};
   function makeEl() {
-    const data = { textContent: '', hidden: false, value: '', dataset: {}, className: '', style: {}, listeners: {},
+    const data = { textContent: '', hidden: false, value: '', dataset: {}, cells: Array.from({ length: 5 }, () => ({ dataset: {}, textContent: '', className: '' })), className: '', style: {}, listeners: {},
       classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } } };
     return new Proxy(function () {}, {
       get(t, p) {
@@ -259,7 +259,7 @@ const fire = (p, target) => {
 };
 const pad2 = n => (n < 10 ? '0' : '') + n;
 
-const IKUKYU = ['lib/ikukyu-values.js', 'lib/ikukyu.js', 'ikukyu/chart.js'];
+const IKUKYU = ['lib/kyuyo-table-2026.js', 'lib/kyuyo-table-2025.js', 'lib/tax2026.js', 'lib/nenmatsu.js', 'lib/juminzei-values.js', 'lib/juminzei.js', 'lib/take-home-values.js', 'lib/ikukyu-values.js', 'lib/ikukyu.js', 'lib/ikukyu-jumin.js', 'ikukyu/chart.js'];
 test('育休: 開いた時、出産する本人・月給 30 万円・予定日は開いた日の 90 日後の答えが出て、例の 1 行が付く', () => {
   const p = openPage(IKUKYU, 'ikukyu/app.js');
   const I = p.sb.Ikukyu, t = new Date();
@@ -284,6 +284,23 @@ test('育休: 保存した入力がある時は、例を出さない', () => {
   const r = p.sb.Ikukyu.calc({ salary: 250000, dueDate: '2027-05-01' });
   assert.equal(p.$('r-example').hidden, true);
   assert.equal(p.$('r-big').textContent, yen(r.totalWithIchiji));
+});
+
+test('育休: 休む間に払う住民税が、開いた時から 1 行で出る。住民税の計算へ、見立てた年収を持って行く（例の間・行き先に入力がある時は書かない。Q-2324）', () => {
+  const st = { salary: 300000, dueDate: '2027-04-10' };
+  const keep = (o) => { const p = openPage(IKUKYU, 'ikukyu/app.js', o); p.saved = () => JSON.parse(p.sb.localStorage.getItem('seido-keisan_juminzei_draft')); return p; };
+  let p = keep({});
+  assert.match(p.$('jumin-line').textContent, /^休む間に払う住民税の目安: .*約[\d,]+円/);
+  p.$('to-juminzei').fire('click', {});
+  assert.equal(p.saved(), null, '例の年収は持って行かない');
+  p = keep({ ikukyu_draft: st });
+  assert.equal(p.$('jumin-line').textContent, '休む間に払う住民税の目安: 最後の給与からまとめて 約37,500円（2027年2月）、自分で 約150,500円（2027年6月〜2028年1月の4回）');
+  assert.match(p.$('jumin-how').textContent, /^ 住民税は、2月に休みに入ると、5月分までを最後の給与から/);
+  p.$('to-juminzei').fire('click', {});
+  assert.deepEqual(p.saved(), { income: 3600000, shakai: 528840 });
+  p = keep({ ikukyu_draft: st, juminzei_draft: { income: 1200000 } });
+  p.$('to-juminzei').fire('click', {});
+  assert.deepEqual(p.saved(), { income: 1200000 });
 });
 
 const IRYOHI = ['lib/kyuyo-table-2026.js', 'lib/tax2026.js', 'lib/nenmatsu.js', 'lib/juminzei-values.js', 'lib/juminzei.js', 'lib/iryohi-values.js', 'lib/iryohi.js'];
@@ -419,6 +436,16 @@ test('支援金: 画面の額は整数の円（98,000円、150万円・賞与600
   assert.deepEqual(['r-big', 't-month', 't-bonus', 't-year', 't-2026'].map(t), ['113円', '113円', 'なし', '1,356円', '904円']);
   t = at({ amount: 1500000, bonus: 6000000 });
   assert.deepEqual(['r-big', 't-month', 't-bonus', 't-year', 't-2026'].map(t), ['1,598円', '1,598円', '6,589円', '25,765円', '19,373円']);
+});
+test('支援金: 会社が払う分と任意継続の額は「約」と整数の円（Q-2319。D1954）', () => {
+  const at = draft => { const p = openPage(SHIENKIN, 'shienkin/app.js', { shienkin_draft: draft }); return { t: id => p.$(id).textContent, bar: p.bar.text }; };
+  let p = at({ mode: 'hyojun', amount: 142000 });
+  assert.deepEqual(['r-big', 't-month', 't-year', 't-employer'].map(p.t), ['163円', '163円', '1,956円', '約163円']);
+  p = at({ amount: 98000 });
+  assert.equal(p.t('t-employer'), '約113円');
+  p = at({ kind: 'ninkei', mode: 'hyojun', amount: 142000 });
+  assert.deepEqual(['r-big', 't-month', 't-year', 't-2026'].map(p.t), ['約326円', '約326円', '約3,912円', '約2,934円']);
+  assert.equal(p.bar, '毎月 約326円');
 });
 test('支援金: 保存した入力がある時は、例を出さない', () => {
   const p = openPage(SHIENKIN, 'shienkin/app.js', { shienkin_draft: { amount: 500000 } });
