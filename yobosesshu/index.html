@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-field="kigen">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,7 +18,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -42,97 +42,124 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
   <link rel="stylesheet" href="./yobosesshu.css">
+  <!-- 結果は app.js で描くので、描き終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
+  <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>子どもの予防接種スケジュール</h1>
-    <p class="subtitle">生年月日から、定期接種の標準的な時期と受けられる期間を日付で出します。</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.1・D59）: 見出しの下に場所を取り、開いた時から例の答え（「例」付き）を出す。下へ送ると上端に貼り付き、結果が見えている間は消える（Q-2191・Q-2193） -->
-  <div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="fixbar" role="status">
-    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span> ▸ 結果へ</a>
+  <!-- 答えの数字が画面の外にある間、上端に出す 1 行（SCREEN.md 1.1「v3 の頁」）。読み込み時は無い（CLS を出さない） -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span></a>
   </div>
 
-  <main class="app-main layout-2col">
-
-    <p class="badge" id="asof">定期接種実施要領（令和8年10月1日改正）・確認日 <span id="asof-date"></span></p>
-
+  <main class="v3-tool">
     <form id="form" autocomplete="off" onsubmit="return false">
-      <fieldset class="card req">
-        <legend>子どもの生年月日</legend>
-        <div class="field">
-          <label for="birth">生年月日</label>
-          <input type="date" id="birth" min="2010-04-02" max="2030-12-31">
-          <p class="hint">保存はしません。印刷して母子健康手帳と並べてください。</p>
-        </div>
-        <details class="opt given" id="given" hidden>
-          <summary>受けた日を入れる（任意）</summary>
-          <div id="given-list"></div>
-        </details>
-      </fieldset>
 
-      <section class="card result-card" aria-labelledby="h-result" id="result-card" tabindex="-1">
-        <div class="result-head"><h2 id="h-result">いまの時期</h2><p class="example-line" id="r-example" hidden></p></div>
-        <div class="result-main" id="result-main" aria-live="polite">
-          <p class="big" id="r-big">—</p>
-          <p class="detail" id="r-detail">生年月日を入れると出ます。</p>
+      <section class="v3-first" aria-labelledby="h-tool">
+        <h1 id="h-tool"><span>子どもの予防接種</span><span>スケジュール</span></h1>
+        <div class="v3-out" id="result-card" tabindex="-1">
+          <div class="v3-stick"><div class="v3-live" aria-live="polite">
+            <p class="v3-lead"><span class="v3-cond" id="r-cond"></span><span id="r-lead"></span></p>
+            <p class="v3-num" id="result-main"><span id="r-big">—</span><small></small></p>
+            <p class="v3-next" id="next" hidden><span id="next-pre"></span><span class="v3-nb"><b id="next-yen"></b><span id="next-post"></span></span></p>
+            <p id="r-detail" hidden></p>
+          </div></div>
         </div>
-        <div id="r-next" aria-live="polite" hidden>
-          <h3>次の回（前の回から間隔をあけた最初の日）</h3>
-          <ul class="msgs" id="r-next-list"></ul>
-        </div>
-        <ul class="msgs" id="r-late"></ul>
-        <p class="small">この一覧は目安です。実際の接種の日は、市区町村の案内とかかりつけの医師が決めます。根拠と注意は<a href="./guide.html">使い方ページ</a>に。</p>
+        <fieldset class="v3-in" id="req">
+          <legend class="visually-hidden">子どもの生年月日</legend>
+          <div class="v3-f">
+            <label for="birth">生年月日</label>
+            <span class="v3-v is-date"><input type="date" id="birth" min="2010-04-02" max="2030-12-31" aria-describedby="birth-sub"><i></i></span>
+            <p class="v3-sub" id="birth-sub">受ける日は、かかりつけの医師と決めます。</p>
+          </div>
+        </fieldset>
       </section>
+
+      <div class="v3-rest">
+        <!-- くわしく入れる（SCREEN.md 1.1 の 4）。例の生年月日の間は出さない -->
+        <div class="v3-opts no-print" id="given" hidden>
+          <details class="v3-opt given">
+            <summary>受けた日 <span class="opt-state" id="given-state">入力なし</span></summary>
+            <div id="given-list"></div>
+          </details>
+        </div>
+
+        <section class="v3-sec no-print" id="now" aria-labelledby="h-now">
+          <h2 id="h-now">いまの時期</h2>
+          <ul class="msgs" id="r-now"></ul>
+          <div id="r-next" aria-live="polite" hidden>
+            <h3>次の回（前の回から間隔をあけた<span class="nb">最初の日</span>）</h3>
+            <ul class="msgs" id="r-next-list"></ul>
+          </div>
+          <ul class="msgs" id="r-late"></ul>
+        </section>
+
+        <section class="v3-sec" id="list-card" aria-labelledby="h-list">
+          <h2 id="h-list">生年月日からの日付の一覧</h2>
+          <div class="table-wrap" tabindex="0">
+            <table class="tbl sched" id="sched">
+              <thead><tr><th scope="col">ワクチンと定期接種の期間</th><th scope="col">回ごとの標準的な時期と間隔</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="small">日付は両端の日を含みます。日付の無い回は、前の回を受けた日から間隔をあけて数えます。</p>
+          <div class="btn-row no-print">
+            <button type="button" class="btn-primary" id="print">この一覧を印刷する</button>
+          </div>
+          <p class="print-only small" id="print-note"></p>
+        </section>
+
+        <div class="v3-opts v3-sec no-print">
+          <details class="v3-opt no-print">
+            <summary>この一覧の対象外</summary>
+            <ul class="small" id="oos"></ul>
+          </details>
+
+          <!-- about-tool: 道具の説明（使い方ページの要約。AdSense 審査 2026-10-04） -->
+          <details class="about-tool v3-opt no-print" id="about-tool">
+            <summary>この道具について（使い方・計算のしくみ・注意）</summary>
+            <h3>予防接種の一覧でわかること</h3>
+            <p>子どもの生年月日から、定期接種のワクチンごとに標準的な時期の日付と、定期接種として受けられる期間の終わりを一覧にします。今日がどの回の標準的な時期に入っているかも出るので、母子健康手帳と並べて次の接種の予定を考えるときに使います。</p>
+            <h3>使い方の要点</h3>
+            <ul>
+            <li>生年月日を入れると、「いまの時期」と日付の一覧が出ます。</li>
+            <li>2回目からは前の回を受けた日から間隔をあけて数えるので、一覧には日付ではなく間隔を書いています。受けた日を入れると、次の回の最初の日が日付で出ます。</li>
+            <li>「この一覧を印刷する」で A4 1 枚に印刷します。</li>
+            </ul>
+            <h3>日付の数え方</h3>
+            <p>厚生労働省の事務連絡（平成26年3月11日）の読み方で日付にしています。「生後 n か月に達した日」は n か月後の同じ日の前日で、5月10日生まれの生後2か月は7月9日です。同じ日が無い月は、その月の末日です。「n 歳に達した日」は n 歳の誕生日の前日です。麻しん風しん（MR）の2期は、年長の4月1日から小学校に入る前の3月31日までです。根拠は予防接種法施行令3条・同施行規則と厚生労働省「定期接種実施要領」（令和8年10月1日改正）で、最終確認日は<span id="about-checked"></span>です。</p>
+            <h3>注意</h3>
+            <p>受けたかどうかは母子健康手帳で確かめてください。任意接種（おたふくかぜ・インフルエンザなど）は一覧に入りません。生年月日と受けた日は保存も送信もしません。ページを閉じると消えます。</p>
+            <p>「生後2か月」の数え方や期間を過ぎたときの質問は<a href="./guide.html">予防接種スケジュールの使い方</a>に。</p>
+          </details>
+          <!-- /about-tool -->
+        </div>
+
+        <div class="v3-end no-print">
+          <p>この一覧は目安です。実際の接種の日は、市区町村の案内とかかりつけの医師が決めます。</p>
+          <p class="badge" id="asof">定期接種実施要領（令和8年10月1日改正）・確認日 <span id="asof-date"></span></p>
+          <p class="link-row"><a href="./guide.html">使い方・日付の数え方・根拠・よくある質問</a></p>
+          <p class="link-row"><a href="../ikukyu/">育休・産休の給付金と手取りの計算</a></p>
+        </div>
+      </div>
+
     </form>
-
-    <section class="card" id="list-card" aria-labelledby="h-list">
-      <h2 id="h-list">生年月日からの日付の一覧</h2>
-      <div class="table-wrap" tabindex="0">
-        <table class="tbl sched" id="sched">
-          <thead><tr><th scope="col">ワクチンと定期接種の期間</th><th scope="col">回ごとの標準的な時期と間隔</th></tr></thead>
-          <tbody><tr><td colspan="2">—</td></tr></tbody>
-        </table>
-      </div>
-      <p class="small">日付は両端の日を含みます。日付の無い回は、前の回を受けた日から間隔をあけて数えます。</p>
-      <div class="btn-row no-print">
-        <button type="button" class="btn-primary" id="print">この一覧を印刷する</button>
-      </div>
-      <p class="print-only small" id="print-note"></p>
-    </section>
-
-    <details class="card opt no-print">
-      <summary>この一覧の対象外</summary>
-      <ul class="small" id="oos"></ul>
-    </details>
-
-    <!-- about-tool: 道具の説明（使い方ページの要約。AdSense 審査 2026-10-04） -->
-    <details class="about-tool card opt no-print" id="about-tool">
-      <summary>この道具について（使い方・計算のしくみ・注意）</summary>
-      <h3>予防接種の一覧でわかること</h3>
-      <p>子どもの生年月日から、定期接種のワクチンごとに標準的な時期の日付と、定期接種として受けられる期間の終わりを一覧にします。今日がどの回の標準的な時期に入っているかも出るので、母子健康手帳と並べて次の接種の予定を考えるときに使います。</p>
-      <h3>使い方の要点</h3>
-      <ul>
-      <li>生年月日を入れると、「いまの時期」と日付の一覧が出ます。</li>
-      <li>2回目からは前の回を受けた日から間隔をあけて数えるので、一覧には日付ではなく間隔を書いています。受けた日を入れると、次の回の最初の日が日付で出ます。</li>
-      <li>「この一覧を印刷する」で A4 1 枚に印刷します。</li>
-      </ul>
-      <h3>日付の数え方</h3>
-      <p>厚生労働省の事務連絡（平成26年3月11日）の読み方で日付にしています。「生後 n か月に達した日」は n か月後の同じ日の前日で、5月10日生まれの生後2か月は7月9日です。同じ日が無い月は、その月の末日です。「n 歳に達した日」は n 歳の誕生日の前日です。麻しん風しん（MR）の2期は、年長の4月1日から小学校に入る前の3月31日までです。根拠は予防接種法施行令3条・同施行規則と厚生労働省「定期接種実施要領」（令和8年10月1日改正）で、最終確認日は<span id="about-checked"></span>です。</p>
-      <h3>注意</h3>
-      <p>受けたかどうかは母子健康手帳で確かめてください。任意接種（おたふくかぜ・インフルエンザなど）は一覧に入りません。生年月日と受けた日は保存も送信もしません。ページを閉じると消えます。</p>
-      <p>「生後2か月」の数え方や期間を過ぎたときの質問は<a href="./guide.html">予防接種スケジュールの使い方</a>に。</p>
-    </details>
-    <!-- /about-tool -->
-    <p class="small no-print link-row"><a href="./guide.html">使い方・日付の数え方・よくある質問</a></p>
-    <p class="small no-print">育休・産休の給付金は<a href="../ikukyu/">こちら</a>。</p>
-
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -149,6 +176,7 @@
 
   <script src="../used.js"></script>
   <script src="../lib/screen-parts.js"></script>
+  <script src="../screen-v3.js"></script>
   <script src="../lib/yobosesshu-values.js"></script>
   <script src="../lib/yobosesshu.js"></script>
   <script src="./app.js"></script>
