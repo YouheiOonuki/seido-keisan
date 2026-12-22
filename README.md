@@ -44,8 +44,8 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 | Japan High-Cost Medical Expense Benefit Calculator: guide | https://yorozu-craft.com/seido-keisan/en/high-cost-medical/guide.html |
 | Japan Moving Checklist for Foreign Residents（英語のみ。日本語の対なし） | https://yorozu-craft.com/seido-keisan/en/moving-checklist/ |
 | Japan Moving Checklist: guide | https://yorozu-craft.com/seido-keisan/en/moving-checklist/guide.html |
-| 2割特例の終了後の消費税（3割特例・簡易課税・本則） | https://yorozu-craft.com/seido-keisan/invoice/ |
-| 2割特例の終了後の消費税の使い方 | https://yorozu-craft.com/seido-keisan/invoice/guide.html |
+| インボイスの消費税（2割特例の後）（3割特例・簡易課税・本則） | https://yorozu-craft.com/seido-keisan/invoice/ |
+| インボイスの消費税（2割特例の後）の使い方 | https://yorozu-craft.com/seido-keisan/invoice/guide.html |
 | 子ども・子育て支援金 いくら引かれる（2026年度） | https://yorozu-craft.com/seido-keisan/shienkin/ |
 | 子ども・子育て支援金の計算の使い方 | https://yorozu-craft.com/seido-keisan/shienkin/guide.html |
 | 年金の繰上げ・繰下げの計算（広告なし: yorozu-plans D118） | https://yorozu-craft.com/seido-keisan/nenkin-kuriage/ |
@@ -193,7 +193,7 @@ yorozu-plans の企画書 16（K62）。オーナー決定 D75〜D80（2026-09-2
 - 還付の目安: 退職所得の選択課税（控除 40万円 × 勤続年数・最低 80万円、(収入 − 控除) ÷ 2、勤続 5 年以下は 300万円を超える部分を 1/2 にしない、速算表 ＋ 2.1%）。勤続年数は上限までの月数を 1 年単位に切り上げ。上限を超える人は「上限まで」と「全期間」の 2 通りを幅で出す（企画書 16 の開いた問い 1 が解けるまで・D77）。同じ年にほかの退職金がある人には出さない
 - 請求の期限（日本に住所を有しなくなった日から 2 年）、上限を超えた期間が消える注意、日本国籍・障害給付・120 月以上で請求できない判定、出身国を入れた人だけ社会保障協定の注意（通算できる 20 か国・できない 4 か国。額は変えない。D79）
 - 未施行の改正（上限 8 年・再入国許可）は使い方ページに 1 文だけ。計算には入れない（D78）
-- 画面は SCREEN.md 1.1（必須 6 項目 → 結果 → くわしく入れる、上端の固定バー、PC 2 カラム）。日英で `dattai-ichiji/app.js` を共用し、変わる文言は `lib/pension-refund-text.js` の `en`・`ja`（キーはテストでそろえる）
+- 画面は SCREEN.md 1.1（必須 6 項目 → 結果 → くわしく入れる、上端の固定バー、PC 2 カラム。日本語の頁は「v3 の頁」の皮で、開いた時の例もこちらだけ）。日英で `dattai-ichiji/app.js` を共用し、変わる文言は `lib/pension-refund-text.js` の `en`・`ja`（キーはテストでそろえる）
 - 入力はブラウザにだけ自動保存（`seido-keisan_dattai_draft`。日英で共通）。ファイルへの書き出し・読み込み（`{ tool: 'seido-keisan-dattai', version: 1, exportedAt, data }`、`seido-keisan-dattai-backup-YYYYMMDD.json`）。給与を含むため共有リンクは作らない
 
 対象外（画面と使い方ページに明記）: 共済組合の期間、2003年3月以前の期間、厚生年金の最終月が 2017-08 以前、国民年金の基準月が 2013-03 以前、未施行の改正、租税条約、住民税、為替換算。
@@ -315,7 +315,7 @@ node --test tests/*.test.js
 | `koko-mushoka/index.html` / `koko-mushoka/app.js` / `koko-mushoka/koko.css` / `koko-mushoka/guide.html` | 高校無償化の計算の画面・制御・画面だけの見た目・使い方ページ |
 | `lib/loan.js` | 住宅ローンの返済の計算。**生成物**: 正本は youheioonuki.github.io の `tools/common/calc/loan.js`（D484。loan-sim の `calc.js` と同じ中身） |
 | `lib/koko-values.js` / `lib/koko.js` | 高校無償化の値の表（支給限度額・単位制・旧制度の水準・都府県の上乗せ。値・出典・確認日）と、自己負担の計算（純粋関数）・入力の正規化・ファイル形式 |
-| `invoice/index.html` / `invoice/app.js` / `invoice/invoice.css` / `invoice/guide.html` | 2割特例の終了後の消費税（3割特例・簡易課税・本則課税の比較）の画面・制御・見た目・使い方ページ |
+| `invoice/index.html` / `invoice/app.js` / `invoice/invoice.css` / `invoice/guide.html` | インボイスの消費税（2割特例の後）（3割特例・簡易課税・本則課税の比較）の画面・制御・見た目・使い方ページ |
 | `lib/invoice-values.js` / `lib/invoice.js` | その値の表（みなし仕入率、経過措置の割合、申告期限。値・出典・確認日）と計算（純粋関数。国税庁の2割特例の設例と、飲食料品 1% の計算例をテストで再現。飲食料品の欄は入れた人だけに足す） |
 | `shienkin/index.html` / `shienkin/app.js` / `shienkin/shienkin.css` / `shienkin/guide.html` | 子ども・子育て支援金（いくら引かれる）の画面（v3 の皮。例は会社員・月給 30 万円で、触っていない例の値は保存しない）・制御・見た目・使い方ページ |
 | `lib/shienkin-values.js` / `lib/shienkin.js` | その値の表（率 0.23%・上限・国の試算と見込み。値・出典・確認日。等級表は `lib/ikukyu-values.js` を使う）と計算（純粋関数。協会けんぽの額表の支援金の欄を 50 等級すべてテストで再現） |

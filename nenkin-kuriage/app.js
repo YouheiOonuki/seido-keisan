@@ -30,16 +30,27 @@
     if (k === 1 || k === 2 || k === 3) d.kyuchi = k;
     return d;
   }
-  var state = norm(store.get(DRAFT, {}));
-  var setBar = S.fixbar();
+  var saved = store.get(DRAFT, null) || {};
+  if (blank(saved)) saved = {};
+  var state = norm(saved);
+  var V3 = window.ScreenV3;
+  var setBar = S.fixbar({ waitForUser: true });
   var now = new Date();
   var todayYm = now.getFullYear() + '-' + (now.getMonth() < 9 ? '0' : '') + (now.getMonth() + 1);
 
-  // --- 開いた時の例（yorozu-plans Q-2193。Q-2185 と同じ形）: 入力も保存も無い間は、例の値で lib が計算した答えを出す。入れたら今の動き ---
+  // --- 開いた時の例（SCREEN 1.1「v3 の頁」、D2024・D2036）: 保存に無い必須の欄は例の値を入れて開く。保存に在る欄は人が触った値 ---
+  // ex は人が触っていない例の欄。画面に印を出し、端末には保存しない。受け取り始める年齢は、歳と月の 2 つで 1 つの欄
   // 生年月日は固定の日付にしない。開いた日の 63 年前の 15 日（昭和 37 年 4 月 2 日より後で、開いた日に 60 歳台）
-  var EXAMPLE = { birth: (now.getFullYear() - 63) + '-' + (now.getMonth() < 9 ? '0' : '') + (now.getMonth() + 1) + '-15', kiso: 800000, kosei: 400000, age: 70 };
-  var touched = false;   // 画面で 1 度でも入力が動いたら、入力が空に戻っても例は出さない
-  function exampleOn() { return !touched && !hasInput(); }
+  var EXAMPLE = { birth: '', kiso: 800000, kosei: 400000, age: 70 };
+  EXAMPLE.birth = (now.getFullYear() - 63) + '-' + (now.getMonth() < 9 ? '0' : '') + (now.getMonth() + 1) + '-15';
+  var ex = {};
+  Object.keys(EXAMPLE).forEach(function (k) { if (saved[k] === undefined) { ex[k] = true; state[k] = EXAMPLE[k]; } });
+  function draftOf(s) {
+    var d = norm(s);
+    Object.keys(ex).forEach(function (k) { delete d[k]; });
+    return d;
+  }
+  function blank(d) { return JSON.stringify(norm(d)) === JSON.stringify(norm({})); }
 
   function yen(n) { return Math.round(n).toLocaleString('ja-JP') + '円'; }
   var man = KC.man;
@@ -54,16 +65,20 @@
   function ymdStr(s) { var p = s.split('-'); return p[0] + '年' + (+p[1]) + '月' + (+p[2]) + '日'; }
   function ymStr(ym) { var p = ym.split('-'); return p[0] + '年' + (+p[1]) + '月'; }
 
-  // 年齢と月の選択肢
-  function fillAges(sel, from, to, label) {
+  // 年齢と月の選択肢。繰上げと繰下げは、開いた一覧の見出しで分ける（選んだ後の箱は歳だけ）
+  function fillAges(sel, from, to, group) {
+    var box = sel;
+    if (group) { box = document.createElement('optgroup'); box.label = group; sel.appendChild(box); }
     for (var a = from; a <= to; a++) {
       var o = document.createElement('option');
       o.value = String(a);
-      o.textContent = a + '歳' + (label ? label(a) : '');
-      sel.appendChild(o);
+      o.textContent = a + '歳';
+      box.appendChild(o);
     }
   }
-  fillAges($('age'), 60, 75, function (a) { return a < 65 ? '（繰上げ）' : a === 65 ? '（65歳から）' : '（繰下げ）'; });
+  fillAges($('age'), 60, 64, '繰上げ（減る）');
+  fillAges($('age'), 65, 65, '増減なし');
+  fillAges($('age'), 66, 75, '繰下げ（増える）');
   fillAges($('kAge'), 65, 75);
   fillAges($('workTo'), 66, 80);
   ['mon', 'kMon'].forEach(function (id) {
@@ -83,6 +98,7 @@
   function readField(el) {
     if (el.type === 'checkbox') state[el.dataset.k] = el.checked;
     else state[el.dataset.k] = el.value;
+    delete ex[el.dataset.k === 'mon' ? 'age' : el.dataset.k];
   }
   function updateYomi() {
     page.querySelectorAll('output.yomi').forEach(function (o) {
@@ -96,8 +112,8 @@
     max: '繰下げは75歳（昭和27年4月1日以前生まれは70歳）までです。上限の月数で計算しました。',
     min: '繰上げは60歳からです。',
     together: '繰上げは老齢基礎年金と老齢厚生年金を同時に請求します。厚生年金も同じ年齢で計算しました。',
-    workEarly: '65歳前から受け取る場合の在職老齢年金はこの計算に入れていません（働く人の欄は使いません）。',
-    past: 'この請求の月はもう過ぎています。繰上げはさかのぼって請求できません。',
+    workEarly: '65歳前から受け取る場合の在職老齢年金はこの計算に含めていません（働く人の欄は使いません）。',
+    past: '繰上げは、さかのぼって請求できません。',
   };
 
   function tr(tb, cells, cls) {
@@ -112,8 +128,7 @@
     var k = r.ready && r.kakyu && r.kakyu.months ? r.kakyu : null;
     var waits = !!k && Math.max(r.k1, r.k2) > 0;
     $('kakyu-box').hidden = !k;
-    $('th-be').textContent = k ? '損益分岐の年齢（加給年金を入れて）' : '損益分岐の年齢';
-    $('th-cmp-be').textContent = k ? '損益分岐（加給年金を入れて）' : '損益分岐';
+    $('be-note').hidden = $('cmp-note').hidden = !k;
     $('kakyu-lost-row').hidden = !waits;
     $('kakyu-cmp-wrap').hidden = !waits;
     var tb = $('kakyu-cmp').tBodies[0];
@@ -124,62 +139,63 @@
     if (!waits) return;
     var a1 = ageStr(C.ageOf(r.k1)), a2 = ageStr(C.ageOf(r.k2));
     var names = {
-      sel: !r.input.kiso ? '厚生を' + a2 + 'から' : r.k1 === r.k2 ? '基礎も厚生も' + a1 + 'から' : r.k2 === 0 ? '基礎だけ' + a1 + 'から' : '基礎は' + a1 + '・厚生は' + a2 + 'から',
-      kiso: '基礎だけ' + a1 + 'から', base: '65歳から',
+      sel: !r.input.kiso ? '厚生を' + a2 + 'から' : r.k1 === r.k2 ? '基礎も厚生も\u200b' + a1 + 'から' : r.k2 === 0 ? '基礎だけ\u200b' + a1 + 'から' : '基礎は' + a1 + '・\u200b厚生は' + a2 + 'から',
+      kiso: '基礎だけ\u200b' + a1 + 'から', base: '65歳から',
     };
     k.rows.forEach(function (x) {
-      var b = x.breakEven ? (x.breakEven.never ? '100歳まで逆転なし' : ageStr(x.breakEven.age)) : '—';
-      tr(tb, [names[x.key], man(x.total), x.lost ? man(x.lost) : 'なし', b], x.key === 'sel' ? 'cur' : '');
+      var b = x.breakEven ? (x.breakEven.never ? '100歳まで\u200b逆転なし' : ageStr(x.breakEven.age).replace('歳', '歳\u200b')) : '—';
+      tr(tb, [names[x.key].replace('歳', '歳\u200b'), man(x.total), x.lost ? man(x.lost) : 'なし', b], x.key === 'sel' ? 'cur' : '');
     });
   }
 
-  // 所得税・住民税を引いた後の額と損益分岐（lib/nenkin-tax.js）
+  // 所得税・住民税引き後の額と損益分岐（lib/nenkin-tax.js）
   function drawTax(r, t) {
     $('tax-row-net').hidden = r.ready && !t;
     $('tax-row-be').hidden = r.ready && !t;
     $('s-tax').textContent = state.kyuchi ? state.kyuchi + '級地' : '級地は選んでいない';
-    if (!t) { $('t-net').textContent = '—'; $('t-net-be').textContent = '—'; return; }
-    var same = r.k1 === 0 && r.k2 === 0;
-    $('t-net').textContent = yen(t.sel.net) + (t.early && t.early.net !== t.sel.net ? '（65歳になる前の年までは ' + yen(t.early.net) + '）' : '') + (same ? '' : '。65歳からなら ' + yen(t.base.net));
-    var be = t.breakEven;
-    $('t-net-be').textContent = !be ? '—（65歳から）' : be.never ? '100歳までに逆転しない'
-      : ageStr(be.age) + (Math.max(r.k1, r.k2) > 0 ? 'で65歳からに追いつく' : 'で65歳からに追いつかれる') + '（' + ymStr(be.ym) + '）';
+    $('tax-note').hidden = !t;
+    var turn = t && t.breakEven;
+    $('tax-turn').hidden = !turn;
+    $('tax-turn').textContent = !turn ? '' : '税引き後は、' + (turn.never ? '100歳までに逆転しない。' : ageStr(turn.age) + (Math.max(r.k1, r.k2) > 0 ? 'で65歳からの場合を追い越す。' : 'で65歳からの場合に追い越される。'));
+    if (!t) return;
+    $('t-net').textContent = yen(t.sel.net);
+    $('t-base-net').textContent = yen(t.base.net);
+    $('tax-early').textContent = t.early && t.early.net !== t.sel.net ? '税引き後の額は、65歳になる前の年までは ' + yen(t.early.net) + '。' : '';
+    if (t.breakEven) $('t-net-be').textContent = beText(t.breakEven);
   }
+  function beText(be) { return be.never ? '100歳までに逆転しない' : ageStr(be.age) + '（' + ymStr(be.ym) + '）'; }
   // 65歳からなら住民税がかからず、選んだ年齢だとかかる人の 1 行。級地で変わる時は、当たる級地と境目を並べる
   function crossLine(r, t) {
     var all = t.chosen ? 1 : 3, list = t.cross;
     var lines = list.map(function (x) { return man(x.line) + '（' + x.kyuchi + '級地）'; }).join('・');
     var a = r.k1 === r.k2 ? ageStr(C.ageOf(r.k1)) + 'から' : 'この受け取り方';
     return (list.length < all ? list.map(function (x) { return x.kyuchi + '級地'; }).join('・') + 'では、' : '') +
-      '65歳から（年' + man(r.baseTotal) + '）なら' + (t.crossKakyu ? '、加給年金が付く間を除いて' : '') + '住民税はかかりません。' + a + '（年' + man(r.total) + '）だと年' + yen(T.year(r.total, true, list[0].kyuchi).juminzei) + 'かかります。かかり始める境目は、年金が年' + lines + 'を超えた時です。';
+      '65歳から（年\u2060' + man(r.baseTotal) + '）なら' + (t.crossKakyu ? '、加給年金が付く間を除いて' : '') + '住民税はかかりません。' + a + '（年\u2060' + man(r.total) + '）だと\u200b年\u2060' + yen(T.year(r.total, true, list[0].kyuchi).juminzei) + 'かかります。かかり始める境目は、年金が年' + lines + 'を超えた時です。';
   }
 
   function render() {
-    var ex = exampleOn();
-    var r = C.calc(ex ? EXAMPLE : state, todayYm);
+    var r = C.calc(state, todayYm);
     var d = r.input;
-    $('r-example').hidden = !ex;
-    $('r-example').textContent = ex ? '例: 基礎年金 ' + EXAMPLE.kiso / 10000 + ' 万円・厚生年金 ' + EXAMPLE.kosei / 10000 + ' 万円を ' + EXAMPLE.age + ' 歳から受け取る場合' : '';
+    var keys = Object.keys(EXAMPLE), exs = keys.filter(function (k) { return ex[k]; }), all = exs.length === keys.length;
+    keys.forEach(function (k) { V3.example(k, !!ex[k]); });
+    $('mon').classList.toggle('is-ex', !!ex.age);
+    V3.sync();
     var msgs = $('r-msgs');
     msgs.textContent = '';
     function msg(t) { var li = document.createElement('li'); li.textContent = t; msgs.appendChild(li); }
-    document.querySelectorAll('[data-need=birth]').forEach(function (el) { el.classList.toggle('is-missing', !d.birth); });
-    document.querySelectorAll('[data-need=amount]').forEach(function (el) { el.classList.toggle('is-missing', !(d.kiso || d.kosei)); });
     $('s-sep').textContent = d.sep ? '厚生年金は' + d.kAge + '歳' + (d.kMon ? d.kMon + 'か月' : '') + 'から' : '同じ年齢';
     $('s-work').textContent = d.wage ? '賃金 ' + man(d.wage) + '・' + d.workTo + '歳まで' : '働かない';
-    $('s-spouse').textContent = d.spouse ? '配偶者 ' + ymdStr(d.spouse) + '生まれ' : '入れていない';
-    $('totals-box').hidden = !r.ready;
-    $('steps-box').hidden = !r.ready;
+    $('s-spouse').textContent = d.spouse ? '配偶者 ' + ymdStr(d.spouse) + '生まれ' : '入力なし';
+    ['rows', 'kurabe', 'ruikei', 'totals-box', 'd-compare', 'steps-box'].forEach(function (id) { $(id).hidden = !r.ready; });
     $('zu-box').hidden = !r.ready;
+    function nextText(pre, b, post) { $('next').hidden = !b; $('next-pre').textContent = pre; $('next-yen').textContent = b; $('next-post').textContent = post; }
 
     if (!r.ready) {
-      $('r-lead').textContent = '受け取り始める年齢を選ぶと';
-      $('r-big').textContent = '—';
-      $('r-detail').textContent = '生年月日と年金額を入れると出ます。';
-      ['be', 'kiso', 'kosei', 'base', 'start'].forEach(function (k) { $('t-' + k).textContent = '—'; });
-      $('compare').tBodies[0].textContent = '';
+      $('r-cond').textContent = '';
+      $('r-lead').textContent = (d.birth ? '年金の額' : '生年月日') + 'を入力すると計算します';
+      V3.num('r-big', '—', '円');
+      nextText('', '', '');
       $('work-note').textContent = '';
-      $('zu').textContent = '';
       drawKakyu(r);
       drawTax(r, null);
       zu = null;
@@ -187,33 +203,44 @@
       return;
     }
 
-    var same = r.k1 === r.k2;
-    var startAge = C.ageOf(Math.min(r.k1, r.k2));
-    $('r-lead').textContent = same ? ageStr(C.ageOf(r.k1)) + 'から受け取ると' : '基礎は' + ageStr(C.ageOf(r.k1)) + '・厚生は' + ageStr(C.ageOf(r.k2)) + 'から受け取ると';
-    $('r-big').textContent = yen(r.total);
-    var diff = r.total - r.baseTotal;
-    $('r-detail').textContent = r.k1 === 0 && r.k2 === 0 ? '65歳から受け取る額（増減なし）。' : '65歳からの' + yen(r.baseTotal) + 'より年' + (diff >= 0 ? yen(diff) + '多い' : yen(-diff) + '少ない') + '（月' + yen(r.total / 12) + '）。';
+    // 面: 使った条件と、何歳から受け取る額か。次の 1 文は、65歳からと累計が逆転する年齢（65歳から・逆転しない時は置かない）
+    var same = r.k1 === r.k2, late = Math.max(r.k1, r.k2) > 0, plain = r.k1 === 0 && r.k2 === 0;
+    var a1 = ageStr(C.ageOf(r.k1)), a2 = ageStr(C.ageOf(r.k2));
+    var from = same || !d.kosei ? a1 + 'から' : d.kiso ? '基礎は' + a1 + '・厚生は' + a2 + 'から' : a2 + 'から';
+    $('r-cond').textContent = (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [ymStr(d.birth) + '生まれ', d.kiso ? '基礎' + yomi(d.kiso) : '', d.kosei ? '厚生' + yomi(d.kosei) : ''].filter(Boolean).join('・') + 'なら、';
+    $('r-lead').textContent = from + '受け取る年金、年に';
+    V3.num('r-big', Math.round(r.total).toLocaleString('ja-JP'), '円');
+    var be = r.breakEven, turn = be && !be.never ? ageStr(be.age) : '';
+    // 選んだ年齢の請求の月が過ぎている人には、追い越される年齢より先に、その事を書く
+    if (r.msgs.indexOf('past') >= 0) nextText('この年齢で請求する月は、', ymStr(r.requestYm), '。もう過ぎています。');
+    else nextText('65歳から受け取る場合' + (late ? 'を、' : 'に、'), turn, late ? 'で追い越す。' : 'で追い越される。');
+    $('dt-kiso').textContent = '老齢基礎年金（' + pctStr(r.pct1) + '）';
+    $('s-kiso').textContent = d.kiso ? yen(r.kiso) : 'なし';
+    $('dt-kosei').textContent = '老齢厚生年金（' + pctStr(r.pct2) + (r.avg < 1 && r.k2 > 0 ? '×平均支給率' : '') + '）';
+    $('s-kosei').textContent = d.kosei ? yen(r.kosei) : 'なし';
+    $('s-month').textContent = yen(r.total / 12);
+    $('s-base').textContent = yen(r.baseTotal);
+    $('dt-base').hidden = $('s-base').hidden = plain;
 
-    var be = r.breakEven;
-    if (!be) $('t-be').textContent = '—（65歳から）';
-    else if (be.never) $('t-be').textContent = '100歳までに逆転しない';
-    else {
-      var late = Math.max(r.k1, r.k2) > 0;
-      $('t-be').textContent = ageStr(be.age) + (late ? 'で65歳からに追いつく' : 'で65歳からに追いつかれる') + '（' + ymStr(be.ym) + '）';
-    }
-    $('th-kiso').textContent = '老齢基礎年金（' + pctStr(r.pct1) + '）';
-    $('t-kiso').textContent = yen(r.kiso);
-    $('th-kosei').textContent = '老齢厚生年金（' + pctStr(r.pct2) + (r.avg < 1 && r.k2 > 0 ? '×平均支給率' : '') + '）';
-    $('t-kosei').textContent = d.kosei ? yen(r.kosei) : 'なし';
+    // 65歳から受け取る場合との比べ
+    $('h-kurabe').textContent = plain ? '65歳から受け取る額' : '65歳から受け取る場合との比較';
+    $('sum').classList.toggle('is-plain', plain);
+    $('be-table').hidden = plain;
+    $('t-total').textContent = yen(r.total);
     $('t-base').textContent = yen(r.baseTotal);
-    $('t-start').textContent = ymStr(r.startYm) + '分（' + ageStr(startAge) + 'の翌月）';
+    $('t-month').textContent = yen(r.total / 12);
+    $('t-base-month').textContent = yen(r.baseTotal / 12);
+    $('t-start').textContent = ymStr(r.startYm);
+    $('t-base-start').textContent = ymStr(C.calc({ birth: d.birth, kiso: 1 }, todayYm).startYm);
+    $('be-head').textContent = late ? '追いつく年齢' : '追いつかれる年齢';
+    if (be) $('t-be').textContent = beText(be);
 
-    var tax = T.calc(r, ex ? 0 : Number(state.kyuchi));
+    var tax = T.calc(r, Number(state.kyuchi));
     drawTax(r, tax);
     if (tax && tax.cross.length) msg(crossLine(r, tax));
-    if (d.wage) msg('税を引いた後の額は、年金のほかに所得がない時だけ出します（賃金の欄が空の時）。');
+    if (d.wage) msg('税引き後の額は、年金のほかに所得がない時だけ出します（賃金の欄が空の時）。');
     drawKakyu(r);
-    if (d.spouse && !d.kosei) msg('加給年金は老齢厚生年金に付くので、老齢厚生年金の額を入れると出ます。');
+    if (d.spouse && !d.kosei) msg('加給年金は老齢厚生年金に付くので、老齢厚生年金の額を入力すると出ます。');
     else if (r.kakyu && !r.kakyu.months) msg('あなたが65歳になる月までに配偶者も65歳になるので、加給年金を受け取る月はありません。');
 
     r.msgs.forEach(function (m) {
@@ -227,7 +254,8 @@
     // 年齢ごとの累計
     var tb = $('totals').tBodies[0];
     tb.textContent = '';
-    r.totals.forEach(function (x) { tr(tb, [x.age + '歳', man(x.opt), man(x.base), (x.diff >= 0 ? '＋' : '−') + man(Math.abs(x.diff))], x.diff >= 0 ? 'plus' : 'minus'); });
+    function num(n) { return man(n).replace('万円', ''); }   // 単位は表の上の 1 行が言う
+    r.totals.forEach(function (x) { tr(tb, [x.age + '歳', num(x.opt), num(x.base), (x.diff >= 0 ? '＋' : '−') + num(Math.abs(x.diff))], x.diff >= 0 ? 'plus' : 'minus'); });
 
     drawZu(r);
 
@@ -238,9 +266,10 @@
     var tb2 = document.createElement('tbody');
     tr(tb2, ['65歳に達する月（誕生日の前日の月）', ymStr(r.reach65Ym)]);
     tr(tb2, ['請求・申出をする月', ymStr(r.requestYm) + (same ? '' : '（基礎）')]);
+    function glue(t) { return t.charAt(0) + '\u2060' + t.slice(1); }   // 符号と数字の間で折らない
     function rateRow(label, k, pct) {
-      if (k < 0) tr(tb2, [label, (r.kuriageRate * 100) + '% × ' + (-k) + 'か月 ＝ ' + pctStr(pct)]);
-      else if (k > 0) tr(tb2, [label, '0.7% × ' + k + 'か月 ＝ ' + pctStr(pct)]);
+      if (k < 0) tr(tb2, [label, (r.kuriageRate * 100) + '% × ' + (-k) + 'か月 ＝ ' + glue(pctStr(pct))]);
+      else if (k > 0) tr(tb2, [label, '0.7% × ' + k + 'か月 ＝ ' + glue(pctStr(pct))]);
       else tr(tb2, [label, '65歳から（増減なし）']);
     }
     rateRow('老齢基礎年金の増減', r.k1, r.pct1);
@@ -254,7 +283,7 @@
       tr(tb2, ['公的年金等に係る雑所得', yen(tax.sel.zatsu)]);
       tr(tb2, ['所得税（復興特別所得税を含む）', yen(tax.sel.shotokuzei)]);
       tr(tb2, ['住民税（' + tax.kyuchi + '級地の基準）', yen(tax.sel.juminzei)]);
-      tr(tb2, ['税を引いた後の年額', yen(r.total) + ' − ' + yen(tax.sel.shotokuzei + tax.sel.juminzei) + ' ＝ ' + yen(tax.sel.net)]);
+      tr(tb2, ['税引き後の年額', yen(r.total) + ' − ' + yen(tax.sel.shotokuzei + tax.sel.juminzei) + ' ＝ ' + yen(tax.sel.net)]);
     }
     t.appendChild(tb2); box.appendChild(t);
 
@@ -262,14 +291,14 @@
     var tb3 = $('compare').tBodies[0];
     tb3.textContent = '';
     r.compare.forEach(function (x) {
-      var b = x.breakEven ? (x.breakEven.never ? '100歳まで逆転なし' : ageStr(x.breakEven.age)) : '—';
+      var b = x.breakEven ? (x.breakEven.never ? '100歳まで\u200b逆転なし' : ageStr(x.breakEven.age).replace('歳', '歳\u200b')) : '—';
       tr(tb3, [x.age + '歳', pctStr(x.pct), yen(x.total), b], x.k === r.k1 && same ? 'cur' : '');
     });
 
     $('work-note').textContent = d.wage ? '在職で止まる額は月' + yen(r.stop) + '（' + V.zairo.fiscalYear + 'の基準額' + man(V.zairo.base) + 'で計算。基準額は毎年度変わる）。' : '';
 
-    setBar((ex ? '例 ' : '') + ageStr(C.ageOf(r.k1)) + 'から 年' + man(r.total));
-    window.yzUsed?.();
+    setBar((same || !d.kosei ? a1 + 'から ' : d.kiso ? '' : a2 + 'から ') + '年 ' + yen(r.total));
+    if (!all) window.yzUsed?.();
   }
 
   // --- 受け取る額の累計の図（60〜100歳）。つまみは読む所で、保存しない・結果を変えない ---
@@ -309,9 +338,10 @@
     svg.appendChild(el('path', { d: path(s.opt), class: 'zu-opt' }));
     // 線の端の名前（上の線は上に、下の線は下に）
     var yo = y(s.opt[n]), yb = y(s.base[n]);
-    var upOpt = yo <= yb;
-    svg.appendChild(el('text', { x: W - PR, y: (upOpt ? Math.min(yo, yb) - 6 : Math.max(yo, yb) + 14), class: 'zu-name zu-name-opt' }, 'この受け取り方'));
-    svg.appendChild(el('text', { x: W - PR, y: (upOpt ? Math.max(yo, yb) + 14 : Math.min(yo, yb) - 6), class: 'zu-name' }, '65歳から'));
+    var upOpt = yo <= yb, low = upOpt ? s.base : s.opt;
+    var yl = Math.min(H - PB - 4, y(low[Math.max(0, n - Math.round(62 * n / (W - PL - PR)))]) + 14);   // 下の線の名前は、名前の左の端でも線に触れない高さに
+    svg.appendChild(el('text', { x: W - PR, y: (upOpt ? Math.min(yo, yb) - 6 : yl), class: 'zu-name zu-name-opt' }, 'この受け取り方'));
+    svg.appendChild(el('text', { x: W - PR, y: (upOpt ? yl : Math.min(yo, yb) - 6), class: 'zu-name' }, r.k1 || r.k2 ? '65歳から' : ''));
     // 逆転する月の印
     var be = r.breakEven;
     if (be && !be.never) {
@@ -339,15 +369,13 @@
 
   var saveTimer = null, lastSig = '';
   function update() {
-    var sig = JSON.stringify(norm(state));
+    var sig = JSON.stringify([norm(state), ex]);
     if (sig === lastSig) return;
-    touched = true;
     lastSig = sig;
     render();
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () { store.set(DRAFT, norm(state)); }, 300);
+    saveTimer = setTimeout(function () { store.set(DRAFT, draftOf(state)); }, 300);
   }
-  function renderNow() { lastSig = JSON.stringify(norm(state)); render(); }
 
   page.addEventListener('input', function (e) {
     if (!e.target.dataset || !e.target.dataset.k) return;
@@ -359,7 +387,6 @@
   });
 
   // --- ファイルへの書き出し・読み込み（D31） ---
-  function hasInput() { return JSON.stringify(norm(state)) !== JSON.stringify(norm({})); }
   function fileMsg(t) { $('file-msg').textContent = t; }
   $('export').addEventListener('click', function () {
     var data = C.toExportFile(state);
@@ -386,8 +413,10 @@
       try { obj = JSON.parse(String(reader.result)); } catch (err) { fileMsg('ファイルを読み込めませんでした（JSON の形式ではありません）。'); return; }
       var res = C.fromExportFile(obj);
       if (!res.ok) { fileMsg(res.message); return; }
-      if (hasInput() && !window.confirm('今の入力内容を、ファイルの内容で置き換えます。よろしいですか？')) { fileMsg('読み込みをやめました。'); return; }
-      state = norm(obj.data);
+      if (!blank(draftOf(state)) && !window.confirm('今の入力内容を、ファイルの内容で置き換えます。よろしいですか？')) { fileMsg('読み込みをやめました。'); return; }
+      state = res.data;
+      ex = {};
+      if (norm(obj.data).kyuchi) state.kyuchi = norm(obj.data).kyuchi;
       fillForm();
       update();
       fileMsg('読み込みました（' + f.name + '）。');
@@ -413,6 +442,6 @@
   $('tax-nendo').textContent = window.JuminzeiValues.nendo[window.JuminzeiValues.CURRENT].label;
 
   fillForm();
-  renderNow();
+  render();
   document.documentElement.classList.remove('js-loading');
 })();

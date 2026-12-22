@@ -184,6 +184,30 @@ test('受けた日から次の回の最初の日（いちばん短い間隔）',
   assert.deepEqual(Y.progress('2026-08-01', 'rota', ['2026-10-01', '2026-10-29'], '2026-12-22').next.ends.map((e) => e.label), ['ロタテック（5価）']);
 });
 
+test('期間の後になる回: 間隔から数えた最初の日と、期間の終わりから何日後か（yorozu-plans Q-2420）', () => {
+  const overs = (birth, id, given, today) => Y.progress(birth, id, given, today).next.overs.map((o) => [o.label, o.from, o.to, o.days]);
+  // 手で数えた 3 例
+  // B型肝炎 2026-12-01 → 140 日後: 12月の残り 30・1月 31・2月 28・3月 31 で 3/31 が 120 日後、4/20 が 140 日後。終わりは 1 歳の誕生日の前日 4/14 → 6 日後
+  assert.deepEqual(overs('2026-04-15', 'hepb', ['2026-12-01'], '2026-12-23'), [['3回目', '2027-04-20', '2027-04-14', 6]]);
+  // 水痘 2026-12-01 → 3 か月後の同じ日 2027-03-01。終わりは 3 歳の誕生日の前日 1/9 → 1月の残り 22・2月 28・3/1 で 51 日後
+  assert.deepEqual(overs('2024-01-10', 'vari', ['2026-12-01'], '2026-12-23'), [['2回目', '2027-03-01', '2027-01-09', 51]]);
+  // HPV 2010-12-15 生まれ（終わりは 16 歳の年度の末日 2027-03-31）: 2026-12-10 → 2 回目 2027-01-10 → 3 か月後 4/10 → 10 日後
+  assert.deepEqual(overs('2010-12-15', 'hpv', ['2026-12-10'], '2026-12-23'), [['3回目', '2027-04-10', '2027-03-31', 10]]);
+  // 境目: 終わりの日ちょうどなら出ない、翌日なら 1 日後
+  assert.deepEqual(overs('2026-04-15', 'hepb', ['2026-11-25'], '2026-12-23'), []);
+  assert.deepEqual(overs('2026-04-15', 'hepb', ['2026-11-26'], '2026-12-23'), [['3回目', '2027-04-15', '2027-04-14', 1]]);
+  // 2 回目が遅れて、3 回目が 2 回目から 27 日あかない時は日を出さない（間隔が実施要領の字に無い）
+  const x = Y.progress('2026-04-15', 'hepb', ['2026-12-01'], '2027-04-01').next;
+  assert.deepEqual([x.tail, x.overs], [true, []]);
+  assert.ok(show('2026-04-15', '2027-04-01', { 'hepb-0': '2026-12-01' }).next.endsWith('その後の回は、間隔をあけると期間の後になります。医師か市区町村に相談してください。</li>'));
+  // 画面: 次の回の行と、一覧の 3 回目の行
+  const s = show('2026-04-15', '2026-12-23', { 'hepb-0': '2026-12-01' });
+  assert.equal(s.next, '<li>B型肝炎（2回目）: 2026/12/29 から。標準の時期は 2026/12/29〜2027/1/14、定期接種は 2027/4/14まで。</li><li>B型肝炎（3回目）: 最初の日は、間隔から数えて 2027/4/20 で、定期接種の終わり（2027/4/14）の6日後です。医師か市区町村に相談してください。</li>');
+  assert.ok(s.table.includes('<span class="dose">3回目</span> <span class="st st-ask">相談</span><small>1回目から139日以上。最初の日は、間隔から数えて 2027/4/20 で、定期接種の終わり（2027/4/14）の6日後</small>'), s.table);
+  assert.equal(s.table.split('）の6日後').length, 2, '一覧では 3 回目の行だけ');
+  assert.ok(!/受けられ|任意/.test(s.next + s.table));
+});
+
 test('受けた日: 肺炎球菌の始める月齢ごとの回数（実施要領 第2の5）と HPV の 2 回・3 回（第2の6（3））', () => {
   const p = (birth, id, given, today = '2026-12-22') => Y.progress(birth, id, given, today);
   // 2025-01-10 生まれ: 生後7月 2025-08-09、12月 2026-01-09、24月 2027-01-09
@@ -230,7 +254,7 @@ const show = (birth, now, given = {}) => {
 
 test('画面: すすめていない回は「まだ定期接種の期間内」の並びに出さない', () => {
   const LINE = '<li>ロタ（1回目）: 国は、出生15週0日後以降に1回目を始めることをすすめていません。まだ受けていなければ、医師に相談してください。</li>';
-  const LAST = '<li>全部の回が期間の内に入る、1回目の最後の日（間隔から数えた日）: B型肝炎 2027/3/13。</li>';
+  const LAST = '<li>全部の回が間に合う、1回目の最後の日（間隔から計算）: B型肝炎 2027/3/13。</li>';
   assert.equal(show('2026-08-01', '2026-11-13').late, LAST, '当日まで。標準の時期の 5種混合の、何年も先の日は出さない');
   const next = show('2026-08-01', '2026-11-14');
   assert.equal(next.late, LINE + LAST, '翌日から');
@@ -250,11 +274,11 @@ test('画面: すすめていない回は「まだ定期接種の期間内」の
   assert.equal(pcv.table.split('これから始める回数は1回').length, 2);
   // 全部の回が期間の内に入る 1 回目の最後の日: 過ぎた子には相談の 1 文、まだの子には日付
   const b = show('2026-04-15', '2026-12-22');
-  assert.ok(b.late.startsWith('<li>B型肝炎（1回目）: 全部の回が期間の内に入るのは、2026/11/25までに始めた時（間隔から数えた日）。この日を過ぎています。まだ1回目を受けていなければ、医師か市区町村に相談してください。</li>'), b.late);
-  assert.ok(b.late.endsWith('<li>全部の回が期間の内に入る、1回目の最後の日（間隔から数えた日）: 5種混合 2033/3/3。</li>'), b.late);
-  assert.equal(b.table.split('2026/11/25までに始めた時（間隔から数えた日）。この日を過ぎています').length, 2);
+  assert.ok(b.late.startsWith('<li>B型肝炎（1回目）: 全部の回が間に合うのは、1回目を2026/11/25までに受けた場合（間隔から計算）。この日を過ぎています。まだ1回目を受けていなければ、医師か市区町村に相談してください。</li>'), b.late);
+  assert.ok(b.late.endsWith('<li>全部の回が間に合う、1回目の最後の日（間隔から計算）: 5種混合 2033/3/3。</li>'), b.late);
+  assert.equal(b.table.split('1回目を2026/11/25までに受けた場合（間隔から計算）。この日を過ぎています').length, 2);
   const v = show('2024-01-10', '2026-12-22').late;
-  assert.ok(v.includes('<li>水痘（1回目）: 全部の回が期間の内に入るのは、2026/10/9までに始めた時'), v);
+  assert.ok(v.includes('<li>水痘（1回目）: 全部の回が間に合うのは、1回目を2026/10/9までに受けた場合'), v);
   assert.ok(!v.includes('水痘（1回目）2027/1/9まで'), '「まだ期間内」の並びには入れない');
   assert.ok(!/受けられ|任意/.test(b.late + v), '受けられるかどうかは書かない（D1963）');
   // 答えの面（yorozu-plans D2033・Q-2401）: 数か日付 1 つと、その回。受けられるかどうかは言わない（D1963）
@@ -301,8 +325,7 @@ test('画面: すすめていない回は「まだ定期接種の期間内」の
   assert.equal(h.els['g-hepb'].hidden, true, '期間が終わったワクチンの欄は出さない');
   assert.equal(b.els['g-mr1'].hidden, true, '期間が始まる前の欄は出さない');
   assert.equal(bad.next, '', '合わない日からは数えない');
-  assert.ok(show('2024-01-10', '2026-12-22', { 'vari-0': '2026-12-01' }).next.includes('水痘（2回目）: 間隔をあけると 2027/3/1 からで、定期接種の期間（2027/1/9まで）の後です。医師か市区町村に相談してください。'));
-  assert.ok(show('2026-04-15', '2026-12-22', { 'hepb-0': '2026-12-01' }).next.includes('その後の回は、間隔をあけると期間の後になります'));
+  assert.ok(show('2024-01-10', '2026-12-22', { 'vari-0': '2026-12-01' }).next.includes('水痘（2回目）: 最初の日は、間隔から数えて 2027/3/1 で、定期接種の終わり（2027/1/9）の51日後です。医師か市区町村に相談してください。'));
   assert.ok(!/受けられ|任意/.test(g.next + bad.late));
   // HPV は女子だけが対象（施行令 3 条）。幅で隠れない所と、過ぎた回の並びに「女子」が出る
   assert.ok(next.table.includes('<small>定期接種（女子） 2043/3/31まで</small>'));
@@ -331,7 +354,7 @@ test('画面: 0〜18 歳のどの日でも、面の答えと下の「いまの�
       return;
     }
     assert.equal(next, undefined, at + ' 先に標準の時期が在るのに面が ' + x.lead);
-    if (x.lead === '定期接種の期間の終わり') { assert.ok(x.late.includes(names(x.line)) || x.next.includes(names(x.line)), at + x.line); assert.ok([...x.table.matchAll(/(\d+\/\d+\/\d+)まで/g)].some((m) => same(x.big, m[1])), at + x.big); if (x.end) assert.ok(same(x.end.match(/1回目は(.+?)まで/)[1], x.late.match(/（間隔から数えた日）: .*?(\d+\/\d+\/\d+)。/)[1]), at + x.end); return; }
+    if (x.lead === '定期接種の期間の終わり') { assert.ok(x.late.includes(names(x.line)) || x.next.includes(names(x.line)), at + x.line); assert.ok([...x.table.matchAll(/(\d+\/\d+\/\d+)まで/g)].some((m) => same(x.big, m[1])), at + x.big); if (x.end) assert.ok(same(x.end.match(/1回目は(.+?)まで/)[1], x.late.match(/（間隔から計算）: .*?(\d+\/\d+\/\d+)。/)[1]), at + x.end); return; }
     assert.deepEqual([x.lead, x.big], ['定期接種の期間内の回', 'なし'], at);
     assert.ok(!/期間内|標準の時期/.test(x.late), at + x.late);
   };

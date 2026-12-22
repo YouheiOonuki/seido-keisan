@@ -284,7 +284,7 @@ test('上乗せの値を持たない県の 1 行（Q-2113）: 新制度は所得
   const shin = K.normalizeInput({ pref: '滋賀県' });
   assert.equal(V.PREF_KEY[shin.pref], undefined);
   const m = K.otherPrefMsg(shin);
-  assert.equal(m, '滋賀県に住んでいても、国の就学支援金は同じ額で、所得制限はありません。滋賀県の上乗せは計算に入れていません。窓口は文部科学省の問合せ先の一覧（下の「このツールで計算しないこと」）から。');
+  assert.equal(m, '滋賀県に住んでいても、国の就学支援金は同じ額で、所得制限はありません。滋賀県の上乗せは計算に含めていません。窓口は文部科学省の問合せ先の一覧（下の「このツールで計算しないこと」）から。');
   assert.doesNotMatch(m, /[0-9０-９]/);
   // 国の額は県によらない（結果の欄はもう国の額を出している）
   const kShiga = K.calc({ pref: '滋賀県', fee: 600000 }).first.kuni.amount;

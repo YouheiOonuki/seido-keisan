@@ -53,7 +53,7 @@ test('3 ページ: 声の箱（最初は隠す）・例外文・voice-input.js�
   for (const [form, dir] of Object.entries(PAGES)) {
     const html = fs.readFileSync(path.join(ROOT, dir, 'index.html'), 'utf8');
     assert.match(html, new RegExp(`<div class="voice-box" data-voice-form="${form}" hidden>`), dir);
-    assert.ok(html.includes('声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。'), dir);
+    assert.ok(html.includes(form === 'kuriage' ? '<p>音声はサーバーで文字にします。保存しません。</p>' : '声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。'), dir);
     assert.ok(html.indexOf('<script src="../lib/voice-input.js"></script>') > html.indexOf('<script src="./app.js"></script>'), dir);
     const ids = { kogaku: ['ageplan', 'cost0'], kuriage: ['birth', 'kiso', 'kosei', 'age', 'mon'], iryohi: ['hiyo', 'hoten', 'mode', 'income'] }[form];
     for (const id of ids) assert.ok(html.includes(`id="${id}"`) || dir === 'nenkin-kuriage', `${dir} #${id}`);
@@ -63,7 +63,7 @@ test('3 ページ: 声の箱（最初は隠す）・例外文・voice-input.js�
 
 test('3 ページの断り書き: 「外部には送信されません」と書かず、声を送ることと保存しないことを書く（D589・D595。主語つき D665）', () => {
   const SEND = '「声で入れる」を使った時だけ、録った声を文字にするためにサーバーへ送ります。';
-  const VOICE = SEND + 'サーバーは、声も文字も保存しません。';
+  const VOICES = { [PAGES.kuriage]: '「音声で入力」を使った時だけ、録音した音声を文字にするためにサーバーへ送信します。サーバーは、音声も文字も保存しません。' };
   for (const dir of Object.values(PAGES)) {
     const html = fs.readFileSync(path.join(ROOT, dir, 'index.html'), 'utf8');
     const guide = fs.readFileSync(path.join(ROOT, dir, 'guide.html'), 'utf8');
@@ -72,7 +72,7 @@ test('3 ページの断り書き: 「外部には送信されません」と書�
     assert.match(badge, /・入力はこの端末にだけ保存$/, `${dir} バッジ`);
     for (const [name, h] of [['index', html], ['guide', guide]]) {
       assert.doesNotMatch(h, /外部には送信されません|外部に送信しません/, `${dir}/${name}`);
-      assert.ok(h.includes('にだけ保存されます。' + VOICE), `${dir}/${name} 声の文`);
+      assert.ok(h.includes('にだけ保存されます。' + (VOICES[dir] || SEND + 'サーバーは、声も文字も保存しません。')), `${dir}/${name} 声の文`);
     }
   }
 });

@@ -9,7 +9,7 @@
   "repository": "https://github.com/YouheiOonuki/seido-keisan",
   "generated_from": "lib/kaitei-values.js（tools/build-data.mjs で書き出し）",
   "checked": "2026-11-12",
-  "generated": "2026-12-22",
+  "generated": "2026-12-23",
   "source": [
     "https://www.nta.go.jp/publication/pamph/gensen/0025005-051.pdf",
     "https://www.nta.go.jp/users/gensen/2026kiso/pdf/0026005-024.pdf",
@@ -549,7 +549,7 @@
       "url": "https://yorozu-craft.com/seido-keisan/kaitei/#i-2026-10-keika70",
       "tools": [
         {
-          "name": "2割特例の終了後の消費税",
+          "name": "インボイスの消費税（2割特例の後）",
           "url": "https://yorozu-craft.com/seido-keisan/invoice/",
           "note": "仕入れの日で割合を選んで計算する"
         }
@@ -635,7 +635,7 @@
       "url": "https://yorozu-craft.com/seido-keisan/kaitei/#i-2027-01-sanwari",
       "tools": [
         {
-          "name": "2割特例の終了後の消費税",
+          "name": "インボイスの消費税（2割特例の後）",
           "url": "https://yorozu-craft.com/seido-keisan/invoice/",
           "note": "3割特例・簡易課税・本則課税を比べる"
         }
@@ -858,7 +858,7 @@
       "url": "https://yorozu-craft.com/seido-keisan/kaitei/#i-2027-04-shokuhin",
       "tools": [
         {
-          "name": "2割特例の終了後の消費税",
+          "name": "インボイスの消費税（2割特例の後）",
           "url": "https://yorozu-craft.com/seido-keisan/invoice/",
           "note": "飲食料品の売上・仕入れを税率ごとに計算する"
         }
@@ -1094,7 +1094,7 @@
       "url": "https://yorozu-craft.com/seido-keisan/kaitei/#i-2028-10-keika50",
       "tools": [
         {
-          "name": "2割特例の終了後の消費税",
+          "name": "インボイスの消費税（2割特例の後）",
           "url": "https://yorozu-craft.com/seido-keisan/invoice/",
           "note": "仕入れの日で割合を選んで計算する"
         }
@@ -1142,7 +1142,7 @@
       "url": "https://yorozu-craft.com/seido-keisan/kaitei/#i-2029-01-sanwari-end",
       "tools": [
         {
-          "name": "2割特例の終了後の消費税",
+          "name": "インボイスの消費税（2割特例の後）",
           "url": "https://yorozu-craft.com/seido-keisan/invoice/",
           "note": "令和11年分は簡易課税と本則課税を比べる"
         }
@@ -1166,7 +1166,7 @@
       "url": "https://yorozu-craft.com/seido-keisan/kaitei/#i-2029-04-shokuhin",
       "tools": [
         {
-          "name": "2割特例の終了後の消費税",
+          "name": "インボイスの消費税（2割特例の後）",
           "url": "https://yorozu-craft.com/seido-keisan/invoice/"
         }
       ],

@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>引越しの手続き 一覧と期限 転入届・マイナンバー｜無料・登録不要｜yorozu-craft</title>
-  <meta name="description" content="引越しの日を入れると、転出届・転入届（14日以内）・マイナンバーカード・国民健康保険・児童手当・車検証（15日以内）などの手続きが順に並び、期限が日付で出ます。各項目に法令の条文。やった印は端末に残ります。">
+  <meta name="description" content="引越しの日を入力すると、転出届・転入届（14日以内）・マイナンバーカード・国民健康保険・児童手当・車検証（15日以内）などの手続きが順に並び、期限が日付で出ます。各項目に法令の条文。済みのチェックは端末に保存されます。">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://yorozu-craft.com/seido-keisan/hikkoshi/">
 
   <meta property="og:title" content="引越しの手続き 一覧と期限 転入届・マイナンバー｜無料・登録不要｜yorozu-craft">
-  <meta property="og:description" content="引越しの日を入れると、転出届・転入届（14日以内）・マイナンバーカード・国民健康保険・児童手当・車検証（15日以内）などの手続きが順に並び、期限が日付で出ます。各項目に法令の条文。やった印は端末に残ります。">
+  <meta property="og:description" content="引越しの日を入力すると、転出届・転入届（14日以内）・マイナンバーカード・国民健康保険・児童手当・車検証（15日以内）などの手続きが順に並び、期限が日付で出ます。各項目に法令の条文。済みのチェックは端末に保存されます。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://yorozu-craft.com/seido-keisan/hikkoshi/">
   <meta property="og:site_name" content="yorozu-craft">
@@ -26,7 +26,7 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "引越しの手続きの一覧",
-    "description": "引越しの日を入れると、転出届・転入届（14日以内）・マイナンバーカード・国民健康保険・児童手当・車検証（15日以内）などの手続きが順に並び、期限が日付で出ます。各項目に法令の条文。やった印は端末に残ります。",
+    "description": "引越しの日を入力すると、転出届・転入届（14日以内）・マイナンバーカード・国民健康保険・児童手当・車検証（15日以内）などの手続きが順に並び、期限が日付で出ます。各項目に法令の条文。済みのチェックは端末に保存されます。",
     "url": "https://yorozu-craft.com/seido-keisan/hikkoshi/",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "All",
@@ -76,17 +76,18 @@
             <p class="v3-num" id="result-main"><span id="r-big">—</span><small>件</small></p>
             <p id="r-detail" hidden></p>
             <p class="v3-next" id="next" hidden><span id="next-pre"></span><span><b id="next-yen"></b><span id="next-post"></span></span></p>
+            <div class="desks" id="desks" hidden></div>
           </div></div>
         </div>
         <fieldset class="v3-in" id="req">
-          <legend class="visually-hidden">引越しの日と引越しの先</legend>
+          <legend class="visually-hidden">引越しの日と引越し先</legend>
           <div class="v3-f">
             <label for="move-date">引越しの日</label>
             <span class="v3-v is-date"><input type="date" id="move-date" min="2000-01-01" max="2100-12-31" aria-describedby="move-date-sub"><i></i></span>
             <p class="v3-sub" id="move-date-sub">住所が変わる日。</p>
           </div>
           <div class="v3-f">
-            <label for="kind">引越しの先</label>
+            <label for="kind">引越し先</label>
             <span class="v3-v is-sel"><select id="kind" data-kind="1"></select><i></i></span>
           </div>
         </fieldset>
@@ -101,6 +102,11 @@
           </details>
         </div>
 
+        <section class="v3-sec" id="desk-card" aria-labelledby="h-desk" hidden>
+          <h2 id="h-desk">窓口ごとの手続き</h2>
+          <div id="desk-list"></div>
+        </section>
+
         <section class="v3-sec" id="list-card" aria-labelledby="h-list">
           <h2 id="h-list">手続きの順と期限</h2>
           <div id="list"></div>
@@ -114,7 +120,7 @@
         <div class="v3-opts v3-sec no-print">
           <details class="v3-opt no-print" id="d-file">
             <summary>入力の保存・書き出し</summary>
-            <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去はこの画面のボタンから。</p>
+            <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去は下のボタンから。</p>
             <div class="btn-row">
               <button type="button" class="btn" id="export">ファイルに書き出す</button>
               <button type="button" class="btn" id="import">ファイルから読み込む</button>
@@ -128,17 +134,17 @@
           <details class="about-tool v3-opt no-print" id="about-tool">
             <summary>この道具について（使い方・計算のしくみ・注意）</summary>
             <h3>引越しの手続きの一覧でわかること</h3>
-            <p>引越しの日と引越しの先（ほかの市区町村か、同じ市区町村の中か）から、転出届・転入届・マイナンバーカード・国民健康保険・国民年金・児童手当・自動車・運転免許などの手続きを、引越しの前と後に分けて順に並べます。期限のある手続きは日付と曜日で出ます。</p>
+            <p>引越しの日と引越し先（ほかの市区町村か、同じ市区町村の中か）から、転出届・転入届・マイナンバーカード・国民健康保険・国民年金・児童手当・自動車・運転免許などの手続きを、引越しの前と後に分けて順に並べます。期限のある手続きは日付と曜日で出ます。</p>
             <h3>使い方の要点</h3>
             <ul>
-              <li>引越しの日を入れ、引越しの先を選びます。</li>
-              <li>当てはまらないもの（車がない、など）は「当てはまるもの」で外します。</li>
-              <li>済んだ手続きに印を付けると、残りの数と次の期限が変わります。印は端末に残ります。</li>
+              <li>引越しの日を入力し、引越し先を選びます。</li>
+              <li>当てはまらないもの（車がない、など）は「当てはまるもの」のチェックを外します。</li>
+              <li>済んだ手続きにチェックを付けると、残りの数と次の期限が変わります。チェックは端末に保存されます。</li>
             </ul>
             <h3>期限の数え方</h3>
             <p>「〜した日から14日以内」は初日を数えないので、引越しの日の14日後が期限です。期限が土日・祝日・年末年始に当たるとき、転入届・国民健康保険・車検証などは次の開いている日まで延び、ほかは休みの前の開いている日を出します。各項目の根拠は住民基本台帳法・番号法・国民健康保険法施行規則・児童手当法・道路運送車両法などの条文で、最終確認日は2026年11月5日です。</p>
             <h3>注意</h3>
-            <p>手続きが要るかどうかの個別の判断はしません。窓口・持ち物は市区町村ごとに違うので、引越し先の市区町村の案内で確かめてください。</p>
+            <p>手続きが必要かどうかの個別の判断はしません。窓口・持ち物は市区町村ごとに違うので、引越し先の市区町村の案内で確かめてください。</p>
             <p>条文と出典の一覧、よくある質問は<a href="./guide.html">引越しの手続きの使い方</a>に。</p>
           </details>
           <!-- /about-tool -->

@@ -15,9 +15,6 @@ const PAGES = [
   ['hikkoshi/guide.html',
     '転入届と転居届は、引越した日から14日以内です。転出届は「あらかじめ」（引越しの前）に出すもので、日数の定めはありません。',
     '<a href="./">▶ 引越しの日から手続きの一覧と期限を出す</a>'],
-  ['koko-mushoka/index.html',
-    '授業料と住んでいる都道府県を入れると、2026年度の高校無償化（国の就学支援金と都府県の上乗せ）を引いた授業料の自己負担が、年額と3年間で出ます。',
-    '<p class="badge" id="asof">2026年4月からの新制度（所得制限なし）・確認日'],
   ['en/take-home-pay/index.html',
     'Enter your monthly or yearly salary before tax to see your take-home pay in Japan after income tax, residence tax, health insurance, pension, employment insurance and the Child and Child-rearing Support Contribution.',
     '<p class="badge" id="asof">2026 tax rules and premiums from April 2026, checked'],
@@ -34,4 +31,9 @@ test('型 A: 医療費控除の画面（v3 の頁）は、答えの文を後ろ�
   assert.equal(html.split('<p>支払った医療費と給与の収入を入れると、令和8年分の医療費控除で戻る所得税と、令和9年度の住民税の減額の目安が出ます。医療費控除は年末調整では引かれず、確定申告で受けます。</p>').length - 1, 1);
   assert.equal(html.split('年末調整では引かれず').length - 1, 1);
   assert.match(html, /<p class="small"><a href="\.\.\/nenmatsu\/">年末調整の計算<\/a>でも出せます。<\/p>/);
+});
+
+test('型 A: 高校無償化の画面（v3 の頁）は、答えの文を後ろの節に 1 つだけ持つ', () => {
+  const html = read('koko-mushoka/index.html');
+  assert.equal(html.split('<p>授業料と住んでいる都道府県を入力すると、2026年度の高校無償化（国の就学支援金と都府県の上乗せ）を引いた授業料の自己負担が、年額と3年間で出ます。</p>').length - 1, 1);
 });

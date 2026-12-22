@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-field="shinkoku">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>2割特例 終了後の消費税 計算 3割特例・簡易課税と比較｜無料・登録不要｜yorozu-craft</title>
-  <meta name="description" content="事業者が売上・業種・仕入れを入れると、インボイスの2割特例が終わったあと（令和9年分〜令和11年分）の消費税を、3割特例・簡易課税・本則課税で比べた額と簡易課税の届出の期限がわかります。飲食料品（8%・1%）にも対応。結果は目安です。">
+  <meta name="description" content="事業者が売上・業種・仕入れを入力すると、インボイスの2割特例が終わったあと（令和9年分〜令和11年分）の消費税を、3割特例・簡易課税・本則課税で比べた額と簡易課税の届出の期限がわかります。飲食料品（8%・1%）にも対応。結果は目安です。">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://yorozu-craft.com/seido-keisan/invoice/">
 
   <meta property="og:title" content="2割特例 終了後の消費税 計算 3割特例・簡易課税と比較｜無料・登録不要｜yorozu-craft">
-  <meta property="og:description" content="事業者が売上・業種・仕入れを入れると、インボイスの2割特例が終わったあと（令和9年分〜令和11年分）の消費税を、3割特例・簡易課税・本則課税で比べた額と簡易課税の届出の期限がわかります。飲食料品（8%・1%）にも対応。結果は目安です。">
+  <meta property="og:description" content="事業者が売上・業種・仕入れを入力すると、インボイスの2割特例が終わったあと（令和9年分〜令和11年分）の消費税を、3割特例・簡易課税・本則課税で比べた額と簡易課税の届出の期限がわかります。飲食料品（8%・1%）にも対応。結果は目安です。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://yorozu-craft.com/seido-keisan/invoice/">
   <meta property="og:site_name" content="yorozu-craft">
@@ -18,15 +18,15 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "2割特例の終了後の消費税",
-    "description": "事業者が売上・業種・仕入れを入れると、インボイスの2割特例が終わったあと（令和9年分〜令和11年分）の消費税を、3割特例・簡易課税・本則課税で比べた額と簡易課税の届出の期限がわかります。飲食料品（8%・1%）にも対応。結果は目安です。",
+    "name": "インボイスの消費税（2割特例の後）",
+    "description": "事業者が売上・業種・仕入れを入力すると、インボイスの2割特例が終わったあと（令和9年分〜令和11年分）の消費税を、3割特例・簡易課税・本則課税で比べた額と簡易課税の届出の期限がわかります。飲食料品（8%・1%）にも対応。結果は目安です。",
     "url": "https://yorozu-craft.com/seido-keisan/invoice/",
     "applicationCategory": "FinanceApplication",
     "operatingSystem": "All",
@@ -42,187 +42,224 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
   <link rel="stylesheet" href="./invoice.css">
   <!-- 結果は app.js で描くので、描き終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
   <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>2割特例の終了後の消費税</h1>
-    <p class="subtitle">3割特例・簡易課税・本則課税の納付税額を比べ、簡易課税の届出の期限を出します。</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.1・D59）: 見出しの下に場所を取り、開いた時から例の答え（「例」付き）を出す。下へ送ると上端に貼り付き、結果が見えている間は消える（Q-2191） -->
-  <div class="fixed-bar fixbar-narrow fixbar-inflow is-off" id="fixbar" role="status">
-    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span> ▸ 結果へ</a>
+  <!-- 答えの数字が画面の外にある間、上端に出す 1 行（SCREEN.md 1.1「v3 の頁」）。読み込み時は無い（CLS を出さない） -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span></a>
   </div>
 
-  <main class="app-main layout-2col">
-
-    <p class="badge" id="asof">個人事業者・確認日 <span id="asof-date">2026年11月12日</span></p>
-
+  <main class="v3-tool">
     <form id="form" autocomplete="off" onsubmit="return false">
-      <fieldset class="card req">
-        <legend>1年分の売上と仕入れ</legend>
-        <div class="field">
-          <label for="year">計算する年分</label>
-          <select id="year" data-k="year">
-            <option value="2027">令和9年分（2027年1〜12月）</option>
-            <option value="2028">令和10年分（2028年1〜12月）</option>
-            <option value="2029">令和11年分（2029年1〜12月）</option>
-          </select>
-        </div>
-        <div class="field" data-need="uriage">
-          <label for="uriage">課税売上（税込）</label>
-          <p class="hint">消費税10%がかかる売上の1年分。見込みでも可。</p>
-          <div class="money"><input type="number" id="uriage" data-k="uriage" inputmode="numeric" min="0" step="1" placeholder="例：5500000"><span class="unit">円</span><output class="yomi" for="uriage"></output></div>
-        </div>
-        <div class="field">
-          <label for="kubun">業種（簡易課税の事業区分）</label>
-          <select id="kubun" data-k="kubun">
-            <option value="1">第1種 90%（卸売業）</option>
-            <option value="2">第2種 80%（小売業など）</option>
-            <option value="3">第3種 70%（製造業・建設業）</option>
-            <option value="4">第4種 60%（飲食店業など）</option>
-            <option value="5">第5種 50%（サービス業など）</option>
-            <option value="6">第6種 40%（不動産業）</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="shiire">インボイスのある仕入れ・経費（税込）</label>
-          <p class="hint">消費税10%がかかる分。本則課税の計算だけに使う。</p>
-          <div class="money"><input type="number" id="shiire" data-k="shiire" inputmode="numeric" min="0" step="1" placeholder="例：1100000"><span class="unit">円</span><output class="yomi" for="shiire"></output></div>
-        </div>
-        <div class="field">
-          <label for="noinv">インボイスのない仕入れ・経費（税込）</label>
-          <p class="hint" id="noinv-hint">免税事業者などから。本則課税で70%だけ控除。</p>
-          <div class="money"><input type="number" id="noinv" data-k="noinv" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span><output class="yomi" for="noinv"></output></div>
-        </div>
-        <div class="field" id="late-row" hidden>
-          <label for="noinv-late">そのうち10〜12月の分</label>
-          <p class="hint">2028年10月から50%になる分。</p>
-          <div class="money"><input type="number" id="noinv-late" data-k="noinvLate" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span></div>
-        </div>
-        <details class="opt" id="d-shoku">
-          <summary>飲食料品の売上・仕入れ: <span class="opt-state" id="st-shoku">なし</span></summary>
-          <div class="field">
-            <label for="shokuUri">飲食料品の売上（税込）</label>
-            <p class="hint">外食と酒は10%の欄へ。返品・値引きは引いた額。</p>
-            <div class="money"><input type="number" id="shokuUri" data-k="shokuUri" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span><output class="yomi" for="shokuUri"></output></div>
-          </div>
-          <div class="field">
-            <label for="shokuShi">インボイスのある飲食料品の仕入れ（税込）</label>
-            <div class="money"><input type="number" id="shokuShi" data-k="shokuShi" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span><output class="yomi" for="shokuShi"></output></div>
-          </div>
-          <div class="field">
-            <label for="shokuNoinv">インボイスのない飲食料品の仕入れ（税込）</label>
-            <div class="money"><input type="number" id="shokuNoinv" data-k="shokuNoinv" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span><output class="yomi" for="shokuNoinv"></output></div>
-          </div>
-          <div class="field" id="shokuQ1-row">
-            <label for="shokuQ1">そのうち1〜3月の割合</label>
-            <p class="hint" id="shokuQ1-hint">8%の期間。空欄は25%（12か月のうち3か月）。</p>
-            <div class="money"><input type="number" id="shokuQ1" data-k="shokuQ1" inputmode="decimal" min="0" max="100" step="0.1" placeholder="25"><span class="unit">%</span></div>
-          </div>
-        </details>
-        <div class="field">
-          <label for="kijun">2年前の課税売上高</label>
-          <select id="kijun" data-k="kijun">
-            <option value="le10m">1,000万円以下</option>
-            <option value="le50m">1,000万円超 5,000万円以下</option>
-            <option value="gt50m">5,000万円超</option>
-          </select>
-        </div>
-      </fieldset>
 
-      <section class="card result-card" aria-labelledby="h-result" id="result-card" tabindex="-1">
-        <div class="result-head"><h2 id="h-result">納付税額の比較</h2><p class="example-line" id="r-example" hidden></p></div>
-        <div class="result-main" id="result-main" aria-live="polite">
-          <p class="lead" id="r-lead">いちばん少ない方式（消費税＋地方消費税）</p>
-          <p class="big" id="r-big">—</p>
-          <p class="detail" id="r-detail">課税売上を入れると出ます。</p>
+      <section class="v3-first" aria-labelledby="h-tool">
+        <h1 id="h-tool"><span>インボイスの消費税</span><span>（2割特例の後）</span></h1>
+        <div class="v3-out" id="result-card" tabindex="-1">
+          <div class="v3-stick"><div class="v3-live" aria-live="polite">
+            <p class="v3-lead"><span class="v3-cond" id="r-cond"></span><span id="r-lead"></span></p>
+            <p class="v3-num" id="result-main"><span id="r-big">—</span><small>円</small></p>
+            <p class="v3-second" id="r-detail" hidden></p>
+            <p class="v3-next" id="next" hidden><span id="next-pre"></span><span class="next-back"><b id="next-yen"></b> <span id="next-post"></span></span></p>
+            <details class="v3-rows" id="rows">
+              <summary>内訳</summary>
+              <dl><dt id="dt-sanwari">3割特例</dt><dd id="s-sanwari">—</dd><dt id="dt-kani">簡易課税</dt><dd id="s-kani">—</dd><dt id="dt-honsoku">本則課税</dt><dd id="s-honsoku">—</dd><dt id="dt-niwari">2割特例（参考）</dt><dd id="s-niwari">—</dd></dl>
+            </details>
+          </div></div>
         </div>
-        <div class="table-wrap" tabindex="0">
-          <table class="cmp sum" id="sum">
-            <thead><tr><th scope="col">方式</th><th scope="col">納付税額</th></tr></thead>
+        <fieldset class="v3-in" id="req">
+          <legend class="visually-hidden">1年分の売上と仕入れ</legend>
+          <div class="v3-f">
+            <label for="uriage">課税売上<wbr>（税込）</label>
+            <span class="v3-v is-yen"><input type="number" id="uriage" data-k="uriage" inputmode="numeric" min="0" step="1" placeholder="例：7700000" aria-describedby="uriage-sub"><i>円</i></span>
+            <p class="v3-sub" id="uriage-sub">消費税10%がかかる売上の1年分。見込みでも可。</p>
+          </div>
+          <div class="v3-f">
+            <label for="kubun">業種（簡易課税の事業区分）</label>
+            <span class="v3-v is-sel"><select id="kubun" data-k="kubun">
+              <option value="1">第1種 90%（卸売業）</option>
+              <option value="2">第2種 80%（小売業など）</option>
+              <option value="3">第3種 70%（製造業・建設業）</option>
+              <option value="4">第4種 60%（飲食店業など）</option>
+              <option value="5">第5種 50%（サービス業など）</option>
+              <option value="6">第6種 40%（不動産業）</option>
+            </select><i></i></span>
+          </div>
+          <div class="v3-f is-top">
+            <label for="shiire">インボイスの<wbr>ある仕入れ・経費<wbr>（税込）</label>
+            <span class="v3-v is-yen"><input type="number" id="shiire" data-k="shiire" inputmode="numeric" min="0" step="1" placeholder="例：3300000" aria-describedby="shiire-sub"><i>円</i></span>
+            <p class="v3-sub" id="shiire-sub">消費税10%がかかる分。本則課税の計算だけに使う。</p>
+          </div>
+          <div class="v3-f is-top">
+            <label for="noinv">インボイスの<wbr>ない仕入れ・経費<wbr>（税込）</label>
+            <span class="v3-v is-yen"><input type="number" id="noinv" data-k="noinv" inputmode="numeric" min="0" step="1" placeholder="0" aria-describedby="noinv-sub"><i>円</i></span>
+            <p class="v3-sub" id="noinv-sub"><span id="noinv-hint">免税事業者などから。本則課税で70%だけ控除。</span><output class="yomi" for="noinv"></output></p>
+          </div>
+          <div class="v3-f" id="late-row" hidden>
+            <label for="noinv-late">そのうち<wbr>10〜12月の分</label>
+            <span class="v3-v is-yen"><input type="number" id="noinv-late" data-k="noinvLate" inputmode="numeric" min="0" step="1" placeholder="0" aria-describedby="noinv-late-sub"><i>円</i></span>
+            <p class="v3-sub" id="noinv-late-sub">2028年10月から50%になる分。</p>
+          </div>
+          <div class="v3-f">
+            <label for="year">計算する年分</label>
+            <span class="v3-v is-sel"><select id="year" data-k="year">
+              <option value="2027">令和9年分（2027年1〜12月）</option>
+              <option value="2028">令和10年分（2028年1〜12月）</option>
+              <option value="2029">令和11年分（2029年1〜12月）</option>
+            </select><i></i></span>
+          </div>
+          <div class="v3-f">
+            <label for="kijun">2年前の課税売上高</label>
+            <span class="v3-v is-sel"><select id="kijun" data-k="kijun">
+              <option value="le10m">1,000万円以下</option>
+              <option value="le50m">1,000万円超 5,000万円以下</option>
+              <option value="gt50m">5,000万円超</option>
+            </select><i></i></span>
+          </div>
+        </fieldset>
+      </section>
+
+      <div class="v3-rest">
+        <!-- くわしく入れる（SCREEN.md 1.1 の 4）。summary に今の状態を出す。開いた状態は保存しない -->
+        <div class="v3-opts" id="opts">
+          <details class="v3-opt" id="d-shoku">
+            <summary>飲食料品の売上・仕入れ <span class="opt-state" id="st-shoku">なし</span></summary>
+            <div class="field">
+              <label for="shokuUri">飲食料品の売上（税込）</label>
+              <p class="hint">外食と酒は10%の欄へ。返品・値引きは差し引いた額。</p>
+              <div class="money"><input type="number" id="shokuUri" data-k="shokuUri" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span><output class="yomi" for="shokuUri"></output></div>
+            </div>
+            <div class="field">
+              <label for="shokuShi">インボイスのある飲食料品の仕入れ（税込）</label>
+              <div class="money"><input type="number" id="shokuShi" data-k="shokuShi" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span><output class="yomi" for="shokuShi"></output></div>
+            </div>
+            <div class="field">
+              <label for="shokuNoinv">インボイスのない飲食料品の仕入れ（税込）</label>
+              <div class="money"><input type="number" id="shokuNoinv" data-k="shokuNoinv" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span><output class="yomi" for="shokuNoinv"></output></div>
+            </div>
+            <div class="field" id="shokuQ1-row">
+              <label for="shokuQ1">そのうち1〜3月の割合</label>
+              <p class="hint" id="shokuQ1-hint">8%の期間。空欄は25%（12か月のうち3か月）。</p>
+              <div class="money"><input type="number" id="shokuQ1" data-k="shokuQ1" inputmode="decimal" min="0" max="100" step="0.1" placeholder="25"><span class="unit">%</span></div>
+            </div>
+          </details>
+          <details class="v3-opt" id="d-henkan">
+            <summary>売上の返品・値引き <span class="opt-state" id="st-henkan">なし</span></summary>
+            <div class="field">
+              <label for="henkan">売上から引いていない返品・値引き（税込）</label>
+              <p class="hint">売上から直接引いた人は空欄。</p>
+              <div class="money"><input type="number" id="henkan" data-k="henkan" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span></div>
+            </div>
+          </details>
+        </div>
+
+        <ul class="msgs" id="r-msgs"></ul>
+
+        <section class="v3-sec" id="hikaku" aria-labelledby="h-hikaku">
+          <h2 id="h-hikaku">方式ごとの納付税額</h2>
+          <div class="table-wrap" tabindex="0">
+            <table class="cmp sum" id="sum">
+              <thead><tr><th scope="col">方式</th><th scope="col">納付税額と差</th></tr></thead>
+              <tbody>
+                <tr id="row-sanwari"><th scope="row">3割特例<span class="why" id="why-sanwari"></span></th><td><span id="t-sanwari">—</span><span class="diff" id="d-sanwari"></span></td></tr>
+                <tr id="row-kani"><th scope="row"><span id="name-kani">簡易課税</span><span class="why" id="why-kani"></span></th><td><span id="t-kani">—</span><span class="diff" id="d-kani"></span></td></tr>
+                <tr id="row-honsoku"><th scope="row">本則課税<span class="why" id="why-honsoku"></span></th><td><span id="t-honsoku">—</span><span class="diff" id="d-honsoku"></span></td></tr>
+                <tr id="row-niwari" class="ref"><th scope="row">参考: 2割特例<span class="why">令和8年分まで</span></th><td><span id="t-niwari">—</span><span class="diff" id="d-niwari"></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="v3-sec" id="todoke" aria-labelledby="h-todoke">
+          <h2 id="h-todoke">簡易課税の届出の期限</h2>
+          <table class="cmp" id="todoke-table">
+            <thead><tr><th scope="col">前の年分の申告</th><th scope="col">期限</th></tr></thead>
             <tbody>
-              <tr id="row-sanwari"><th scope="row">3割特例<span class="why" id="why-sanwari"></span></th><td id="t-sanwari">—</td></tr>
-              <tr id="row-kani"><th scope="row"><span id="name-kani">簡易課税</span><span class="why" id="why-kani"></span></th><td id="t-kani">—</td></tr>
-              <tr id="row-honsoku"><th scope="row">本則課税<span class="why" id="why-honsoku"></span></th><td id="t-honsoku">—</td></tr>
-              <tr id="row-niwari" class="ref"><th scope="row">参考: 2割特例（令和8年分まで）</th><td id="t-niwari">—</td></tr>
+              <tr><th scope="row">2割特例か3割特例</th><td id="t-tokurei">—</td></tr>
+              <tr><th scope="row">それ以外</th><td id="t-normal">—</td></tr>
             </tbody>
           </table>
+          <p class="deadline" id="r-deadline"></p>
+        </section>
+
+        <div class="v3-opts v3-sec">
+          <details class="v3-opt" id="steps-box">
+            <summary>途中の計算</summary>
+            <div id="steps"></div>
+          </details>
+          <details class="v3-opt">
+            <summary>この計算機の対象外</summary>
+            <ul class="small">
+              <li>新聞の定期購読（8%）の売上・仕入れ。</li>
+              <li>2027年4月からも8%のままの飲食料品（前もって払う定期便、予約の通信販売）。</li>
+              <li>2種類以上の事業の兼業（簡易課税の75%ルール）。</li>
+              <li>法人、課税期間の短縮、貸倒れ、中間申告。</li>
+              <li>3割特例が使えない細かな場合（高額な資産の仕入れなど）の判定。</li>
+            </ul>
+          </details>
+          <details class="v3-opt no-print" id="d-file">
+            <summary>入力の保存・書き出し</summary>
+            <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去は下のボタンから。</p>
+            <div class="btn-row">
+              <button type="button" class="btn" id="export">ファイルに書き出す</button>
+              <button type="button" class="btn" id="import">ファイルから読み込む</button>
+              <button type="button" class="btn" data-reset-storage="seido-keisan_invoice_draft">保存した内容をすべて消す（初期状態に戻す）</button>
+              <input type="file" id="import-file" accept="application/json,.json" hidden>
+            </div>
+            <p class="small" id="file-msg" role="status"></p>
+          </details>
+
+          <!-- about-tool: 道具の説明（使い方ページの要約） -->
+          <details class="about-tool v3-opt no-print" id="about-tool">
+            <summary>この道具について（使い方・計算のしくみ・注意）</summary>
+            <h3>インボイスの消費税（2割特例の後）でわかること</h3>
+            <p>インボイスの登録で課税事業者になった個人事業者が、令和9年分〜令和11年分を3割特例・簡易課税・本則課税のどれで申告すると納める消費税が少ないかを、同じ売上で並べて比べます。個人事業者の2割特例は令和8年分が最後なので、次の方式と届出の期限を決めるときに使います。</p>
+            <h3>使い方の要点</h3>
+            <ul>
+              <li>年分を選び、消費税10%がかかる売上の1年分を税込で入れて、業種（簡易課税の事業区分）を選びます。飲食料品の売上・仕入れは専用の欄に分けて入れます。</li>
+              <li>本則課税と比べるなら、仕入れ・経費をインボイスのある分とない分に分けて入れます。</li>
+              <li>2年前の課税売上高を選び、結果の表と届出の期限を見ます。</li>
+            </ul>
+            <h3>計算のしくみ</h3>
+            <p>税込の売上 × 100/110 を課税標準額（1,000円未満切り捨て）とし、その7.8%が売上税額です。控除する税額は、3割特例なら売上税額の70%、簡易課税ならみなし仕入率（第1種90%〜第6種40%）を掛けた額、本則課税なら仕入れ × 7.8/110 です。差引税額（100円未満切り捨て）に、地方消費税としてその22/78を加えた額が納付税額です。インボイスのない仕入れは、2026年10月〜2028年9月の分なら70%を控除します。飲食料品は税率ごと（8%、2027年4月〜2029年3月は1%）に同じ手順で計算し、1%の売上の税額は、3割特例と簡易課税では同じ額を控除します。根拠は消費税法・平成28年改正法附則（令和8年法律第12号による改正後）・令和8年法律第102号・地方税法と国税庁の資料で、最終確認日は<span id="about-checked">2026年11月12日</span>です。</p>
+            <h3>注意</h3>
+            <p>新聞の取引、2種類以上の事業の兼業、法人は計算しません。税の助言ではありません。</p>
+            <p>簡易課税の届出の期限などの質問は<a href="./guide.html">インボイスの消費税（2割特例の後）の使い方</a>に。</p>
+          </details>
+          <!-- /about-tool -->
         </div>
-        <ul class="msgs" id="r-msgs"></ul>
-        <p class="deadline" id="r-deadline"></p>
-        <details class="rels" id="steps-box">
-          <summary>内訳と途中の計算</summary>
-          <div id="steps"></div>
-        </details>
-        <p class="small">この計算は目安です。実際の額は税務署が決めます。根拠と注意は<a href="./guide.html">使い方ページ</a>に。</p>
-      </section>
+
+        <div class="v3-end">
+          <p>この計算は目安です。実際の額は税務署が決めます。</p>
+          <p class="badge" id="asof">個人事業者・確認日 <span id="asof-date">2026年11月12日</span></p>
+          <p class="link-row"><a href="./guide.html">使い方・根拠・よくある質問（2割特例はいつまで・簡易課税の届出はいつまで）</a></p>
+        </div>
+      </div>
+
     </form>
-
-    <details class="card opt" id="d-henkan">
-      <summary>売上の返品・値引き: <span class="opt-state" id="st-henkan">なし</span></summary>
-      <div class="field">
-        <label for="henkan">売上から引いていない返品・値引き（税込）</label>
-        <p class="hint">売上から直接引いた人は空欄。</p>
-        <div class="money"><input type="number" id="henkan" data-k="henkan" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span></div>
-      </div>
-    </details>
-
-    <details class="card opt">
-      <summary>この計算機の対象外</summary>
-      <ul class="small">
-        <li>新聞の定期購読（8%）の売上・仕入れ。</li>
-        <li>2027年4月からも8%のままの飲食料品（前もって払う定期便、予約の通信販売）。</li>
-        <li>2種類以上の事業の兼業（簡易課税の75%ルール）。</li>
-        <li>法人、課税期間の短縮、貸倒れ、中間申告。</li>
-        <li>3割特例が使えない細かな場合（高額な資産の仕入れなど）の判定。</li>
-      </ul>
-    </details>
-
-    <details class="card opt no-print" id="d-file">
-      <summary>入力の保存・書き出し</summary>
-      <p class="small">この端末のブラウザに保存します。書き出し・読み込み・消去はこの画面のボタンから。</p>
-      <div class="btn-row">
-        <button type="button" class="btn" id="export">ファイルに書き出す</button>
-        <button type="button" class="btn" id="import">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="seido-keisan_invoice_draft">保存した内容をすべて消す（初期状態に戻す）</button>
-        <input type="file" id="import-file" accept="application/json,.json" hidden>
-      </div>
-      <p class="small" id="file-msg" role="status"></p>
-    </details>
-
-    <!-- about-tool: 道具の説明（使い方ページの要約。AdSense 審査 2026-10-04） -->
-    <details class="about-tool card opt no-print" id="about-tool">
-      <summary>この道具について（使い方・計算のしくみ・注意）</summary>
-      <h3>2割特例の終了後の消費税でわかること</h3>
-      <p>インボイスの登録で課税事業者になった個人事業者が、令和9年分〜令和11年分を3割特例・簡易課税・本則課税のどれで申告すると納める消費税が少ないかを、同じ売上で並べて比べます。個人事業者の2割特例は令和8年分が最後なので、次の方式と届出の期限を決めるときに使います。</p>
-      <h3>使い方の要点</h3>
-      <ul>
-      <li>年分を選び、消費税10%がかかる売上の1年分を税込で入れて、業種（簡易課税の事業区分）を選びます。飲食料品の売上・仕入れは専用の欄に分けて入れます。</li>
-      <li>本則課税と比べるなら、仕入れ・経費をインボイスのある分とない分に分けて入れます。</li>
-      <li>2年前の課税売上高を選び、結果の表と届出の期限を見ます。</li>
-      </ul>
-      <h3>計算のしくみ</h3>
-      <p>税込の売上 × 100/110 を課税標準額（1,000円未満切り捨て）とし、その7.8%が売上税額です。控除する税額は、3割特例なら売上税額の70%、簡易課税ならみなし仕入率（第1種90%〜第6種40%）を掛けた額、本則課税なら仕入れ × 7.8/110 です。差引税額（100円未満切り捨て）に、地方消費税としてその22/78を足したものが納付税額です。インボイスのない仕入れは、2026年10月〜2028年9月の分なら70%を控除します。飲食料品は税率ごと（8%、2027年4月〜2029年3月は1%）に同じ手順で計算し、1%の売上の税額は、3割特例と簡易課税では同じ額を控除します。根拠は消費税法・平成28年改正法附則（令和8年法律第12号による改正後）・令和8年法律第102号・地方税法と国税庁の資料で、最終確認日は<span id="about-checked">2026年11月12日</span>です。</p>
-      <h3>注意</h3>
-      <p>新聞の取引、2種類以上の事業の兼業、法人は計算しません。税の助言ではありません。</p>
-      <p>簡易課税の届出の期限などの質問は<a href="./guide.html">2割特例の終了後の消費税の使い方</a>に。</p>
-    </details>
-    <!-- /about-tool -->
-    <p class="small link-row"><a href="./guide.html">使い方・根拠・よくある質問（2割特例はいつまで・簡易課税の届出はいつまで）</a></p>
-
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
         <li><a href="../">制度の計算機</a></li>
-        <li><a href="./" aria-current="page">2割特例の終了後の消費税</a></li>
+        <li><a href="./" aria-current="page">インボイスの消費税（2割特例の後）</a></li>
         <li><a href="../kaitei/">制度の改定カレンダー</a></li>
         <li><a href="./guide.html">使い方・よくある質問</a></li>
         <li><a href="../../about.html">運営者情報</a></li>
@@ -233,9 +270,10 @@
   </footer>
 
   <script src="../used.js"></script>
-  <script src="../lib/screen-parts.js"></script>
   <script src="../lib/invoice-values.js"></script>
   <script src="../lib/invoice.js"></script>
+  <script src="../lib/screen-parts.js"></script>
+  <script src="../screen-v3.js"></script>
   <script src="../reset-storage.js"></script>
   <script src="./app.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
