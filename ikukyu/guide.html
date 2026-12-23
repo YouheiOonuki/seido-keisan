@@ -97,18 +97,29 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>育休・産休の給付金と手取りの計算方法と使い方</h1>
-    <p class="subtitle">使い方・対象になる人・根拠と確認日・計算の手順・よくある質問・ご利用上の注意</p>
-    <p class="lang-switch small"><a href="../en/childcare-leave/guide.html" hreflang="en" lang="en">English: Japan Childcare Leave Benefit Calculator guide</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+    <a class="v3-lang" href="../en/childcare-leave/guide.html" lang="en" hreflang="en">English</a>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
 
-    <p class="card" style="text-align:center"><a href="./">▶ 育休・産休の給付金の計算を使う</a></p>
+    <h1>育休・産休の給付金と手取りの計算方法と使い方</h1>
+    <p class="card">育児休業給付金は、賃金日額 × 30日 × <span class="v3-nb">67%</span>（181日目から<span class="v3-nb">50%</span>）です。</p>
+
+    <p class="card"><a href="./">育休・産休の給付金の計算を使う</a></p>
+    <p class="subtitle"><a href="#howto">使い方</a>・<a href="#target">対象になる人</a>・<a href="#basis">根拠と確認日</a>・<a href="#steps">計算の手順</a>・<a href="#faq">よくある質問</a>・<a href="#notes">ご利用上の注意</a></p>
 
     <article class="card content" id="howto">
       <h2>使い方</h2>
@@ -211,15 +222,15 @@
         <table class="tbl">
           <thead><tr><th scope="col">項目</th><th scope="col">値</th></tr></thead>
           <tbody>
-            <tr><th scope="row">出産手当金</th><td>標準報酬月額の平均 ÷ 30（10円未満四捨五入）× 2/3（1円未満四捨五入）。期間は出産日（遅れたときは予定日）以前42日（多胎98日）〜出産日の翌日以後56日</td></tr>
-            <tr><th scope="row">加入12か月未満の出産手当金</th><td>直近の各月の平均と 32万円（協会けんぽ。支給開始日が令和7年4月1日以降）の少ないほう</td></tr>
-            <tr><th scope="row">出産育児一時金</th><td>1児につき 50万円（産科医療補償制度の加入機関・22週以降）、48万8千円（それ以外）</td></tr>
-            <tr><th scope="row">休業開始時賃金日額</th><td>上限 16,540円・下限 3,203円（1円未満切り捨て）</td></tr>
-            <tr><th scope="row">育児休業給付金</th><td>67%（通算180日まで）・50%（181日目から）。30日分の上限 332,454円・248,100円</td></tr>
-            <tr><th scope="row">出生時育児休業給付金</th><td>67%（28日まで）。上限 310,290円</td></tr>
-            <tr><th scope="row">出生後休業支援給付金</th><td>13%（28日まで）。上限 60,205円</td></tr>
-            <tr><th scope="row">育児時短就業給付金</th><td>時短中の賃金 × 10%（時短前の賃金月額の90%超〜100%未満は 9,000 ÷ 賃金率 − 90 の率）。支給限度額 484,121円、最低限度額 2,562円</td></tr>
-            <tr><th scope="row">社会保険料（目安の計算）</th><td>協会けんぽの令和8年度の都道府県の健康保険料率、介護保険料率 1.62%（40〜64歳）、子ども・子育て支援金率 0.23%（令和8年4月分から）、厚生年金保険料率 18.3%。本人負担はその半分</td></tr>
+            <tr><th scope="row">出産手当金</th><td>標準報酬月額の平均 ÷ 30（<span class="v3-nb">10円</span>未満四捨五入）× 2/3（<span class="v3-nb">1円</span>未満四捨五入）。期間は出産日（遅れたときは予定日）以前<span class="v3-nb">42日</span>（多胎<span class="v3-nb">98日</span>）〜出産日の翌日以後<span class="v3-nb">56日</span></td></tr>
+            <tr><th scope="row">加入<span class="v3-nb">12か月</span>未満の出産手当金</th><td>直近の各月の平均と <span class="v3-nb">32万円</span>（協会けんぽ。支給開始日が令和<span class="v3-nb">7年</span><span class="v3-nb">4月</span><span class="v3-nb">1日</span>以降）の少ないほう</td></tr>
+            <tr><th scope="row">出産育児一時金</th><td>1児につき <span class="v3-nb">50万円</span>（産科医療補償制度の加入機関・22週以降）、<span class="v3-nb">48万8千円</span>（それ以外）</td></tr>
+            <tr><th scope="row">休業開始時賃金日額</th><td>上限 <span class="v3-nb">16,540円</span>・下限 <span class="v3-nb">3,203円</span>（<span class="v3-nb">1円</span>未満切り捨て）</td></tr>
+            <tr><th scope="row">育児休業給付金</th><td><span class="v3-nb">67%</span>（通算<span class="v3-nb">180日</span>まで）・<span class="v3-nb">50%</span>（<span class="v3-nb">181日</span>目から）。<span class="v3-nb">30日</span>分の上限 <span class="v3-nb">332,454円</span>・<span class="v3-nb">248,100円</span></td></tr>
+            <tr><th scope="row">出生時育児休業給付金</th><td><span class="v3-nb">67%</span>（<span class="v3-nb">28日</span>まで）。上限 <span class="v3-nb">310,290円</span></td></tr>
+            <tr><th scope="row">出生後休業支援給付金</th><td><span class="v3-nb">13%</span>（<span class="v3-nb">28日</span>まで）。上限 <span class="v3-nb">60,205円</span></td></tr>
+            <tr><th scope="row">育児時短就業給付金</th><td>時短中の賃金 × <span class="v3-nb">10%</span>（時短前の賃金月額の<span class="v3-nb">90%</span>超〜<span class="v3-nb">100%</span>未満は 9,000 ÷ 賃金率 − 90 の率）。支給限度額 <span class="v3-nb">484,121円</span>、最低限度額 <span class="v3-nb">2,562円</span></td></tr>
+            <tr><th scope="row">社会保険料（目安の計算）</th><td>協会けんぽの令和<span class="v3-nb">8年</span>度の都道府県の健康保険料率、介護保険料率 <span class="v3-nb">1.62%</span>（40〜<span class="v3-nb">64歳</span>）、子ども・子育て支援金率 <span class="v3-nb">0.23%</span>（令和<span class="v3-nb">8年</span><span class="v3-nb">4月</span>分から）、厚生年金保険料率 <span class="v3-nb">18.3%</span>。本人負担はその半分</td></tr>
           </tbody>
         </table>
       </div>
@@ -300,7 +311,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -319,6 +330,7 @@
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
 
+  <script src="../screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

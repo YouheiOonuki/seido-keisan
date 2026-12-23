@@ -57,20 +57,30 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>年末調整の計算方法と使い方（令和8年分）</h1>
-    <p class="subtitle">使い方・根拠と確認日・計算の手順・よくある質問・ご利用上の注意</p>
-    <p class="lang-switch small"><a href="../en/take-home-pay/guide.html" hreflang="en" lang="en">English: Japan Take-Home Pay Calculator guide</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+    <a class="v3-lang" href="../en/take-home-pay/guide.html" lang="en" hreflang="en">English</a>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
+
+    <h1>年末調整の計算方法と使い方（令和8年分）</h1>
 
     <p class="card">年末調整で戻る額は、1年間の給与から計算し直した所得税（年調年税額）と、毎月の給与から引かれた源泉徴収税額の合計との差です。年調年税額は、算出所得税額から住宅借入金等特別控除額を引き、102.1% を掛けた額（100円未満切り捨て）です。</p>
 
-    <p class="card" style="text-align:center"><a href="./">▶ 年末調整の計算（令和8年分）を使う</a></p>
+    <p class="card"><a href="./">年末調整の計算（令和8年分）を使う</a></p>
+    <p class="subtitle"><a href="#howto">使い方</a>・<a href="#basis">根拠と確認日</a>・<a href="#steps">計算の手順</a>・<a href="#faq">よくある質問</a>・<a href="#notes">ご利用上の注意</a></p>
 
     <article class="card content" id="howto">
       <h2>使い方</h2>
@@ -117,15 +127,15 @@
         <summary>主な値（令和8年分と令和7年分）</summary>
       <div class="table-wrap" tabindex="0">
         <table class="tbl">
-          <thead><tr><th scope="col">項目</th><th scope="col">令和8年分</th><th scope="col">令和7年分</th></tr></thead>
+          <thead><tr><th scope="col">項目</th><th scope="col">令和<span class="v3-nb">8年</span>分</th><th scope="col">令和<span class="v3-nb">7年</span>分</th></tr></thead>
           <tbody>
-            <tr><th scope="row">基礎控除</th><td>合計所得 489万円以下 104万円、655万円以下 67万円、2,350万円以下 62万円</td><td>132万円以下 95万円、336万円以下 88万円、489万円以下 68万円、655万円以下 63万円、2,350万円以下 58万円</td></tr>
-            <tr><th scope="row">給与所得控除の最低額</th><td>74万円（収入 69.1万円以上 220万円未満は特例の金額）</td><td>65万円</td></tr>
-            <tr><th scope="row">扶養親族・同一生計配偶者の所得要件</th><td>62万円以下（給与だけなら 136万円以下）</td><td>58万円以下（123万円以下）</td></tr>
-            <tr><th scope="row">特定親族</th><td>62万円超 123万円以下（控除 63万〜3万円）</td><td>58万円超 123万円以下（同）</td></tr>
-            <tr><th scope="row">配偶者特別控除の対象</th><td>62万円超 133万円以下</td><td>58万円超 133万円以下</td></tr>
-            <tr><th scope="row">勤労学生</th><td>89万円以下（163万円以下）</td><td>85万円以下（150万円以下）</td></tr>
-            <tr><th scope="row">一般の生命保険料（23歳未満の扶養親族あり）</th><td>新は最高6万円、新旧合計も6万円まで</td><td>特例なし（新は最高4万円）</td></tr>
+            <tr><th scope="row">基礎控除</th><td>合計所得 <span class="v3-nb">489万円</span>以下 <span class="v3-nb">104万円</span>、<span class="v3-nb">655万円</span>以下 <span class="v3-nb">67万円</span>、<span class="v3-nb">2,350万円</span>以下 <span class="v3-nb">62万円</span></td><td><span class="v3-nb">132万円</span>以下 <span class="v3-nb">95万円</span>、<span class="v3-nb">336万円</span>以下 <span class="v3-nb">88万円</span>、<span class="v3-nb">489万円</span>以下 <span class="v3-nb">68万円</span>、<span class="v3-nb">655万円</span>以下 <span class="v3-nb">63万円</span>、<span class="v3-nb">2,350万円</span>以下 <span class="v3-nb">58万円</span></td></tr>
+            <tr><th scope="row">給与所得控除の最低額</th><td><span class="v3-nb">74万円</span>（収入 <span class="v3-nb">69.1万円</span>以上 <span class="v3-nb">220万円</span>未満は特例の金額）</td><td><span class="v3-nb">65万円</span></td></tr>
+            <tr><th scope="row">扶養親族・同一生計配偶者の所得要件</th><td><span class="v3-nb">62万円</span>以下（給与だけなら <span class="v3-nb">136万円</span>以下）</td><td><span class="v3-nb">58万円</span>以下（<span class="v3-nb">123万円</span>以下）</td></tr>
+            <tr><th scope="row">特定親族</th><td><span class="v3-nb">62万円</span>超 <span class="v3-nb">123万円</span>以下（控除 63万〜<span class="v3-nb">3万円</span>）</td><td><span class="v3-nb">58万円</span>超 <span class="v3-nb">123万円</span>以下（同）</td></tr>
+            <tr><th scope="row">配偶者特別控除の対象</th><td><span class="v3-nb">62万円</span>超 <span class="v3-nb">133万円</span>以下</td><td><span class="v3-nb">58万円</span>超 <span class="v3-nb">133万円</span>以下</td></tr>
+            <tr><th scope="row">勤労学生</th><td><span class="v3-nb">89万円</span>以下（<span class="v3-nb">163万円</span>以下）</td><td><span class="v3-nb">85万円</span>以下（<span class="v3-nb">150万円</span>以下）</td></tr>
+            <tr><th scope="row">一般の生命保険料（<span class="v3-nb">23歳</span>未満の扶養親族あり）</th><td>新は最高<span class="v3-nb">6万円</span>、新旧合計も<span class="v3-nb">6万円</span>まで</td><td>特例なし（新は最高<span class="v3-nb">4万円</span>）</td></tr>
           </tbody>
         </table>
       </div>
@@ -222,7 +232,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -238,6 +248,7 @@
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
 
+  <script src="../screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

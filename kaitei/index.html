@@ -42,18 +42,28 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
   <link rel="stylesheet" href="./kaitei.css">
   <!-- 次に変わる日と施行済みの行の置き場は app.js が開いた日で決めるので、終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
   <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>制度の改定カレンダー</h1>
-    <p class="subtitle">税・社会保険・給付の施行日と、このサイトの計算機のどれに効くか。<!-- kaitei:checked -->最終確認日 <time datetime="2026-11-05" id="checked">2026-11-05</time><!-- /kaitei:checked -->。</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
+
+    <h1>制度の改定カレンダー</h1>
+    <p class="subtitle">税・社会保険・給付の施行日と、このサイトの計算機のどれに効くか。<!-- kaitei:checked -->最終確認日 <time datetime="2026-11-05" id="checked">2026-11-05</time><!-- /kaitei:checked -->。</p>
 
     <section class="card kt-controls" aria-label="絞り込みとカレンダー">
       <div class="kt-next" id="next"></div>
@@ -524,7 +534,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -540,6 +550,7 @@
   <script src="../lib/kaitei-values.js"></script>
   <script src="../lib/kaitei.js"></script>
   <script src="./app.js"></script>
+  <script src="../screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

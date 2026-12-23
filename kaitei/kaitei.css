@@ -28,6 +28,15 @@
 .kt-add { margin-top: var(--sp-1); }
 .kt-simple li { margin: var(--sp-2) 0; overflow-wrap: anywhere; }
 
+html .kt-year > h2 { word-break: keep-all; }   /* 「（令和9年）」の中で折らない */
+
+/* 961px 以上は、次に変わる日と絞り込みを、題の下の 1 行の右に並べる */
+@media screen and (min-width: 961px) {
+  html .v3-read > section.kt-controls { display: block; grid-column: 2; grid-row: 2; border-top: 0; padding-top: 0; }
+  .v3-read > .subtitle { grid-row: 2; }
+  .kt-controls .btn { width: auto; }
+}
+
 @media print {
   .kt-controls, .kt-add { display: none !important; }
   .kt-item { break-inside: avoid; }

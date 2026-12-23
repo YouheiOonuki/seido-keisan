@@ -66,18 +66,29 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>住民税の計算方法と非課税の基準（令和9年度）</h1>
-    <p class="subtitle">使い方・根拠と確認日・計算の手順・非課税の基準・よくある質問・ご利用上の注意</p>
-    <p class="lang-switch small"><a href="../en/residence-tax/guide.html" hreflang="en" lang="en">English: Japan Residence Tax Calculator guide</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+    <a class="v3-lang" href="../en/residence-tax/guide.html" lang="en" hreflang="en">English</a>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
 
-    <p class="card" style="text-align:center"><a href="./">▶ 住民税の計算・非課税判定（令和9年度）を使う</a></p>
+    <h1>住民税の計算方法と非課税の基準（令和9年度）</h1>
+    <p class="card">単身で給与だけなら、収入<span class="v3-nb">119万円</span>以下（1級地）は住民税がかかりません。</p>
+
+    <p class="card"><a href="./">住民税の計算・非課税判定（令和9年度）を使う</a></p>
+    <p class="subtitle"><a href="#howto">使い方</a>・<a href="#basis">根拠と確認日</a>・<a href="#steps">計算の手順</a>・<a href="#hikazei">非課税の基準</a>・<a href="#faq">よくある質問</a>・<a href="#notes">ご利用上の注意</a></p>
 
     <article class="card content" id="howto">
       <h2>使い方</h2>
@@ -107,14 +118,14 @@
       <p><strong>令和8年の所得にかかり、令和9年6月から納める「令和9年度」</strong>の住民税を計算します。令和8年度の制度での結果も並べます。</p>
       <div class="table-wrap" tabindex="0">
         <table class="tbl">
-          <thead><tr><th scope="col">項目</th><th scope="col">令和9年度</th><th scope="col">令和8年度</th></tr></thead>
+          <thead><tr><th scope="col">項目</th><th scope="col">令和<span class="v3-nb">9年</span>度</th><th scope="col">令和<span class="v3-nb">8年</span>度</th></tr></thead>
           <tbody>
-            <tr><th scope="row">もとになる所得</th><td>令和8年（2026年）</td><td>令和7年（2025年）</td></tr>
-            <tr><th scope="row">納める期間</th><td>令和9年6月〜令和10年5月</td><td>令和8年6月〜令和9年5月</td></tr>
-            <tr><th scope="row">給与所得控除の最低額</th><td>74万円（うち5万円は令和9・10年度の時限措置）</td><td>65万円</td></tr>
-            <tr><th scope="row">同一生計配偶者・扶養親族の所得要件</th><td>62万円以下（給与だけなら収入136万円以下）</td><td>58万円以下（同123万円以下）</td></tr>
-            <tr><th scope="row">勤労学生の所得要件</th><td>89万円以下</td><td>85万円以下</td></tr>
-            <tr><th scope="row">単身の非課税ライン（1級地・給与だけ）</th><td>収入119万円以下</td><td>収入110万円以下</td></tr>
+            <tr><th scope="row">もとになる所得</th><td>令和<span class="v3-nb">8年</span>（<span class="v3-nb">2026年</span>）</td><td>令和<span class="v3-nb">7年</span>（<span class="v3-nb">2025年</span>）</td></tr>
+            <tr><th scope="row">納める期間</th><td>令和<span class="v3-nb">9年</span><span class="v3-nb">6月</span>〜令和<span class="v3-nb">10年</span><span class="v3-nb">5月</span></td><td>令和<span class="v3-nb">8年</span><span class="v3-nb">6月</span>〜令和<span class="v3-nb">9年</span><span class="v3-nb">5月</span></td></tr>
+            <tr><th scope="row">給与所得控除の最低額</th><td><span class="v3-nb">74万円</span>（うち<span class="v3-nb">5万円</span>は令和9・<span class="v3-nb">10年</span>度の時限措置）</td><td><span class="v3-nb">65万円</span></td></tr>
+            <tr><th scope="row">同一生計配偶者・扶養親族の所得要件</th><td><span class="v3-nb">62万円</span>以下（給与だけなら収入<span class="v3-nb">136万円</span>以下）</td><td><span class="v3-nb">58万円</span>以下（同<span class="v3-nb">123万円</span>以下）</td></tr>
+            <tr><th scope="row">勤労学生の所得要件</th><td><span class="v3-nb">89万円</span>以下</td><td><span class="v3-nb">85万円</span>以下</td></tr>
+            <tr><th scope="row">単身の非課税ライン（1級地・給与だけ）</th><td>収入<span class="v3-nb">119万円</span>以下</td><td>収入<span class="v3-nb">110万円</span>以下</td></tr>
           </tbody>
         </table>
       </div>
@@ -169,12 +180,12 @@
         <table class="tbl">
           <thead><tr><th scope="col">項目</th><th scope="col">住民税の額</th></tr></thead>
           <tbody>
-            <tr><th scope="row">所得割の税率（標準）</th><td>道府県民税 4%・市町村民税 6%（指定都市は 2%・8%）</td></tr>
-            <tr><th scope="row">均等割（標準）</th><td>道府県民税 1,000円・市町村民税 3,000円、ほかに森林環境税（国税）1,000円</td></tr>
-            <tr><th scope="row">基礎控除</th><td>43万円（2,400万円以下）、29万円（2,450万円以下）、15万円（2,500万円以下）</td></tr>
-            <tr><th scope="row">配偶者控除</th><td>33万円（70歳以上 38万円）。本人の合計所得金額 900万円超は 22万円（26万円）、950万円超は 11万円（13万円）</td></tr>
-            <tr><th scope="row">扶養控除</th><td>一般 33万円・特定（19〜22歳）45万円・老人 38万円・同居老親等 45万円</td></tr>
-            <tr><th scope="row">障害者・寡婦・ひとり親・勤労学生</th><td>障害者 26万円（特別 30万円・同居特別 53万円）、寡婦 26万円、ひとり親 30万円、勤労学生 26万円</td></tr>
+            <tr><th scope="row">所得割の税率（標準）</th><td>道府県民税 <span class="v3-nb">4%</span>・市町村民税 <span class="v3-nb">6%</span>（指定都市は <span class="v3-nb">2%</span>・<span class="v3-nb">8%</span>）</td></tr>
+            <tr><th scope="row">均等割（標準）</th><td>道府県民税 <span class="v3-nb">1,000円</span>・市町村民税 <span class="v3-nb">3,000円</span>、ほかに森林環境税（国税）<span class="v3-nb">1,000円</span></td></tr>
+            <tr><th scope="row">基礎控除</th><td><span class="v3-nb">43万円</span>（<span class="v3-nb">2,400万円</span>以下）、<span class="v3-nb">29万円</span>（<span class="v3-nb">2,450万円</span>以下）、<span class="v3-nb">15万円</span>（<span class="v3-nb">2,500万円</span>以下）</td></tr>
+            <tr><th scope="row">配偶者控除</th><td><span class="v3-nb">33万円</span>（<span class="v3-nb">70歳</span>以上 <span class="v3-nb">38万円</span>）。本人の合計所得金額 <span class="v3-nb">900万円</span>超は <span class="v3-nb">22万円</span>（<span class="v3-nb">26万円</span>）、<span class="v3-nb">950万円</span>超は <span class="v3-nb">11万円</span>（<span class="v3-nb">13万円</span>）</td></tr>
+            <tr><th scope="row">扶養控除</th><td>一般 <span class="v3-nb">33万円</span>・特定（19〜<span class="v3-nb">22歳</span>）<span class="v3-nb">45万円</span>・老人 <span class="v3-nb">38万円</span>・同居老親等 <span class="v3-nb">45万円</span></td></tr>
+            <tr><th scope="row">障害者・寡婦・ひとり親・勤労学生</th><td>障害者 <span class="v3-nb">26万円</span>（特別 <span class="v3-nb">30万円</span>・同居特別 <span class="v3-nb">53万円</span>）、寡婦 <span class="v3-nb">26万円</span>、ひとり親 <span class="v3-nb">30万円</span>、勤労学生 <span class="v3-nb">26万円</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -185,10 +196,10 @@
           <table class="tbl">
             <thead><tr><th scope="col">項目</th><th scope="col">住民税の額</th></tr></thead>
             <tbody>
-              <tr><th scope="row">配偶者特別控除</th><td>配偶者の合計所得金額 100万円以下 33万円 〜 130万円超133万円以下 3万円</td></tr>
-              <tr><th scope="row">特定親族特別控除</th><td>45万円（所得95万円以下）〜 3万円（123万円以下）</td></tr>
-              <tr><th scope="row">生命保険料控除</th><td>新: 1.2万円まで全額〜5.6万円超 2.8万円。旧: 1.5万円まで全額〜7万円超 3.5万円。合計 7万円まで</td></tr>
-              <tr><th scope="row">地震保険料控除</th><td>支払額の2分の1、2.5万円まで</td></tr>
+              <tr><th scope="row">配偶者特別控除</th><td>配偶者の合計所得金額 <span class="v3-nb">100万円</span>以下 <span class="v3-nb">33万円</span> 〜 <span class="v3-nb">130万円</span>超<span class="v3-nb">133万円</span>以下 <span class="v3-nb">3万円</span></td></tr>
+              <tr><th scope="row">特定親族特別控除</th><td><span class="v3-nb">45万円</span>（所得<span class="v3-nb">95万円</span>以下）〜 <span class="v3-nb">3万円</span>（<span class="v3-nb">123万円</span>以下）</td></tr>
+              <tr><th scope="row">生命保険料控除</th><td>新: <span class="v3-nb">1.2万円</span>まで全額〜<span class="v3-nb">5.6万円</span>超 <span class="v3-nb">2.8万円</span>。旧: <span class="v3-nb">1.5万円</span>まで全額〜<span class="v3-nb">7万円</span>超 <span class="v3-nb">3.5万円</span>。合計 <span class="v3-nb">7万円</span>まで</td></tr>
+              <tr><th scope="row">地震保険料控除</th><td>支払額の2分の1、<span class="v3-nb">2.5万円</span>まで</td></tr>
             </tbody>
           </table>
         </div>
@@ -237,22 +248,22 @@
         <table class="tbl">
           <thead><tr><th scope="col">区分</th><th scope="col">非課税になる合計所得金額</th></tr></thead>
           <tbody>
-            <tr><th scope="row">所得割</th><td>35万円 ×（人数＋1）＋ 10万円（配偶者・扶養親族がいれば ＋32万円）。級地で変わりません</td></tr>
-            <tr><th scope="row">均等割（1級地）</th><td>35万円 ×（人数＋1）＋ 10万円（配偶者・扶養親族がいれば ＋21万円）</td></tr>
-            <tr><th scope="row">均等割（2級地）</th><td>31.5万円 ×（人数＋1）＋ 10万円（＋18.9万円）</td></tr>
-            <tr><th scope="row">均等割（3級地）</th><td>28万円 ×（人数＋1）＋ 10万円（＋16.8万円）</td></tr>
+            <tr><th scope="row">所得割</th><td><span class="v3-nb">35万円</span> ×（人数＋1）<span class="v3-nb">＋ 10万円</span>（配偶者・扶養親族がいれば <span class="v3-nb">＋32万円</span>）。級地で変わりません</td></tr>
+            <tr><th scope="row">均等割（1級地）</th><td><span class="v3-nb">35万円</span> ×（人数＋1）<span class="v3-nb">＋ 10万円</span>（配偶者・扶養親族がいれば <span class="v3-nb">＋21万円</span>）</td></tr>
+            <tr><th scope="row">均等割（2級地）</th><td><span class="v3-nb">31.5万円</span> ×（人数＋1）<span class="v3-nb">＋ 10万円</span>（<span class="v3-nb">＋18.9万円</span>）</td></tr>
+            <tr><th scope="row">均等割（3級地）</th><td><span class="v3-nb">28万円</span> ×（人数＋1）<span class="v3-nb">＋ 10万円</span>（<span class="v3-nb">＋16.8万円</span>）</td></tr>
           </tbody>
         </table>
       </div>
       <p>給与だけの人の目安（令和9年度。この金額以下の給与の収入なら非課税）:</p>
       <div class="table-wrap" tabindex="0">
-        <table class="tbl">
+        <table class="tbl num names pairs">
           <thead><tr><th scope="col">家族</th><th scope="col">均等割 1級地</th><th scope="col">2級地</th><th scope="col">3級地</th><th scope="col">所得割</th></tr></thead>
           <tbody>
-            <tr><th scope="row">単身</th><td>1,190,000円</td><td>1,155,000円</td><td>1,120,000円</td><td>1,190,000円</td></tr>
-            <tr><th scope="row">配偶者か扶養親族が1人</th><td>1,750,000円</td><td>1,659,000円</td><td>1,568,000円</td><td>1,860,000円</td></tr>
-            <tr><th scope="row">2人</th><td>2,100,000円</td><td>1,974,000円</td><td>1,848,000円</td><td>2,215,999円</td></tr>
-            <tr><th scope="row">3人</th><td>2,559,999円</td><td>2,327,999円</td><td>2,128,000円</td><td>2,715,999円</td></tr>
+            <tr><th scope="row">単身</th><td data-l="均等割 1級地">1,190,000円</td><td data-l="2級地">1,155,000円</td><td data-l="3級地">1,120,000円</td><td data-l="所得割">1,190,000円</td></tr>
+            <tr><th scope="row">配偶者か扶養親族が1人</th><td data-l="均等割 1級地">1,750,000円</td><td data-l="2級地">1,659,000円</td><td data-l="3級地">1,568,000円</td><td data-l="所得割">1,860,000円</td></tr>
+            <tr><th scope="row">2人</th><td data-l="均等割 1級地">2,100,000円</td><td data-l="2級地">1,974,000円</td><td data-l="3級地">1,848,000円</td><td data-l="所得割">2,215,999円</td></tr>
+            <tr><th scope="row">3人</th><td data-l="均等割 1級地">2,559,999円</td><td data-l="2級地">2,327,999円</td><td data-l="3級地">2,128,000円</td><td data-l="所得割">2,715,999円</td></tr>
           </tbody>
         </table>
       </div>
@@ -330,7 +341,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -348,6 +359,7 @@
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
 
+  <script src="../screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

@@ -65,22 +65,33 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
   <link rel="stylesheet" href="../nenkin-kuriage/kuriage.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>高額療養費の計算の使い方</h1>
-    <p class="subtitle">使い方・上限額の一覧・計算の前提・根拠と確認日・よくある質問</p>
-    <p class="lang-switch small"><a href="../en/high-cost-medical/guide.html" hreflang="en" lang="en">English: Japan High-Cost Medical Expense Benefit Calculator guide</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+    <a class="v3-lang" href="../en/high-cost-medical/guide.html" lang="en" hreflang="en">English</a>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
 
-    <p class="card" style="text-align:center"><a href="./">▶ 高額療養費を計算する</a></p>
+    <h1>高額療養費の計算の使い方</h1>
+    <p class="card"><span class="v3-nb">70歳</span>未満・年収約370万〜約<span class="v3-nb">770万円</span>で、<span class="v3-nb">1か月</span>の医療費（10割）が<span class="v3-nb">100万円</span>なら、窓口で払う額の上限は<span class="v3-nb">92,940円</span>です（<span class="v3-nb">2026年</span>8月診療分から）。</p>
+
+    <p class="card"><a href="./">高額療養費を計算する</a></p>
+    <p class="subtitle"><a href="#howto">使い方</a>・<a href="#table">上限額の一覧</a>・<a href="#premise">計算の前提</a>・<a href="#basis">根拠と確認日</a>・<a href="#faq">よくある質問</a></p>
 
     <article class="card content" id="howto">
-      <h2>高額療養費計算ツールの使い方（シミュレーションの手順）</h2>
+      <h2>使い方</h2>
       <ol>
         <li>本人の年齢と入っている保険を選びます。</li>
         <li>所得区分を選びます（分からなければ区分の表で）。</li>
@@ -98,13 +109,13 @@
       <div class="table-wrap" tabindex="0">
         <table class="tbl" id="t-u70">
           <caption>70歳未満（世帯）</caption>
-          <thead><tr><th scope="col">区分（健保の標準報酬月額）</th><th scope="col">月の上限</th><th scope="col">年間上限</th></tr></thead>
+          <thead><tr><th scope="col">区分（健保の標準報酬月額）</th><th scope="col">月の上限</th><th scope="col" class="n">年間上限</th></tr></thead>
           <tbody>
-            <tr><th scope="row">ア 83万円以上</th><td>270,300円＋（医療費−901,000円）×1%〈140,100円〉</td><td>168万円</td></tr>
-            <tr><th scope="row">イ 53万〜79万円</th><td>179,100円＋（医療費−597,000円）×1%〈93,000円〉</td><td>111万円</td></tr>
-            <tr><th scope="row">ウ 28万〜50万円</th><td>85,800円＋（医療費−286,000円）×1%〈44,400円〉</td><td>53万円</td></tr>
-            <tr><th scope="row">エ 26万円以下</th><td>61,500円〈44,400円〉</td><td>53万円</td></tr>
-            <tr><th scope="row">オ 住民税非課税</th><td>36,900円〈24,600円〉</td><td>29万円</td></tr>
+            <tr><th scope="row">ア <span class="v3-nb">83万円</span>以上</th><td><span class="v3-nb">270,300円</span>＋（医療費<span class="v3-nb">−901,000円</span>）×<span class="v3-nb">1%</span>〈<span class="v3-nb">140,100円</span>〉</td><td class="n"><span class="v3-nb">168万円</span></td></tr>
+            <tr><th scope="row">イ 53万〜<span class="v3-nb">79万円</span></th><td><span class="v3-nb">179,100円</span>＋（医療費<span class="v3-nb">−597,000円</span>）×<span class="v3-nb">1%</span>〈<span class="v3-nb">93,000円</span>〉</td><td class="n"><span class="v3-nb">111万円</span></td></tr>
+            <tr><th scope="row">ウ 28万〜<span class="v3-nb">50万円</span></th><td><span class="v3-nb">85,800円</span>＋（医療費<span class="v3-nb">−286,000円</span>）×<span class="v3-nb">1%</span>〈<span class="v3-nb">44,400円</span>〉</td><td class="n"><span class="v3-nb">53万円</span></td></tr>
+            <tr><th scope="row">エ <span class="v3-nb">26万円</span>以下</th><td><span class="v3-nb">61,500円</span>〈<span class="v3-nb">44,400円</span>〉</td><td class="n"><span class="v3-nb">53万円</span></td></tr>
+            <tr><th scope="row">オ 住民税非課税</th><td><span class="v3-nb">36,900円</span>〈<span class="v3-nb">24,600円</span>〉</td><td class="n"><span class="v3-nb">29万円</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -113,10 +124,10 @@
           <caption>70歳以上（70〜74歳と75歳以上の後期高齢者医療）</caption>
           <thead><tr><th scope="col">区分</th><th scope="col">外来（個人ごと）</th><th scope="col">世帯（入院を含む）</th></tr></thead>
           <tbody>
-            <tr><th scope="row">現役並み（ア〜ウと同じ）</th><td>—</td><td>70歳未満のア〜ウと同じ</td></tr>
-            <tr><th scope="row">一般</th><td>22,000円（年216,000円）</td><td>61,500円〈44,400円〉</td></tr>
-            <tr><th scope="row">住民税非課税</th><td>11,000円（年96,000円）</td><td>25,700円〈24,600円〉</td></tr>
-            <tr><th scope="row">住民税非課税（所得が一定以下）</th><td>8,000円</td><td>15,700円</td></tr>
+            <tr><th scope="row">現役並み（ア〜ウと同じ）</th><td>—</td><td><span class="v3-nb">70歳</span>未満のア〜ウと同じ</td></tr>
+            <tr><th scope="row">一般</th><td><span class="v3-nb">22,000円</span>（年<span class="v3-nb">216,000円</span>）</td><td><span class="v3-nb">61,500円</span>〈<span class="v3-nb">44,400円</span>〉</td></tr>
+            <tr><th scope="row">住民税非課税</th><td><span class="v3-nb">11,000円</span>（年<span class="v3-nb">96,000円</span>）</td><td><span class="v3-nb">25,700円</span>〈<span class="v3-nb">24,600円</span>〉</td></tr>
+            <tr><th scope="row">住民税非課税（所得が一定以下）</th><td><span class="v3-nb">8,000円</span></td><td><span class="v3-nb">15,700円</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -209,7 +220,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -222,6 +233,7 @@
     </nav>
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
+  <script src="../screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

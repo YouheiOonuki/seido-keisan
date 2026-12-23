@@ -68,17 +68,28 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>2割特例はいつまで？終了後の消費税の計算と使い方</h1>
-    <p class="subtitle">使い方・計算の前提・根拠と確認日・よくある質問・ご利用上の注意</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
 
-    <p class="card" style="text-align:center"><a href="./">▶ 3割特例・簡易課税・本則課税を比べる</a></p>
+    <h1>2割特例はいつまで？終了後の消費税の計算と使い方</h1>
+    <p class="card">2割特例は、個人事業者は令和<span class="v3-nb">8年</span>分が最後です。令和<span class="v3-nb">9年</span>分と令和<span class="v3-nb">10年</span>分は、個人事業者だけ3割特例（売上税額の<span class="v3-nb">30%</span>を納める）が使えます。</p>
+
+    <p class="card"><a href="./">3割特例・簡易課税・本則課税を比べる</a></p>
+    <p class="subtitle"><a href="#howto">使い方</a>・<a href="#premise">計算の前提</a>・<a href="#basis">根拠と確認日</a>・<a href="#faq">よくある質問</a>・<a href="#notes">ご利用上の注意</a></p>
 
     <article class="card content" id="howto">
       <h2>使い方</h2>
@@ -98,9 +109,9 @@
         <table class="tbl">
           <thead><tr><th scope="col">年分</th><th scope="col">選べる方式（個人事業者）</th></tr></thead>
           <tbody>
-            <tr><th scope="row">令和8年分まで</th><td>2割特例・簡易課税・本則課税</td></tr>
-            <tr><th scope="row">令和9年分・令和10年分</th><td>3割特例・簡易課税・本則課税</td></tr>
-            <tr><th scope="row">令和11年分から</th><td>簡易課税・本則課税</td></tr>
+            <tr><th scope="row">令和<span class="v3-nb">8年</span>分まで</th><td>2割特例・簡易課税・本則課税</td></tr>
+            <tr><th scope="row">令和<span class="v3-nb">9年</span>分・令和<span class="v3-nb">10年</span>分</th><td>3割特例・簡易課税・本則課税</td></tr>
+            <tr><th scope="row">令和<span class="v3-nb">11年</span>分から</th><td>簡易課税・本則課税</td></tr>
           </tbody>
         </table>
       </div>
@@ -151,11 +162,11 @@
         <table class="tbl">
           <thead><tr><th scope="col">項目</th><th scope="col">値</th></tr></thead>
           <tbody>
-            <tr><th scope="row">3割特例</th><td>売上税額の70%を控除（令和9・10年分、2年前の課税売上高1,000万円以下）</td></tr>
-            <tr><th scope="row">簡易課税のみなし仕入率</th><td>第1種90%・第2種80%・第3種70%・第4種60%・第5種50%・第6種40%（2年前の課税売上高5,000万円以下）</td></tr>
-            <tr><th scope="row">インボイスのない仕入れ</th><td>70%（2026年10月〜2028年9月）、50%（〜2030年9月）、30%（〜2031年9月）</td></tr>
-            <tr><th scope="row">税率</th><td>消費税7.8%、地方消費税は消費税額の22/78（合計10%）</td></tr>
-            <tr><th scope="row">飲食料品の税率</th><td>消費税6.24%（合計8%）。2027年4月〜2029年3月は消費税0.78%（合計1%）</td></tr>
+            <tr><th scope="row">3割特例</th><td>売上税額の<span class="v3-nb">70%</span>を控除（令和9・<span class="v3-nb">10年</span>分、<span class="v3-nb">2年</span>前の課税売上高<span class="v3-nb">1,000万円</span>以下）</td></tr>
+            <tr><th scope="row">簡易課税のみなし仕入率</th><td>第1種<span class="v3-nb">90%</span>・第2種<span class="v3-nb">80%</span>・第3種<span class="v3-nb">70%</span>・第4種<span class="v3-nb">60%</span>・第5種<span class="v3-nb">50%</span>・第6種<span class="v3-nb">40%</span>（<span class="v3-nb">2年</span>前の課税売上高<span class="v3-nb">5,000万円</span>以下）</td></tr>
+            <tr><th scope="row">インボイスのない仕入れ</th><td><span class="v3-nb">70%</span>（<span class="v3-nb">2026年</span><span class="v3-nb">10月</span>〜<span class="v3-nb">2028年</span><span class="v3-nb">9月</span>）、<span class="v3-nb">50%</span>（〜<span class="v3-nb">2030年</span><span class="v3-nb">9月</span>）、<span class="v3-nb">30%</span>（〜<span class="v3-nb">2031年</span><span class="v3-nb">9月</span>）</td></tr>
+            <tr><th scope="row">税率</th><td>消費税<span class="v3-nb">7.8%</span>、地方消費税は消費税額の22/78（合計<span class="v3-nb">10%</span>）</td></tr>
+            <tr><th scope="row">飲食料品の税率</th><td>消費税<span class="v3-nb">6.24%</span>（合計<span class="v3-nb">8%</span>）。<span class="v3-nb">2027年</span><span class="v3-nb">4月</span>〜<span class="v3-nb">2029年</span><span class="v3-nb">3月</span>は消費税<span class="v3-nb">0.78%</span>（合計<span class="v3-nb">1%</span>）</td></tr>
           </tbody>
         </table>
       </div>
@@ -220,7 +231,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -235,6 +246,7 @@
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
 
+  <script src="../screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
