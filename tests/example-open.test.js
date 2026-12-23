@@ -740,6 +740,43 @@ test('Japan pension refund: 日本語の頁と同じ v3 の骨組み。面 → �
   assert.match(en, /This is an estimate[\s\S]*If the two differ, the Japanese version prevails\./);
 });
 
+// 請求の期限の日付（yorozu-plans Q-2597）
+const claimBy = p => (p.$('next').hidden || p.$('next-by').hidden ? null : ['by-pre', 'by-date', 'by-post'].map(id => p.$(id).textContent).join('').replace(/\u00a0/g, ' ').trim());
+const isoIn = days => { const t = new Date(Date.now() + days * 864e5); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+test('脱退一時金・pension refund: 期限の中の人の次の 1 文に、請求の期限の日付が出る。税が戻らない人にも出る', () => {
+  const ep = { months: '36', salary: '200000', last: '2027-02' }, left = '2027-03-20';
+  assert.equal(claimBy(openDattai({ ep, left })), '請求は 2029年3月20日 まで。');
+  assert.equal(claimBy(openPension({ ep, left })), 'Claim by March 20, 2029.');
+  assert.match(dattaiNext(openPension({ ep, left })), /^Filing a tax return can get back ¥/);
+  for (const c of [{ np: { months: '12', last: '2026-05' }, left }, { ep, left, refund: false }]) {
+    const p = openPension(c);
+    assert.equal(claimBy(p), 'Claim by March 20, 2029.');
+    assert.equal(dattaiNext(p), '');
+  }
+  assert.equal(claimBy(openPension({ left })), 'Claim by March 20, 2029.', '例のままの人も、入れた日から');
+});
+test('脱退一時金: 日付を入れていない・請求できない・期限を過ぎた人には、期限の 1 文を出さない', () => {
+  const ep = { months: '36', salary: '200000', last: '2020-12' };
+  for (const c of [undefined, { ep }, { ep, left: '2027-03-20', japanese: true }, { ep: { ...ep, months: '4' }, left: '2027-03-20' }, { ep, left: '2021-01-10' }]) assert.equal(claimBy(openPension(c)), null, JSON.stringify(c));
+});
+test('脱退一時金: 期限の日付と、期限切れの判定は同じ境目（当日は中、翌日から過ぎ）', () => {
+  const ep = { months: '36', salary: '200000', last: '2020-12' };
+  for (const [d, late] of [[0, false], [-1, true], [1, false]]) {
+    const to = isoIn(d);
+    if (to.endsWith('02-29')) continue;
+    const p = openPension({ ep, left: (+to.slice(0, 4) - 2) + to.slice(4) });
+    assert.equal(p.$('r-big').textContent === 'Past deadline', late, to);
+    assert.equal(claimBy(p) === null, late, to);
+  }
+});
+test('脱退一時金: 日本を出た後まで厚生年金に入っていた人は、面も順の日付も、最終月の翌月 1 日から 2 年', () => {
+  const p = openPension({ ep: { months: '36', salary: '200000', last: '2027-08' }, left: '2027-03-20' });
+  assert.equal(claimBy(p), 'Claim by September 1, 2029.');
+  assert.equal(p.$('r-deadline').textContent, 'Two years from September 1, 2027 is September 1, 2029.');
+  const late = openPension({ ep: { months: '36', salary: '200000', last: '2021-08' }, left: '2021-03-20' });
+  assert.deepEqual([late.$('r-cond').textContent, late.$('r-lead').textContent], ['Left Japan on March 20, 2021', 'The two years to claim ended on September 1, 2023.']);
+});
+
 const INVOICE = ['lib/invoice-values.js', 'lib/invoice.js'];
 const openInv = saved => openPage(INVOICE, 'invoice/app.js', saved ? { invoice_draft: saved } : {}, 'save');
 test('インボイス: 開いた時、課税売上 770 万・第 5 種・仕入れ 330 万の 3 方式の答えが出て、3 つの欄に「例」が付く。端末には保存しない', () => {

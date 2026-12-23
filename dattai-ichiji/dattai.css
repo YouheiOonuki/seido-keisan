@@ -30,3 +30,7 @@ html:lang(en) .v3-ex { display: block; margin-left: 0; }
 @media (max-width: 800px), (min-width: 961px) and (max-width: 1239px) {
   html:lang(en) .v3-f.is-top .v3-v input:is([type="date"], [type="month"]) { flex: 1; width: 100%; }
 }
+/* 次の 1 文の、請求の期限は 1 行に（日英とも） */
+html .v3-out .v3-next > #next-by:not([hidden]) { display: block; white-space: nowrap; }
+@media screen and (max-width: 359px) { html .v3-out .v3-next b { font-size: 1em; } }   /* 狭い幅: 日付・額と後ろの字を 1 行に */
+html .v3-out .v3-next > #next-by[hidden] { display: none; }

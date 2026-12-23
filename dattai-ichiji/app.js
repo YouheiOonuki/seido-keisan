@@ -165,7 +165,8 @@
     // 出国の前から税が戻るまで。税の 2 つ（納税管理人・還付の申告）は、源泉徴収のない国民年金だけの人には出さない
     var o = P.schedule(d.left);
     S.setText('r-agent', o ? T.agent(o.left, o.left < today()).replace(/([年月])(?=\d)/g, '$1\u2060') : '');   // 日付は途中で折らない
-    S.setText('r-deadline', r.deadline ? T.deadline(r.deadline.from, r.deadline.to) + (late ? (LANG === 'en' ? ' ' : '') + T.deadlineLate : '') : '');
+    var dl = deadlineOf(r);
+    S.setText('r-deadline', dl ? T.deadline(dl.from, dl.to) + (late ? (LANG === 'en' ? ' ' : '') + T.deadlineLate : '') : '');
     S.setText('r-pay', o && !late ? T.pay(o.left, o.payYm) : '');
     var tax = !r.ready || r.payable && epOk;
     $('o-agent').hidden = $('o-tax').hidden = $('r-notice').hidden = !tax;
@@ -201,22 +202,22 @@
     if (Object.keys(ex).length < Object.keys(EXAMPLE).length) window.yzUsed?.();
   }
 
-  // --- 面: 使った条件と、振り込まれる額。次の 1 文は、還付の目安が出せる時だけ ---
+  // --- 面: 使った条件と、振り込まれる額。次の 1 文は、請求の期限（日本を出た日を入れた時）と、還付の目安（出せる時） ---
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function today() {
     var t = new Date();
     return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
   }
-  // 請求の期限（日本を出た日から 2 年）を過ぎたか。日本を出た後まで厚生年金に入っていた人は、やめた日から 2 年なので、最終月の翌月 1 日から数えて残っていれば過ぎた扱いにしない
+  // 請求の期限（lib の claimDeadline）。最終月は、人が入れた値だけを使う
+  function lastOf(r) { return r.input.ep.months && !ex['ep.last'] ? r.input.ep.last : null; }
+  function deadlineOf(r) { return P.claimDeadline(r.input.left, lastOf(r)); }
+  // 請求の期限を過ぎたか。転出と最終月が同じ月の人は、どちらが後かを入力から決められないので、翌月 1 日から数えて残っていれば過ぎた扱いにしない
   function isLate(r) {
-    if (!r.deadline || r.blocked.length || r.ready && !r.payable) return false;
-    var now = today();
-    if (now <= r.deadline.to) return false;
-    var last = r.input.ep.months && !ex['ep.last'] ? r.input.ep.last : null;
-    if (!last || last < r.deadline.from.slice(0, 7)) return true;
-    var y = +last.slice(0, 4), m = +last.slice(5) + 1;
-    if (m > 12) { y += 1; m = 1; }
-    return now > P.addYears(y + '-' + pad(m) + '-01', V.deadlineYears);
+    var c = deadlineOf(r);
+    if (!c || r.blocked.length || r.ready && !r.payable) return false;
+    var last = lastOf(r);
+    if (last === c.from.slice(0, 7)) c = P.claimDeadline(P.addMonthsYm(last + '-01', 1) + '-01', null);
+    return today() > c.to;
   }
   // 条件の 1 行に名前の出ない欄のまとまり（ScreenV3.others）: 賞与、国民年金を最後に納めた月、一部免除、請求できるかの確認
   var MORE = [['ep.bonus', 'ep.bonusCount'], ['np.last'], ['np.q1', 'np.half', 'np.q3'], ['japanese', 'disability']];
@@ -236,14 +237,20 @@
     $('r-detail').hidden = !why;
     // ScreenV3.others の字は日本語なので、項目の数だけを取って、言語ごとの字にする
     var more = !r.ready || late ? null : V3.others(d, P.normalizeInput({}), MORE, function (x) { var y = P.calc(x); return y.ready && y.payable ? y.total : null; }).match(/\d+/);
-    $('r-cond').textContent = late ? T.condLate(r.deadline.from) : !r.ready ? '' : (exs.length === used.length && exs.length ? T.example : exs.length ? T.examplePart : '') + [
+    $('r-cond').textContent = late ? T.condLate(d.left) : !r.ready ? '' : (exs.length === used.length && exs.length ? T.example : exs.length ? T.examplePart : '') + [
       d.ep.months ? T.condEp(d.ep.months, d.ep.last) : '',
       d.ep.months ? (byAvg ? T.condAvg(d.ep.avg) : T.condSalary(d.ep.salary || 0)) : '',
       np.months ? T.condNp(np.months) : ''].filter(Boolean).join(T.condJoin) + (more ? T.condMore(+more[0]) : '') + T.condEnd;
-    $('r-lead').textContent = late ? T.leadLate(r.deadline.to) : !r.ready ? T.leadMissing(r.missing[0]) : r.payable ? T.leadPaid : T.leadNone;
+    $('r-lead').textContent = late ? T.leadLate(deadlineOf(r).to) : !r.ready ? T.leadMissing(r.missing[0]) : r.payable ? T.leadPaid : T.leadNone;
     V3.num('r-big', late ? T.big.late : !r.ready ? '—' : r.payable ? Math.round(r.total).toLocaleString('ja-JP') : T.big.none, T.unit);
     var t = showNums && !late && epOk && r.tax && r.tax.refundMin > 0 ? r.tax : null, part = !!t && (t.range || t.refundMin < ep.withheld);
-    $('next').hidden = !t;
+    var by = showNums && !late ? deadlineOf(r) : null;
+    if (by && today() > by.to) by = null;   // 転出と最終月が同じ月の人の、決められない間
+    $('next').hidden = !t && !by;
+    $('next-by').hidden = !by;
+    $('by-pre').textContent = by ? T.byPre : '';
+    $('by-date').textContent = by ? T.date(by.to) : '';
+    $('by-post').textContent = by ? T.byPost : '';
     $('next-pre').textContent = t ? T.nextPre(part) : '';
     $('next-yen').textContent = t ? T.range(t.refundMin, t.refundMax) : '';
     $('next-post').textContent = t ? T.nextPost : '';
