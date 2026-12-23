@@ -165,6 +165,14 @@ html .v3-rest .rels[open] > summary::after { content: "−" / ""; }
 .v3-rest :is(th, td) { overflow-wrap: break-word; }
 /* 途中の計算: 名前の列は、額の列の残りの幅まで縮める（長い語が残りに入らない時だけ、語の途中で折る） */
 .v3-rest #steps th { overflow-wrap: anywhere; }
+/* 額が 3 列の表（住民税の内訳、年度の比べ）: 狭い幅では、上の段に名前と最後の列（計・差）、下の段に残りの 2 つの額 */
+@media screen and (max-width: 559px) {
+  .v3-rest .table-wrap > :is(#breakdown, #cmp), .v3-rest .table-wrap > :is(#breakdown, #cmp) :is(thead, tbody) { display: block; }
+  .v3-rest .table-wrap > :is(#breakdown, #cmp) tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid var(--border); }
+  .v3-rest .table-wrap > :is(#breakdown, #cmp) :is(th, td) { border-bottom: 0; }
+  .v3-rest .table-wrap > :is(#breakdown, #cmp) tr > :is(:first-child, :nth-child(4)) { grid-row: 1; padding-bottom: 0; }
+  .v3-rest .table-wrap > :is(#breakdown, #cmp) td[colspan] { grid-column: 1 / -1; padding-bottom: var(--sp-2); }
+}
 /* 数字の列は、見出しも数字と同じ右寄せ */
 html .v3-rest :is(.cmp, .tbl) thead th:not(:first-child) { text-align: right; }
 html .v3-opt > summary .opt-state { flex: none; max-width: 50%; word-break: keep-all; margin-left: auto; font-size: 15px; font-weight: 400; color: var(--muted); text-align: right; }

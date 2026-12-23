@@ -1490,11 +1490,22 @@ test('ほかの計算のページ: 条件の行に名前の出ない欄で答え
 // 幅 320 で横にはみ出さない（Q-2488）。画面での実測は scrollWidth。ここは、その形が外れていないかだけを見る
 test('幅 320: 途中の計算の名前の列は残りの幅まで縮む。級地の表と支援金の見込みは、名前を上の段に置く', () => {
   assert.match(read('skin-v3.css'), /\.v3-rest #steps th \{ overflow-wrap: anywhere; \}/);
-  for (const [css, id, n] of [['juminzei/juminzei.css', 'kyuchi-split', 2], ['shienkin/shienkin.css', 'mikomi', 3]]) {
-    const at = read(css).split('@media screen and (max-width: 359px) {')[1] || '';
+  for (const [css, id, n, w] of [['juminzei/juminzei.css', 'kyuchi-split', 2, 559], ['shienkin/shienkin.css', 'mikomi', 3, 359]]) {
+    const at = read(css).split(`@media screen and (max-width: ${w}px) {`)[1] || '';
     assert.ok(at.includes(`#${id} tr { display: grid; grid-template-columns: repeat(${n}, minmax(0, 1fr));`), id);
     assert.ok(at.includes(`#${id} tr > :first-child { grid-column: 1 / -1;`), id);
     assert.doesNotMatch(at, /font-size/, '字を小さくして収めない');
+  }
+});
+
+test('狭い幅: 額が 3 列の表（住民税の内訳、年度の比べ）は、上の段に名前と最後の列、下の段に 2 つの額', () => {
+  const at = read('skin-v3.css').split('@media screen and (max-width: 559px) {')[1].split(/\r?\n\}/)[0];
+  assert.match(at, /:is\(#breakdown, #cmp\) tr \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(at, /tr > :is\(:first-child, :nth-child\(4\)\) \{ grid-row: 1;/);
+  assert.doesNotMatch(at, /font-size/, '字を小さくして収めない');
+  for (const [p, id] of [['juminzei', 'breakdown'], ['juminzei', 'cmp'], ['nenmatsu', 'cmp']]) {
+    const head = read(p + '/index.html').split(`id="${id}">`)[1].split('</thead>')[0];
+    assert.equal(head.match(/<th /g).length, 4, p + '#' + id + ' の列が 4 つでないと、段の組が合わない');
   }
 });
 
