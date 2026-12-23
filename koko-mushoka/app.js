@@ -250,9 +250,9 @@
     $('next-pre').textContent = !max ? '' : (nyu ? '入学の春に用意する額は、' : '授業料を春にまとめて払う学校なら、') + (many ? '多くて\u00a0' : '');
     $('next-yen').textContent = max ? yen(max.now) : '';
     $('next-post').textContent = !max ? '' : nyu ? '。' : '（入学金は別）。';
-    $('next-back').textContent = max && nyu ? backText(max) : '';
-    // 内訳（面の下）。大阪府の推進校は施設整備費等も対象なので、授業料と合わせて引く
     var osakaShi = osakaAll ? d.shisetsu || 0 : 0;
+    $('next-back').textContent = max && nyu ? (osakaShi ? V.OSAKA_SHISETSU.text : backText(max)) : '';
+    // 内訳（面の下）。大阪府の推進校は施設整備費等も対象なので、授業料と合わせて引く
     $('dt-fee').textContent = osakaShi ? '授業料・施設整備費等' : '授業料';
     $('s-fee').textContent = yen(f.fee + osakaShi);
     $('s-kuni').textContent = (f.kuni.amount > 0 ? '−' : '') + yen(f.kuni.amount);
