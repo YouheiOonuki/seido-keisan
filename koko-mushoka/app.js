@@ -167,6 +167,12 @@
   // 春に払う額と、後で戻る額（Q-2322）。額は K.spring、形の名前と学校に聞く事は V.ATSUME・V.ATSUME_ASK
   // 都府県の分の「後で」の言い方: 東京都は口座に入る。神奈川県・埼玉県は学校が引くか返す。兵庫県は学校を通じて支給。愛知県の払い方は確かめていない
   var AID_LATER = { tokyo: 'が戻る', kanagawa: 'が引かれるか戻る', saitama: 'が引かれるか戻る', hyogo: 'が戻る', aichi: '（受け取り方は学校に聞く）' };
+  // 次の 1 文の後半: 後で戻る額は、国の分と都府県の分の和。受け取り方が書かれていない県の分だけは、和に入れずに分けて言う
+  function backText(x) {
+    if (!(x.total > 0)) return '';
+    if (x.way === 'ask') return 'うち' + yen(x.back) + 'は後で戻る。' + x.name + 'の' + yen(x.aid) + 'は、受け取り方を学校に聞く。';
+    return 'うち' + yen(x.total) + 'は後で戻る' + (x.way === 'hiku' ? '（' + x.name + 'の' + yen(x.aid) + 'は、先に授業料などから引く学校もある）' : '') + '。';
+  }
   function renderSpring(r) {
     var s = K.spring(r), tb = $('haru').tBodies[0], d = r.input;
     tb.textContent = '';
@@ -236,14 +242,12 @@
     var osakaAll = p.withShisetsu && p.status === 'ok';
     V3.num('r-big', Math.round(f.selfFee).toLocaleString('ja-JP'), '円');
     // 次の 1 文: 入学の春に用意する額。学校の集め方で変わるので、K.spring の形のうちいちばん多い額を出す。入学金が未入力なら「入学金は別」
-    var spring = K.spring(r), max = spring ? spring.rows.reduce(function (a, x) { return x.now > a.now ? x : a; }) : null;
-    if (max && !(max.now > 0)) max = null;
-    var nyu = d.nyugaku !== null, many = !!max && spring.rows.length > 1;
+    var max = K.springMost(r), nyu = d.nyugaku !== null, many = !!max && max.many;
     $('next').hidden = !max;
     $('next-pre').textContent = !max ? '' : (nyu ? '入学の春に用意する額は、' : '授業料を春にまとめて払う学校なら、') + (many ? '多くて\u00a0' : '');
     $('next-yen').textContent = max ? yen(max.now) : '';
     $('next-post').textContent = !max ? '' : nyu ? '。' : '（入学金は別）。';
-    $('next-back').textContent = max && nyu && max.back > 0 ? 'うち' + yen(max.back) + 'は後で戻る。' : '';
+    $('next-back').textContent = max && nyu ? backText(max) : '';
     // 内訳（面の下）。大阪府の推進校は施設整備費等も対象なので、授業料と合わせて引く
     var osakaShi = osakaAll ? d.shisetsu || 0 : 0;
     $('dt-fee').textContent = osakaShi ? '授業料・施設整備費等' : '授業料';

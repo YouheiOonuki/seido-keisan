@@ -774,7 +774,15 @@ test('高校無償化の次の 1 文: 春に用意する額は、lib の spring 
   const o = { setchi: 'shiritsu', type: 'zen', fee: 600000, pref: '東京都', nyugaku: 250000, shisetsu: 200000 };
   const nows = K.spring(K.calc(o)).rows.map(x => x.now);
   assert.deepEqual([Math.min(...nows), Math.max(...nows)], [450000, 1050000]);
-  assert.equal(kokoNext(openKoko(o)), '入学の春に用意する額は、多くて\u00a01,050,000円。うち457,200円は後で戻る。');
+  assert.equal(kokoNext(openKoko(o)), '入学の春に用意する額は、多くて\u00a01,050,000円。うち501,000円は後で戻る。');
+  const back = x => openKoko({ ...o, shisetsu: 120000, fee: 480000, ...x }).$('next-back').textContent;
+  assert.equal(back({}), 'うち480,000円は後で戻る。');
+  assert.equal(back({ pref: '千葉県' }), 'うち457,200円は後で戻る。');
+  assert.equal(back({ pref: '神奈川県' }), 'うち480,000円は後で戻る（神奈川県の22,800円は、先に授業料などから引く学校もある）。');
+  assert.equal(back({ pref: '埼玉県', saitamaKubun: 'k1' }), 'うち800,200円は後で戻る（埼玉県の343,000円は、先に授業料などから引く学校もある）。');
+  assert.equal(back({ pref: '愛知県' }), 'うち457,200円は後で戻る。愛知県の200,000円は、受け取り方を学校に聞く。');
+  assert.equal(back({ pref: '兵庫県', hyogoHikazei: true }), 'うち507,200円は後で戻る。');
+  assert.equal(back({ pref: '大阪府' }), '');
   assert.equal(kokoNext(openKoko({ ...o, pref: '大阪府' })), '入学の春に用意する額は、250,000円。');
   assert.equal(kokoNext(openKoko({ ...o, nyugaku: undefined, pref: '大阪府', osakaSuishin: true })), null, '春に払う額が 0 円なら置かない');
   assert.equal(kokoNext(openKoko({ ...o, status: 'gai' })), null, '新制度の対象外の生徒は、集め方の額を出していない');
