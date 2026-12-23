@@ -32,7 +32,7 @@ test('東京都: 払った授業料の分が申請者の口座に、都内 10・
 });
 
 test('大阪府の推進校は相殺で授業料の負担なし。推進校でなければ出さない', () => {
-  assert.match(lines({ ...base, pref: '大阪府' })[1], /相殺するので、授業料と施設整備費等は保護者の負担がありません/);
+  assert.match(lines({ ...base, pref: '大阪府' })[1], /相殺するので、授業料と施設整備費等は払いません。府外の推進校は/);
   assert.equal(lines({ ...base, pref: '大阪府', osakaSuishin: false }).length, 1);
 });
 
