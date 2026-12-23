@@ -34,7 +34,7 @@
       '<div class="m-head"><span class="m-no">' + (i + 1) + '</span>' +
         '<button type="button" class="btn icon-btn" data-act="up" aria-label="' + (i + 1) + '行目を上へ">↑</button>' +
         '<button type="button" class="btn icon-btn" data-act="down" aria-label="' + (i + 1) + '行目を下へ">↓</button>' +
-        '<button type="button" class="btn icon-btn" data-act="del" aria-label="' + (i + 1) + '行目を消す">消す</button></div>' +
+        '<button type="button" class="btn icon-btn" data-act="del" aria-label="' + (i + 1) + '行目を削除">削除</button></div>' +
       '<div class="field"><label for="' + id + 'who">医療を受けた方の氏名</label><input type="text" id="' + id + 'who" data-f="who" list="names" maxlength="' + B.MAX_TEXT + '"></div>' +
       '<div class="field"><label for="' + id + 'payee">病院・薬局などの支払先の名称</label><input type="text" id="' + id + 'payee" data-f="payee" maxlength="' + B.MAX_TEXT + '"></div>' +
       '<fieldset class="m-kubun"><legend>医療費の区分</legend>' + kubun + '</fieldset>' +
@@ -239,7 +239,7 @@
     reader.onerror = function () { fileMsg('ファイルを読み込めませんでした。'); };
     reader.readAsText(f);
   });
-  // 保存を消すのは全ツール共通の「保存した内容をすべて消す」ボタン（../../reset-storage.js）
+  // 保存を消すのは全ツール共通の「保存したデータをすべて削除」ボタン（../../reset-storage.js）
 
   // --- 確認日（一定期間たったら注意） ---
   (function () {

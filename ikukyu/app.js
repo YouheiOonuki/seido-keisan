@@ -120,7 +120,7 @@
       var sum = ps.reduce(function (n, x) { return n + x.amount; }, 0), a = I.monthLabel(ps[0].mi), b = I.monthLabel(ps[ps.length - 1].mi);
       parts.push(HOW[how] + ' 約' + yen(sum) + '（' + (ps.length > 1 ? a + '〜' + b + 'の' + ps.length + '回' : a) + '）');
     });
-    return parts.length ? '休む間に払う住民税の目安: ' + parts.join('、') : '休む間に払う住民税はない見込みです';
+    return parts.length ? '休業中に払う住民税の目安: ' + parts.join('、') : '休業中に払う住民税はない見込みです';
   }
   function juminHow(p) {
     if (p.stop === null) return '';
@@ -536,7 +536,7 @@
     reader.onerror = function () { fileMsg('ファイルを読み込めませんでした。'); };
     reader.readAsText(f);
   });
-  // 保存を消すのは全ツール共通の「保存した内容をすべて消す」ボタン（../reset-storage.js）
+  // 保存を消すのは全ツール共通の「保存したデータをすべて削除」ボタン（../reset-storage.js）
 
   // --- 制度の確認日（一定期間たったら・上限額の改定日を過ぎたら注意） ---
   (function () {
