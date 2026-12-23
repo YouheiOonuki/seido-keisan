@@ -73,7 +73,7 @@
             <p class="v3-lead"><span class="v3-cond" id="r-cond"></span><span id="r-lead"></span></p>
             <p class="v3-num" id="result-main"><small>¥</small><span id="r-big">—</span></p>
             <p id="r-detail" hidden></p>
-            <p class="v3-next" id="next" hidden><span id="next-pre"></span><span class="next-back"><b id="next-yen"></b><span id="next-post"></span></span><span id="next-end"></span></p>
+            <p class="v3-next" id="next" hidden><span id="next-by" hidden><span id="by-pre"></span><b id="by-date"></b><span id="by-post"></span></span><span id="next-pre"></span><span class="next-back"><b id="next-yen"></b><span id="next-post"></span></span><span id="next-end"></span></p>
             <details class="v3-rows" id="rows">
               <summary>Breakdown</summary>
               <dl><dt id="dt-ep">Employees’ Pension</dt><dd id="s-ep">—</dd><dt id="dt-tax">Tax withheld (20.42%)</dt><dd id="s-tax">—</dd><dt id="dt-np">National Pension (no tax)</dt><dd id="s-np">—</dd><dt id="dt-refund">Tax refund estimate</dt><dd id="s-refund">—</dd></dl>
@@ -85,22 +85,22 @@
           <div class="v3-f is-top">
             <label for="ep-months">Employees’ Pension months</label>
             <span class="v3-v is-yen"><input type="number" id="ep-months" data-k="ep.months" inputmode="numeric" min="0" max="600" step="1" placeholder="e.g. 36" aria-describedby="ep-months-sub"><i>months</i></span>
-            <p class="v3-sub" id="ep-months-sub">Months enrolled through an employer. 0&nbsp;if&nbsp;none.</p>
+            <p class="v3-sub" id="ep-months-sub">Through an employer. 0&nbsp;if&nbsp;none.</p>
           </div>
           <div class="v3-f is-top">
             <label for="ep-last">Last month of Employees’ Pension</label>
             <span class="v3-v is-date"><input type="month" id="ep-last" data-k="ep.last" placeholder="2026-08" aria-describedby="ep-last-sub"><i></i></span>
-            <p class="v3-sub" id="ep-last-sub">If your job ended on the last day of a month, that month. If mid-month, the month before.</p>
+            <p class="v3-sub" id="ep-last-sub">If your job ended mid-month, the month before.</p>
           </div>
           <div class="v3-f is-top">
             <label for="ep-salary">Average monthly salary</label>
             <span class="v3-v is-yen"><input type="number" id="ep-salary" data-k="ep.salary" inputmode="numeric" min="0" step="1" placeholder="e.g. 200000" aria-describedby="ep-salary-sub"><i>yen</i></span>
-            <p class="v3-sub" id="ep-salary-sub">Before tax, including allowances. Bonuses have their own box below.</p>
+            <p class="v3-sub" id="ep-salary-sub">Before tax, with allowances, without bonuses.</p>
           </div>
           <div class="v3-f is-top">
             <label for="np-months">National Pension months paid</label>
             <span class="v3-v is-yen"><input type="number" id="np-months" data-k="np.months" inputmode="numeric" min="0" max="600" step="1" placeholder="e.g. 12" aria-describedby="np-months-sub"><i>months</i></span>
-            <p class="v3-sub" id="np-months-sub">Months you paid in full yourself. 0&nbsp;if&nbsp;none.</p>
+            <p class="v3-sub" id="np-months-sub">Months you paid in full. 0&nbsp;if&nbsp;none.</p>
           </div>
           <div class="v3-f is-top">
             <label for="np-last">Last month you paid National Pension</label>
@@ -109,7 +109,7 @@
           <div class="v3-f is-top">
             <label for="left">Date you no longer have an address in Japan</label>
             <span class="v3-v is-date"><input type="date" id="left" data-k="left" aria-describedby="left-sub"><i></i></span>
-            <p class="v3-sub" id="left-sub">Your moving-out date. A planned date is fine.</p>
+            <p class="v3-sub" id="left-sub">Your moving-out date, actual or planned.</p>
           </div>
         </fieldset>
       </section>
@@ -178,25 +178,25 @@
         <ul class="msgs" id="r-msgs"></ul>
 
         <section class="v3-sec" aria-labelledby="h-order">
-          <h2 id="h-order">From before you leave to the tax refund</h2>
+          <h2 id="h-order">Steps and dates</h2>
           <ol class="order" id="order">
             <li id="o-agent">
               <p><strong>Before you leave:</strong> register a tax agent at the tax office for your last address in Japan. <span id="r-agent"></span></p>
-              <p class="small link-row" id="agent-link"><a href="https://www.nta.go.jp/english/taxes/individual/12004.htm" target="_blank" rel="noopener noreferrer">Tax agent for people leaving Japan (National Tax Agency)</a></p>
+              <p class="small link-row" id="agent-link"><a href="https://www.nta.go.jp/english/taxes/individual/12004.htm" target="_blank" rel="noopener noreferrer">Tax agent (National Tax Agency)</a></p>
             </li>
             <li id="o-claim" class="deadline">
-              <p><strong>Deadline:</strong> claim “within two years from the date you no longer had an address in Japan” (claim form). <span id="r-deadline"></span></p>
+              <p><strong>Deadline:</strong> claim within two years from the date you no longer had an address in Japan. <span id="r-deadline"></span></p>
               <p class="small link-row" id="claim-form"><a href="https://www.nenkin.go.jp/international/english/japanese-system/benefit/payment.html" target="_blank" rel="noopener noreferrer">Claim form in your language (Japan Pension Service)</a></p>
-              <p class="small link-row" id="claim-where"><a href="https://www.nenkin.go.jp/international/english/japanese-system/benefit/payment.files/A.pdf" target="_blank" rel="noopener noreferrer">What to attach and where to send it (Japan Pension Service, PDF in English)</a></p>
+              <p class="small link-row" id="claim-where"><a href="https://www.nenkin.go.jp/international/english/japanese-system/benefit/payment.files/A.pdf" target="_blank" rel="noopener noreferrer">What to attach and where to send it (PDF)</a></p>
             </li>
             <li id="o-pay">
-              <p><strong>Payment:</strong> about four months after your claim is accepted. <span id="r-pay"></span> <span id="r-notice">Send the original payment notice that comes with it to your tax agent.</span></p>
-              <p class="small link-row" id="pay-link"><a href="https://www.nenkin.go.jp/section/faq/jukyu/seido/sonota-kyufu/dattai-ichiji/2020042807.html" target="_blank" rel="noopener noreferrer">Payment timing (Japan Pension Service, Japanese)</a></p>
+              <p><strong>Payment:</strong> about four months after your claim is accepted. <span id="r-pay"></span> <span id="r-notice">Send the original payment notice to your tax agent.</span></p>
+              <p class="small link-row" id="pay-link"><a href="https://www.nenkin.go.jp/section/faq/jukyu/seido/sonota-kyufu/dattai-ichiji/2020042807.html" target="_blank" rel="noopener noreferrer">Payment timing (in Japanese)</a></p>
             </li>
             <li id="o-tax">
-              <p><strong>Tax refund:</strong> your tax agent files the return at the tax office.</p>
-              <p class="small link-row" id="tax-link"><a href="https://www.nta.go.jp/english/taxes/individual/12005.htm" target="_blank" rel="noopener noreferrer">Tax refund on the pension payment (National Tax Agency)</a></p>
-              <p class="small link-row" id="tax-when"><a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/kisairei/pdf/taisyokusentaku.pdf" target="_blank" rel="noopener noreferrer">When to file, with worked examples (National Tax Agency, PDF in Japanese)</a></p>
+              <p><strong>Tax refund:</strong> your tax agent files a tax return.</p>
+              <p class="small link-row" id="tax-link"><a href="https://www.nta.go.jp/english/taxes/individual/12005.htm" target="_blank" rel="noopener noreferrer">Tax refund (National Tax Agency)</a></p>
+              <p class="small link-row" id="tax-when"><a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/kisairei/pdf/taisyokusentaku.pdf" target="_blank" rel="noopener noreferrer">When to file, with examples (PDF in Japanese)</a></p>
             </li>
           </ol>
           <p class="refund" id="r-refund"></p>
@@ -234,7 +234,7 @@
         <div class="v3-end">
           <p>This is an estimate of the Lump-sum Withdrawal Payment (dattai ichijikin). The final amount is decided by the Japan Pension Service, and any tax refund by the tax office.</p>
           <p class="badge" id="asof">Japan Pension Service tables, checked <span id="asof-date">November 12, 2026</span></p>
-          <p class="link-row"><a href="./guide.html">Guide, sources and FAQ (tax refund, more than 5 years, deadline)</a></p>
+          <p class="link-row"><a href="./guide.html">Guide, sources and FAQ</a></p>
           <p class="small translation-note">This is an English translation of the <a href="../../dattai-ichiji/" hreflang="ja">Japanese page</a>. If the two differ, the Japanese version prevails.</p>
         </div>
       </div>
