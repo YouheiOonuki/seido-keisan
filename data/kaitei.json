@@ -9,7 +9,7 @@
   "repository": "https://github.com/YouheiOonuki/seido-keisan",
   "generated_from": "lib/kaitei-values.js（tools/build-data.mjs で書き出し）",
   "checked": "2026-11-12",
-  "generated": "2026-12-23",
+  "generated": "2026-12-24",
   "source": [
     "https://www.nta.go.jp/publication/pamph/gensen/0025005-051.pdf",
     "https://www.nta.go.jp/users/gensen/2026kiso/pdf/0026005-024.pdf",
@@ -17,6 +17,7 @@
     "https://www.nta.go.jp/publication/pamph/pdf/0026005-024_02.pdf",
     "https://laws.e-gov.go.jp/law/340AC0000000033/20270101_508AC0000000012",
     "https://laws.e-gov.go.jp/law/332AC0000000026/20270101_508AC0000000012",
+    "https://storage2.jimin.jp/pdf/news/policy/214884_1.pdf",
     "https://laws.e-gov.go.jp/law/325AC0000000226/20270101_508AC0000000002",
     "https://laws.e-gov.go.jp/law/325AC0000000226/20280101_508AC0000000002",
     "https://www.soumu.go.jp/main_content/001063704.pdf",
@@ -107,8 +108,15 @@
       "key": "sochi2027",
       "label": "租税特別措置法（令和9年1月1日施行版。令和8年法律第12号による改正後）",
       "url": "https://laws.e-gov.go.jp/law/332AC0000000026/20270101_508AC0000000012",
-      "where": "41条の17 セルフメディケーション税制: スイッチOTC医薬品は平成29年1月1日以後（期限なし）、それ以外は令和13年12月31日まで",
-      "checked": "2026-11-12"
+      "where": "41条の17 セルフメディケーション税制: スイッチOTC医薬品は平成29年1月1日以後（期限なし）、それ以外は令和13年12月31日まで。41条の15の5 年齢23歳未満の扶養親族を有する場合の生命保険料控除の特例: 令和8年分・令和9年分",
+      "checked": "2026-12-24"
+    },
+    {
+      "key": "taiko9",
+      "label": "自由民主党・日本維新の会「令和9年度税制改正大綱」（令和8年12月18日、PDF）",
+      "url": "https://storage2.jimin.jp/pdf/news/policy/214884_1.pdf",
+      "where": "30ページ 生命保険料控除の特例の期限を1年延長。41〜42ページ 国外に住む親族の扶養控除など（所得税は令和10年分以後）。44ページ 給与所得控除後の金額の表の一部を計算式に（令和10年分以後）。45〜46ページ 国外に住む親族の住民税の扱い（令和11年度分以後）",
+      "checked": "2026-12-24"
     },
     {
       "key": "chiho2027",
@@ -744,7 +752,7 @@
         {
           "label": "租税特別措置法（令和9年1月1日施行版。令和8年法律第12号による改正後）",
           "url": "https://laws.e-gov.go.jp/law/332AC0000000026/20270101_508AC0000000012",
-          "checked": "2026-11-12"
+          "checked": "2026-12-24"
         }
       ]
     },
@@ -1306,6 +1314,7 @@
   "pending": [
     {
       "status": "施行日は政令で決まる",
+      "draft": false,
       "category": "kosodate",
       "title": "出産費用の給付の見直し（標準的な費用の現物給付化・全妊婦への現金給付）",
       "what": "令和8年法律第31号。公布（2026年6月5日）から2年以内の政令で定める日",
@@ -1326,6 +1335,7 @@
     },
     {
       "status": "施行日は政令で決まる",
+      "draft": false,
       "category": "shaho",
       "title": "脱退一時金の支給上限を5年から8年に",
       "what": "令和7年法律第74号。公布から4年以内の政令で定める日",
@@ -1341,6 +1351,82 @@
           "label": "厚生労働省「年金制度改正法の主な改正内容」",
           "url": "https://www.mhlw.go.jp/content/12500000/001537487.pdf",
           "checked": "2026-11-12"
+        }
+      ]
+    },
+    {
+      "status": "大綱の案",
+      "draft": true,
+      "category": "zei",
+      "title": "生命保険料控除の上乗せ（23歳未満の扶養親族がいる人）を1年延長",
+      "what": "所得税の一般の生命保険料控除の上限が4万円から6万円になる特例を、もう1年続ける",
+      "when": "今の法律では令和8年分と令和9年分。案はその先の1年",
+      "tools": [
+        {
+          "name": "年末調整の計算",
+          "url": "https://yorozu-craft.com/seido-keisan/nenmatsu/",
+          "note": "令和8年分の特例で計算する"
+        }
+      ],
+      "sources": [
+        {
+          "label": "自由民主党・日本維新の会「令和9年度税制改正大綱」（令和8年12月18日、PDF）",
+          "url": "https://storage2.jimin.jp/pdf/news/policy/214884_1.pdf",
+          "checked": "2026-12-24"
+        },
+        {
+          "label": "租税特別措置法（令和9年1月1日施行版。令和8年法律第12号による改正後）",
+          "url": "https://laws.e-gov.go.jp/law/332AC0000000026/20270101_508AC0000000012",
+          "checked": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "status": "大綱の案",
+      "draft": true,
+      "category": "zei",
+      "title": "給与所得控除後の金額の表を、一部だけ計算式に",
+      "what": "年末調整で使う表の金額のうち、一部の求め方を計算式に替える。どの金額が替わるかは、大綱に書かれていない",
+      "when": "令和10年分の所得税から",
+      "tools": [
+        {
+          "name": "年末調整の計算",
+          "url": "https://yorozu-craft.com/seido-keisan/nenmatsu/",
+          "note": "令和8年分の表で計算する"
+        },
+        {
+          "name": "源泉徴収票の見方と手取り",
+          "url": "https://yorozu-craft.com/seido-keisan/gensen/",
+          "note": "令和8年分の表で計算する"
+        }
+      ],
+      "sources": [
+        {
+          "label": "自由民主党・日本維新の会「令和9年度税制改正大綱」（令和8年12月18日、PDF）",
+          "url": "https://storage2.jimin.jp/pdf/news/policy/214884_1.pdf",
+          "checked": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "status": "大綱の案",
+      "draft": true,
+      "category": "zei",
+      "title": "国外に住む親族の扶養控除に、条件を追加",
+      "what": "16〜29歳と70歳以上の親族も、留学で国外に移った人・障害者・年38万円以上の送金を受けている人のどれかでなければ対象から外れる。住民税が非課税になるかの判定では、国外に住む16歳未満の子も同じ考え方になる（送金は年35万円以上）。確認の書類は見せるだけでは足りず、提出か添付が必要になる",
+      "when": "所得税は令和10年分から、住民税は令和11年度分から",
+      "tools": [
+        {
+          "name": "住民税の計算",
+          "url": "https://yorozu-craft.com/seido-keisan/juminzei/",
+          "note": "国外に住む親族の条件は扱っていない"
+        }
+      ],
+      "sources": [
+        {
+          "label": "自由民主党・日本維新の会「令和9年度税制改正大綱」（令和8年12月18日、PDF）",
+          "url": "https://storage2.jimin.jp/pdf/news/policy/214884_1.pdf",
+          "checked": "2026-12-24"
         }
       ]
     }

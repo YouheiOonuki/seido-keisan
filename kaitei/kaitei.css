@@ -22,6 +22,11 @@
 /* 施行済みの行の折りたたみ（中の年ごとの枠は、折りたたみの枠と二重にしない） */
 .kt-past .kt-year { border: 0; box-shadow: none; padding: 0; margin: 0 0 var(--sp-3); }
 .kt-status { color: var(--accent); border-color: var(--accent); }
+/* 税制改正大綱の案: 決まった改定（実線の区切り）と見分けが付くよう、破線の枠で囲む */
+.kt-drafts { list-style: none; padding: 0 !important; }
+.kt-drafts li { border: 1px dashed var(--accent); border-radius: var(--radius); padding: var(--sp-2) var(--sp-3); margin: var(--sp-3) 0; break-inside: avoid; }
+.kt-drafts li[hidden] { display: none; }
+.kt-drafts p { margin: var(--sp-1) 0; }
 .kt-title { font-weight: 700; }
 .kt-who, .kt-tools, .kt-src { color: var(--muted); }
 .kt-src { font-size: var(--fs-s) !important; }
