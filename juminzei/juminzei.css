@@ -18,3 +18,4 @@ table.cmp#setai-table th:last-child { white-space: normal; }
 .jzu-mark-dot { width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--card); border: 3px solid var(--accent); }
 .jzu-mark:hover .jzu-mark-dot, .jzu-mark:active .jzu-mark-dot { background: var(--accent); }
 @media print { #jzu-box { display: none; } }
+#kyuchi-split :is(thead th, td) { white-space: normal; word-break: keep-all; }

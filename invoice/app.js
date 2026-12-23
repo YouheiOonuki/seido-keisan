@@ -93,6 +93,8 @@
   }
 
   // --- 結果の表示 ---
+  // 条件の 1 行に名前の出ない欄のまとまり（ScreenV3.others）: インボイスのない仕入れ、2年前の売上、飲食料品の仕入れ、返品・値引き
+  var MORE = [['noinv', 'noinvLate'], ['kijun'], ['shokuShi', 'shokuNoinv', 'shokuQ1'], ['henkan']];
   function render() {
     var r = I.calc(state), d = r.input;
     var keys = Object.keys(EXAMPLE), exs = keys.filter(function (k) { return ex[k]; }), all = exs.length === keys.length;
@@ -131,7 +133,8 @@
     var refund = !!best && best.r.total < 0;
     $('rows').hidden = !best;
     $('r-cond').textContent = !best ? '' : (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [
-      d.uriage ? '売上' + yomi(d.uriage) : '', d.shokuUri ? '飲食料品の売上' + yomi(d.shokuUri) : '', d.shiire ? '仕入れ' + yomi(d.shiire) : ''].filter(Boolean).join('・') + 'なら、';
+      d.uriage ? '売上' + yomi(d.uriage) : '', d.shokuUri ? '飲食料品の売上' + yomi(d.shokuUri) : '', d.shiire ? '仕入れ' + yomi(d.shiire) : ''].filter(Boolean).join('・') +
+      V3.others(d, I.normalizeInput({}), MORE, function (x) { var y = I.calc(x); return y.ready && y.best ? [y.best, y.methods[y.best].r.total] : null; }) + 'なら、';
     $('r-lead').textContent = !best ? '仕入れ・経費を入力すると計算します' : refund ? '還付される額' : (r.best === 'honsoku' ? '' : '第' + d.kubun + '種で、') + 'いちばん少ない納付税額';
     V3.num('r-big', best ? Math.abs(best.r.total).toLocaleString('ja-JP') : '—', '円');
     $('r-detail').hidden = !best;

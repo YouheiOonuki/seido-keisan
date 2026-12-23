@@ -186,6 +186,8 @@
     return at === got.lastIndexOf(min) ? ['いちばん少ない月は、' + (months[at].mi % 12 + 1) + '月の\u00a0', yen(min), '。'] : null;
   }
 
+  // 条件の 1 行に名前の出ない欄のまとまり（ScreenV3.others）: 出産、育休の予定、配偶者の状況。給与の欄と育休の最後の日は、名前の出ている物を render が除く
+  var MORE = [['babies', 'sanka'], ['papa', 'leaveStart'], ['spouse']];
   function render() {
     var r = I.calc(state, { extend: true }), d = r.input;
     var keys = Object.keys(EXAMPLE), exs = keys.filter(function (k) { return ex[k]; }), all = exs.length === keys.length;
@@ -236,7 +238,8 @@
     // 面: 使った条件と、数字が何の額か。例のままの欄が在れば頭に「例:」「一部は例:」（D2036）
     var pay = d.salary ? '月給' + yomi(d.salary) : d.hyojun ? '標準報酬月額' + yomi(d.hyojun) : '6か月の給与' + yomi(d.wage6);
     $('r-cond').textContent = (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [r.mother ? '出産する本人' : '配偶者が出産', pay,
-      (r.born ? '生まれた日' : '予定日') + jp(r.birth), d.leaveEnd && r.leave ? '育休' + jp(r.leave.end) + 'まで' : ''].filter(Boolean).join('・') + 'なら、';
+      (r.born ? '生まれた日' : '予定日') + jp(r.birth), d.leaveEnd && r.leave ? '育休' + jp(r.leave.end) + 'まで' : ''].filter(Boolean).join('・') +
+      V3.others(d, I.normalizeInput({}), [d.salary ? ['hyojun', 'wage6', 'under12'] : d.hyojun ? ['wage6', 'under12'] : ['under12']].concat(MORE, r.leave ? [] : [['leaveEnd']]), function (x) { var y = I.calc(x, { extend: true }); return y.ok ? y.totalWithIchiji : null; }) + 'なら、';
     $('r-lead').textContent = '休んでいる間に受け取る合計';
     V3.num('r-big', Math.round(r.totalWithIchiji).toLocaleString('ja-JP'), '円');
     // 内訳: 出産する本人は出産手当金、配偶者が出産する人は産後パパ育休の給付が 1 行目

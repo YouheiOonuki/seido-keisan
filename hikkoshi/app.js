@@ -126,7 +126,8 @@
     // 答えの面: 使った条件・残りの件数・いちばん近い期限
     V3.example('move-date', ex);
     var kind = V.KINDS.filter(function (k) { return k.id === state.kind; })[0].label;
-    $('r-cond').textContent = (ex ? '例:\u00a0' : '') + (state.moveDate ? md(state.moveDate) + '・' : '') + kind + 'の引越し';
+    $('r-cond').textContent = (ex ? '例:\u00a0' : '') + (state.moveDate ? md(state.moveDate) + '・' : '') + kind + 'の引越し' +
+      V3.others(state, H.normalize({}), [['has']], function (x) { return H.build(x, TODAY).left; });
     $('r-lead').textContent = '残りの手続き';
     V3.num('r-big', String(b.left), '件');
     var next = b.left ? b.next : null;
