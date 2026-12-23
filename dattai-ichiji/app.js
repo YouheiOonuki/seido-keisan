@@ -36,21 +36,19 @@
   var state = store.get(DRAFT, {});
   if (!state || typeof state !== 'object') state = {};
 
-  // --- 開いた時の例（日本語の頁だけ。SCREEN 1.1「v3 の頁」、D2024・D2036）: 保存に無い厚生年金の 3 つの欄は例の値を入れて開く。保存に在る欄は人が触った値 ---
+  // --- 開いた時の例（SCREEN 1.1「v3 の頁」、D2024・D2036）: 保存に無い厚生年金の 3 つの欄は例の値を入れて開く。保存に在る欄は人が触った値 ---
   // ex は人が触っていない例の欄。画面に印を出し、端末には保存しない。国民年金だけを入れた人（保存も、その場で入れた時も）には、厚生年金の例を出さない
   // 最終月は開いた日の前の月（固定の日付にしない）
   var V3 = window.ScreenV3;
   var EXAMPLE = { 'ep.months': 36, 'ep.last': '', 'ep.salary': 200000 };
   var ex = {};
-  if (LANG === 'ja') {
-    (function () {
-      var t = new Date(), y = t.getFullYear(), m = t.getMonth();   // m は 0 始まりなので、そのまま前の月の番号
-      if (m === 0) { y -= 1; m = 12; }
-      EXAMPLE['ep.last'] = y + '-' + (m < 10 ? '0' : '') + m;
-    })();
-    if (blank(state)) state = {};
-    if (!npOnly()) Object.keys(EXAMPLE).forEach(function (k) { if (getPath(state, k) === undefined) { ex[k] = true; setPath(state, k, EXAMPLE[k]); } });
-  }
+  (function () {
+    var t = new Date(), y = t.getFullYear(), m = t.getMonth();   // m は 0 始まりなので、そのまま前の月の番号
+    if (m === 0) { y -= 1; m = 12; }
+    EXAMPLE['ep.last'] = y + '-' + (m < 10 ? '0' : '') + m;
+  })();
+  if (blank(state)) state = {};
+  if (!npOnly()) Object.keys(EXAMPLE).forEach(function (k) { if (getPath(state, k) === undefined) { ex[k] = true; setPath(state, k, EXAMPLE[k]); } });
   function npOnly() {
     var d = P.normalizeInput(draftOf(state));
     return d.ep.months === null && !d.ep.last && d.ep.salary === null && d.ep.avg === null && (d.np.months !== null || !!d.np.last);
@@ -97,7 +95,11 @@
     if (Object.keys(ex).length && npOnly()) { dropExample(); fillForm(); }
   }
 
-  function setState(id, text) { S.setText(id, text); }
+  // 紙に、何も入れていない「くわしく」の中を出さない印。screen-v3.js の印は日本語の字（なし・入力なし）で決まるので、英語の頁はここで付ける
+  function setState(id, text) {
+    S.setText(id, text);
+    if (LANG === 'en') $(id).closest('details').classList.toggle('print-state', /^(none|not entered|no issues entered)$/.test(text));
+  }
   function updateUi() {
     var d = P.normalizeInput(state);
     var sel = $('country');
@@ -110,7 +112,7 @@
   }
 
   // --- 結果の表示 ---
-  var setBar = S.fixbar(LANG === 'ja' ? { waitForUser: true } : undefined);
+  var setBar = S.fixbar({ waitForUser: true });
   function li(list, text, cls) { var e = document.createElement('li'); e.textContent = text; if (cls) e.className = cls; list.appendChild(e); }
   function row(tb, label, amount, cls) {
     var tr = document.createElement('tr');
@@ -123,34 +125,21 @@
   function render() {
     var r = P.calc(state);
     var d = r.input;
-    // 必須が空の欄を薄く強調（エラー文は出さない）
-    page.querySelectorAll('[data-need]').forEach(function (el) {
-      var need = el.dataset.need.split(' ');
-      el.classList.toggle('is-missing', need.some(function (n) { return r.missing.indexOf(n) >= 0; }));
-    });
-
     var ep = r.ep, np = r.np;
     var epOk = ep.status === 'ok' && !r.blocked.length, npOk = np.status === 'ok' && !r.blocked.length;
     var showNums = r.ready && r.payable;
     var late = isLate(r);   // 請求の期限を過ぎた人には、額を面に出さない
-    if (LANG === 'en') {
-      S.setText('r-lead', late ? T.leadLate(r.deadline.to) : T.leadPaid);
-      S.setText('r-big', late ? T.late : showNums ? T.yen(r.total) : '—');
-      S.setText('r-detail', late ? T.detailLate : !r.ready ? (r.missing.indexOf('any') >= 0 ? T.need : T.needMore)
-        : r.payable ? T.detail(epOk ? ep.net : null, npOk ? np.amount : null) : T.none);
-    }
 
     // 還付の目安
     var refund = '', refundNote = '';
     if (showNums && epOk && !late) {
       if (!d.refund) refund = T.refundOff;
       else if (d.otherRetirement) refund = T.refundOther;
-      else if (r.tax) {
-        refund = r.tax.range ? T.refundRange(r.tax.refundMin, r.tax.refundMax) : T.refundOne(r.tax.refundMin);
+      else if (r.tax) {   // 額は面の次の 1 文に出す
         refundNote = r.tax.cases.length > 1 ? T.refundNoteRange(r.tax.cases[0].years, r.tax.cases[1].years) : T.refundNote(r.tax.cases[0].years);
       }
     }
-    S.setText('r-refund', LANG === 'ja' && r.tax ? '' : refund);   // 日本語の頁は、出せる時の額を面の次の 1 文に出す
+    S.setText('r-refund', refund);
     S.setText('r-refund-note', refundNote);
 
     // 判定と注意
@@ -165,21 +154,13 @@
       if (np.status === 'short') li(msgs, T.npShort(np.months), 'warn');
       if (np.status === 'outOfScope') li(msgs, T.npScope, 'warn');
       if (np.status === 'notPublished') li(msgs, T.npNotPublished(np.fy), 'warn');
-      var onFace = LANG === 'ja' && !late;   // 日本語の頁は、面に出す
-      if (epOk && ep.overCap && !onFace) li(msgs, T.overCap(T.epName, ep.cap, ep.months), 'warn');
-      if (npOk && np.overCap && !onFace) li(msgs, T.overCap(T.npName, np.cap, np.months), 'warn');
+      // 上限を超えた事は、期限の中なら面に出す
+      if (epOk && ep.overCap && late) li(msgs, T.overCap(T.epName, ep.cap, ep.months), 'warn');
+      if (npOk && np.overCap && late) li(msgs, T.overCap(T.npName, np.cap, np.months), 'warn');
       if (epOk && ep.newGradeTable) li(msgs, T.newGrades);
     }
-    if (LANG === 'ja') drawFace(r, showNums, epOk, npOk, late);
+    drawFace(r, showNums, epOk, npOk, late);
     if (r.kyotei) li(msgs, r.kyotei.totalize ? T.kyoteiYes(r.kyotei[LANG]) : T.kyoteiNo(r.kyotei[LANG]), r.kyotei.totalize ? 'warn' : '');
-
-    // まとめの表（英語の頁）
-    if (LANG === 'en') {
-      S.setText('s-ep', epOk && showNums ? T.yen(ep.amount) : '—');
-      S.setText('s-tax', epOk && showNums ? '− ' + T.yen(ep.withheld) : '—');
-      S.setText('s-np', npOk && showNums ? T.yen(np.amount) : '—');
-      S.setText('s-total', showNums ? T.yen(r.total) : '—');
-    }
 
     // 出国の前から税が戻るまで。税の 2 つ（納税管理人・還付の申告）は、源泉徴収のない国民年金だけの人には出さない
     var o = P.schedule(d.left);
@@ -217,11 +198,10 @@
     $('steps-box').hidden = !tb.rows.length;
 
     setBar(late ? T.late : showNums ? T.bar(r.total) : '');
-    if (LANG === 'en' || Object.keys(ex).length < Object.keys(EXAMPLE).length) window.yzUsed?.();
+    if (Object.keys(ex).length < Object.keys(EXAMPLE).length) window.yzUsed?.();
   }
 
-  // --- 面（日本語の頁）: 使った条件と、振り込まれる額。次の 1 文は、還付の目安が出せる時だけ ---
-  function man(n) { var m = Math.floor(n / 10000), r = n % 10000; return (m ? m.toLocaleString('ja-JP') + '万' : '') + (r ? r.toLocaleString('ja-JP') : m ? '' : '0') + '円'; }
+  // --- 面: 使った条件と、振り込まれる額。次の 1 文は、還付の目安が出せる時だけ ---
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function today() {
     var t = new Date();
@@ -244,31 +224,35 @@
     var d = r.input, ep = r.ep, np = r.np;
     var byAvg = d.ep.avg !== null;   // 平均標準報酬額を入れた人は、月給を計算に使わない
     var keys = Object.keys(EXAMPLE), used = !d.ep.months ? ['ep.months'] : keys.filter(function (k) { return !(byAvg && k === 'ep.salary'); }), exs = used.filter(function (k) { return ex[k]; });
-    [['ep.months', 'ep-months'], ['ep.last', 'ep-last'], ['ep.salary', 'ep-salary']].forEach(function (k) { V3.example(k[1], !!ex[k[0]]); });
+    [['ep.months', 'ep-months'], ['ep.last', 'ep-last'], ['ep.salary', 'ep-salary']].forEach(function (k) {
+      V3.example(k[1], !!ex[k[0]]);
+      if (ex[k[0]]) S.setText(k[1] + '-ex', T.exampleMark);   // screen-v3.js が入れる字は日本語
+    });
     var first = $('r-msgs').firstElementChild, why = '';
     if (r.ready && !r.payable && first) { why = first.textContent; $('r-msgs').removeChild(first); }   // 出ない訳は、面に 1 つ
     if (late) why = T.detailLate;
     else if (showNums) why = [epOk && ep.overCap ? T.overCap(T.epName, ep.cap, ep.months) : '', npOk && np.overCap ? T.overCap(T.npName, np.cap, np.months) : ''].join('');
     $('r-detail').textContent = why;
     $('r-detail').hidden = !why;
-    $('r-cond').textContent = late ? T.date(r.deadline.from) + 'に日本を出たなら、' : !r.ready ? '' : (exs.length === used.length && exs.length ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [
-      d.ep.months ? '厚生年金' + d.ep.months + 'か月' + (d.ep.last ? '（' + T.month(d.ep.last) + 'まで）' : '') + '・' + (byAvg ? '平均標準報酬額' + man(d.ep.avg) : '月給' + man(d.ep.salary || 0)) : '',
-      np.months ? '国民年金' + np.months + 'か月' : ''].filter(Boolean).join('・') +
-      V3.others(d, P.normalizeInput({}), MORE, function (x) { var y = P.calc(x); return y.ready && y.payable ? y.total : null; }) + 'なら、';
-    var miss = { any: '厚生年金か国民年金の月数', 'ep.last': '厚生年金の最後の月', 'ep.salary': '平均の月給', 'np.last': '国民年金を最後に納めた月' };
-    $('r-lead').textContent = late ? T.leadLate(r.deadline.to) : !r.ready ? miss[r.missing[0]] + 'を入力すると計算します' : r.payable ? T.leadPaid : '脱退一時金は';
-    V3.num('r-big', late ? '過ぎています' : !r.ready ? '—' : r.payable ? Math.round(r.total).toLocaleString('ja-JP') : 'なし', '円');
-    var t = showNums && !late && epOk && r.tax && r.tax.refundMin > 0 ? r.tax : null;
+    // ScreenV3.others の字は日本語なので、項目の数だけを取って、言語ごとの字にする
+    var more = !r.ready || late ? null : V3.others(d, P.normalizeInput({}), MORE, function (x) { var y = P.calc(x); return y.ready && y.payable ? y.total : null; }).match(/\d+/);
+    $('r-cond').textContent = late ? T.condLate(r.deadline.from) : !r.ready ? '' : (exs.length === used.length && exs.length ? T.example : exs.length ? T.examplePart : '') + [
+      d.ep.months ? T.condEp(d.ep.months, d.ep.last) : '',
+      d.ep.months ? (byAvg ? T.condAvg(d.ep.avg) : T.condSalary(d.ep.salary || 0)) : '',
+      np.months ? T.condNp(np.months) : ''].filter(Boolean).join(T.condJoin) + (more ? T.condMore(+more[0]) : '') + T.condEnd;
+    $('r-lead').textContent = late ? T.leadLate(r.deadline.to) : !r.ready ? T.leadMissing(r.missing[0]) : r.payable ? T.leadPaid : T.leadNone;
+    V3.num('r-big', late ? T.big.late : !r.ready ? '—' : r.payable ? Math.round(r.total).toLocaleString('ja-JP') : T.big.none, T.unit);
+    var t = showNums && !late && epOk && r.tax && r.tax.refundMin > 0 ? r.tax : null, part = !!t && (t.range || t.refundMin < ep.withheld);
     $('next').hidden = !t;
-    $('next-pre').textContent = !t ? '' : t.range || t.refundMin < ep.withheld ? '引かれた所得税のうち\u00a0' : '引かれた所得税\u00a0';
-    $('next-yen').textContent = t ? (t.range ? Math.round(t.refundMin).toLocaleString('ja-JP') + '〜' : '') + T.yen(t.refundMax) : '';
-    $('next-post').textContent = t ? 'は、' : '';
-    $('next-end').textContent = t ? '手続きをすると戻る。' : '';
+    $('next-pre').textContent = t ? T.nextPre(part) : '';
+    $('next-yen').textContent = t ? T.range(t.refundMin, t.refundMax) : '';
+    $('next-post').textContent = t ? T.nextPost : '';
+    $('next-end').textContent = t ? T.nextEnd(part) : '';
     function show(id, text) { $('dt-' + id).hidden = $('s-' + id).hidden = !text; $('s-' + id).textContent = text || ''; }
     show('ep', epOk && showNums ? T.yen(ep.amount) : '');
     show('tax', epOk && showNums ? '−' + T.yen(ep.withheld) : '');
     show('np', npOk && showNums ? T.yen(np.amount) : '');
-    show('refund', showNums && r.tax ? (r.tax.range ? Math.round(r.tax.refundMin).toLocaleString('ja-JP') + '〜' : '') + T.yen(r.tax.refundMax) : '');
+    show('refund', showNums && r.tax ? T.range(r.tax.refundMin, r.tax.refundMax) : '');
     $('rows').hidden = !showNums || late;
   }
 
