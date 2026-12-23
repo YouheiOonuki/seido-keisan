@@ -128,7 +128,7 @@
           <h2 id="h-two">窓口での払い方</h2>
           <div class="table-wrap" tabindex="0">
             <table class="cmp" id="two-table">
-              <thead><tr><th scope="col">1か月</th><th scope="col">割合どおりに払った</th><th scope="col">上限まで払って止まった</th></tr></thead>
+              <thead><tr><th scope="col">1か月</th><th scope="col">割合どおりに支払った</th><th scope="col">限度額まで支払い済み</th></tr></thead>
               <tbody>
                 <tr><th scope="row">自己負担</th><td id="r-two-a-self">—</td><td id="r-two-b-self">—</td></tr>
                 <tr><th scope="row">戻る額</th><td id="r-two-a">—</td><td id="r-two-b">—</td></tr>
@@ -156,7 +156,7 @@
             <summary><span>ほかの病院・家族の分を<wbr>合算（世帯合算）</span> <span class="opt-state" id="s-rows">なし</span></summary>
             <p class="small">同じ月・同じ保険の家族の分、別の病院の分を足します。70歳未満は1つの病院（入院・外来・歯科は別）で21,000円以上の分だけ合算。</p>
             <ol class="rows" id="rows"></ol>
-            <div class="btn-row"><button type="button" class="btn" id="add-row">＋ 足す</button></div>
+            <div class="btn-row"><button type="button" class="btn" id="add-row">＋ 追加</button></div>
           </details>
           <details class="v3-opt" id="d-year">
             <summary><span>年間上限<wbr>（2026年8月から）</span> <span class="opt-state" id="s-year">入力なし</span></summary>
@@ -171,7 +171,7 @@
 
         <!-- 声で入力（yorozu-plans ROADMAP 7.37.1 K148）。対応しないブラウザでは出さない（lib/voice-input.js） -->
         <div class="voice-box" data-voice-form="kogaku" hidden>
-          <button type="button" class="btn voice-btn">声で入れる</button>
+          <button type="button" class="btn voice-btn">音声で入力</button>
           <p class="hint">例：「78歳、入院して医療費は30万円」。声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。</p>
           <p class="voice-status" aria-live="polite"></p>
         </div>
@@ -219,11 +219,11 @@
           </details>
           <details class="v3-opt no-print" id="d-file">
             <summary>入力の保存・書き出し</summary>
-            <p class="small">入力内容はこの端末のブラウザにだけ保存されます。「声で入れる」を使った時だけ、録った声を文字にするためにサーバーへ送ります。サーバーは、声も文字も保存しません。書き出し・読み込み・消去はこの画面のボタンから。</p>
+            <p class="small">入力内容はこの端末のブラウザにだけ保存されます。「音声で入力」を使った時だけ、録った声を文字にするためにサーバーへ送ります。サーバーは、声も文字も保存しません。書き出し・読み込み・消去はこの画面のボタンから。</p>
             <div class="btn-row">
               <button type="button" class="btn" id="export">ファイルに書き出す</button>
               <button type="button" class="btn" id="import">ファイルから読み込む</button>
-              <button type="button" class="btn" data-reset-storage="seido-keisan_kogaku_draft">保存した内容をすべて消す（初期状態に戻す）</button>
+              <button type="button" class="btn" data-reset-storage="seido-keisan_kogaku_draft">保存したデータをすべて削除（初期状態に戻す）</button>
               <input type="file" id="import-file" accept="application/json,.json" hidden>
             </div>
             <p class="small" id="file-msg" role="status"></p>

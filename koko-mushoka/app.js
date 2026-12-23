@@ -23,7 +23,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var page = document.querySelector('main');
   var yen = K.yen;
-  // 比べるために残した学校（yorozu-plans Q-2188）。キーは draft の続きにして、共通の「保存した内容をすべて消す」で一緒に消える
+  // 比べるために残した学校（yorozu-plans Q-2188）。キーは draft の続きにして、共通の「保存したデータをすべて削除」で一緒に消える
   var KEPT = DRAFT + '_compare';
   var kept = (function (a) { return Array.isArray(a) ? a.slice(0, K.COMPARE_MAX - 1).map(K.normalizeInput) : []; })(store.get(KEPT, []));
 
@@ -372,7 +372,7 @@
     reader.onerror = function () { fileMsg('ファイルを読み込めませんでした。'); };
     reader.readAsText(file);
   });
-  // 保存を消すのは全ツール共通の「保存した内容をすべて消す」ボタン（../reset-storage.js）
+  // 保存を消すのは全ツール共通の「保存したデータをすべて削除」ボタン（../reset-storage.js）
 
   // --- 確認日（一定期間たったら注意） ---
   (function () {

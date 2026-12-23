@@ -205,7 +205,7 @@
           </details>
           <details class="v3-opt" id="d-jumin">
             <summary>住民税 <span class="opt-state state">含める</span></summary>
-            <label class="inline"><input type="checkbox" id="jumin" data-k="jumin"> 翌年度の住民税の減額も足す</label>
+            <label class="inline"><input type="checkbox" id="jumin" data-k="jumin"> 翌年度の住民税の減額も含める</label>
             <p class="small">控除額 × 10%（所得割の標準税率）の目安です。</p>
           </details>
         </div>
@@ -224,7 +224,7 @@
         <p class="small note" id="r-note"></p>
         <!-- 声で入力（yorozu-plans ROADMAP 7.37.1 K148）。「くわしく」の畳みの後ろに置く。対応しないブラウザでは出さない（lib/voice-input.js） -->
         <div class="voice-box" data-voice-form="iryohi" hidden>
-          <button type="button" class="btn voice-btn">声で入れる</button>
+          <button type="button" class="btn voice-btn">音声で入力</button>
           <p class="hint">例：「医療費は1年で25万円、保険で5万円戻る、給料は年450万円」。声の入力はサーバー（Cloudflare の AI）で文字にします。保存しません。ほかの入力は端末の外に出ません。</p>
           <p class="voice-status" aria-live="polite"></p>
         </div>
@@ -249,11 +249,11 @@
           </details>
           <details class="v3-opt no-print" id="d-file">
             <summary>入力の保存・書き出し</summary>
-            <p class="small">入力内容はこの端末のブラウザにだけ保存されます。「声で入れる」を使った時だけ、録った声を文字にするためにサーバーへ送ります。サーバーは、声も文字も保存しません。書き出し・読み込み・消去はこの画面のボタンから。</p>
+            <p class="small">入力内容はこの端末のブラウザにだけ保存されます。「音声で入力」を使った時だけ、録った声を文字にするためにサーバーへ送ります。サーバーは、声も文字も保存しません。書き出し・読み込み・消去はこの画面のボタンから。</p>
             <div class="btn-row">
               <button type="button" class="btn" id="export">ファイルに書き出す</button>
               <button type="button" class="btn" id="import">ファイルから読み込む</button>
-              <button type="button" class="btn" data-reset-storage="seido-keisan_iryohi_draft">保存した内容をすべて消す（初期状態に戻す）</button>
+              <button type="button" class="btn" data-reset-storage="seido-keisan_iryohi_draft">保存したデータをすべて削除（初期状態に戻す）</button>
               <input type="file" id="import-file" accept="application/json,.json" hidden>
             </div>
             <p class="small" id="file-msg" role="status"></p>
