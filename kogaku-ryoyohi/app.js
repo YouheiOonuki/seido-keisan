@@ -326,7 +326,10 @@
     $('t-formula').textContent = formula(outer, d.many) + (r.limit !== null ? ' ＝ ' + yen(r.limit) : '');
     if (gairai) $('t-gairai').textContent = yen(c.gairai) + '（' + c.o70name + '）';
     $('dt-year').hidden = $('t-year').hidden = !r.year;
-    if (r.year) $('t-year').textContent = yen(r.year.cap) + (r.year.gairaiYear && ageplan() !== 'u70' ? '（70歳以上の外来は' + yen(r.year.gairaiYear) + '）' : '');
+    if (r.year) $('t-year').textContent = yen(r.year.cap);
+    var yearGairai = r.year && ageplan() !== 'u70' ? r.year.gairaiYear : 0;
+    $('t-year-gairai').hidden = !yearGairai;
+    $('t-year-gairai').textContent = yearGairai ? '70歳以上の外来は' + yen(yearGairai) : '';
     $('year-result').textContent = r.year && d.yearPaid ? (r.year.over > 0 ? '年間上限を' + yen(r.year.over) + '超えています。超えた分は申請で戻ります。' : '年間上限まで あと' + yen(r.year.cap - d.yearPaid) + 'です。') : '';
 
     if (r.msgs.indexOf('o1u70') >= 0) msg('「所得が一定以下」は70歳以上の区分です。70歳未満の人は住民税非課税の額で計算しました。');

@@ -1425,3 +1425,19 @@ test('支援金: 明細と 1 円ずれる注意は「途中の計算」の中。
   const at = d => { const made = []; const p = openPage(SHIENKIN, 'shienkin/app.js', { shienkin_draft: d }, doc => { const make = doc.createElement; doc.createElement = t => { const e = make(); e.tag = t; made.push(e); return e; }; }); return made.filter(e => /1円ずれる/.test(e.textContent)).map(e => e.tag); };
   assert.deepEqual([at({ amount: 98000 }), at({ amount: 300000 }), at({ kind: 'ninkei', mode: 'hyojun', amount: 142000 })], [['p'], [], []]);
 });
+
+// 幅 375 で横にはみ出さない（Q-2469）。面の内訳の額（.v3-rows dd）は折らない決まりなので、長い括弧を額に続けない。表の「前の額 → 後の額」は → の前で折れる
+test('高額療養費: 70歳以上の外来の年間上限は、内訳の名前の次の行に出る。70歳未満では出さない', () => {
+  let p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', { kogaku_draft: { plan: 'kouki', period: 'r8', cat: 'e', rows: [{ age: 'o70', place: 'out', rate: 0.1, paid: 40000 }] } });
+  assert.deepEqual([p.$('t-year').textContent, p.$('t-year-gairai').textContent, p.$('t-year-gairai').hidden], ['530,000円', '70歳以上の外来は216,000円', false]);
+  p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', { kogaku_draft: { period: 'r8', cat: 'e', rows: [{ age: 'u70', place: 'in', rate: 0.3, cost: 1000000 }] } });
+  assert.deepEqual([p.$('t-year').textContent, p.$('t-year-gairai').hidden], ['530,000円', true]);
+});
+
+test('支援金の「途中の計算」・住民税の級地の表: 額の途中では折らず、折ってよい所を持つ', () => {
+  const css = read;
+  assert.match(css('shienkin/shienkin.css'), /#steps td \{ white-space: normal; word-break: keep-all; \}/);
+  assert.doesNotMatch(css('shienkin/app.js'), / → '/, '→ と後の額は離さない');
+  assert.match(css('juminzei/juminzei.css'), /#kyuchi-split :is\(thead th, td\) \{ white-space: normal; word-break: keep-all; \}/);
+  assert.match(css('juminzei/app.js'), /\\u200b以下/);
+});

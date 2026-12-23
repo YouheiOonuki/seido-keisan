@@ -272,7 +272,7 @@
     tb.textContent = '';
     rs.forEach(function (x, i) {
       var label = sel.options && sel.options[i + 1] ? sel.options[i + 1].textContent : (i + 1) + '級地';
-      row(tb, [label, x.kintoLine < 0 ? 'なし' : yen(x.kintoLine) + '以下', yen(x.total)]);
+      row(tb, [label, x.kintoLine < 0 ? 'なし' : yen(x.kintoLine) + '\u200b以下', yen(x.total)]);
     });
   }
 
