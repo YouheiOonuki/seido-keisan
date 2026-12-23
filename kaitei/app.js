@@ -79,6 +79,10 @@
     });
     document.querySelectorAll('.kt-year').forEach(function (sec) { sec.hidden = !sec.querySelector('.kt-item:not([hidden])'); });
     document.querySelectorAll('.kt-simple li').forEach(function (li) { li.hidden = !(current === 'all' || li.getAttribute('data-cat') === current); });
+    // 大綱の案が 1 つも残らない分類では、節と入口のリンクも隠す
+    var draft = document.getElementById('taiko');
+    draft.hidden = !draft.querySelector('li:not([hidden])');
+    document.getElementById('draft-link').hidden = draft.hidden;
     var pastN = past.querySelectorAll('.kt-item:not([hidden])').length;
     past.hidden = !pastN;
     pastSum.textContent = '施行済み（' + pastN + ' 件）';

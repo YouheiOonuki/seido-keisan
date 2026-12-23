@@ -29,7 +29,9 @@ test('generated（生成日）: JSON と ics の中にあり、中身が同じ�
   assert.deepEqual(d.source, [...new Set(V.SOURCES.map(s => s.url))]);
   for (const u of d.source) assert.match(u, /^https:\/\//);
   const ics = read('data/kaitei.ics');
-  assert.equal(B.generatedOf(ics), d.generated);
+  // 生成日はファイルごと（.ics に入らない pending だけが変わった時は、JSON の方だけ新しくなる）
+  assert.match(B.generatedOf(ics), /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(B.generatedOf(ics) <= d.generated, '.ics の行は JSON にも在る');
   // 中身が同じなら、日付が変わっても同じファイル
   const json = read('data/kaitei.json');
   assert.equal(B.stamp(B.buildJson, json), json);

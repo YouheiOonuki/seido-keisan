@@ -72,7 +72,7 @@ export function buildJson(generated = today()) {
       sources: y.src.map(k => ({ label: srcByKey[k].label, url: srcByKey[k].url, checked: checkedOf(srcByKey[k]) })),
     })),
     pending: V.PENDING.map(p => ({
-      status: p.status, category: p.cat, title: p.title, what: p.what,
+      status: p.status, draft: !!p.draft, category: p.cat, title: p.title, what: p.what, ...(p.when ? { when: p.when } : {}),
       tools: p.tools.map(tool),
       sources: p.src.map(k => ({ label: srcByKey[k].label, url: srcByKey[k].url, checked: checkedOf(srcByKey[k]) })),
     })),
