@@ -465,15 +465,15 @@ test('育休: 前の形の保存（全部の欄が在る）は触った値。全
   if (r.papa) assert.deepEqual([p.$('dt-own').textContent, p.$('s-own').textContent], ['出生時育児休業給付金', yen(r.papa.amount)]);
 });
 
-test('育休: 休む間に払う住民税が、開いた時から 1 行で出る。住民税の計算へ、見立てた年収を持って行く（例の間・行き先に入力がある時は書かない。Q-2324）', () => {
+test('育休: 休業中に払う住民税が、開いた時から 1 行で出る。住民税の計算へ、見立てた年収を持って行く（例の間・行き先に入力がある時は書かない。Q-2324）', () => {
   const st = { salary: 300000, dueDate: '2027-04-10' };
   const keep = (o) => { const p = openPage(IKUKYU, 'ikukyu/app.js', o); p.saved = () => JSON.parse(p.sb.localStorage.getItem('seido-keisan_juminzei_draft')); return p; };
   let p = keep({});
-  assert.match(p.$('jumin-line').textContent, /^休む間に払う住民税の目安: .*約[\d,]+円/);
+  assert.match(p.$('jumin-line').textContent, /^休業中に払う住民税の目安: .*約[\d,]+円/);
   p.$('to-juminzei').fire('click', {});
   assert.equal(p.saved(), null, '例の年収は持って行かない');
   p = keep({ ikukyu_draft: st });
-  assert.equal(p.$('jumin-line').textContent, '休む間に払う住民税の目安: 最後の給与からまとめて 約37,500円（2027年2月）、自分で 約150,500円（2027年6月〜2028年1月の4回）');
+  assert.equal(p.$('jumin-line').textContent, '休業中に払う住民税の目安: 最後の給与からまとめて 約37,500円（2027年2月）、自分で 約150,500円（2027年6月〜2028年1月の4回）');
   assert.match(p.$('jumin-how').textContent, /^ 住民税は、2月に休みに入ると、5月分までを最後の給与から/);
   p.$('to-juminzei').fire('click', {});
   assert.deepEqual(p.saved(), { income: 3600000, shakai: 528840 });
@@ -989,7 +989,7 @@ test('高額療養費: 区分ウ・窓口 92,940 円・3割を入れると、面
   assert.equal(p.$('r-two').hidden, false);
   assert.equal(p.$('r-big').textContent, '86,038');
   assert.equal(nextLine(p), 'あとから\u00a06,902円戻る。');
-  assert.deepEqual([p.$('r-second').hidden, p.$('r-second').textContent], [false, '窓口で上限まで払って止まっていたなら\u00a092,940円。']);
+  assert.deepEqual([p.$('r-second').hidden, p.$('r-second').textContent], [false, '窓口で限度額まで支払っていた場合は\u00a092,940円。']);
   assert.deepEqual(['r-two-a-self', 'r-two-a', 'r-two-a-cost', 'r-two-b-self', 'r-two-b', 'r-two-b-cost'].map(id => p.$(id).textContent),
     ['86,038円', '6,902円', '309,800円', '92,940円', '0円', '1,000,000円']);
   enter(p, 'cost0', '1000000');

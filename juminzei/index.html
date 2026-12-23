@@ -194,7 +194,7 @@
               <p class="small">16歳未満の子に扶養控除はありません。年齢は令和8年12月31日時点です（16歳未満は平成23年1月2日以後生まれ、19〜22歳は平成16年1月2日〜平成20年1月1日生まれ、70歳以上は昭和32年1月1日以前生まれ）。</p>
             </details>
             <div id="rels"></div>
-            <button type="button" class="btn" id="add-rel">＋ 親族を足す</button>
+            <button type="button" class="btn" id="add-rel">＋ 親族を追加</button>
           </details>
           <details class="v3-opt" id="opt-self">
             <summary>本人のこと <span class="opt-state" id="sum-self">なし</span></summary>
@@ -288,7 +288,7 @@
             <p id="setai-split" hidden></p>
           </div>
           <details class="v3-opt">
-            <summary>境目の額</summary>
+            <summary>非課税になる収入の上限</summary>
             <p class="small" id="line-note"></p>
             <table class="cmp kyuchi-split" id="kyuchi-split" hidden>
               <thead><tr><th scope="col">級地</th><th scope="col">均等割が非課税（給与の収入）</th><th scope="col">住民税（年額）</th></tr></thead>
@@ -342,7 +342,7 @@
             <div class="btn-row">
               <button type="button" class="btn" id="export">ファイルに書き出す</button>
               <button type="button" class="btn" id="import">ファイルから読み込む</button>
-              <button type="button" class="btn" data-reset-storage="seido-keisan_juminzei_draft">保存した内容をすべて消す（初期状態に戻す）</button>
+              <button type="button" class="btn" data-reset-storage="seido-keisan_juminzei_draft">保存したデータをすべて削除（初期状態に戻す）</button>
               <input type="file" id="import-file" accept="application/json,.json" hidden>
             </div>
             <p class="small" id="file-msg" role="status"></p>

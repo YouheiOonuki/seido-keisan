@@ -233,7 +233,7 @@
     reader.onerror = function () { fileMsg('ファイルを読み込めませんでした。'); };
     reader.readAsText(f);
   });
-  // 保存を消すのは全ツール共通の「保存した内容をすべて消す」ボタン（../reset-storage.js）
+  // 保存を消すのは全ツール共通の「保存したデータをすべて削除」ボタン（../reset-storage.js）
 
   // --- 制度の確認日（一定期間たったら注意） ---
   (function () {

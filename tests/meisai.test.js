@@ -207,7 +207,7 @@ test('(g) 明細書の画面と lib はどこにも送信しない（fetch・sen
   assert.doesNotMatch(html, /type="file"[^>]*accept="image|capture/);   // 写真のボタンは置かない（枝 2）
 });
 
-test('画面: 読む script が全部あり、「保存した内容をすべて消す」が箱のキーを消す', () => {
+test('画面: 読む script が全部あり、「保存したデータをすべて削除」が箱のキーを消す', () => {
   const html = fs.readFileSync(path.join(ROOT, 'iryohi/meisai/index.html'), 'utf8');
   for (const m of html.matchAll(/<script src="(\.[^"]+)"/g)) assert.ok(fs.existsSync(path.join(ROOT, 'iryohi/meisai', m[1])), m[1]);
   assert.match(html, /data-reset-storage="seido-keisan_box"/);

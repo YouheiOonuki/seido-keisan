@@ -1,5 +1,5 @@
 'use strict';
-// 制度の計算機のトップは「声で入れる」（声をサーバーで文字にする。lib/voice-input.js）の道具を並べるので、
+// 制度の計算機のトップは「音声で入力」（声をサーバーで文字にする。lib/voice-input.js）の道具を並べるので、
 // 「入力は外部に送信しない」と言い切る字を置かない（オーナーが本館の /all/ で見つけた誤りと同じ型）
 const test = require('node:test');
 const assert = require('node:assert/strict');

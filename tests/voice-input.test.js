@@ -62,7 +62,7 @@ test('3 ページ: 声の箱（最初は隠す）・例外文・voice-input.js�
 });
 
 test('3 ページの断り書き: 「外部には送信されません」と書かず、声を送ることと保存しないことを書く（D589・D595。主語つき D665）', () => {
-  const SEND = '「声で入れる」を使った時だけ、録った声を文字にするためにサーバーへ送ります。';
+  const SEND = '「音声で入力」を使った時だけ、録った声を文字にするためにサーバーへ送ります。';
   const VOICES = { [PAGES.kuriage]: '「音声で入力」を使った時だけ、録音した音声を文字にするためにサーバーへ送信します。サーバーは、音声も文字も保存しません。' };
   for (const dir of Object.values(PAGES)) {
     const html = fs.readFileSync(path.join(ROOT, dir, 'index.html'), 'utf8');

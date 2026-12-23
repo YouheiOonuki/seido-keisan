@@ -111,7 +111,7 @@
       '<label>割合<select data-r="rate"><option value="0.3">3割</option><option value="0.2">2割</option><option value="0.1">1割</option></select></label>' +
       '<label class="wide">医療費（10割）<span class="money"><input type="number" data-r="cost" inputmode="numeric" min="0" step="1" placeholder="例：100000"><span class="unit">円</span></span></label>' +
       '</div>' +
-      '<button type="button" class="btn del" aria-label="この行を消す">消す</button>';
+      '<button type="button" class="btn del" aria-label="この行を削除">削除</button>';
     var r = state.rows[i];
     li.querySelectorAll('[data-r]').forEach(function (el) { var v = r[el.dataset.r]; el.value = el.dataset.r === 'cost' ? (v ? String(v) : '') : String(v); });
     return li;
@@ -312,7 +312,7 @@
     $('r-lead').textContent = 'この月の自己負担';
     V3.num('r-big', Math.round(r.self).toLocaleString('ja-JP'), '円');
     if (alt) {
-      $('r-second').textContent = '窓口で上限まで払って止まっていたなら\u00a0' + yen(alt.self) + '。';
+      $('r-second').textContent = '窓口で限度額まで支払っていた場合は\u00a0' + yen(alt.self) + '。';
       $('r-two-a').textContent = yen(r.refund);
       $('r-two-a-self').textContent = yen(r.self);
       $('r-two-a-cost').textContent = yen(r0.cost);
@@ -516,7 +516,7 @@
     reader.onerror = function () { fileMsg('ファイルを読み込めませんでした。'); };
     reader.readAsText(f);
   });
-  // 保存を消すのは全ツール共通の「保存した内容をすべて消す」ボタン（../reset-storage.js）
+  // 保存を消すのは全ツール共通の「保存したデータをすべて削除」ボタン（../reset-storage.js）
 
   // --- 確認日（一定期間たったら注意） ---
   (function () {

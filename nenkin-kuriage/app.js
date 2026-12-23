@@ -170,7 +170,7 @@
     var lines = list.map(function (x) { return man(x.line) + '（' + x.kyuchi + '級地）'; }).join('・');
     var a = r.k1 === r.k2 ? ageStr(C.ageOf(r.k1)) + 'から' : 'この受け取り方';
     return (list.length < all ? list.map(function (x) { return x.kyuchi + '級地'; }).join('・') + 'では、' : '') +
-      '65歳から（年\u2060' + man(r.baseTotal) + '）なら' + (t.crossKakyu ? '、加給年金が付く間を除いて' : '') + '住民税はかかりません。' + a + '（年\u2060' + man(r.total) + '）だと\u200b年\u2060' + yen(T.year(r.total, true, list[0].kyuchi).juminzei) + 'かかります。かかり始める境目は、年金が年' + lines + 'を超えた時です。';
+      '65歳から（年\u2060' + man(r.baseTotal) + '）なら' + (t.crossKakyu ? '、加給年金が付く間を除いて' : '') + '住民税はかかりません。' + a + '（年\u2060' + man(r.total) + '）だと\u200b年\u2060' + yen(T.year(r.total, true, list[0].kyuchi).juminzei) + 'かかります。かかり始めるのは、年金が年' + lines + 'を超えた時です。';
   }
 
   function render() {
@@ -275,7 +275,7 @@
     rateRow('老齢基礎年金の増減', r.k1, r.pct1);
     if (d.kosei) rateRow('老齢厚生年金の増減', r.k2, r.pct2);
     if (d.kosei && r.k2 > 0 && r.avg < 1) {
-      tr(tb2, ['在職で止まる額（月）', '（' + yen(d.kosei / 12) + ' ＋ ' + yen(d.wage) + ' − ' + man(V.zairo.base) + '）÷ 2 ＝ ' + yen(r.stop)]);
+      tr(tb2, ['在職による支給停止額（月）', '（' + yen(d.kosei / 12) + ' ＋ ' + yen(d.wage) + ' − ' + man(V.zairo.base) + '）÷ 2 ＝ ' + yen(r.stop)]);
       tr(tb2, ['平均支給率', (Math.round(r.avg * 10000) / 100) + '%']);
     }
     tr(tb2, ['年額（1円未満は四捨五入）', yen(r.kiso) + ' ＋ ' + yen(r.kosei) + ' ＝ ' + yen(r.total)]);
@@ -295,7 +295,7 @@
       tr(tb3, [x.age + '歳', pctStr(x.pct), yen(x.total), b], x.k === r.k1 && same ? 'cur' : '');
     });
 
-    $('work-note').textContent = d.wage ? '在職で止まる額は月' + yen(r.stop) + '（' + V.zairo.fiscalYear + 'の基準額' + man(V.zairo.base) + 'で計算。基準額は毎年度変わる）。' : '';
+    $('work-note').textContent = d.wage ? '在職による支給停止額は月' + yen(r.stop) + '（' + V.zairo.fiscalYear + 'の基準額' + man(V.zairo.base) + 'で計算。基準額は毎年度変わる）。' : '';
 
     setBar((same || !d.kosei ? a1 + 'から ' : d.kiso ? '' : a2 + 'から ') + '年 ' + yen(r.total));
     if (!all) window.yzUsed?.();
@@ -424,7 +424,7 @@
     reader.onerror = function () { fileMsg('ファイルを読み込めませんでした。'); };
     reader.readAsText(f);
   });
-  // 保存を消すのは全ツール共通の「保存した内容をすべて消す」ボタン（../reset-storage.js）
+  // 保存を消すのは全ツール共通の「保存したデータをすべて削除」ボタン（../reset-storage.js）
 
   // --- 確認日（一定期間たったら注意。在職老齢年金の基準額は毎年度変わる） ---
   (function () {
