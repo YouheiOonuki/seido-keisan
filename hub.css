@@ -41,7 +41,11 @@ html .hy-c b a { display: flex; align-items: center; justify-content: center; wi
 .hy-out li > small { font-size: 15px; }
 .hy-out .hy-v { margin: 0; padding: 4px 0 0; text-align: left; font-size: clamp(20px, 3.4vw - 6px, 50px); }
 
+.hub-jump { display: none; }
+
 @media (max-width: 800px) {
+  .hub-jump { display: flex; justify-content: space-between; gap: 4px; margin: 6px var(--gut) 0; border-bottom: 1px solid var(--border); }
+  .hub-jump a { display: inline-flex; align-items: center; min-height: 48px; font-size: min(16px, 4.1vw); white-space: nowrap; }
   .v3-top h1 { padding: 14px var(--gut) 0; font-size: 26px; }
   .hy { padding: 0 var(--gut) 18px; }
   .hy-in { grid-template-columns: auto 1fr; margin-bottom: 8px; }
