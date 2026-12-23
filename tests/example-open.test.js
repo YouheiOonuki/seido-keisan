@@ -783,8 +783,10 @@ test('高校無償化の次の 1 文: 春に用意する額は、lib の spring 
   assert.equal(back({ pref: '埼玉県', saitamaKubun: 'k1' }), 'うち800,200円は後で戻る（埼玉県の343,000円は、先に授業料などから引く学校もある）。');
   assert.equal(back({ pref: '愛知県' }), 'うち457,200円は後で戻る。愛知県の200,000円は、受け取り方を学校に聞く。');
   assert.equal(back({ pref: '兵庫県', hyogoHikazei: true }), 'うち507,200円は後で戻る。');
-  assert.equal(back({ pref: '大阪府' }), '');
-  assert.equal(kokoNext(openKoko({ ...o, pref: '大阪府' })), '入学の春に用意する額は、250,000円。');
+  assert.doesNotMatch(back({ pref: '大阪府' }), /戻る/);
+  assert.equal(kokoNext(openKoko({ ...o, pref: '大阪府' })), '入学の春に用意する額は、250,000円。大阪府内の就学支援推進校なら、施設費などは払わない。府外の推進校は、払い方を学校に聞く。');
+  assert.equal(kokoNext(openKoko({ ...o, shisetsu: undefined, pref: '大阪府' })), '入学の春に用意する額は、250,000円。', '施設費が無ければ、理由は出さない');
+  assert.doesNotMatch(kokoNext(openKoko({ ...o, pref: '大阪府', osakaSuishin: false })), /払わない/);
   assert.equal(kokoNext(openKoko({ ...o, nyugaku: undefined, pref: '大阪府', osakaSuishin: true })), null, '春に払う額が 0 円なら置かない');
   assert.equal(kokoNext(openKoko({ ...o, status: 'gai' })), null, '新制度の対象外の生徒は、集め方の額を出していない');
 });
@@ -1483,4 +1485,36 @@ test('ほかの計算のページ: 条件の行に名前の出ない欄で答え
   assert.deepEqual([da({}, 'ja'), da({ ep: { months: 36, last: '2026-06', salary: 200000, bonus: 400000, bonusCount: 3 } }, 'ja')], [0, 1]);
   const iryo = at(IRYOHI, 'iryohi/app.js', 'iryohi', IRYO_ONE);
   assert.deepEqual([iryo({}), iryo({ self: 20000 })], [0, 0], 'セルフメディケーション税制は、医療費控除より少ない間は面を変えない');
+});
+
+// 幅 320 で横にはみ出さない（Q-2488）。画面での実測は scrollWidth。ここは、その形が外れていないかだけを見る
+test('幅 320: 途中の計算の名前の列は残りの幅まで縮む。級地の表と支援金の見込みは、名前を上の段に置く', () => {
+  assert.match(read('skin-v3.css'), /\.v3-rest #steps th \{ overflow-wrap: anywhere; \}/);
+  for (const [css, id, n, w] of [['juminzei/juminzei.css', 'kyuchi-split', 2, 559], ['shienkin/shienkin.css', 'mikomi', 3, 359]]) {
+    const at = read(css).split(`@media screen and (max-width: ${w}px) {`)[1] || '';
+    assert.ok(at.includes(`#${id} tr { display: grid; grid-template-columns: repeat(${n}, minmax(0, 1fr));`), id);
+    assert.ok(at.includes(`#${id} tr > :first-child { grid-column: 1 / -1;`), id);
+    assert.doesNotMatch(at, /font-size/, '字を小さくして収めない');
+  }
+});
+
+test('狭い幅: 額が 3 列の表（住民税の内訳、年度の比べ）は、上の段に名前と最後の列、下の段に 2 つの額', () => {
+  const at = read('skin-v3.css').split('@media screen and (max-width: 559px) {')[1].split(/\r?\n\}/)[0];
+  assert.match(at, /:is\(#breakdown, #cmp\) tr \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(at, /tr > :is\(:first-child, :nth-child\(4\)\) \{ grid-row: 1;/);
+  assert.doesNotMatch(at, /font-size/, '字を小さくして収めない');
+  for (const [p, id] of [['juminzei', 'breakdown'], ['juminzei', 'cmp'], ['nenmatsu', 'cmp']]) {
+    const head = read(p + '/index.html').split(`id="${id}">`)[1].split('</thead>')[0];
+    assert.equal(head.match(/<th /g).length, 4, p + '#' + id + ' の列が 4 つでないと、段の組が合わない');
+  }
+});
+
+test('幅 320: 比べの表と税の内訳の表は、横に送る枠の中', () => {
+  for (const d of fs.readdirSync(path.join(__dirname, '..')).filter(x => fs.existsSync(path.join(__dirname, '..', x, 'index.html')))) {
+    const html = read(d + '/index.html');
+    if (!html.includes('skin-v3.css')) continue;
+    for (const m of html.matchAll(/<table class="cmp" id="(breakdown|cmp|futari-table)">/g)) {
+      assert.match(html.slice(0, m.index), /<div class="table-wrap" tabindex="0">\s*$/, d + '#' + m[1]);
+    }
+  }
 });
