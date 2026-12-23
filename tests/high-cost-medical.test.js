@@ -80,7 +80,7 @@ test('値を写していない。使い方ページの控えの表が値ファ�
   const p = K.periodById('r8');
   const f = (l) => l.thr ? '¥' + l.base.toLocaleString('en-US') + ' + (cost − ¥' + l.thr.toLocaleString('en-US') + ') × 1%' : '¥' + l.base.toLocaleString('en-US');
   for (const c of H.catsFor(p, 'u70')) {
-    const cell = f(c.u70) + ' (¥' + c.u70.many.toLocaleString('en-US') + ')</td><td>¥' + c.year.toLocaleString('en-US') + '</td>';
+    const cell = f(c.u70) + ' (¥' + c.u70.many.toLocaleString('en-US') + ')</td><td data-l="Yearly cap">¥' + c.year.toLocaleString('en-US') + '</td>';
     assert.ok(html.includes(cell), c.id + ' ' + cell);
   }
   assert.ok(html.includes('data-v="ex">' + K.limitFor('r8', 'u', 'u70', 1000000, false).toLocaleString('en-US') + '<'));

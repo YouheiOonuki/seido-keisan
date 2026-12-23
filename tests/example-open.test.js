@@ -865,8 +865,8 @@ test('支援金: 前の形の保存（全部の欄が在る）は触った値。
   assert.deepEqual(openPage(SHIENKIN, 'shienkin/app.js', { shienkin_draft: C.normalizeInput({}) }).marks, { kind: true, amount: true });
 });
 
-test('v3 でない個人年金の頁は、例の 1 行の入れ物が結果の見出しの横にある', () => {
-  assert.match(read('nenmatsu/kojin-nenkin/index.html'), /<div class="result-head"><h2 id="h-result">[^<]+<\/h2><p class="example-line" id="r-example" hidden><\/p><\/div>/);
+test('個人年金の頁（v3）は、例の 1 行の入れ物が答えの面の条件の行にある', () => {
+  assert.match(read('nenmatsu/kojin-nenkin/index.html'), /<p class="v3-lead"><span class="v3-cond" id="r-example" hidden><\/span><span id="r-lead">/);
 });
 
 // --- 原点 第 2 回の 5 枚（Q-2193）: 例の答えは、同じ値を lib に渡した答えと同じ。保存した入力がある時は例を出さない ---

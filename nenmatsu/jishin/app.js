@@ -10,6 +10,7 @@
   var TAX = window.TaxValues;
   var $ = function (id) { return document.getElementById(id); };
   var DASH = '—';
+  var setBar = window.ScreenParts.fixbar({ waitForUser: true });
 
   function yen(n) { return n.toLocaleString('ja-JP') + '円'; }
   function setText(id, t) { var e = $(id); if (e.textContent !== t) e.textContent = t; }
@@ -27,17 +28,16 @@
     setText('kyucho-yomi', yomi(r.input.kyucho));
     setText('st-kyucho', r.input.kyucho ? yen(r.input.kyucho) : 'なし');
     setText('r-lead', '所得税（' + r.year + '）');
-    setText('h-shotoku', '所得税（' + r.year + '）');
     setText('h-jumin', '住民税（' + r.nendo + '）');
     if (r.empty) {
-      ['r-big', 's-jishin', 'j-jishin'].forEach(function (id) { setText(id, DASH); });
-      setText('r-detail', '');
+      window.ScreenV3.num('r-big', DASH, '円');
+      setText('j-jishin', DASH);
+      setBar('');
       return;
     }
-    setText('r-big', yen(r.shotoku.jishin));
-    setText('r-detail', '住民税（' + r.nendo + '） ' + yen(r.jumin.jishin));
-    setText('s-jishin', yen(r.shotoku.jishin));
+    window.ScreenV3.num('r-big', r.shotoku.jishin.toLocaleString('ja-JP'), '円');
     setText('j-jishin', yen(r.jumin.jishin));
+    setBar('所得税 ' + yen(r.shotoku.jishin));
     window.yzUsed?.();
   }
 
