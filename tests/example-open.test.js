@@ -692,7 +692,7 @@ const ymEn = s => new Date(s + '-01T00:00:00Z').toLocaleDateString('en-US', { mo
 test('Japan pension refund: 開いた時、日本語の頁と同じ例の答えが英語で出て、3 つの欄に英語の印が付く', () => {
   const p = openPension(), r = p.sb.PensionRefund.calc({ ep: { months: 36, salary: 200000, last: lastMonth() } });
   assert.equal(enCond(p), `Example: 36 months of Employees’ Pension (to ${ymEn(lastMonth())}), ¥200,000 a month`);
-  assert.equal(p.$('r-lead').textContent, 'Estimated refund paid to you');
+  assert.equal(p.$('r-lead').textContent, 'Estimated pension refund paid to you');
   assert.equal(p.$('r-big').textContent, num(r.total));
   assert.equal(dattaiNext(p), `Filing a tax return can get back ${enYen(r.tax.refundMin)} in withheld tax.`);
   assert.deepEqual(['s-ep', 's-tax', 's-np', 's-refund'].map(id => p.$(id).hidden ? null : p.$(id).textContent), [enYen(r.ep.amount), '−' + enYen(r.ep.withheld), null, enYen(r.tax.refundMin)]);
@@ -717,7 +717,7 @@ test('Japan pension refund: どの入力でも、大きい数字は日本語の�
 });
 test('Japan pension refund: 請求の期限を過ぎた人の面に、額・次の 1 文・内訳を出さない', () => {
   const p = openPension({ ep: { months: '36', salary: '200000', last: '2020-12' }, left: '2021-01-10' });
-  assert.equal(p.$('r-cond').textContent, 'No address in Japan from January 10, 2021');
+  assert.equal(p.$('r-cond').textContent, 'Left Japan on January 10, 2021');
   assert.equal(p.$('r-big').textContent, 'Past deadline');
   assert.deepEqual([dattaiNext(p), p.$('rows').hidden, p.$('r-pay').textContent], [null, true, '']);
   assert.doesNotMatch(['r-cond', 'r-lead', 'r-big', 'r-detail'].map(i => p.$(i).textContent).join(' ') + p.bar.text, /¥/);

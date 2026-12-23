@@ -16,12 +16,15 @@
 @media (max-width: 374px) { #steps :is(th, td) { word-break: normal; word-break: auto-phrase; } }   /* 狭い幅: 額は折らず、名前の側を折る */
 
 /* --- 英語の頁だけ: 語が長いので、欄の名前を箱の上に置く幅（.is-top）では日付の箱も行の幅いっぱいに。単位と例の印は 2 段 --- */
+/* 欧文の字体を先に: 日本語の字体では Employees’ の ’ が全角の幅になる。計算の頁だけ（使い方の頁は data-field を持たない） */
+html:lang(en)[data-field] { --font-ui: "Segoe UI", "Helvetica Neue", Roboto, Arial, "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif; }
 html:lang(en) .v3-num small { margin: 0 0.08em 0 0; font-size: 0.45em; }
 html:lang(en) :is(.v3-next > span, #next-end, #r-agent) { display: inline; }
 html:lang(en) .v3-lead > .v3-cond { word-break: normal; }
 html:lang(en) .v3-v { align-items: center; }
 html:lang(en) .v3-v i { min-width: 70px; text-align: left; line-height: 1.35; }
 html:lang(en) .v3-sub { text-wrap: pretty; }
+html:lang(en) #r-lead { text-wrap: balance; }   /* 最後の 1 語だけの行を作らない */
 html:lang(en) .v3-v input[type="month"] { font-size: 16px; padding: 0 8px; }   /* September 2026 が欠けない */
 html:lang(en) .v3-ex { display: block; margin-left: 0; }
 @media (max-width: 800px), (min-width: 961px) and (max-width: 1239px) {
