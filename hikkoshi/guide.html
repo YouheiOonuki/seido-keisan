@@ -49,19 +49,29 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>引越しの転入届は何日以内？手続きの期限と使い方</h1>
-    <p class="subtitle">使い方・期限の数え方・根拠と確認日・よくある質問</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
+
+    <h1>引越しの転入届は何日以内？手続きの期限と使い方</h1>
 
     <p class="card">転入届と転居届は、引越した日から14日以内です。転出届は「あらかじめ」（引越しの前）に出すもので、日数の定めはありません。</p>
 
-    <p class="card" style="text-align:center"><a href="./">▶ 引越しの日から手続きの一覧と期限を出す</a></p>
+    <p class="card"><a href="./">引越しの日から手続きの一覧と期限を出す</a></p>
+    <p class="subtitle">使い方・期限の数え方・根拠と確認日・よくある質問</p>
 
     <article class="card content">
       <h2>使い方</h2>
@@ -183,7 +193,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -197,6 +207,7 @@
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
 
+  <script src="../screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
