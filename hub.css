@@ -1,0 +1,77 @@
+/* 制度の計算の入口（index.html だけ）。一覧の見た目は skin-v3.css のトップの物。主役は例の源泉徴収票 */
+.hub-sec { margin: 0 var(--gut) 44px; }
+.hub-sec h2 { margin-bottom: 12px; }
+.yt-urows { min-height: 132px; }
+.hub-en { display: flex; flex-wrap: wrap; gap: 0 20px; align-items: center; }
+.hub-en a { display: inline-flex; align-items: center; min-height: var(--tap); }
+#kaitei { margin-top: 56px; }
+.hub-policy { font-size: 15px; line-height: 1.6; color: var(--muted); }
+html .hub-policy h2 { font-size: 16px; margin-bottom: 6px; }
+html .hub-policy ul { padding-left: 1.3em; }
+
+/* ジャンルの帯の「税とお金」から、題、票、票から決まる 4 つまでが 1 つの青でつながる */
+.v3-top h1 { margin: 0; padding: 22px var(--gut) 0; font-size: 34px; line-height: 1.3; }
+.v3-top h1, .hy { background: #1f3f8f; }
+.v3-top h1, .hy-in, .hy-out { color: #ffffff; }
+.hy { padding: 6px var(--gut) 30px; font-variant-numeric: tabular-nums; }
+.hy-in { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 0 20px; margin-bottom: 10px; font-size: 22px; font-weight: 700; }
+.hy-in output { display: flex; align-items: baseline; font-size: 22px; font-weight: 700; }
+.hy-in output b { min-width: 2.35em; font-size: 60px; line-height: 1.2; letter-spacing: -0.03em; text-align: right; margin-right: 6px; }
+.hy-in input { width: 100%; height: var(--tap); margin: 0; accent-color: #ffffff; cursor: ew-resize; touch-action: pan-y; }
+/* 票。紙は暗い時も白いまま（紙の写し） */
+.hy-paper { --ink: #1f3f8f; padding: 12px 22px 14px; background: #ffffff; color: #14181b; }
+.hy-cap { position: relative; margin-bottom: 10px; color: var(--ink); font-size: 20px; text-align: center; }
+.hy-cap span + span { font-size: 26px; font-weight: 700; letter-spacing: 0.12em; margin-left: 12px; }
+.hy-cap em { position: absolute; right: 0; top: 0; width: 64px; height: 38px; border: 3px solid #b3261e; color: #b3261e; font-style: normal; font-size: 22px; font-weight: 700; line-height: 32px; text-align: center; }
+.hy-g { display: grid; grid-template-columns: 0.7fr repeat(4, minmax(0, 1.35fr)); border: 2px solid var(--ink); }
+.hy-c { display: flex; flex-direction: column; min-height: 96px; border-left: 1px solid var(--ink); border-top: 1px solid var(--ink); margin: -1px 0 0 -1px; }
+.hy-c b { display: flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 0 6px; border-bottom: 1px solid var(--ink); color: var(--ink); font-size: 15px; font-weight: 400; line-height: 1.3; text-align: center; }
+html .hy-c b a { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 43px; color: var(--ink); }
+.hy-v { margin-top: auto; padding: 0 12px 8px; font-size: clamp(18px, 2.5vw - 2px, 40px); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; text-align: right; white-space: nowrap; }
+.hy-v small { margin-left: 3px; font-size: 14px; font-weight: 400; letter-spacing: 0; }
+.c-shu .hy-v { font-size: 20px; text-align: center; font-weight: 400; padding-bottom: 16px; }
+.c-sha { grid-column: 1 / 3; }
+.c-shi, .c-zei { border-left-width: 1px; }
+.hy-c.c-teki { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 44px; gap: 18px; font-size: 16px; }
+.hy-c.c-teki b { align-self: stretch; min-width: 90px; border: 0; border-right: 1px solid var(--ink); }
+.hy-out { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin-top: 22px; border-top: 1px solid #ffffff; }
+.hy-out li { display: flex; flex-direction: column; padding: 6px 14px 0; border-left: 1px solid #ffffff; }
+.hy-out li:first-child { padding-left: 0; border-left: 0; }
+.hy-out a { align-self: flex-start; display: inline-flex; align-items: center; min-height: var(--tap); font-size: 20px; font-weight: 700; }
+.hy-out li > small { font-size: 15px; }
+.hy-out .hy-v { margin: 0; padding: 4px 0 0; text-align: left; font-size: clamp(20px, 3.4vw - 6px, 50px); }
+
+.hub-jump { display: none; }
+
+@media (max-width: 800px) {
+  .hub-jump { display: flex; justify-content: space-between; gap: 4px; margin: 6px var(--gut) 0; border-bottom: 1px solid var(--border); }
+  .hub-jump a { display: inline-flex; align-items: center; min-height: 48px; font-size: min(16px, 4.1vw); white-space: nowrap; }
+  .v3-top h1 { padding: 14px var(--gut) 0; font-size: 26px; }
+  .hy { padding: 0 var(--gut) 18px; }
+  .hy-in { grid-template-columns: auto 1fr; margin-bottom: 8px; }
+  .hy-in output b { font-size: 50px; min-width: 0; }
+  .hy-in input { grid-column: 1 / -1; }
+  .hy-paper { margin: 0 calc(6px - var(--gut)); padding: 10px 8px 10px; }
+  .hy-cap { font-size: 14px; text-align: left; margin-bottom: 8px; }
+  .hy-cap span + span { font-size: 18px; letter-spacing: 0.04em; margin-left: 6px; }
+  .hy-cap em { width: 44px; height: 28px; top: -2px; border-width: 2px; font-size: 16px; line-height: 24px; }
+  .hy-g { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hy-c { min-height: 88px; }
+  .hy-c b { font-size: 15px; }
+  .c-shu { display: none; }
+  .c-sha { grid-column: auto; }
+  .hy-c.c-sei, .hy-c.c-jis { min-height: 44px; }
+  .hy-c.c-sei b, .hy-c.c-jis b { flex: 1; border: 0; }
+  .hy-c.c-sei b a, .hy-c.c-jis b a { min-height: var(--tap); }
+  .c-kis { order: -1; }
+  .c-shi, .c-kyu, .c-kojo, .c-zei, .c-sha { order: -2; }
+  .hy-v { font-size: min(22px, 5.4vw); padding: 0 8px 6px; }
+  .hy-c.c-teki { gap: 10px; font-size: 15px; }
+  .hy-c.c-teki b { min-width: 52px; }
+  .hy-out { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+  .hy-out li { padding: 4px 0 8px 12px; border-bottom: 1px solid #ffffff; }
+  .hy-out li:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .hy-out a { font-size: 18px; }
+  .hy-out .hy-v { font-size: min(22px, 5.4vw); }
+}
+@media print { .hy { background: none; padding: 0; } .hy-in input { display: none; } .hy-in, .hy-out { color: #14181b; } .v3-top h1 { background: none; } }

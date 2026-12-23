@@ -193,7 +193,7 @@ test('この頁への道は、地震の頁と同じ 3 か所に 1 つずつ（Q-
     assert.equal(s.split(link).length, 2, f);
     assert.ok(s.indexOf(jishin) >= 0, f);
   }
-  assert.ok(read('index.html').includes('<span class="name">個人年金保険料控除の計算（令和8年分）</span>'));
+  assert.ok(read('index.html').includes('<li><a href="./nenmatsu/kojin-nenkin/"><span class="yt-cn">個人年金保険料控除</span>'));
 });
 
 test('sitemap に画面と使い方の頁が 1 つずつ', () => {
