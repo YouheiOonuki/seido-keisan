@@ -163,6 +163,8 @@ html .v3-rest .rels > summary::after { content: "＋" / ""; font-weight: 700; }
 html .v3-rest .rels[open] > summary::after { content: "−" / ""; }
 /* 表の字は、語や数字の途中で折らない（全体の overflow-wrap: anywhere は、表では列を 1 字の幅まで縮める） */
 .v3-rest :is(th, td) { overflow-wrap: break-word; }
+/* 途中の計算: 名前の列は、額の列の残りの幅まで縮める（長い語が残りに入らない時だけ、語の途中で折る） */
+.v3-rest #steps th { overflow-wrap: anywhere; }
 /* 数字の列は、見出しも数字と同じ右寄せ */
 html .v3-rest :is(.cmp, .tbl) thead th:not(:first-child) { text-align: right; }
 html .v3-opt > summary .opt-state { flex: none; max-width: 50%; word-break: keep-all; margin-left: auto; font-size: 15px; font-weight: 400; color: var(--muted); text-align: right; }

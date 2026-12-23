@@ -1484,3 +1484,24 @@ test('ほかの計算のページ: 条件の行に名前の出ない欄で答え
   const iryo = at(IRYOHI, 'iryohi/app.js', 'iryohi', IRYO_ONE);
   assert.deepEqual([iryo({}), iryo({ self: 20000 })], [0, 0], 'セルフメディケーション税制は、医療費控除より少ない間は面を変えない');
 });
+
+// 幅 320 で横にはみ出さない（Q-2488）。画面での実測は scrollWidth。ここは、その形が外れていないかだけを見る
+test('幅 320: 途中の計算の名前の列は残りの幅まで縮む。級地の表と支援金の見込みは、名前を上の段に置く', () => {
+  assert.match(read('skin-v3.css'), /\.v3-rest #steps th \{ overflow-wrap: anywhere; \}/);
+  for (const [css, id, n] of [['juminzei/juminzei.css', 'kyuchi-split', 2], ['shienkin/shienkin.css', 'mikomi', 3]]) {
+    const at = read(css).split('@media screen and (max-width: 359px) {')[1] || '';
+    assert.ok(at.includes(`#${id} tr { display: grid; grid-template-columns: repeat(${n}, minmax(0, 1fr));`), id);
+    assert.ok(at.includes(`#${id} tr > :first-child { grid-column: 1 / -1;`), id);
+    assert.doesNotMatch(at, /font-size/, '字を小さくして収めない');
+  }
+});
+
+test('幅 320: 比べの表と税の内訳の表は、横に送る枠の中', () => {
+  for (const d of fs.readdirSync(path.join(__dirname, '..')).filter(x => fs.existsSync(path.join(__dirname, '..', x, 'index.html')))) {
+    const html = read(d + '/index.html');
+    if (!html.includes('skin-v3.css')) continue;
+    for (const m of html.matchAll(/<table class="cmp" id="(breakdown|cmp|futari-table)">/g)) {
+      assert.match(html.slice(0, m.index), /<div class="table-wrap" tabindex="0">\s*$/, d + '#' + m[1]);
+    }
+  }
+});
