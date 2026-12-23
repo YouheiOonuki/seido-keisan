@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-field="kyufu">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,7 +22,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
@@ -46,200 +46,203 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
   <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../skin-v3.css">
   <link rel="stylesheet" href="../../dattai-ichiji/dattai.css">
   <!-- 結果は app.js で描くので、描き終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
   <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>Japan Pension Refund Calculator</h1>
-    <p class="subtitle">Lump-sum Withdrawal Payment (dattai ichijikin): what you get back after leaving Japan, the 20.42% tax and your deadline.</p>
-    <p class="lang-switch"><a href="../../dattai-ichiji/" hreflang="ja" lang="ja">日本語</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../../en/">yorozu-craft</a>
+    <a class="v3-lang" href="../../dattai-ichiji/" lang="ja" hreflang="ja">日本語</a>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.1・D59）: 結果が出たあと、結果が画面の外にあるときだけ上端に出す -->
-  <div class="fixed-bar fixbar-narrow" id="fixbar" role="status" hidden>
-    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span> ▸ Result</a>
+  <!-- 答えの数字が画面の外にある間、上端に出す 1 行（SCREEN.md 1.1「v3 の頁」）。読み込み時は無い（CLS を出さない） -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span></a>
   </div>
 
-  <main class="app-main layout-2col">
-
-    <p class="badge" id="asof">Japan Pension Service tables, checked <span id="asof-date">November 12, 2026</span>. Your inputs never leave this browser.</p>
-
+  <main class="v3-tool">
     <form id="form" autocomplete="off" onsubmit="return false">
-      <fieldset class="card req">
-        <legend>Your pension record in Japan</legend>
-        <div class="field" data-need="any">
-          <label for="ep-months">Employees’ Pension months</label>
-          <p class="hint">Months enrolled through an employer. 0 if none.</p>
-          <div class="num"><input type="number" id="ep-months" data-k="ep.months" inputmode="numeric" min="0" max="600" step="1" placeholder="e.g. 36"><span class="unit">months</span></div>
-        </div>
-        <div class="field" data-need="ep.last">
-          <label for="ep-last">Last month of Employees’ Pension</label>
-          <p class="hint">The month before the month your coverage ended.</p>
-          <input type="month" id="ep-last" data-k="ep.last" placeholder="2026-08">
-        </div>
-        <div class="field" data-need="ep.salary">
-          <label for="ep-salary">Average monthly salary</label>
-          <p class="hint">Before tax, including allowances. Bonuses go below the result.</p>
-          <div class="money"><span class="unit">¥</span><input type="number" id="ep-salary" data-k="ep.salary" inputmode="numeric" min="0" step="1" placeholder="e.g. 300000"></div>
-        </div>
-        <div class="field" data-need="any">
-          <label for="np-months">National Pension months paid</label>
-          <p class="hint">Months you paid in full yourself. 0 if none.</p>
-          <div class="num"><input type="number" id="np-months" data-k="np.months" inputmode="numeric" min="0" max="600" step="1" placeholder="e.g. 12"><span class="unit">months</span></div>
-        </div>
-        <div class="field" data-need="np.last">
-          <label for="np-last">Last month you paid National Pension</label>
-          <input type="month" id="np-last" data-k="np.last" placeholder="2026-05">
-        </div>
-        <div class="field">
-          <label for="left">Date you no longer have an address in Japan</label>
-          <p class="hint">Your moving-out date. A planned date is fine.</p>
-          <input type="date" id="left" data-k="left">
-        </div>
-      </fieldset>
 
-      <section class="card result-card" aria-labelledby="h-result" id="result-card" tabindex="-1">
-        <h2 id="h-result">Your refund</h2>
-        <div class="result-main" id="result-main" aria-live="polite">
-          <p class="lead" id="r-lead">Paid to you (Employees’ Pension after the 20.42% tax)</p>
-          <p class="big" id="r-big">—</p>
-          <p class="detail" id="r-detail"></p>
+      <section class="v3-first" aria-labelledby="h-tool">
+        <h1 id="h-tool">Japan Pension Refund Calculator</h1>
+        <div class="v3-out" id="result-card" tabindex="-1">
+          <div class="v3-stick"><div class="v3-live" aria-live="polite">
+            <p class="v3-lead"><span class="v3-cond" id="r-cond"></span><span id="r-lead"></span></p>
+            <p class="v3-num" id="result-main"><small>¥</small><span id="r-big">—</span></p>
+            <p id="r-detail" hidden></p>
+            <p class="v3-next" id="next" hidden><span id="next-pre"></span><span class="next-back"><b id="next-yen"></b><span id="next-post"></span></span><span id="next-end"></span></p>
+            <details class="v3-rows" id="rows">
+              <summary>Breakdown</summary>
+              <dl><dt id="dt-ep">Employees’ Pension</dt><dd id="s-ep">—</dd><dt id="dt-tax">Tax withheld (20.42%)</dt><dd id="s-tax">—</dd><dt id="dt-np">National Pension (no tax)</dt><dd id="s-np">—</dd><dt id="dt-refund">Tax refund estimate</dt><dd id="s-refund">—</dd></dl>
+            </details>
+          </div></div>
         </div>
-        <p class="refund" id="r-refund"></p>
-        <p class="small" id="r-refund-note"></p>
-        <ul class="msgs" id="r-msgs"></ul>
-        <h3 class="order-title">From before you leave to the tax refund</h3>
-        <ol class="order" id="order">
-          <li id="o-agent">
-            <p><strong>Before you leave:</strong> register a tax agent at the tax office for your last address in Japan. <span id="r-agent"></span></p>
-            <p class="small link-row" id="agent-link"><a href="https://www.nta.go.jp/english/taxes/individual/12004.htm" target="_blank" rel="noopener noreferrer">Tax agent for people leaving Japan (National Tax Agency)</a></p>
-          </li>
-          <li id="o-claim" class="deadline">
-            <p><strong>Deadline:</strong> claim “within two years from the date you no longer had an address in Japan” (claim form). <span id="r-deadline"></span></p>
-            <p class="small link-row" id="claim-form"><a href="https://www.nenkin.go.jp/international/english/japanese-system/benefit/payment.html" target="_blank" rel="noopener noreferrer">Claim form in your language (Japan Pension Service)</a></p>
-            <p class="small link-row" id="claim-where"><a href="https://www.nenkin.go.jp/international/english/japanese-system/benefit/payment.files/A.pdf" target="_blank" rel="noopener noreferrer">What to attach and where to send it (Japan Pension Service, PDF in English)</a></p>
-          </li>
-          <li id="o-pay">
-            <p><strong>Payment:</strong> about four months after your claim is accepted. <span id="r-pay"></span> <span id="r-notice">Send the original payment notice that comes with it to your tax agent.</span></p>
-            <p class="small link-row" id="pay-link"><a href="https://www.nenkin.go.jp/section/faq/jukyu/seido/sonota-kyufu/dattai-ichiji/2020042807.html" target="_blank" rel="noopener noreferrer">Payment timing (Japan Pension Service, Japanese)</a></p>
-          </li>
-          <li id="o-tax">
-            <p><strong>Tax refund:</strong> your tax agent files the return at the tax office.</p>
-            <p class="small link-row" id="tax-link"><a href="https://www.nta.go.jp/english/taxes/individual/12005.htm" target="_blank" rel="noopener noreferrer">Tax refund on the pension payment (National Tax Agency)</a></p>
-            <p class="small link-row" id="tax-when"><a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/kisairei/pdf/taisyokusentaku.pdf" target="_blank" rel="noopener noreferrer">When to file, with worked examples (National Tax Agency, PDF in Japanese)</a></p>
-          </li>
-        </ol>
-        <div class="table-wrap" tabindex="0">
-          <table class="cmp sum">
-            <tbody>
-              <tr><th scope="row">Employees’ Pension</th><td id="s-ep">—</td></tr>
-              <tr><th scope="row">Tax withheld (20.42%)</th><td id="s-tax">—</td></tr>
-              <tr><th scope="row">National Pension (no tax)</th><td id="s-np">—</td></tr>
-              <tr class="total"><th scope="row">Paid to you</th><td id="s-total">—</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <details class="rels" id="steps-box">
-          <summary>Breakdown and steps</summary>
-          <table class="steps" id="steps"><tbody></tbody></table>
-          <p class="small">If your coverage ended after you had already left Japan, the two years count from the day it ended.</p>
-        </details>
-        <p class="small">This is an estimate. The final amount is decided by the Japan Pension Service, and any tax refund by the tax office. <a href="./guide.html">Guide, sources and FAQ</a></p>
+        <fieldset class="v3-in" id="req">
+          <legend class="visually-hidden">Your pension record in Japan</legend>
+          <div class="v3-f is-top">
+            <label for="ep-months">Employees’ Pension months</label>
+            <span class="v3-v is-yen"><input type="number" id="ep-months" data-k="ep.months" inputmode="numeric" min="0" max="600" step="1" placeholder="e.g. 36" aria-describedby="ep-months-sub"><i>months</i></span>
+            <p class="v3-sub" id="ep-months-sub">Months enrolled through an employer. 0&nbsp;if&nbsp;none.</p>
+          </div>
+          <div class="v3-f is-top">
+            <label for="ep-last">Last month of Employees’ Pension</label>
+            <span class="v3-v is-date"><input type="month" id="ep-last" data-k="ep.last" placeholder="2026-08" aria-describedby="ep-last-sub"><i></i></span>
+            <p class="v3-sub" id="ep-last-sub">If your job ended on the last day of a month, that month. If mid-month, the month before.</p>
+          </div>
+          <div class="v3-f is-top">
+            <label for="ep-salary">Average monthly salary</label>
+            <span class="v3-v is-yen"><input type="number" id="ep-salary" data-k="ep.salary" inputmode="numeric" min="0" step="1" placeholder="e.g. 200000" aria-describedby="ep-salary-sub"><i>yen</i></span>
+            <p class="v3-sub" id="ep-salary-sub">Before tax, including allowances. Bonuses have their own box below.</p>
+          </div>
+          <div class="v3-f is-top">
+            <label for="np-months">National Pension months paid</label>
+            <span class="v3-v is-yen"><input type="number" id="np-months" data-k="np.months" inputmode="numeric" min="0" max="600" step="1" placeholder="e.g. 12" aria-describedby="np-months-sub"><i>months</i></span>
+            <p class="v3-sub" id="np-months-sub">Months you paid in full yourself. 0&nbsp;if&nbsp;none.</p>
+          </div>
+          <div class="v3-f is-top">
+            <label for="np-last">Last month you paid National Pension</label>
+            <span class="v3-v is-date"><input type="month" id="np-last" data-k="np.last" placeholder="2026-05"><i></i></span>
+          </div>
+          <div class="v3-f is-top">
+            <label for="left">Date you no longer have an address in Japan</label>
+            <span class="v3-v is-date"><input type="date" id="left" data-k="left" aria-describedby="left-sub"><i></i></span>
+            <p class="v3-sub" id="left-sub">Your moving-out date. A planned date is fine.</p>
+          </div>
+        </fieldset>
       </section>
+
+      <div class="v3-rest">
+        <!-- くわしく入れる（SCREEN.md 1.1 の 4）。summary に今の状態を出す。開いた状態は保存しない -->
+        <div class="v3-opts" id="opts">
+          <details class="v3-opt" id="d-bonus">
+            <summary>Bonuses and exact average <span class="opt-state" id="st-bonus">none</span></summary>
+            <div class="field">
+              <label for="ep-bonus">Bonus per payment</label>
+              <p class="hint">Before tax. Capped at ¥1.5 million per payment.</p>
+              <div class="money"><span class="unit">¥</span><input type="number" id="ep-bonus" data-k="ep.bonus" inputmode="numeric" min="0" step="1" placeholder="e.g. 400000"></div>
+            </div>
+            <div class="field">
+              <label for="ep-bonus-count">Number of bonuses while enrolled</label>
+              <div class="num"><input type="number" id="ep-bonus-count" data-k="ep.bonusCount" inputmode="numeric" min="0" step="1" placeholder="e.g. 4"></div>
+            </div>
+            <div class="field">
+              <label for="ep-avg">Average standard remuneration, if you know it</label>
+              <p class="hint">Replaces the salary and bonuses above.</p>
+              <div class="money"><span class="unit">¥</span><input type="number" id="ep-avg" data-k="ep.avg" inputmode="numeric" min="0" step="1" placeholder="e.g. 320000"></div>
+            </div>
+            <p class="small">Salary is turned into a standard monthly amount with the grade table (¥88,000 to ¥650,000), as if it were the same every month.</p>
+          </details>
+          <details class="v3-opt" id="d-exempt">
+            <summary>National Pension partial exemptions <span class="opt-state" id="st-exempt">none</span></summary>
+            <div class="field">
+              <label for="np-q1">Months with a quarter exemption (you paid ¾)</label>
+              <div class="num"><input type="number" id="np-q1" data-k="np.q1" inputmode="numeric" min="0" step="1" placeholder="0"></div>
+            </div>
+            <div class="field">
+              <label for="np-half">Months with a half exemption (you paid ½)</label>
+              <div class="num"><input type="number" id="np-half" data-k="np.half" inputmode="numeric" min="0" step="1" placeholder="0"></div>
+            </div>
+            <div class="field">
+              <label for="np-q3">Months with a three-quarter exemption (you paid ¼)</label>
+              <div class="num"><input type="number" id="np-q3" data-k="np.q3" inputmode="numeric" min="0" step="1" placeholder="0"></div>
+            </div>
+            <p class="small">They count as ¾, ½ and ¼ of a month. Unpaid and fully exempt months do not count.</p>
+          </details>
+          <details class="v3-opt" id="d-check">
+            <summary>Eligibility checks <span class="opt-state" id="st-check">no issues entered</span></summary>
+            <label class="inline"><input type="checkbox" data-k="japanese"> I have Japanese nationality</label>
+            <label class="inline"><input type="checkbox" data-k="disability"> I have had the right to a disability pension or allowance</label>
+            <p class="small">You also cannot claim with 120 months or more in total; the calculator checks this from your months.</p>
+          </details>
+          <details class="v3-opt" id="d-country">
+            <summary>Home country <span class="opt-state" id="st-country">not entered</span></summary>
+            <div class="field">
+              <label for="country">Country of your other pension</label>
+              <p class="hint">Only for the social security agreement note. The amount does not change.</p>
+              <select id="country" data-k="country"><option value="">Not listed / skip</option></select>
+            </div>
+          </details>
+          <details class="v3-opt" id="d-tax">
+            <summary>Tax refund estimate <span class="opt-state" id="st-tax">on</span></summary>
+            <label class="inline"><input type="checkbox" data-k="refund"> Show the tax refund estimate</label>
+            <div id="other-row">
+              <label class="inline"><input type="checkbox" data-k="otherRetirement"> I got other retirement pay in the same year</label>
+            </div>
+            <p class="small">Getting it back needs a retirement-income tax return and a tax agent in Japan. See the guide.</p>
+          </details>
+        </div>
+
+        <ul class="msgs" id="r-msgs"></ul>
+
+        <section class="v3-sec" aria-labelledby="h-order">
+          <h2 id="h-order">From before you leave to the tax refund</h2>
+          <ol class="order" id="order">
+            <li id="o-agent">
+              <p><strong>Before you leave:</strong> register a tax agent at the tax office for your last address in Japan. <span id="r-agent"></span></p>
+              <p class="small link-row" id="agent-link"><a href="https://www.nta.go.jp/english/taxes/individual/12004.htm" target="_blank" rel="noopener noreferrer">Tax agent for people leaving Japan (National Tax Agency)</a></p>
+            </li>
+            <li id="o-claim" class="deadline">
+              <p><strong>Deadline:</strong> claim “within two years from the date you no longer had an address in Japan” (claim form). <span id="r-deadline"></span></p>
+              <p class="small link-row" id="claim-form"><a href="https://www.nenkin.go.jp/international/english/japanese-system/benefit/payment.html" target="_blank" rel="noopener noreferrer">Claim form in your language (Japan Pension Service)</a></p>
+              <p class="small link-row" id="claim-where"><a href="https://www.nenkin.go.jp/international/english/japanese-system/benefit/payment.files/A.pdf" target="_blank" rel="noopener noreferrer">What to attach and where to send it (Japan Pension Service, PDF in English)</a></p>
+            </li>
+            <li id="o-pay">
+              <p><strong>Payment:</strong> about four months after your claim is accepted. <span id="r-pay"></span> <span id="r-notice">Send the original payment notice that comes with it to your tax agent.</span></p>
+              <p class="small link-row" id="pay-link"><a href="https://www.nenkin.go.jp/section/faq/jukyu/seido/sonota-kyufu/dattai-ichiji/2020042807.html" target="_blank" rel="noopener noreferrer">Payment timing (Japan Pension Service, Japanese)</a></p>
+            </li>
+            <li id="o-tax">
+              <p><strong>Tax refund:</strong> your tax agent files the return at the tax office.</p>
+              <p class="small link-row" id="tax-link"><a href="https://www.nta.go.jp/english/taxes/individual/12005.htm" target="_blank" rel="noopener noreferrer">Tax refund on the pension payment (National Tax Agency)</a></p>
+              <p class="small link-row" id="tax-when"><a href="https://www.nta.go.jp/taxes/shiraberu/shinkoku/kisairei/pdf/taisyokusentaku.pdf" target="_blank" rel="noopener noreferrer">When to file, with worked examples (National Tax Agency, PDF in Japanese)</a></p>
+            </li>
+          </ol>
+          <p class="refund" id="r-refund"></p>
+          <p class="small" id="r-refund-note"></p>
+        </section>
+
+        <div class="v3-opts v3-sec">
+          <details class="v3-opt" id="steps-box">
+            <summary>Calculation steps</summary>
+            <table class="steps" id="steps"><tbody></tbody></table>
+            <p class="small">If your coverage ended after you had already left Japan, the two years count from the day it ended.</p>
+          </details>
+          <details class="v3-opt">
+            <summary>Not covered by this calculator</summary>
+            <ul class="small">
+              <li>Mutual aid association periods, periods before April 2003, and a last Employees’ Pension month before September 2017.</li>
+              <li>National Pension with a last paid month before April 2013.</li>
+              <li>The 2025 law change (8-year cap), which has no start date yet.</li>
+              <li>Tax treaties, resident tax and currency conversion.</li>
+            </ul>
+          </details>
+          <details class="v3-opt no-print" id="d-file">
+            <summary>Save and export</summary>
+            <p class="small">Saved in this browser on this device. Export, import and clear with these buttons.</p>
+            <div class="btn-row">
+              <button type="button" class="btn" id="export">Export to a file</button>
+              <button type="button" class="btn" id="import">Import a file</button>
+              <button type="button" class="btn" data-reset-storage="seido-keisan_dattai_draft">Delete everything saved (reset)</button>
+              <input type="file" id="import-file" accept="application/json,.json" hidden>
+            </div>
+            <p class="small" id="file-msg" role="status"></p>
+          </details>
+        </div>
+
+        <div class="v3-end">
+          <p>This is an estimate of the Lump-sum Withdrawal Payment (dattai ichijikin). The final amount is decided by the Japan Pension Service, and any tax refund by the tax office.</p>
+          <p class="badge" id="asof">Japan Pension Service tables, checked <span id="asof-date">November 12, 2026</span></p>
+          <p class="link-row"><a href="./guide.html">Guide, sources and FAQ (tax refund, more than 5 years, deadline)</a></p>
+          <p class="small translation-note">This is an English translation of the <a href="../../dattai-ichiji/" hreflang="ja">Japanese page</a>. If the two differ, the Japanese version prevails.</p>
+        </div>
+      </div>
+
     </form>
-
-    <details class="card opt" id="d-bonus">
-      <summary>Bonuses and exact average: <span class="opt-state" id="st-bonus">none</span></summary>
-      <div class="field">
-        <label for="ep-bonus">Bonus per payment</label>
-        <p class="hint">Before tax. Capped at ¥1.5 million per payment.</p>
-        <div class="money"><span class="unit">¥</span><input type="number" id="ep-bonus" data-k="ep.bonus" inputmode="numeric" min="0" step="1" placeholder="e.g. 400000"></div>
-      </div>
-      <div class="field">
-        <label for="ep-bonus-count">Number of bonuses while enrolled</label>
-        <div class="num"><input type="number" id="ep-bonus-count" data-k="ep.bonusCount" inputmode="numeric" min="0" step="1" placeholder="e.g. 4"></div>
-      </div>
-      <div class="field">
-        <label for="ep-avg">Average standard remuneration, if you know it</label>
-        <p class="hint">Replaces the salary and bonuses above.</p>
-        <div class="money"><span class="unit">¥</span><input type="number" id="ep-avg" data-k="ep.avg" inputmode="numeric" min="0" step="1" placeholder="e.g. 320000"></div>
-      </div>
-      <p class="small">Salary is turned into a standard monthly amount with the grade table (¥88,000 to ¥650,000), as if it were the same every month.</p>
-    </details>
-
-    <details class="card opt" id="d-exempt">
-      <summary>National Pension partial exemptions: <span class="opt-state" id="st-exempt">none</span></summary>
-      <div class="field">
-        <label for="np-q1">Months with a quarter exemption (you paid ¾)</label>
-        <div class="num"><input type="number" id="np-q1" data-k="np.q1" inputmode="numeric" min="0" step="1" placeholder="0"></div>
-      </div>
-      <div class="field">
-        <label for="np-half">Months with a half exemption (you paid ½)</label>
-        <div class="num"><input type="number" id="np-half" data-k="np.half" inputmode="numeric" min="0" step="1" placeholder="0"></div>
-      </div>
-      <div class="field">
-        <label for="np-q3">Months with a three-quarter exemption (you paid ¼)</label>
-        <div class="num"><input type="number" id="np-q3" data-k="np.q3" inputmode="numeric" min="0" step="1" placeholder="0"></div>
-      </div>
-      <p class="small">They count as ¾, ½ and ¼ of a month. Unpaid and fully exempt months do not count.</p>
-    </details>
-
-    <details class="card opt" id="d-check">
-      <summary>Eligibility checks: <span class="opt-state" id="st-check">no issues entered</span></summary>
-      <label class="inline"><input type="checkbox" data-k="japanese"> I have Japanese nationality</label>
-      <label class="inline"><input type="checkbox" data-k="disability"> I have had the right to a disability pension or allowance</label>
-      <p class="small">You also cannot claim with 120 months or more in total; the calculator checks this from your months.</p>
-    </details>
-
-    <details class="card opt" id="d-country">
-      <summary>Home country: <span class="opt-state" id="st-country">not entered</span></summary>
-      <div class="field">
-        <label for="country">Country of your other pension</label>
-        <p class="hint">Only for the social security agreement note. The amount does not change.</p>
-        <select id="country" data-k="country"><option value="">Not listed / skip</option></select>
-      </div>
-    </details>
-
-    <details class="card opt" id="d-tax">
-      <summary>Tax refund estimate: <span class="opt-state" id="st-tax">on</span></summary>
-      <label class="inline"><input type="checkbox" data-k="refund"> Show the tax refund estimate</label>
-      <div id="other-row">
-        <label class="inline"><input type="checkbox" data-k="otherRetirement"> I got other retirement pay in the same year</label>
-      </div>
-      <p class="small">Getting it back needs a retirement-income tax return and a tax agent in Japan. See the guide.</p>
-    </details>
-
-    <details class="card opt">
-      <summary>Not covered by this calculator</summary>
-      <ul class="small">
-        <li>Mutual aid association periods, periods before April 2003, and a last Employees’ Pension month before September 2017.</li>
-        <li>National Pension with a last paid month before April 2013.</li>
-        <li>The 2025 law change (8-year cap), which has no start date yet.</li>
-        <li>Tax treaties, resident tax and currency conversion.</li>
-      </ul>
-    </details>
-
-    <details class="card opt no-print" id="d-file">
-      <summary>Save and export</summary>
-      <p class="small">Your inputs are saved only in this browser (localStorage) and are never sent anywhere. Export, import and clear with these buttons.</p>
-      <div class="btn-row">
-        <button type="button" class="btn" id="export">Export to a file</button>
-        <button type="button" class="btn" id="import">Import a file</button>
-        <button type="button" class="btn" data-reset-storage="seido-keisan_dattai_draft">Delete everything saved (reset)</button>
-        <input type="file" id="import-file" accept="application/json,.json" hidden>
-      </div>
-      <p class="small" id="file-msg" role="status"></p>
-    </details>
-
-    <p class="small link-row"><a href="./guide.html">Guide, sources and FAQ (tax refund, more than 5 years, deadline)</a></p>
-
-    <p class="small translation-note">This is an English translation of the <a href="../../dattai-ichiji/" hreflang="ja">Japanese page</a>. If the two differ, the Japanese version prevails.</p>
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="Footer">
       <ul>
         <li><a href="../../../en/">yorozu-craft</a></li>
@@ -253,11 +256,12 @@
   </footer>
 
   <script src="../../used.js"></script>
-  <script src="../../lib/screen-parts.js"></script>
   <script src="../../lib/sokusan.js"></script>
   <script src="../../lib/dattai-values.js"></script>
   <script src="../../lib/pension-refund.js"></script>
   <script src="../../lib/pension-refund-text.js"></script>
+  <script src="../../lib/screen-parts.js"></script>
+  <script src="../../screen-v3.js"></script>
   <script src="../../reset-storage.js"></script>
   <script src="../../dattai-ichiji/app.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->

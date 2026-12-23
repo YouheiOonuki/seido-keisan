@@ -620,7 +620,7 @@ test('脱退一時金: 1 つ直すとその印だけ消え、触っていない�
   put(p, 'ep.months', '');
   assert.deepEqual([face(p), p.$('r-big').textContent, dattaiNext(p), p.bar.text], ['厚生年金か国民年金の月数を入力すると計算します', '—', null, '']);
 });
-test('脱退一時金: 保存した入力は触った値。全部が空の保存は例で開く。国民年金だけの人に厚生年金の例は出さない。英語の頁は例を出さない', () => {
+test('脱退一時金: 保存した入力は触った値。全部が空の保存は例で開く。国民年金だけの人に厚生年金の例は出さない', () => {
   const none = { 'ep-months': false, 'ep-last': false, 'ep-salary': false };
   const saved = { ep: { months: '48', salary: '250000', last: '2026-10' } };
   let p = openDattai(saved);
@@ -637,9 +637,6 @@ test('脱退一時金: 保存した入力は触った値。全部が空の保存
   put(p, 'np.months', '12'); put(p, 'np.last', '2026-05');
   assert.deepEqual(p.marks, none);
   assert.equal(p.$('r-big').textContent, num(p.sb.PensionRefund.calc(np).total));
-  const en = openPage(DATTAI, 'dattai-ichiji/app.js', {}, 'save');
-  assert.equal(en.$('r-big').textContent, '—');
-  assert.deepEqual(en.marks, {});
 });
 test('脱退一時金の次の 1 文: 還付が勤続年数で分かれる時は幅、目安を出さない時・還付が 0 円の時は置かない。請求できない人は「なし」', () => {
   const ep = { months: '60', salary: '220000', last: '2027-02' };
@@ -675,7 +672,7 @@ test('脱退一時金: 請求の期限を過ぎた人には、日本語でも英
   assert.equal(p.$('o-tax').hidden, false, '税の還付の申告は残す');
   assert.equal(p.$('r-agent').textContent.replace(/\u2060/g, ''), '日本を出た日は2021年1月10日です。');
   p = openPage(DATTAI, 'dattai-ichiji/app.js', { dattai_draft: late }, 'en');
-  assert.deepEqual([p.$('r-lead').textContent, p.$('r-big').textContent, p.$('r-refund').textContent, p.bar.text], ['The two years to claim ended on January 10, 2023.', 'Claim deadline has passed', '', 'Claim deadline has passed']);
+  assert.deepEqual([p.$('r-lead').textContent, p.$('r-big').textContent, p.$('r-refund').textContent, p.bar.text], ['The two years to claim ended on January 10, 2023.', 'Past deadline', '', 'Claim deadline has passed']);
   const y = new Date().getFullYear() - 1;
   assert.equal(openDattai({ ...late, ep: { ...late.ep, last: y + '-06' } }).$('rows').hidden, false);
   assert.equal(openDattai({ ...late, japanese: true }).$('r-big').textContent, 'なし');
@@ -685,6 +682,62 @@ test('脱退一時金: 60 か月で打ち切りになる時は、面に書く。
   const p = openDattai({ ep: { months: '72', salary: '200000', last: '2027-02' } });
   assert.equal(p.$('r-detail').textContent, '厚生年金の支給は60か月分まで。72か月すべてが年金の加入期間でなくなります。');
   assert.equal(p.$('r-detail').hidden, false);
+});
+
+// --- 脱退一時金の英語の頁（v3。yorozu-plans Q-2449） ---
+const openPension = saved => openPage(DATTAI, 'dattai-ichiji/app.js', saved ? { dattai_draft: saved } : {}, 'en');
+const enYen = n => '¥' + Math.round(n).toLocaleString('en-US');
+const enCond = p => p.$('r-cond').textContent.replace(/\u00a0/g, ' ');
+const ymEn = s => new Date(s + '-01T00:00:00Z').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+test('Japan pension refund: 開いた時、日本語の頁と同じ例の答えが英語で出て、3 つの欄に英語の印が付く', () => {
+  const p = openPension(), r = p.sb.PensionRefund.calc({ ep: { months: 36, salary: 200000, last: lastMonth() } });
+  assert.equal(enCond(p), `Example: 36 months of Employees’ Pension (to ${ymEn(lastMonth())}), ¥200,000 a month`);
+  assert.equal(p.$('r-lead').textContent, 'Estimated pension refund paid to you');
+  assert.equal(p.$('r-big').textContent, num(r.total));
+  assert.equal(dattaiNext(p), `Filing a tax return can get back ${enYen(r.tax.refundMin)} in withheld tax.`);
+  assert.deepEqual(['s-ep', 's-tax', 's-np', 's-refund'].map(id => p.$(id).hidden ? null : p.$(id).textContent), [enYen(r.ep.amount), '−' + enYen(r.ep.withheld), null, enYen(r.tax.refundMin)]);
+  assert.equal(p.bar.text, 'You receive ' + enYen(r.total));
+  assert.deepEqual(p.marks, { 'ep-months': true, 'ep-last': true, 'ep-salary': true });
+  assert.deepEqual(['ep-months', 'ep-last', 'ep-salary'].map(i => p.$(i + '-ex').textContent), ['example', 'example', 'example']);
+});
+test('Japan pension refund: どの入力でも、大きい数字は日本語の頁と同じで計算とも一致。面に日本語の字が出ない', () => {
+  const ep = { months: '48', salary: '280000', last: '2026-09' }, np = { months: '12', last: '2026-05' };
+  const cases = [{ ep }, { np }, { ep, np }, { ep: { ...ep, bonus: '400000', bonusCount: '8' } }, { ep: { months: '72', avg: '450000', last: '2026-03' } }, { ep, np: { ...np, q1: '4' } }, { ep, refund: false }, { ep, japanese: true }, { ep: { ...ep, months: '4' } }, { ep: { ...ep, months: '' } }, { ep, left: '2021-01-10' }];
+  cases.forEach(c => {
+    const e = openPension(c), j = openDattai(c), r = e.sb.PensionRefund.calc(c);
+    if (r.ready && r.payable) assert.deepEqual([e.$('r-big').textContent, j.$('r-big').textContent], [num(r.total), num(r.total)]);
+    else assert.doesNotMatch(e.$('r-big').textContent, /\d/);
+    assert.deepEqual(['next', 'rows', 'r-detail', 'o-tax', 'o-pay'].map(i => e.$(i).hidden), ['next', 'rows', 'r-detail', 'o-tax', 'o-pay'].map(i => j.$(i).hidden));
+    ['r-cond', 'r-lead', 'r-big', ...(r.ready && !r.payable ? [] : ['r-detail']), 'next-pre', 'next-yen', 'next-post', 'next-end', 's-refund', 'r-refund', 'r-refund-note'].forEach(i => assert.doesNotMatch(e.$(i).textContent, /[ぁ-んァ-ヶ一-龠〜円・]/, i));
+  });
+  assert.match(enCond(openPension(cases[3])), /, 1 more entry$/);
+  assert.equal(dattaiNext(openPension(cases[4])), 'Filing a tax return can get back ¥493,297–¥503,507 of the withheld tax.');
+  assert.equal(openPension(cases[7]).$('r-big').textContent, 'None');   // 訳の 1 文は注意の一覧から移すので、替え玉の画面では見られない
+  assert.equal(openPension(cases[9]).$('r-lead').textContent, 'Enter the months for either pension to see your refund');
+});
+test('Japan pension refund: 請求の期限を過ぎた人の面に、額・次の 1 文・内訳を出さない', () => {
+  const p = openPension({ ep: { months: '36', salary: '200000', last: '2020-12' }, left: '2021-01-10' });
+  assert.equal(p.$('r-cond').textContent, 'Left Japan on January 10, 2021');
+  assert.equal(p.$('r-big').textContent, 'Past deadline');
+  assert.deepEqual([dattaiNext(p), p.$('rows').hidden, p.$('r-pay').textContent], [null, true, '']);
+  assert.doesNotMatch(['r-cond', 'r-lead', 'r-big', 'r-detail'].map(i => p.$(i).textContent).join(' ') + p.bar.text, /¥/);
+  assert.equal(p.$('r-detail').textContent, 'If you claimed by then, “Calculation steps” below shows the amounts.');
+  assert.match(p.$('r-deadline').textContent, /January 10, 2023\. That date has passed\.$/);
+});
+test('Japan pension refund: 日本語の頁と同じ v3 の骨組み。面 → 入力の間に何も無く、欄の並びも同じ。画面が触る id が全部ある', () => {
+  const en = read('en/pension-refund/index.html'), ja = read('dattai-ichiji/index.html');
+  assert.ok(en.includes('<html lang="en" data-field="kyufu">'));
+  const css = ['../../style.css', '../../skin-v3.css', '../../dattai-ichiji/dattai.css'].map(s => en.indexOf(`href="${s}"`));
+  assert.ok(css[0] > 0 && css[0] < css[1] && css[1] < css[2]);
+  assert.ok(en.indexOf('screen-parts.js') < en.indexOf('screen-v3.js') && en.indexOf('screen-v3.js') < en.indexOf('dattai-ichiji/app.js'));
+  assert.match(en, /<\/h1>\s*<div class="v3-out"[\s\S]*<\/div><\/div>\s*<\/div>\s*<fieldset class="v3-in"/);
+  const keys = h => [...h.matchAll(/data-k="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(keys(en), keys(ja));
+  assert.equal(en.match(/class="v3-num"/g).length, 1);
+  assert.doesNotMatch(en, /app-header|app-main|app-footer|class="card/);
+  for (const m of read('dattai-ichiji/app.js').matchAll(/(?:setText|setState|\$|num)\('([a-z0-9-]*[a-z0-9])'/g)) assert.ok(en.includes(` id="${m[1]}"`), m[1]);
+  assert.ok(en.includes('id="ep-months" data-k="ep.months" inputmode="numeric" min="0" max="600" step="1" placeholder="e.g. 36"') && en.includes('placeholder="e.g. 200000"'));
+  assert.match(en, /This is an estimate[\s\S]*If the two differ, the Japanese version prevails\./);
 });
 
 const INVOICE = ['lib/invoice-values.js', 'lib/invoice.js'];

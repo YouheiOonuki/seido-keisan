@@ -1,5 +1,5 @@
 // 脱退一時金の画面（日本語・英語）の答えの所から、日本年金機構の請求書の頁と、出す先・添える書類の頁へ 1 回で着ける（yorozu-plans Q-2208）
-// (1) 2 つのリンクは結果の箱の中、請求の期限の行のすぐ後ろ。出す先は、英語の頁では英語の請求書の PDF（添える書類と宛先が英語で在る）
+// (1) 2 つのリンクは面（result-card）の後の節、請求の期限の行のすぐ後ろ。出す先は、英語の頁では英語の請求書の PDF（添える書類と宛先が英語で在る）
 // (2) 請求書の頁の URL は lib/dattai-values.js の SOURCES（key: payment）と同じ（値を写さない）
 // (3) リンク先は日本年金機構（www.nenkin.go.jp）だけ
 const test = require('node:test');
@@ -24,9 +24,7 @@ function href(html, id) {
 for (const page of PAGES) {
   test(page + ': 請求書と出す先へのリンクが、結果の後の期限の行の後ろに在る', () => {
     const html = read(page);
-    // 日本語の頁（v3 の皮）は、面（result-card）の後の節に置く
-    const at = html.indexOf('id="result-card"');
-    const card = page.startsWith('en/') ? html.slice(at, html.indexOf('</section>', at)) : html.slice(at);
+    const card = html.slice(html.indexOf('id="result-card"'));
     const deadline = card.indexOf('id="r-deadline"');
     const form = card.indexOf('id="claim-form"');
     const where = card.indexOf('id="claim-where"');
