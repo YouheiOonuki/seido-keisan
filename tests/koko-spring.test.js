@@ -80,3 +80,38 @@ test('3 つの形の出典は SOURCES に在り、画面は lib の spring と V
   assert.match(app, /K\.spring\(r\)/);
   assert.match(app, /V\.ATSUME_ASK/);
 });
+
+// 次の 1 文（Q-2470）。手で計算した表: 私立の全日制・授業料 480,000・入学金 250,000・施設費など 120,000。用意する額は 850,000（大阪府の推進校だけ、入学金の 250,000）
+// [都府県の条件, 国の分, 都府県の分, 後で戻る額の合計, 面（授業料の自己負担）, 入学金の補助, 施設費の補助]
+const TE = [
+  [{ pref: '東京都' }, 457200, 22800, 480000, 0, 0, 0],                                          // 授業料 480,000 が 501,000 より低いので、残りの 22,800 まで
+  [{ pref: '神奈川県' }, 457200, 22800, 480000, 0, 0, 0],
+  [{ pref: '埼玉県', saitamaKubun: 'none' }, 457200, 0, 457200, 22800, 0, 0],
+  [{ pref: '埼玉県', saitamaKubun: 'k2' }, 457200, 100000, 557200, 22800, 100000, 0],
+  [{ pref: '埼玉県', saitamaKubun: 'k1' }, 457200, 343000, 800200, 22800, 223000, 120000],        // 入学金 223,000 ＋ 施設費等 120,000（上限 200,000 より低い）
+  [{ pref: '埼玉県', saitamaKubun: 'hogo' }, 457200, 365800, 823000, 0, 223000, 120000],         // 授業料の残り 22,800 ＋ 施設費 120,000 ＋ 入学金 223,000
+  [{ pref: '愛知県' }, 457200, 200000, 657200, 22800, 200000, 0],
+  [{ pref: '兵庫県' }, 457200, 0, 457200, 22800, 0, 0],
+  [{ pref: '兵庫県', hyogoHikazei: true }, 457200, 50000, 507200, 22800, 50000, 0],
+  [{ pref: '大阪府', osakaSuishin: false }, 457200, 0, 457200, 22800, 0, 0],
+];
+test('次の 1 文の戻る額は、国の分 ＋ 都府県の分。6 都府県の手計算の表と、面の自己負担に合う', () => {
+  const o = { ...base, fee: 480000, nyugaku: 250000, shisetsu: 120000 };
+  for (const [x, back, aid, total, face, nyuAid, shiAid] of TE) {
+    const r = K.calc({ ...o, ...x }), m = K.springMost(r), t = JSON.stringify(x);
+    assert.deepEqual([m.now, m.back, m.aid, m.total, r.first.selfFee], [850000, back, aid, total, face], t);
+    assert.equal(m.now - m.total - (250000 - nyuAid) - (120000 - shiAid), face, t);
+  }
+  const osaka = K.calc({ ...o, pref: '大阪府' }), m = K.springMost(osaka);   // 府と学校で施設費も相殺: 春は入学金だけで、戻る額は無い
+  assert.deepEqual([m.now, m.total, osaka.first.selfFee, m.now - m.total - 250000], [250000, 0, 0, 0]);
+});
+
+test('次の 1 文: どの授業料でも 用意する額 − 戻る額 ＝ 1年目の自己負担。受け取り方は、額の出る都府県の全部に在る', () => {
+  for (const pref of ['', '千葉県', ...Object.keys(V.PREF_KEY)]) for (const saitamaKubun of ['none', 'k2', 'k1', 'hogo']) for (const type of ['zen', 'tsu', 'senshu'])
+    for (const fee of [1, 300000, 457200, 480000, 501000, 700000]) for (const nyugaku of [0, 40000, 300000]) for (const shisetsu of [0, 90000, 250000]) {
+      const r = K.calc({ setchi: 'shiritsu', type, fee, pref, saitamaKubun, hyogoHikazei: true, nyugaku, shisetsu }), m = K.springMost(r);
+      if (!m) continue;
+      assert.equal(m.now - m.total, r.first.selfFee + r.first.selfShisetsu + r.nyugaku - r.nyugakuAid);
+      assert.equal(m.aid > 0, ['back', 'hiku', 'ask'].includes(m.way), pref);
+    }
+});

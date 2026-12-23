@@ -177,13 +177,13 @@
       var td = document.createElement('td'); td.textContent = val;
       tr.appendChild(th); tr.appendChild(td); tb2.appendChild(tr);
     }
-    if (d.mode === 'salary') row('月給 → 標準報酬月額（等級）', yen(d.amount) + ' → ' + yen(r.hyojun));
+    if (d.mode === 'salary') row('月給 → 標準報酬月額（等級）', yen(d.amount) + ' →\u00a0' + yen(r.hyojun));
     row('標準報酬月額 × ' + V.rate + '%（全額）', y1(r.fullSen));
     // 円未満があれば、丸める前の額 → 円
-    function toYen(sen, y) { return y1(sen) + (sen % 100 === 0 ? '' : ' → ' + own(yen(y))); }
+    function toYen(sen, y) { return y1(sen) + (sen % 100 === 0 ? '' : ' →\u00a0' + own(yen(y))); }
     row(ninkei ? '本人負担（全額）' : '本人負担（半分）', toYen(r.selfSen, r.deductYen));
     if (r.bonusStd) {
-      row('賞与 → 標準賞与額（1,000円未満切り捨て）', yen(d.bonus) + ' → ' + yen(r.bonusStd));
+      row('賞与 → 標準賞与額（1,000円未満切り捨て）', yen(d.bonus) + ' →\u00a0' + yen(r.bonusStd));
       row('標準賞与額 × ' + V.rate + '% の半分', toYen(r.bonusSelfSen, r.bonusDeductYen));
     }
     row('1年分 ＝ 毎月 × 12' + (r.bonusStd ? ' ＋ 賞与分' : ''), own(y1(r.yearSen)));

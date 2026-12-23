@@ -156,7 +156,10 @@
     var tb = $('sched').tBodies[0];
     var ok = !!s && birth <= today, a = ok ? answer(s, today) : null;
     // 答えの面: 使った条件・数か日付 1 つ・その回
-    $('r-cond').textContent = ok ? (ex ? '例:\u00a0' : '') + Y.ja(birth) + '生まれなら、' : '';
+    $('r-cond').textContent = ok ? (ex ? '例:\u00a0' : '') + Y.ja(birth) + '生まれ' + V3.others({ given: known ? given : null }, { given: null }, count ? [['given']] : [], function (x) {
+      var y = answer(Y.schedule(birth, today, x.given), today);
+      return [y.lead, y.num, y.word];
+    }) + 'なら、' : '';
     $('r-lead').textContent = ok ? a.lead : s ? '生年月日が今日より後です' : '生年月日を入力すると日付が出ます';
     if (ok && a.num) V3.num('r-big', String(a.num), a.unit);
     else V3.word('r-big', ok ? a.word : '—');

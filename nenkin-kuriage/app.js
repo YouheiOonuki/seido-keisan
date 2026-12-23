@@ -207,7 +207,8 @@
     var same = r.k1 === r.k2, late = Math.max(r.k1, r.k2) > 0, plain = r.k1 === 0 && r.k2 === 0;
     var a1 = ageStr(C.ageOf(r.k1)), a2 = ageStr(C.ageOf(r.k2));
     var from = same || !d.kosei ? a1 + 'から' : d.kiso ? '基礎は' + a1 + '・厚生は' + a2 + 'から' : a2 + 'から';
-    $('r-cond').textContent = (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [ymStr(d.birth) + '生まれ', d.kiso ? '基礎' + yomi(d.kiso) : '', d.kosei ? '厚生' + yomi(d.kosei) : ''].filter(Boolean).join('・') + 'なら、';
+    $('r-cond').textContent = (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [ymStr(d.birth) + '生まれ', d.kiso ? '基礎' + yomi(d.kiso) : '', d.kosei ? '厚生' + yomi(d.kosei) : ''].filter(Boolean).join('・') +
+      V3.others(d, C.normalizeInput({}), [['spouse'], ['wage', 'workTo']], function (x) { var y = C.calc(x, todayYm); return y.ready ? y.total : null; }) + 'なら、';
     $('r-lead').textContent = from + '受け取る年金、年に';
     V3.num('r-big', Math.round(r.total).toLocaleString('ja-JP'), '円');
     var be = r.breakEven, turn = be && !be.never ? ageStr(be.age) : '';

@@ -238,6 +238,8 @@
     if (m > 12) { y += 1; m = 1; }
     return now > P.addYears(y + '-' + pad(m) + '-01', V.deadlineYears);
   }
+  // 条件の 1 行に名前の出ない欄のまとまり（ScreenV3.others）: 賞与、国民年金を最後に納めた月、一部免除、請求できるかの確認
+  var MORE = [['ep.bonus', 'ep.bonusCount'], ['np.last'], ['np.q1', 'np.half', 'np.q3'], ['japanese', 'disability']];
   function drawFace(r, showNums, epOk, npOk, late) {
     var d = r.input, ep = r.ep, np = r.np;
     var byAvg = d.ep.avg !== null;   // 平均標準報酬額を入れた人は、月給を計算に使わない
@@ -251,7 +253,8 @@
     $('r-detail').hidden = !why;
     $('r-cond').textContent = late ? T.date(r.deadline.from) + 'に日本を出たなら、' : !r.ready ? '' : (exs.length === used.length && exs.length ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [
       d.ep.months ? '厚生年金' + d.ep.months + 'か月' + (d.ep.last ? '（' + T.month(d.ep.last) + 'まで）' : '') + '・' + (byAvg ? '平均標準報酬額' + man(d.ep.avg) : '月給' + man(d.ep.salary || 0)) : '',
-      np.months ? '国民年金' + np.months + 'か月' : ''].filter(Boolean).join('・') + 'なら、';
+      np.months ? '国民年金' + np.months + 'か月' : ''].filter(Boolean).join('・') +
+      V3.others(d, P.normalizeInput({}), MORE, function (x) { var y = P.calc(x); return y.ready && y.payable ? y.total : null; }) + 'なら、';
     var miss = { any: '厚生年金か国民年金の月数', 'ep.last': '厚生年金の最後の月', 'ep.salary': '平均の月給', 'np.last': '国民年金を最後に納めた月' };
     $('r-lead').textContent = late ? T.leadLate(r.deadline.to) : !r.ready ? miss[r.missing[0]] + 'を入力すると計算します' : r.payable ? T.leadPaid : '脱退一時金は';
     V3.num('r-big', late ? '過ぎています' : !r.ready ? '—' : r.payable ? Math.round(r.total).toLocaleString('ja-JP') : 'なし', '円');
