@@ -228,6 +228,9 @@
     return [name].concat(r.diff < 0 ? ['足りない額が ', yen(m.diff - r.diff), ' 減る。'] : r.diff > 0 ? ['戻る額が ', yen(m.diff - r.diff), ' 増える。'] : ['', yen(m.diff), ' 戻る。']);
   }
 
+  // 条件の 1 行に名前の出ない欄のまとまり（ScreenV3.others）と、面の数字
+  var MORE = [['seimei', 'jishin'], ['shokibo'], ['spouse'], ['relatives'], ['self'], ['jutaku'], ['choseiFamily']];
+  function faceOf(d) { var r = N.calc(d, CUR, { chosei: 'auto' }); return !r.ok ? null : d.withheld ? r.diff : r.nenzei; }
   function render() {
     var d = N.normalizeInput(state);
     var r = N.calc(d, CUR, { chosei: 'auto' });
@@ -236,7 +239,7 @@
     // 面の 1 行: 入れた 3 つの条件と、数字が何の額か。3 つとも例なら頭に「例:」、一部だけなら「一部は例:」（D2036）
     var exs = Object.keys(ex), all = exs.length === Object.keys(EXAMPLE).length;
     var cond = (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [['income', '給与'], ['withheld', '源泉徴収'], ['shakai', '社会保険料']].filter(function (x) { return d[x[0]] > 0; })
-      .map(function (x) { return x[1] + yomi(d[x[0]]); }).join('・') + 'なら、';
+      .map(function (x) { return x[1] + yomi(d[x[0]]); }).join('・') + window.ScreenV3.others(d, N.normalizeInput({}), MORE, faceOf) + 'なら、';
     Object.keys(EXAMPLE).forEach(function (k) { window.ScreenV3.example(k, !!ex[k]); });
     var lead = '', big = '—', detail = '';
 

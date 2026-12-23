@@ -3,6 +3,8 @@
    骨組みは skin-v3.css の SCREEN.md 1.1「v3 の頁」の部品
    =========================== */
 #mikomi td, #m-table td { text-align: right; }
+/* 途中の計算: 「前の額 → 後の額」は、入らない幅では → の前で折る（額の途中では折らない） */
+#steps td { white-space: normal; word-break: keep-all; }
 /* 「くわしく入れる」と後ろの畳みは 1 続き */
 #opts + .v3-sec { margin-top: 0; }
 #opts + .v3-sec > :first-child { border-top: 0; }

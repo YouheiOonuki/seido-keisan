@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const ScreenV3 = require('../screen-v3.js');
 const K = require('../lib/koko.js');
 const V = require('../lib/koko-values.js');
 
@@ -75,7 +76,7 @@ function openPage(saved) {
   vm.createContext(sb);
   ['lib/koko-values.js', 'lib/koko.js'].forEach(f => vm.runInContext(read(f), sb, { filename: f }));
   sb.ScreenParts = { fixbar() { return () => {}; } };
-  sb.ScreenV3 = { num(id, t) { doc.getElementById(id).textContent = t; }, example() {}, sync() {} };
+  sb.ScreenV3 = { others: ScreenV3.others, num(id, t) { doc.getElementById(id).textContent = t; }, example() {}, sync() {} };
   vm.runInContext(read('koko-mushoka/app.js'), sb, { filename: 'app.js' });
   const $ = id => doc.getElementById(id);
   // 表の行の字（[学校, 1年, 卒業まで]）

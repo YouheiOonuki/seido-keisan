@@ -145,7 +145,8 @@
     // graded: 入れた額が等級の額でなく、等級に直した額で計算している
     var graded = same && d.hyojun !== null && d.hyojun !== r.avg && d.byMonth.every(function (v) { return v === null; });
     var full = r.total !== null, period = full ? jpDate(d.from, true) + '〜' + jpDate(d.to, true) + 'の休み' : d.from ? jpDate(d.from, true) + 'からの休み' : '';
-    $('r-cond').textContent = (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [period, '標準報酬月額' + (same ? '' : 'の平均') + yomi(Math.round(r.avg)) + (graded ? '（等級）' : '')].filter(Boolean).join('・') + 'なら、';
+    $('r-cond').textContent = (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [period, '標準報酬月額' + (same ? '' : 'の平均') + yomi(Math.round(r.avg)) + (graded ? '（等級）' : '')].filter(Boolean).join('・') +
+      V3.others(d, S.normalizeInput({}), [['months'], ['kyuyo']], function (x) { var y = S.calc(x, today()); return y.total !== null ? y.total : y.month; }) + 'なら、';
     $('r-lead').textContent = full ? '傷病手当金、合計' : '傷病手当金、' + S.MONTH_DAYS + '日分';
     V3.num('r-big', (full ? r.total : r.month).toLocaleString('ja-JP'), '円');
     var detail = !full && d.from && d.to ? '休んだ最後の日が、休み始めた日より前です。' : full && r.paidDays === 0 ? '待期の3日のうちなので、支給はありません。'

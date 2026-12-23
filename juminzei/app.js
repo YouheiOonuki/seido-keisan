@@ -272,7 +272,7 @@
     tb.textContent = '';
     rs.forEach(function (x, i) {
       var label = sel.options && sel.options[i + 1] ? sel.options[i + 1].textContent : (i + 1) + '級地';
-      row(tb, [label, x.kintoLine < 0 ? 'なし' : yen(x.kintoLine) + '以下', yen(x.total)]);
+      row(tb, [label, x.kintoLine < 0 ? 'なし' : yen(x.kintoLine) + '\u200b以下', yen(x.total)]);
     });
   }
 
@@ -323,6 +323,13 @@
     return diff > 0 ? ['iDeCo を年12万円かけると、', '年 ', yen(diff), ' 減る。'] : null;
   }
 
+  // 条件の 1 行に名前の出ない欄のまとまり（ScreenV3.others）と、面の数字。級地を選んでいない間（city.chosen が偽）の面は、3 通りの額の幅
+  var MORE = [['spouse.incomeType', 'spouse.amount', 'spouse.over70', 'spouse.shogai'], ['city.shitei', 'city.kyuchi', 'city.chosen'], ['shokibo'], ['seimei', 'jishin'], ['relatives'], ['self'], ['jutaku'], ['city.custom'], ['chosei', 'choseiFamily']];
+  function marked(d, chosen) { return Object.assign({}, d, { city: Object.assign({}, d.city, { chosen: chosen, kyuchi: chosen ? d.city.kyuchi : 1 }) }); }
+  function faceOf(d) {
+    var v = (d.city.chosen ? [calc(d, CUR)] : byKyuchi(d)).map(function (x) { return x.total; });
+    return [Math.min.apply(null, v), Math.max.apply(null, v)];
+  }
   function render() {
     var d = J.normalizeInput(state);
     var r = calc(d, CUR);
@@ -341,7 +348,8 @@
 
     // 面の 1 行: 入れた条件と、数字が何の額か。例のままの欄が在れば頭に「例:」「一部は例:」（D2036）
     $('r-cond').textContent = !d.income ? '' : (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') +
-      ['給与' + yomi(d.income), d.shakai ? '社会保険料' + yomi(d.shakai) : '', d.spouse.has ? '配偶者あり' : ''].filter(Boolean).join('・') + 'なら、';
+      ['給与' + yomi(d.income), d.shakai ? '社会保険料' + yomi(d.shakai) : '', d.spouse.has ? '配偶者あり' : ''].filter(Boolean).join('・') +
+      window.ScreenV3.others(marked(d, kyuchiSet), marked(J.normalizeInput({}), false), MORE, faceOf) + 'なら、';
     var big = '—', detail = '', mixed0 = !!split && lo !== hi;
     if (!has) $('r-lead').textContent = '給与の収入を入れると計算します';
     else {

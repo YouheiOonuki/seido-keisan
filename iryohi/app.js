@@ -186,6 +186,16 @@
     var diff = pick(I.calcFutari(more)).total - r.total;
     return diff > 0 ? ['医療費があと1万円多いと、', '', yen(diff), ' 多く戻る。'] : null;
   }
+  // 条件の 1 行に名前の出ない欄のまとまり（ScreenV3.others）。所得控除の合計は、2 人の時だけ名前が出ない。例のままの欄は、入れた値に数えない
+  function more(d, two) {
+    var base = I.normalizeInput({});
+    if (ex.kojo) base.kojo = d.kojo;
+    if (ex['p2.kojo']) base.p2.kojo = d.p2.kojo;
+    return V3.others(d, base, [two ? ['kojo', 'shakai'] : ['shakai'], ['ninzu'], ['honnin'], ['p2.kojo', 'p2.ninzu', 'p2.honnin', 'p2.torikumi'], ['self'], ['rateMode', 'rate'], ['jumin']], function (x) {
+      var b = I.calcFutari(x), r = b.two && b.best === 2 ? b.second : b.first;
+      return r.ready ? r.total : null;
+    });
+  }
   function render() {
     var both = I.calcFutari(state);
     var d = both.first.input;
@@ -219,7 +229,7 @@
     var inc = d.mode === 'kyuyo' ? '給与' + yomi0(d.income) : '所得' + yomi0(d.shotoku);
     $('r-cond').textContent = !r.ready ? '' : (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') +
       [d.hiyo ? '医療費' + yomi(d.hiyo) + (d.hoten ? '（補てん' + yomi(d.hoten) + '）' : '') : '', inc + (both.two ? 'と' + (d.mode === 'kyuyo' ? '' : '給与') + yomi0(d.p2.income) : ''),
-        !both.two && d.kojo ? '所得控除' + yomi(d.kojo) : ''].filter(Boolean).join('・') + 'なら、';
+        !both.two && d.kojo ? '所得控除' + yomi(d.kojo) : ''].filter(Boolean).join('・') + more(d, both.two) + 'なら、';
     var NAME = { hiyo: '医療費の合計', income: '給与の収入', shotoku: '総所得金額等', kojo: '所得控除の合計' };
     $('r-lead').textContent = r.ready ? '戻る税金の目安' : NAME[both.first.missing[0]] + 'を入れると計算します';
     V3.num('r-big', r.ready ? Math.round(r.total).toLocaleString('ja-JP') : '—', '円');
