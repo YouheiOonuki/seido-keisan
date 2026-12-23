@@ -104,7 +104,7 @@ test('title・description・使い方の最初の文の上限の額が、値の�
   assert.ok(g.desc.includes(`新契約で各${man(v.seimei.shiki1.cap)}（旧契約は${man(v.seimei.shiki3.cap)}）、合計${man(v.seimei.total)}、地震保険料控除は${man(v.jishin.total)}`));
   assert.equal(firstP, `令和8年分の上限は、生命保険料控除が合計${man(v.seimei.total)}（一般の生命保険料・介護医療保険料・個人年金保険料が新契約で各${man(v.seimei.shiki1.cap)}）、地震保険料控除が${man(v.jishin.total)}です。`);
   // リンクは答えの次
-  assert.ok(guide.indexOf('▶ 保険料控除の計算（令和8年分）を使う') > guide.indexOf(firstP));
+  assert.ok(guide.indexOf('保険料控除の計算（令和8年分）を使う</a>') > guide.indexOf(firstP));
   // D472 の長さ（title 本体 32 字・description 70〜120 字）
   for (const m of [tool, g]) {
     assert.ok([...m.title.replace(/｜yorozu-craft$/, '')].length <= 32, m.title);

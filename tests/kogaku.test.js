@@ -206,7 +206,7 @@ test('値の表の形と出典', () => {
 });
 
 test('使い方ページの上限額の表が値の表（2026年8月から）と同じ', () => {
-  const h = fs.readFileSync(path.join(__dirname, '..', 'kogaku-ryoyohi', 'guide.html'), 'utf8');
+  const h = fs.readFileSync(path.join(__dirname, '..', 'kogaku-ryoyohi', 'guide.html'), 'utf8').replace(/<span class="v3-nb">([^<]*)<\/span>/g, '$1');
   const p = C.periodById('r8');
   const fmt = n => n.toLocaleString('ja-JP') + '円';
   for (const c of p.cats.filter(c => !c.o70only)) {

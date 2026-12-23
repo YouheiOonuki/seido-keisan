@@ -63,19 +63,29 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
   <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>保険料控除の計算方法と使い方（令和8年分）</h1>
-    <p class="subtitle">使い方・計算式Ⅰ・Ⅱ・Ⅲ・根拠と確認日・よくある質問・ご利用上の注意</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
+
+    <h1>保険料控除の計算方法と使い方（令和8年分）</h1>
 
     <p class="card">令和8年分の上限は、生命保険料控除が合計12万円（一般の生命保険料・介護医療保険料・個人年金保険料が新契約で各4万円）、地震保険料控除が5万円です。</p>
 
-    <p class="card" style="text-align:center"><a href="./">▶ 保険料控除の計算（令和8年分）を使う</a></p>
+    <p class="card"><a href="./">保険料控除の計算（令和8年分）を使う</a></p>
+    <p class="subtitle"><a href="#howto">使い方</a>・<a href="#shiki">計算式Ⅰ・Ⅱ・Ⅲ</a>・<a href="#basis">根拠と確認日</a>・<a href="#faq">よくある質問</a>・<a href="#notes">ご利用上の注意</a></p>
 
     <article class="card content" id="howto">
       <h2>使い方</h2>
@@ -95,9 +105,9 @@
         <table class="tbl">
           <thead><tr><th scope="col">式</th><th scope="col">使う欄</th><th scope="col">控除額</th></tr></thead>
           <tbody>
-            <tr><th scope="row">計算式Ⅰ</th><td>A（新生命）・C（介護医療）・D（新個人年金）</td><td>2万円以下は全額、4万円以下は ×1/2＋1万円、8万円以下は ×1/4＋2万円、超えたら4万円</td></tr>
-            <tr><th scope="row">計算式Ⅱ</th><td>A（23歳未満の扶養親族がいるとき）</td><td>3万円以下は全額、6万円以下は ×1/2＋1万5千円、12万円以下は ×1/4＋3万円、超えたら6万円</td></tr>
-            <tr><th scope="row">計算式Ⅲ</th><td>B（旧生命）・E（旧個人年金）</td><td>2万5千円以下は全額、5万円以下は ×1/2＋1万2,500円、10万円以下は ×1/4＋2万5千円、超えたら5万円</td></tr>
+            <tr><th scope="row">計算式Ⅰ</th><td>A（新生命）・C（介護医療）・D（新個人年金）</td><td><span class="v3-nb">2万円</span>以下は全額、<span class="v3-nb">4万円</span>以下は ×1/2<span class="v3-nb">＋1万円</span>、<span class="v3-nb">8万円</span>以下は ×1/4<span class="v3-nb">＋2万円</span>、超えたら<span class="v3-nb">4万円</span></td></tr>
+            <tr><th scope="row">計算式Ⅱ</th><td>A（<span class="v3-nb">23歳</span>未満の扶養親族がいるとき）</td><td><span class="v3-nb">3万円</span>以下は全額、<span class="v3-nb">6万円</span>以下は ×1/2<span class="v3-nb">＋1万5千円</span>、<span class="v3-nb">12万円</span>以下は ×1/4<span class="v3-nb">＋3万円</span>、超えたら<span class="v3-nb">6万円</span></td></tr>
+            <tr><th scope="row">計算式Ⅲ</th><td>B（旧生命）・E（旧個人年金）</td><td><span class="v3-nb">2万5千円</span>以下は全額、<span class="v3-nb">5万円</span>以下は ×1/2<span class="v3-nb">＋1万2,500円</span>、<span class="v3-nb">10万円</span>以下は ×1/4<span class="v3-nb">＋2万5千円</span>、超えたら<span class="v3-nb">5万円</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -131,11 +141,11 @@
         <table class="tbl">
           <thead><tr><th scope="col">項目</th><th scope="col">値</th></tr></thead>
           <tbody>
-            <tr><th scope="row">新（一般・介護医療・個人年金）</th><td>1万2千円以下は全額、3万2千円以下は ×1/2＋6千円、5万6千円以下は ×1/4＋1万4千円、超えたら2万8千円</td></tr>
-            <tr><th scope="row">旧（一般・個人年金）</th><td>1万5千円以下は全額、4万円以下は ×1/2＋7,500円、7万円以下は ×1/4＋1万7,500円、超えたら3万5千円</td></tr>
-            <tr><th scope="row">新と旧の両方</th><td>合計で2万8千円まで（旧だけのほうが多ければそちら）</td></tr>
-            <tr><th scope="row">生命保険料控除の合計</th><td>7万円まで</td></tr>
-            <tr><th scope="row">地震保険料控除</th><td>地震保険料の1/2（2万5千円まで）、旧長期損害保険料は1万円まで、合計2万5千円まで</td></tr>
+            <tr><th scope="row">新（一般・介護医療・個人年金）</th><td><span class="v3-nb">1万2千円</span>以下は全額、<span class="v3-nb">3万2千円</span>以下は ×1/2<span class="v3-nb">＋6千円</span>、<span class="v3-nb">5万6千円</span>以下は ×1/4<span class="v3-nb">＋1万4千円</span>、超えたら<span class="v3-nb">2万8千円</span></td></tr>
+            <tr><th scope="row">旧（一般・個人年金）</th><td><span class="v3-nb">1万5千円</span>以下は全額、<span class="v3-nb">4万円</span>以下は ×1/2<span class="v3-nb">＋7,500円</span>、<span class="v3-nb">7万円</span>以下は ×1/4<span class="v3-nb">＋1万7,500円</span>、超えたら<span class="v3-nb">3万5千円</span></td></tr>
+            <tr><th scope="row">新と旧の両方</th><td>合計で<span class="v3-nb">2万8千円</span>まで（旧だけのほうが多ければそちら）</td></tr>
+            <tr><th scope="row">生命保険料控除の合計</th><td><span class="v3-nb">7万円</span>まで</td></tr>
+            <tr><th scope="row">地震保険料控除</th><td>地震保険料の1/2（<span class="v3-nb">2万5千円</span>まで）、旧長期損害保険料は<span class="v3-nb">1万円</span>まで、合計<span class="v3-nb">2万5千円</span>まで</td></tr>
           </tbody>
         </table>
       </div>
@@ -180,7 +190,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../../">yorozu-craft トップ</a></li>
@@ -195,6 +205,7 @@
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
 
+  <script src="../../screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
