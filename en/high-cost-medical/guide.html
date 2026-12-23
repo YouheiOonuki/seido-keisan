@@ -65,21 +65,24 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
   <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../skin-v3.css">
   <link rel="stylesheet" href="../take-home-pay/take-home.css">
   <link rel="stylesheet" href="../../nenkin-kuriage/kuriage.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>Japan High-Cost Medical Expense Benefit Calculator: guide</h1>
-    <p class="subtitle">Monthly limits, age 70 and over, the yearly cap, how to claim, sources and FAQ</p>
-    <p class="lang-switch"><a href="../../kogaku-ryoyohi/guide.html" hreflang="ja" lang="ja">日本語（高額療養費の計算の使い方）</a></p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../../en/">yorozu-craft</a>
+    <a class="v3-lang" href="../../kogaku-ryoyohi/guide.html" lang="ja" hreflang="ja">日本語</a>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
+
+    <h1>Japan High-Cost Medical Expense Benefit Calculator: guide</h1>
 
     <p class="noad">This page has no ads and no sign-up. Your inputs never leave this device.</p>
-    <p class="card" style="text-align:center"><a href="./">▶ Open the Japan High-Cost Medical Expense Benefit Calculator</a></p>
+    <p class="card"><a href="./">Open the Japan High-Cost Medical Expense Benefit Calculator</a></p>
+    <p class="subtitle"><a href="#limits">Monthly limits</a>, age 70 and over, the yearly cap, <a href="#claim">how to claim</a>, <a href="#basis">sources</a> and <a href="#faq">FAQ</a></p>
 
     <article class="card content" id="howto">
       <h2>How to use it</h2>
@@ -96,14 +99,14 @@
       <h2>Monthly limits from August 2026</h2>
       <p>Under 70, per household. The amount in brackets applies from the 4th time in 12 months.</p>
       <div class="table-wrap" tabindex="0">
-        <table class="tbl" id="limits-table">
+        <table class="tbl slim" id="limits-table">
           <thead><tr><th scope="col">Standard monthly remuneration</th><th scope="col">Monthly limit</th><th scope="col">Yearly cap</th></tr></thead>
           <tbody>
-            <tr><th scope="row">¥830,000 or more</th><td>¥270,300 + (cost − ¥901,000) × 1% (¥140,100)</td><td>¥1,680,000</td></tr>
-            <tr><th scope="row">¥530,000 to ¥790,000</th><td>¥179,100 + (cost − ¥597,000) × 1% (¥93,000)</td><td>¥1,110,000</td></tr>
-            <tr><th scope="row">¥280,000 to ¥500,000</th><td>¥85,800 + (cost − ¥286,000) × 1% (¥44,400)</td><td>¥530,000</td></tr>
-            <tr><th scope="row">¥260,000 or less</th><td>¥61,500 (¥44,400)</td><td>¥530,000</td></tr>
-            <tr><th scope="row">Exempt from residence tax</th><td>¥36,900 (¥24,600)</td><td>¥290,000</td></tr>
+            <tr><th scope="row">¥830,000 or more</th><td data-l="Monthly limit">¥270,300 + (cost − ¥901,000) × 1% (¥140,100)</td><td data-l="Yearly cap">¥1,680,000</td></tr>
+            <tr><th scope="row">¥530,000 to ¥790,000</th><td data-l="Monthly limit">¥179,100 + (cost − ¥597,000) × 1% (¥93,000)</td><td data-l="Yearly cap">¥1,110,000</td></tr>
+            <tr><th scope="row">¥280,000 to ¥500,000</th><td data-l="Monthly limit">¥85,800 + (cost − ¥286,000) × 1% (¥44,400)</td><td data-l="Yearly cap">¥530,000</td></tr>
+            <tr><th scope="row">¥260,000 or less</th><td data-l="Monthly limit">¥61,500 (¥44,400)</td><td data-l="Yearly cap">¥530,000</td></tr>
+            <tr><th scope="row">Exempt from residence tax</th><td data-l="Monthly limit">¥36,900 (¥24,600)</td><td data-l="Yearly cap">¥290,000</td></tr>
           </tbody>
         </table>
       </div>
@@ -175,7 +178,7 @@
     <p class="small translation-note">This is an English translation of the <a href="../../kogaku-ryoyohi/guide.html" hreflang="ja">Japanese page</a>. If the two differ, the Japanese version prevails.</p>
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="Footer">
       <ul>
         <li><a href="../../../en/">yorozu-craft</a></li>

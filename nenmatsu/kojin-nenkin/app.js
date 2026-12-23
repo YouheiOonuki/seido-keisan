@@ -11,6 +11,7 @@
   var TAX = window.TaxValues;
   var $ = function (id) { return document.getElementById(id); };
   var DASH = '—';
+  var setBar = window.ScreenParts.fixbar({ waitForUser: true });
   var EXAMPLE = { d: 80000 };   // 例の値。答えは lib の calc から出す（Q-2185）
   var touched = false;
 
@@ -33,17 +34,16 @@
     $('r-example').hidden = !ex;
     setText('r-example', ex ? '例: 新契約 ' + EXAMPLE.d / 10000 + ' 万円の場合' : '');
     setText('r-lead', '所得税（' + r.year + '）');
-    setText('h-shotoku', '所得税（' + r.year + '）');
     setText('h-jumin', '住民税（' + r.nendo + '）');
     if (r.input.d === null && r.input.e === null) {
-      ['r-big', 's-nenkin', 'j-nenkin'].forEach(function (id) { setText(id, DASH); });
-      setText('r-detail', '');
+      window.ScreenV3.num('r-big', DASH, '円');
+      setText('j-nenkin', DASH);
+      setBar('');
       return;
     }
-    setText('r-big', yen(r.shotoku.nenkin));
-    setText('r-detail', '住民税（' + r.nendo + '） ' + yen(r.jumin.nenkin));
-    setText('s-nenkin', yen(r.shotoku.nenkin));
+    window.ScreenV3.num('r-big', r.shotoku.nenkin.toLocaleString('ja-JP'), '円');
     setText('j-nenkin', yen(r.jumin.nenkin));
+    setBar(ex ? '' : '所得税 ' + yen(r.shotoku.nenkin));   // 例の結果は固定バーに出さない
     if (!ex) window.yzUsed?.();
   }
 

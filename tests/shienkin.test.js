@@ -211,7 +211,7 @@ test('書き出し・読み込み', () => {
 
 test('使い方ページの早見表が計算と同じ', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'shienkin', 'guide.html'), 'utf8');
-  const rows = [...html.matchAll(/<tr data-salary="(\d+)"><th scope="row">[^<]+<\/th><td>([\d,]+)円<\/td><td>([\d,.]+)円<\/td><td>([\d,]+)円<\/td><\/tr>/g)];
+  const rows = [...html.matchAll(/<tr data-salary="(\d+)"><th scope="row">[^<]+<\/th><td data-l="標準報酬月額">([\d,]+)円<\/td><td data-l="毎月">([\d,.]+)円<\/td><td data-l="1年分（賞与なし）">([\d,]+)円<\/td><\/tr>/g)];
   assert.ok(rows.length >= 8, '早見表の行 ' + rows.length);
   for (const m of rows) {
     const r = C.calc({ amount: Number(m[1]) });

@@ -115,3 +115,11 @@ test('次の 1 文: どの授業料でも 用意する額 − 戻る額 ＝ 1年
       assert.equal(m.aid > 0, ['back', 'hiku', 'ask'].includes(m.way), pref);
     }
 });
+
+test('大阪府の施設費: 春の額に入らない理由の字は、出典（府内校の案内）を持つ', () => {
+  const s = V.SOURCES.find(x => x.key === V.OSAKA_SHISETSU.src[0]);
+  assert.match(s.where, /施設整備費等の経常的納付金を含む授業料を支払う必要がない/);
+  assert.match(V.SOURCES.find(x => x.key === V.OSAKA_SHISETSU.src[1]).where, /還付や相殺（差し引き）の方法は学校によって異なり/);
+  assert.match(V.OSAKA_SHISETSU.text, /大阪府内の.*府外の推進校は、払い方を学校に聞く/);
+  assert.match(V.PAY.osaka.text, /^大阪府内の.*府外の推進校は/);
+});

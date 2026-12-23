@@ -19,3 +19,10 @@ table.cmp#setai-table th:last-child { white-space: normal; }
 .jzu-mark:hover .jzu-mark-dot, .jzu-mark:active .jzu-mark-dot { background: var(--accent); }
 @media print { #jzu-box { display: none; } }
 #kyuchi-split :is(thead th, td) { white-space: normal; word-break: keep-all; }
+/* 狭い幅では、名前を上の段に、額を下の段に並べる */
+@media screen and (max-width: 559px) {
+  #kyuchi-split:not([hidden]), #kyuchi-split :is(thead, tbody) { display: block; }
+  #kyuchi-split tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid var(--border); }
+  #kyuchi-split :is(th, td) { border-bottom: 0; }
+  #kyuchi-split tr > :first-child { grid-column: 1 / -1; padding-bottom: 0; }
+}

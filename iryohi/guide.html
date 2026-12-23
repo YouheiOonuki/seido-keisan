@@ -63,19 +63,29 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>医療費控除の計算方法と使い方（令和8年分）</h1>
-    <p class="subtitle">使い方・計算の前提・根拠と確認日・よくある質問・ご利用上の注意</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
+
+    <h1>医療費控除の<span class="v3-nb">計算方法と</span>使い方（令和8年分）</h1>
 
     <p class="card">医療費控除額は、（医療費 − 補てん額）− 10万円（総所得金額等200万円未満は5%）で、最高200万円です。戻る所得税は、控除を入れる前と後の税額の差で、住民税は控除額 × 10% が目安です。</p>
 
-    <p class="card" style="text-align:center"><a href="./">▶ 医療費控除の計算（令和8年分）を使う</a></p>
+    <p class="card"><a href="./">医療費控除の計算（令和8年分）を使う</a></p>
+    <p class="subtitle"><a href="#howto">使い方</a>・<a href="#premise">計算の前提</a>・<a href="#basis">根拠と確認日</a>・<a href="#faq">よくある質問</a>・<a href="#notes">ご利用上の注意</a></p>
 
     <article class="card content" id="howto">
       <h2>使い方</h2>
@@ -87,7 +97,7 @@
         <li>対象の市販薬を買った人は、セルフメディケーション税制も入れます。</li>
       </ol>
       <details class="rels">
-        <summary>給与以外の所得がある人・所得控除がわからない人</summary>
+        <summary><span>給与以外の所得がある人・所得控除が<span class="v3-nb">わからない人</span></span></summary>
         <ul>
           <li>「所得の入れ方」で「所得の金額」を選び、確定申告書の所得金額の合計（退職所得・山林所得・申告分離課税の所得があれば足す）を入れます。所得控除の合計は、医療費控除を入れる前の額です。</li>
           <li>源泉徴収票がまだ無いときは、「所得控除の額の合計額」を開いて、社会保険料を入れると、社会保険料と基礎控除だけで見積もります。<a href="../nenmatsu/">年末調整の計算</a>で所得控除の合計を出してもかまいません。</li>
@@ -138,11 +148,11 @@
         <table class="tbl">
           <thead><tr><th scope="col">項目</th><th scope="col">値</th></tr></thead>
           <tbody>
-            <tr><th scope="row">医療費控除</th><td>補てん後の医療費 − 10万円（総所得金額等200万円未満は5%）。最高200万円</td></tr>
-            <tr><th scope="row">セルフメディケーション税制</th><td>補てん後の購入費 − 1万2千円。最高8万8千円</td></tr>
-            <tr><th scope="row">所得税率</th><td>5%・10%・20%・23%・33%・40%・45%（課税所得で決まる）</td></tr>
-            <tr><th scope="row">復興特別所得税</th><td>所得税額の2.1%</td></tr>
-            <tr><th scope="row">住民税（所得割）</th><td>10%（標準税率）</td></tr>
+            <tr><th scope="row">医療費控除</th><td>補てん後の医療費 <span class="v3-nb">− 10万円</span>（総所得金額等<span class="v3-nb">200万円</span>未満は<span class="v3-nb">5%</span>）。最高<span class="v3-nb">200万円</span></td></tr>
+            <tr><th scope="row">セルフメディケーション税制</th><td>補てん後の購入費 <span class="v3-nb">− 1万2千円</span>。最高<span class="v3-nb">8万8千円</span></td></tr>
+            <tr><th scope="row">所得税率</th><td><span class="v3-nb">5%</span>・<span class="v3-nb">10%</span>・<span class="v3-nb">20%</span>・<span class="v3-nb">23%</span>・<span class="v3-nb">33%</span>・<span class="v3-nb">40%</span>・<span class="v3-nb">45%</span>（課税所得で決まる）</td></tr>
+            <tr><th scope="row">復興特別所得税</th><td>所得税額の<span class="v3-nb">2.1%</span></td></tr>
+            <tr><th scope="row">住民税（所得割）</th><td><span class="v3-nb">10%</span>（標準税率）</td></tr>
           </tbody>
         </table>
       </div>
@@ -209,7 +219,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -227,6 +237,7 @@
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
 
+  <script src="../screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

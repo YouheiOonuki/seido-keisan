@@ -20,6 +20,7 @@
     th.textContent = /^exempt/.test(e.hyojun) ? 'Exempt from residence tax' : e.hyojun;
     var td1 = document.createElement('td'); td1.textContent = formula(c.u70) + (c.u70.many ? ' (' + yen(c.u70.many) + ')' : '');
     var td2 = document.createElement('td'); td2.textContent = c.year ? yen(c.year) : '—';
+    td1.dataset.l = 'Monthly limit'; td2.dataset.l = 'Yearly cap';   // 狭い幅で値の前に出す列の名
     tr.appendChild(th); tr.appendChild(td1); tr.appendChild(td2); tb.appendChild(tr);
   });
   var gen = K.catById(p, 'e'), mid = K.catById(p, 'u');

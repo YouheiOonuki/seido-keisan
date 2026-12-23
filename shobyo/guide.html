@@ -63,19 +63,29 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>傷病手当金の計算方法と使い方</h1>
-    <p class="subtitle">使い方・1日あたりの式・待期の数え方・根拠と確認日・よくある質問・ご利用上の注意</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
+
+    <h1>傷病手当金の<span class="v3-nb">計算方法と</span>使い方</h1>
 
     <p class="card">傷病手当金の1日あたりの額は、支給開始日の属する月以前の直近の継続した12か月の標準報酬月額の平均 ÷ 30（10円未満四捨五入）× 2/3（1円未満四捨五入）です。仕事に就けなくなった日から連続した3日が待期で、4日目から支給されます。</p>
 
-    <p class="card" style="text-align:center"><a href="./">▶ 傷病手当金の計算を使う</a></p>
+    <p class="card"><a href="./">傷病手当金の計算を使う</a></p>
+    <p class="subtitle"><a href="#howto">使い方</a>・<a href="#shiki">1日あたりの式</a>・<a href="#taiki">待期の数え方</a>・<a href="#basis">根拠と確認日</a>・<a href="#faq">よくある質問</a>・<a href="#notes">ご利用上の注意</a></p>
 
     <article class="card content" id="howto">
       <h2>使い方</h2>
@@ -96,7 +106,7 @@
         <li>その額 × 2/3 を、1円未満四捨五入（50銭未満は切り捨て、50銭以上は1円に切り上げ）</li>
       </ol>
       <p>協会けんぽの例では、16万円が6か月・18万円が6か月の人は、平均17万円 ÷ 30 ＝ 5,670円、× 2/3 ＝ 3,780円です。</p>
-      <h3>待期3日と支給される日数</h3>
+      <h3 id="taiki">待期3日と支給される日数</h3>
       <p>仕事に就けなくなった日から連続した3日が待期で、4日目から支給されます。3日には土日・祝日と有給休暇の日も数えます。2日休んで3日目に出勤すると、待期は成り立ちません。支給額は、1日あたりの額 × 待期の後に休んだ日数です。</p>
       <h3>12か月に満たないとき</h3>
       <p>加入期間の各月の平均 ÷ 30 と、全被保険者の平均 ÷ 30 の少ないほうを使います。全被保険者の平均は、支給開始日が令和7年3月31日以前なら30万円、令和7年4月1日以降なら32万円です（32万円 ÷ 30 ＝ 10,670円）。</p>
@@ -152,7 +162,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -167,6 +177,7 @@
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
 
+  <script src="../screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

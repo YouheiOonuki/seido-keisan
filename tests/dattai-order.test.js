@@ -25,14 +25,26 @@ test('期限は calc の請求の期限と同じ', () => {
     assert.equal(P.schedule(left).claimBy, P.calc({ left }).deadline.to);
   }
 });
+test('請求の期限: 最終月が転出の月より後の時だけ、翌月 1 日から 2 年。同じ月・前の月・無しは転出の日から', () => {
+  const to = (left, last) => P.claimDeadline(left, last).to;
+  assert.deepEqual([to('2027-03-20', null), to('2027-03-20', '2027-02'), to('2027-03-20', '2027-03'), to('2027-03-20', '2027-04'), to('2027-03-20', '2027-12'), to('2028-02-29', null)],
+    ['2029-03-20', '2029-03-20', '2029-03-20', '2029-05-01', '2030-01-01', '2030-02-28']);
+  assert.equal(P.claimDeadline(null, '2027-03'), null);
+});
+test('英語の画面の本文は 250 語まで（折りたたみと選択肢は数えない。WRITING 5 章）', () => {
+  let h = read(PAGES.en).match(/<main[\s\S]*?<\/main>/)[0].replace(/<select[\s\S]*?<\/select>/g, '');
+  for (let prev; prev !== h;) { prev = h; h = h.replace(/<details\b(?:(?!<details\b)[\s\S])*?<\/details>/g, ''); }
+  const n = h.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').match(/[A-Za-z0-9']+/g).length;
+  assert.ok(n <= 250, String(n));
+});
 test('画面の字', () => {
   assert.equal(TEXT.ja.pay('2027-03-20', '2027-07'), '2027年3月20日に受け付けられると2027年7月ごろです。');
   assert.equal(TEXT.en.pay('2027-03-20', '2027-07'), 'Accepted on March 20, 2027: around July 2027.');
 });
 for (const [lang, page] of Object.entries(PAGES)) {
-  test(page + ': 届出 → 請求 → 振り込み → 申告の順で、答えの後（英語の頁は内訳の表より前）。リンクは値の表の出典', () => {
+  test(page + ': 届出 → 請求 → 振り込み → 申告の順で、答えの後・途中の計算の前。リンクは値の表の出典', () => {
     const h = read(page);
-    const at = ['id="r-big"', 'id="order"', 'id="o-agent"', 'id="o-claim"', 'id="o-pay"', 'id="o-tax"', lang === 'en' ? 'id="s-ep"' : 'id="steps-box"'].map((s) => h.indexOf(s));
+    const at = ['id="r-big"', 'id="order"', 'id="o-agent"', 'id="o-claim"', 'id="o-pay"', 'id="o-tax"', 'id="steps-box"'].map((s) => h.indexOf(s));
     assert.ok(at.every((x, i) => x > 0 && (i === 0 || x > at[i - 1])), String(at));
     const url = (key) => { const s = V.SOURCES.find((x) => x.key === key); return lang === 'en' && s.urlEn ? s.urlEn : s.url; };
     const href = (id) => h.match(new RegExp('id="' + id + '"><a href="([^"]+)"'))[1];

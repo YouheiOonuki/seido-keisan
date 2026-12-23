@@ -31,11 +31,13 @@ function openPage() {
     addEventListener(t, fn) { (this.listeners[t] = this.listeners[t] || []).push(fn); } });
   const sb = { document: { getElementById: el }, console };
   sb.window = sb;
+  sb.ScreenV3 = { num: (id, s, u) => { el(id).textContent = /\d/.test(s) ? s + u : s; } };
+  sb.ScreenParts = { fixbar: () => () => {} };
   vm.createContext(sb);
   ['lib/tax2026.js', 'lib/nenmatsu.js', 'lib/juminzei-values.js', 'lib/juminzei.js', 'lib/hoken.js'].forEach((f) => vm.runInContext(read(f), sb, { filename: f }));
   // 画面が読み込む lib と同じ並び
   const srcs = [...html.matchAll(/<script src="\.\.\/\.\.\/(lib\/[^"]+)"><\/script>/g)].map((m) => m[1]);
-  assert.deepEqual(srcs, ['lib/tax2026.js', 'lib/nenmatsu.js', 'lib/juminzei-values.js', 'lib/juminzei.js', 'lib/hoken.js']);
+  assert.deepEqual(srcs, ['lib/tax2026.js', 'lib/nenmatsu.js', 'lib/juminzei-values.js', 'lib/juminzei.js', 'lib/hoken.js', 'lib/screen-parts.js']);
   vm.runInContext(appSrc, sb, { filename: 'nenmatsu/jishin/app.js' });
   const set = (vals) => { Object.keys(vals).forEach((k) => { el(k).value = vals[k]; }); el('form').listeners.input.forEach((fn) => fn({})); };
   return { $: el, set };
@@ -56,9 +58,8 @@ test('開いた時は地震保険料 42,000円の結果（所得税 42,000円・
   assert.deepEqual([r.shotoku.jishin, r.jumin.jishin], [42000, 21000]);
   const p = openPage();
   assert.equal(p.$('r-big').textContent, yen(42000));
-  assert.equal(p.$('s-jishin').textContent, yen(42000));
+  assert.equal(p.$('r-big').textContent, yen(42000));
   assert.equal(p.$('j-jishin').textContent, yen(21000));
-  assert.equal(p.$('r-detail').textContent, '住民税（令和9年度） ' + yen(21000));
   assert.equal(p.$('st-kyucho').textContent, 'なし');
   assert.equal(p.$('asof-date').textContent, '2026年11月2日');
   assert.equal(H.CHECKED, '2026-11-02');
@@ -77,7 +78,7 @@ test('値を替えた後: ACCEPTANCE 2.5 の行 7（42,000＋旧長期 14,800 �
     p.set(v);
     const r = H.calc(v);
     assert.deepEqual([r.shotoku.jishin, r.jumin.jishin], [s, j], JSON.stringify(v));
-    assert.equal(p.$('s-jishin').textContent, yen(s), JSON.stringify(v));
+    assert.equal(p.$('r-big').textContent, yen(s), JSON.stringify(v));
     assert.equal(p.$('j-jishin').textContent, yen(j), JSON.stringify(v));
   }
   p.set({ jishin: '42000', kyucho: '14800' });
@@ -92,7 +93,7 @@ test('title・h1 に「地震」。title は 32 字まで、description は 70�
     const title = h.match(/<title>([^<]+)｜yorozu-craft<\/title>/)[1];
     assert.match(title, /地震保険料控除/);
     assert.ok(title.length <= 32, title + ' ' + title.length);
-    assert.match(h.match(/<h1>([^<]+)<\/h1>/)[1], /地震保険料控除/);
+    assert.match(h.match(/<h1[^>]*>([^<]+)<\/h1>/)[1], /地震保険料控除/);
     const d = h.match(/<meta name="description" content="([^"]+)">/)[1];
     assert.ok(d.length >= 70 && d.length <= 120, d.length);
   }

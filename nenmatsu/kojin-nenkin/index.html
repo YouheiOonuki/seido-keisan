@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-field="shinkoku">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -42,74 +42,89 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
   <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>個人年金保険料控除の計算（令和8年分）</h1>
-    <p class="subtitle">新契約と旧契約の個人年金保険料の年額から、所得税と住民税の個人年金保険料控除の額を出します。</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <main class="app-main layout-2col">
+  <!-- 答えの数字が画面の外にある間、上端に出す 1 行（SCREEN.md 1.1「v3 の頁」）。読み込み時は無い（CLS を出さない） -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span></a>
+  </div>
 
-    <p class="badge" id="asof">令和8年分の年末調整・確定申告と令和9年度の住民税・確認日 <span id="asof-date">2026年11月2日</span></p>
-
+  <main class="v3-tool">
     <form id="form" autocomplete="off" onsubmit="return false">
-      <fieldset class="card req">
-        <legend>個人年金保険料</legend>
-        <div class="field">
-          <label for="shin">新契約（平成24年1月1日以後）の個人年金保険料（年額）</label>
-          <div class="money"><input type="number" id="shin" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span><span class="yomi" id="shin-yomi" aria-hidden="true"></span></div>
-        </div>
-        <div class="field">
-          <label for="kyu">旧契約（平成23年12月31日以前）の個人年金保険料（年額）</label>
-          <div class="money"><input type="number" id="kyu" inputmode="numeric" min="0" step="1" placeholder="0"><span class="unit">円</span><span class="yomi" id="kyu-yomi" aria-hidden="true"></span></div>
-        </div>
-      </fieldset>
 
-      <section class="card result-card" aria-labelledby="h-result" id="result-card">
-        <div class="result-head"><h2 id="h-result">個人年金保険料控除</h2><p class="example-line" id="r-example" hidden></p></div>
-        <div class="result-main" aria-live="polite">
-          <p class="lead" id="r-lead">所得税（令和8年分）</p>
-          <p class="big" id="r-big">—</p>
-          <p class="detail" id="r-detail"></p>
+      <section class="v3-first" aria-labelledby="h-tool">
+        <h1 id="h-tool">個人年金保険料控除の計算（令和8年分）</h1>
+        <div class="v3-out" id="result-card" tabindex="-1">
+          <div class="v3-stick"><div class="v3-live" aria-live="polite">
+            <p class="v3-lead"><span class="v3-cond" id="r-example" hidden></span><span id="r-lead">所得税（令和8年分）</span></p>
+            <p class="v3-num" id="result-main"><span id="r-big">—</span><small>円</small></p>
+            <p class="v3-next" id="r-detail"><span id="h-jumin">住民税（令和9年度）</span> <b id="j-nenkin">—</b></p>
+          </div></div>
         </div>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="所得税と住民税の控除額">
-          <table class="cmp sum">
-            <tbody>
-              <tr><th scope="row" id="h-shotoku">所得税（令和8年分）</th><td id="s-nenkin">—</td></tr>
-              <tr><th scope="row" id="h-jumin">住民税（令和9年度）</th><td id="j-nenkin">—</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="small">この計算は目安です。実際の額は、勤務先の年末調整または税務署（所得税）と、お住まいの市区町村（住民税）が決めます。</p>
+        <fieldset class="v3-in" id="req">
+          <legend class="visually-hidden">個人年金保険料</legend>
+          <div class="v3-f">
+            <label for="shin">新契約の<wbr>個人年金<wbr>保険料<wbr>（年額）</label>
+            <span class="v3-v is-yen"><input type="number" id="shin" aria-describedby="shin-sub" inputmode="numeric" min="0" step="1" placeholder="0"><i>円</i></span>
+            <p class="v3-sub" id="shin-sub">平成24年1月1日以後の契約</p>
+            <p class="v3-sub" id="shin-yomi" aria-hidden="true"></p>
+          </div>
+          <div class="v3-f">
+            <label for="kyu">旧契約の<wbr>個人年金<wbr>保険料<wbr>（年額）</label>
+            <span class="v3-v is-yen"><input type="number" id="kyu" aria-describedby="kyu-sub" inputmode="numeric" min="0" step="1" placeholder="0"><i>円</i></span>
+            <p class="v3-sub" id="kyu-sub">平成23年12月31日以前の契約</p>
+            <p class="v3-sub" id="kyu-yomi" aria-hidden="true"></p>
+          </div>
+        </fieldset>
       </section>
+
+      <div class="v3-rest">
+        <div class="v3-opts v3-sec">
+          <!-- about-tool: 道具の説明（WRITING 1 章）。値は lib/tax2026.js の令和8年分 seimei（shiki1・shiki3・bothCap）と lib/juminzei-values.js の令和9年度 seimei にある事だけ -->
+          <details class="about-tool v3-opt no-print" id="about-tool">
+            <summary>この道具について（使い方・計算のしくみ・注意）</summary>
+            <h3>個人年金保険料控除の計算でわかること</h3>
+            <p>1年間に払う個人年金保険料から、所得税（令和8年分）と住民税（令和9年度）の個人年金保険料控除の額を出します。年末調整の保険料控除申告書に書く前の検算に使います。</p>
+            <h3>使い方の要点</h3>
+            <ul>
+              <li>保険会社から届いた控除証明書で、契約が新か旧かを分け、それぞれ1年間に払う額を入れます。</li>
+              <li>新契約は平成24年1月1日以後、旧契約は平成23年12月31日以前に結んだ契約です。</li>
+              <li>生命保険料・介護医療保険料・地震保険料もまとめて計算するときは、保険料控除の計算を使います。</li>
+            </ul>
+            <h3>計算のしくみ</h3>
+            <p>所得税は、新契約を、2万円以下は全額、4万円以下は ×1/2＋1万円、8万円以下は ×1/4＋2万円、超えたら4万円で控除します。旧契約は、2万5千円以下は全額、5万円以下は ×1/2＋1万2,500円、10万円以下は ×1/4＋2万5千円、超えたら5万円です。新旧どちらもあるときは、両方を足した額（最高4万円）と旧契約の額の、大きいほうです。住民税は、新契約が1万2千円以下は全額、3万2千円以下は ×1/2＋6千円、5万6千円以下は ×1/4＋1万4千円、超えたら2万8千円、旧契約が1万5千円以下は全額、4万円以下は ×1/2＋7,500円、7万円以下は ×1/4＋1万7,500円、超えたら3万5千円で、新旧どちらもあるときは、新旧を足した額（最高2万8千円）と旧契約の額の、大きいほうです。1円未満の端数は切り上げます。</p>
+            <h3>注意</h3>
+            <p>契約が個人年金保険料控除の対象かどうかは判定しません。控除額は税金そのものではなく、所得から引く額です。</p>
+            <p class="link-row"><a href="./guide.html">使い方・申告書の書き方・よくある質問</a></p>
+          </details>
+          <!-- /about-tool -->
+        </div>
+
+        <div class="v3-end">
+          <p>新契約と旧契約の個人年金保険料の年額から、所得税と住民税の個人年金保険料控除の額を出します。</p>
+          <p>この計算は目安です。実際の額は、勤務先の年末調整または税務署（所得税）と、お住まいの市区町村（住民税）が決めます。</p>
+          <p class="badge" id="asof">令和8年分の年末調整・確定申告と令和9年度の住民税・確認日 <span id="asof-date">2026年11月2日</span></p>
+          <p class="link-row"><a href="./guide.html">使い方・申告書の書き方・よくある質問</a></p>
+        </div>
+      </div>
+
     </form>
-
-    <!-- about-tool: 道具の説明（WRITING 1 章）。値は lib/tax2026.js の令和8年分 seimei（shiki1・shiki3・bothCap）と lib/juminzei-values.js の令和9年度 seimei にある事だけ -->
-    <details class="about-tool card opt no-print" id="about-tool">
-      <summary>この道具について（使い方・計算のしくみ・注意）</summary>
-      <h3>個人年金保険料控除の計算でわかること</h3>
-      <p>1年間に払う個人年金保険料から、所得税（令和8年分）と住民税（令和9年度）の個人年金保険料控除の額を出します。年末調整の保険料控除申告書に書く前の検算に使います。</p>
-      <h3>使い方の要点</h3>
-      <ul>
-        <li>保険会社から届いた控除証明書で、契約が新か旧かを分け、それぞれ1年間に払う額を入れます。</li>
-        <li>新契約は平成24年1月1日以後、旧契約は平成23年12月31日以前に結んだ契約です。</li>
-        <li>生命保険料・介護医療保険料・地震保険料もまとめて計算するときは、保険料控除の計算を使います。</li>
-      </ul>
-      <h3>計算のしくみ</h3>
-      <p>所得税は、新契約を、2万円以下は全額、4万円以下は ×1/2＋1万円、8万円以下は ×1/4＋2万円、超えたら4万円で控除します。旧契約は、2万5千円以下は全額、5万円以下は ×1/2＋1万2,500円、10万円以下は ×1/4＋2万5千円、超えたら5万円です。新旧どちらもあるときは、両方を足した額（最高4万円）と旧契約の額の、大きいほうです。住民税は、新契約が1万2千円以下は全額、3万2千円以下は ×1/2＋6千円、5万6千円以下は ×1/4＋1万4千円、超えたら2万8千円、旧契約が1万5千円以下は全額、4万円以下は ×1/2＋7,500円、7万円以下は ×1/4＋1万7,500円、超えたら3万5千円で、新旧どちらもあるときは、新旧を足した額（最高2万8千円）と旧契約の額の、大きいほうです。1円未満の端数は切り上げます。</p>
-      <h3>注意</h3>
-      <p>契約が個人年金保険料控除の対象かどうかは判定しません。控除額は税金そのものではなく、所得から引く額です。</p>
-      <p class="link-row"><a href="./guide.html">使い方・申告書の書き方・よくある質問</a></p>
-    </details>
-    <!-- /about-tool -->
-
-    <p class="guide-link"><a href="./guide.html">使い方・申告書の書き方・よくある質問</a></p>
-
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../../">yorozu-craft トップ</a></li><!-- yorozu-foot:begin genre li --><!-- yorozu-foot:end -->
@@ -132,6 +147,8 @@
   <script src="../../lib/juminzei-values.js"></script>
   <script src="../../lib/juminzei.js"></script>
   <script src="../../lib/hoken.js"></script>
+  <script src="../../lib/screen-parts.js"></script>
+  <script src="../../screen-v3.js"></script>
   <script src="./app.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

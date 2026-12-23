@@ -42,18 +42,28 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
   <link rel="stylesheet" href="./kaitei.css">
   <!-- 次に変わる日と施行済みの行の置き場は app.js が開いた日で決めるので、終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
   <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>制度の改定カレンダー</h1>
-    <p class="subtitle">税・社会保険・給付の施行日と、このサイトの計算機のどれに効くか。<!-- kaitei:checked -->最終確認日 <time datetime="2026-11-05" id="checked">2026-11-05</time><!-- /kaitei:checked -->。</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
+
+    <h1>制度の改定カレンダー</h1>
+    <p class="subtitle">税・社会保険・給付の施行日と、このサイトの計算機のどれに効くか。<!-- kaitei:checked -->最終確認日 <time datetime="2026-11-05" id="checked">2026-11-05</time><!-- /kaitei:checked -->。</p>
 
     <section class="card kt-controls" aria-label="絞り込みとカレンダー">
       <div class="kt-next" id="next"></div>
@@ -65,7 +75,7 @@
         <button type="button" class="chip kt-chip" data-cat="kosodate" aria-pressed="false">子育て・教育</button>
         <button type="button" class="chip kt-chip" data-cat="other" aria-pressed="false">その他</button>
       </div>
-      <p class="kt-count"><span id="shown"><!-- kaitei:count -->34<!-- /kaitei:count --></span> 件（施行日の決まったもの）</p>
+      <p class="kt-count"><span id="shown"><!-- kaitei:count -->34<!-- /kaitei:count --></span> 件（施行日の決まったもの）<span id="draft-link">。ほかに <a href="#taiko">税制改正大綱の案 <!-- kaitei:draftcount -->3<!-- /kaitei:draftcount --> 件</a></span></p>
       <button type="button" class="btn" id="ics-all" hidden>表示中の予定をカレンダーに入れる（.ics）</button>
       <p class="small">.ics はカレンダーアプリの読み込み（インポート）で取り込めます。予定は終日で、説明欄に出典の URL が入ります。自動で更新されるようにするなら、一覧の下の「<a href="#calendar-subscribe">カレンダーに登録</a>」から。</p>
     </section>
@@ -451,6 +461,39 @@
 </section>
 <!-- /kaitei:list -->
 
+    <section class="card content kt-draft" id="taiko" aria-labelledby="h-taiko">
+      <h2 id="h-taiko">令和9年度 税制改正大綱の案（まだ決まっていないもの）</h2>
+      <p>与党が2026年12月18日に出した大綱のうち、このサイトの計算機に関係する主な項目です。法律になるまで、内容や時期が変わることがあります。上の一覧とカレンダーには入れていません。</p>
+<!-- kaitei:draft -->
+<ul class="kt-simple kt-drafts">
+<li data-cat="zei">
+  <p class="kt-head"><span class="kt-status">大綱の案</span> <span class="kt-cat">税</span></p>
+  <p class="kt-title">生命保険料控除の上乗せ（23歳未満の扶養親族がいる人）を1年延長</p>
+  <p class="kt-what">所得税の一般の生命保険料控除の上限が4万円から6万円になる特例を、もう1年続ける</p>
+  <p class="kt-who">時期: 今の法律では令和8年分と令和9年分。案はその先の1年</p>
+  <p class="kt-tools">このサイトのツール: <a href="../nenmatsu/">年末調整の計算</a>（令和8年分の特例で計算する）</p>
+  <p class="kt-src">出典: <a href="https://storage2.jimin.jp/pdf/news/policy/214884_1.pdf" target="_blank" rel="noopener noreferrer">自由民主党・日本維新の会「令和9年度税制改正大綱」（令和8年12月18日、PDF）</a>、<a href="https://laws.e-gov.go.jp/law/332AC0000000026/20270101_508AC0000000012" target="_blank" rel="noopener noreferrer">租税特別措置法（令和9年1月1日施行版。令和8年法律第12号による改正後）</a>（大綱の30ページ）</p>
+</li>
+<li data-cat="zei">
+  <p class="kt-head"><span class="kt-status">大綱の案</span> <span class="kt-cat">税</span></p>
+  <p class="kt-title">給与所得控除後の金額の表を、一部だけ計算式に</p>
+  <p class="kt-what">年末調整で使う表の金額のうち、一部の求め方を計算式に替える。どの金額が替わるかは、大綱に書かれていない</p>
+  <p class="kt-who">時期: 令和10年分の所得税から</p>
+  <p class="kt-tools">このサイトのツール: <a href="../nenmatsu/">年末調整の計算</a>（令和8年分の表で計算する）、<a href="../gensen/">源泉徴収票の見方と手取り</a>（令和8年分の表で計算する）</p>
+  <p class="kt-src">出典: <a href="https://storage2.jimin.jp/pdf/news/policy/214884_1.pdf" target="_blank" rel="noopener noreferrer">自由民主党・日本維新の会「令和9年度税制改正大綱」（令和8年12月18日、PDF）</a>（大綱の44ページ）</p>
+</li>
+<li data-cat="zei">
+  <p class="kt-head"><span class="kt-status">大綱の案</span> <span class="kt-cat">税</span></p>
+  <p class="kt-title">国外に住む親族の扶養控除に、条件を追加</p>
+  <p class="kt-what">16〜29歳と70歳以上の親族も、留学で国外に移った人・障害者・年38万円以上の送金を受けている人のどれかでなければ対象から外れる。住民税が非課税になるかの判定では、国外に住む16歳未満の子も同じ考え方になる（送金は年35万円以上）。確認の書類は見せるだけでは足りず、提出か添付が必要になる</p>
+  <p class="kt-who">時期: 所得税は令和10年分から、住民税は令和11年度分から</p>
+  <p class="kt-tools">このサイトのツール: <a href="../juminzei/">住民税の計算</a>（国外に住む親族の条件は扱っていない）</p>
+  <p class="kt-src">出典: <a href="https://storage2.jimin.jp/pdf/news/policy/214884_1.pdf" target="_blank" rel="noopener noreferrer">自由民主党・日本維新の会「令和9年度税制改正大綱」（令和8年12月18日、PDF）</a>（大綱の41〜42・45〜46ページ）</p>
+</li>
+</ul>
+<!-- /kaitei:draft -->
+    </section>
+
     <section class="card content kt-sub" id="calendar-subscribe" aria-labelledby="h-cal-sub">
       <h2 id="h-cal-sub">カレンダーに登録</h2>
       <p>上の一覧（施行日の決まったもの）を、スマホやパソコンのカレンダーで購読できます。改定を足したり日付を直したりすると、登録したカレンダーにも入ります。</p>
@@ -511,6 +554,7 @@
     <section class="card content" aria-labelledby="h-log">
       <h2 id="h-log">更新履歴</h2>
       <ul>
+        <li><time datetime="2026-12-24">2026年12月24日</time> 令和9年度の税制改正大綱の案を3件追加（一覧の件数は変わらない）</li>
         <li><time datetime="2026-12-22">2026年12月22日</time> 飲食料品の消費税が8%に戻る日（2029年4月）の1件を追加（2025年10月〜2029年の 34 件）</li>
         <li><time datetime="2026-12-22">2026年12月22日</time> 飲食料品の消費税率の引下げ（2027年4月）を、法律の成立を確かめて「法案」から一覧に移した（2025年10月〜2029年の 33 件）</li>
         <li><time datetime="2026-12-22">2026年12月22日</time> 療養・育児・介護で給与が急に減った人の標準報酬月額の特例（2027年1月）の1件を追加（2025年10月〜2029年の 32 件）</li>
@@ -524,7 +568,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li><!-- yorozu-foot:begin genre li --><!-- yorozu-foot:end -->
@@ -540,6 +584,7 @@
   <script src="../lib/kaitei-values.js"></script>
   <script src="../lib/kaitei.js"></script>
   <script src="./app.js"></script>
+  <script src="../screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

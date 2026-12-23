@@ -63,17 +63,28 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>子ども・子育て支援金の計算の使い方</h1>
-    <p class="subtitle">使い方・月給別の早見表・計算の前提・根拠と確認日・よくある質問</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
 
-    <p class="card" style="text-align:center"><a href="./">▶ 子ども・子育て支援金がいくら引かれるか計算する</a></p>
+    <h1>子ども・子育て支援金の計算の使い方</h1>
+    <p class="card">会社員は、標準報酬月額 × <span class="v3-nb">0.23%</span> の半分が毎月の給与から引かれます（<span class="v3-nb">2026年</span>4月分から）。月給<span class="v3-nb">30万円</span>なら月<span class="v3-nb">345円</span>です。</p>
+
+    <p class="card"><a href="./">子ども・子育て支援金がいくら引かれるか計算する</a></p>
+    <p class="subtitle"><a href="#howto">使い方</a>・<a href="#hayami">月給別の早見表</a>・<a href="#premise">計算の前提</a>・<a href="#basis">根拠と確認日</a>・<a href="#faq">よくある質問</a></p>
 
     <article class="card content" id="howto">
       <h2>使い方</h2>
@@ -90,19 +101,19 @@
       <h2>子ども・子育て支援金はいくら引かれる（月給別の早見表）</h2>
       <p>会社員は、標準報酬月額 × 0.23% の半分が毎月の給与から引かれます（2026年4月分から）。残りの半分は会社が払います。</p>
       <div class="table-wrap" tabindex="0">
-        <table class="tbl">
-          <thead><tr><th scope="col">月給</th><th scope="col">標準報酬月額</th><th scope="col">毎月</th><th scope="col">1年分（賞与なし）</th></tr></thead>
+        <table class="tbl num slim">
+          <thead><tr><th scope="col">月給</th><th scope="col">標準報酬月額</th><th scope="col">毎月</th><th scope="col"><span class="v3-nb">1年分</span>（賞与なし）</th></tr></thead>
           <tbody>
-<tr data-salary="150000"><th scope="row">15万円</th><td>150,000円</td><td>172円</td><td>2,064円</td></tr>
-<tr data-salary="200000"><th scope="row">20万円</th><td>200,000円</td><td>230円</td><td>2,760円</td></tr>
-<tr data-salary="250000"><th scope="row">25万円</th><td>260,000円</td><td>299円</td><td>3,588円</td></tr>
-<tr data-salary="300000"><th scope="row">30万円</th><td>300,000円</td><td>345円</td><td>4,140円</td></tr>
-<tr data-salary="350000"><th scope="row">35万円</th><td>360,000円</td><td>414円</td><td>4,968円</td></tr>
-<tr data-salary="400000"><th scope="row">40万円</th><td>410,000円</td><td>471円</td><td>5,652円</td></tr>
-<tr data-salary="500000"><th scope="row">50万円</th><td>500,000円</td><td>575円</td><td>6,900円</td></tr>
-<tr data-salary="600000"><th scope="row">60万円</th><td>590,000円</td><td>678円</td><td>8,136円</td></tr>
-<tr data-salary="800000"><th scope="row">80万円</th><td>790,000円</td><td>908円</td><td>10,896円</td></tr>
-<tr data-salary="1000000"><th scope="row">100万円</th><td>980,000円</td><td>1,127円</td><td>13,524円</td></tr>
+<tr data-salary="150000"><th scope="row">15万円</th><td data-l="標準報酬月額">150,000円</td><td data-l="毎月">172円</td><td data-l="1年分（賞与なし）">2,064円</td></tr>
+<tr data-salary="200000"><th scope="row">20万円</th><td data-l="標準報酬月額">200,000円</td><td data-l="毎月">230円</td><td data-l="1年分（賞与なし）">2,760円</td></tr>
+<tr data-salary="250000"><th scope="row">25万円</th><td data-l="標準報酬月額">260,000円</td><td data-l="毎月">299円</td><td data-l="1年分（賞与なし）">3,588円</td></tr>
+<tr data-salary="300000"><th scope="row">30万円</th><td data-l="標準報酬月額">300,000円</td><td data-l="毎月">345円</td><td data-l="1年分（賞与なし）">4,140円</td></tr>
+<tr data-salary="350000"><th scope="row">35万円</th><td data-l="標準報酬月額">360,000円</td><td data-l="毎月">414円</td><td data-l="1年分（賞与なし）">4,968円</td></tr>
+<tr data-salary="400000"><th scope="row">40万円</th><td data-l="標準報酬月額">410,000円</td><td data-l="毎月">471円</td><td data-l="1年分（賞与なし）">5,652円</td></tr>
+<tr data-salary="500000"><th scope="row">50万円</th><td data-l="標準報酬月額">500,000円</td><td data-l="毎月">575円</td><td data-l="1年分（賞与なし）">6,900円</td></tr>
+<tr data-salary="600000"><th scope="row">60万円</th><td data-l="標準報酬月額">590,000円</td><td data-l="毎月">678円</td><td data-l="1年分（賞与なし）">8,136円</td></tr>
+<tr data-salary="800000"><th scope="row">80万円</th><td data-l="標準報酬月額">790,000円</td><td data-l="毎月">908円</td><td data-l="1年分（賞与なし）">10,896円</td></tr>
+<tr data-salary="1000000"><th scope="row">100万円</th><td data-l="標準報酬月額">980,000円</td><td data-l="毎月">1,127円</td><td data-l="1年分（賞与なし）">13,524円</td></tr>
           </tbody>
         </table>
       </div>
@@ -110,7 +121,7 @@
       <h3>国民健康保険・後期高齢者医療はいくら</h3>
       <p>市町村（後期高齢者医療は広域連合）が条例で決め、医療分の保険料（税）と合わせて徴収します。国の令和8年度のモデル試算（月額・50円丸め。「—」は国の表に無い年収）は次のとおりです。</p>
       <div class="table-wrap" tabindex="0">
-        <table class="tbl">
+        <table class="tbl num">
           <thead><tr><th scope="col">年収</th><th scope="col">国保（夫婦と子の世帯・片方だけ給与収入）</th><th scope="col">後期高齢者医療（単身・年金収入のみ）</th></tr></thead>
           <tbody>
             <tr><th scope="row">80万円</th><td>50円</td><td>50円</td></tr>
@@ -206,7 +217,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
@@ -220,6 +231,7 @@
     <p>&copy; 2026 yorozu-craft. All rights reserved.</p>
   </footer>
 
+  <script src="../screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

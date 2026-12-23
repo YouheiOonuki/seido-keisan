@@ -4,7 +4,7 @@
 
 | ファイル | URL | 中身 |
 |---------|-----|------|
-| `kaitei.json` | https://yorozu-craft.com/seido-keisan/data/kaitei.json | 施行日の決まった行（`items`）、毎年変わるもの（`yearly`）、施行日が決まっていないもの（`pending`）、出典の一覧（`sources`） |
+| `kaitei.json` | https://yorozu-craft.com/seido-keisan/data/kaitei.json | 施行日の決まった行（`items`）、毎年変わるもの（`yearly`）、施行日が決まっていないものと税制改正大綱の案（`pending`）、出典の一覧（`sources`） |
 | `kaitei.ics` | https://yorozu-craft.com/seido-keisan/data/kaitei.ics | `items` と同じ行の iCalendar（RFC 5545、終日の予定。説明欄に出典の URL。カレンダーの説明 `X-WR-CALDESC` に CC0・確認日・出典の URL の一覧。購読用に `REFRESH-INTERVAL`・`X-PUBLISHED-TTL` は 1 週間。登録のしかたは https://yorozu-craft.com/calendar-help.html） |
 
 ## ライセンス
@@ -32,6 +32,8 @@
 | `items[].tools` | その改定を扱っているこのサイトの計算機（`note` はその計算機での扱い） |
 | `items[].sources` | 出典（`label`・`url`・`checked`）。日付はこの原文で確かめた |
 | `pending[].status` | 「施行日は政令で決まる」など。施行日が決まるまで `items` と `.ics` に入れない |
+| `pending[].draft` | `true` は与党の税制改正大綱の案（法律になっていない。内容や時期が変わることがある）。`false` は法律が成立していて施行日が決まっていないもの |
+| `pending[].when` | 案に書かれている時期（`draft` が `true` の行だけ） |
 
 ## 注意
 

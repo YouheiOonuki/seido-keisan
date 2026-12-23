@@ -29,10 +29,12 @@ function openPage() {
     addEventListener(t, fn) { (this.listeners[t] = this.listeners[t] || []).push(fn); } });
   const sb = { document: { getElementById: el }, console };
   sb.window = sb;
+  sb.ScreenV3 = { num: (id, s, u) => { el(id).textContent = /\d/.test(s) ? s + u : s; } };
+  sb.ScreenParts = { fixbar: () => () => {} };
   vm.createContext(sb);
   ['lib/tax2026.js', 'lib/nenmatsu.js', 'lib/juminzei-values.js', 'lib/juminzei.js', 'lib/hoken.js'].forEach((f) => vm.runInContext(read(f), sb, { filename: f }));
   const srcs = [...html.matchAll(/<script src="\.\.\/\.\.\/(lib\/[^"]+)"><\/script>/g)].map((m) => m[1]);
-  assert.deepEqual(srcs, ['lib/tax2026.js', 'lib/nenmatsu.js', 'lib/juminzei-values.js', 'lib/juminzei.js', 'lib/hoken.js']);
+  assert.deepEqual(srcs, ['lib/tax2026.js', 'lib/nenmatsu.js', 'lib/juminzei-values.js', 'lib/juminzei.js', 'lib/hoken.js', 'lib/screen-parts.js']);
   vm.runInContext(appSrc, sb, { filename: 'nenmatsu/kojin-nenkin/app.js' });
   const set = (vals) => { Object.keys(vals).forEach((k) => { el(k).value = vals[k]; }); el('form').listeners.input.forEach((fn) => fn({})); };
   return { $: el, set };
@@ -53,7 +55,8 @@ test('欄は新契約・旧契約の 2 つ。どちらも既定は空（placehol
     assert.match(tag, /placeholder="0"/);
     assert.doesNotMatch(tag, / value=/);
   }
-  assert.doesNotMatch(html.slice(html.indexOf('<form'), html.indexOf('</form>')), /<details/);
+  assert.doesNotMatch(html.match(/<fieldset class="v3-in"[\s\S]*?<\/fieldset>/)[0], /<details/);
+  assert.equal((html.match(/<input type="number"/g) || []).length, 2);
 });
 
 test('開いた時は欄が空で、結果は例の値（新契約 8 万円）を lib に渡した答え。入れたら例は消え、空に戻すと —（Q-2185）', () => {
@@ -64,22 +67,19 @@ test('開いた時は欄が空で、結果は例の値（新契約 8 万円）�
   assert.equal(p.$('r-example').hidden, false);
   assert.equal(p.$('r-example').textContent, '例: 新契約 8 万円の場合');
   assert.equal(p.$('r-big').textContent, yen(r.shotoku.nenkin));
-  assert.equal(p.$('s-nenkin').textContent, yen(r.shotoku.nenkin));
   assert.equal(p.$('j-nenkin').textContent, yen(r.jumin.nenkin));
-  assert.equal(p.$('r-detail').textContent, '住民税（令和9年度） ' + yen(r.jumin.nenkin));
   assert.equal(p.$('shin-yomi').textContent, '');
   p.set({ shin: '30000' });
   assert.equal(p.$('r-example').hidden, true);
   assert.equal(p.$('r-example').textContent, '');
   assert.equal(p.$('r-big').textContent, yen(H.calc({ d: 30000 }).shotoku.nenkin));
   p.set({ shin: '' });
-  for (const id of ['r-big', 's-nenkin', 'j-nenkin']) assert.equal(p.$(id).textContent, '—', id);
-  assert.equal(p.$('r-detail').textContent, '');
+  for (const id of ['r-big', 'j-nenkin']) assert.equal(p.$(id).textContent, '—', id);
 });
 
 test('開いた時の見出しと確認日', () => {
   const p = openPage();
-  assert.equal(p.$('h-shotoku').textContent, '所得税（令和8年分）');
+  assert.equal(p.$('r-lead').textContent, '所得税（令和8年分）');
   assert.equal(p.$('h-jumin').textContent, '住民税（令和9年度）');
   assert.equal(p.$('asof-date').textContent, '2026年11月2日');
   assert.equal(H.CHECKED, '2026-11-02');
@@ -111,8 +111,6 @@ test('新だけ・旧だけ・両方・上限を越える額: lib の式どお�
     assert.deepEqual([r.shotoku.nenkin, r.jumin.nenkin], [s, j], name);
     p.set({ shin: v.d || '', kyu: v.e || '' });
     assert.equal(p.$('r-big').textContent, yen(s), name);
-    assert.equal(p.$('r-detail').textContent, '住民税（令和9年度） ' + yen(j), name);
-    assert.equal(p.$('s-nenkin').textContent, yen(s), name);
     assert.equal(p.$('j-nenkin').textContent, yen(j), name);
   }
   p.set({ shin: '', kyu: '' });
@@ -135,7 +133,7 @@ test('title・h1 に「個人年金保険料控除」。title は 32 字まで�
     const title = h.match(/<title>([^<]+)｜yorozu-craft<\/title>/)[1];
     assert.match(title, /個人年金保険料控除/);
     assert.ok(title.length <= 32, title + ' ' + title.length);
-    assert.match(h.match(/<h1>([^<]+)<\/h1>/)[1], /個人年金保険料控除/);
+    assert.match(h.match(/<h1[^>]*>([^<]+)<\/h1>/)[1], /個人年金保険料控除/);
     const d = h.match(/<meta name="description" content="([^"]+)">/)[1];
     assert.ok(d.length >= 70 && d.length <= 120, d.length);
     assert.equal(h.match(/<meta property="og:description" content="([^"]+)">/)[1], d);

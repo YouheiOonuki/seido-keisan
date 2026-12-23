@@ -1,20 +1,36 @@
 /* ===========================
    脱退一時金の計算（dattai-ichiji・en/pension-refund）だけの見た目。値は ../style.css のトークンだけを使う
-   骨組みは、日本語の頁が ../skin-v3.css、英語の頁が style.css の SCREEN.md 1.1 の部品
+   骨組みは ../skin-v3.css
    =========================== */
 .field .num { display: flex; align-items: center; gap: var(--sp-2); }
 .field .num input { max-width: 8rem; text-align: right; }
 
-.refund { font-weight: 700; color: var(--ok); text-align: center; }
 .refund:empty, #r-refund-note:empty, .order span:empty { display: none; }
-.order-title { margin: var(--sp-4) 0 var(--sp-1); font-size: 1rem; }
 .order { margin: 0 0 var(--sp-3); padding-left: 1.4rem; }
 .order li + li { margin-top: var(--sp-3); }
 .order p { margin: 0; }
 #other-row { margin-top: var(--sp-2); }   /* 上の「還付の目安を出す」のチェックとの間 8px（押す所の間。Q-488） */
 
-/* --- 日本語の頁（v3 の皮）だけ --- */
 :is(#next-end, #r-agent) { display: inline-block; }
-.v3-rest .refund { font-weight: 400; color: inherit; text-align: left; }
 #steps :is(th, td) { word-break: keep-all; }
 @media (max-width: 374px) { #steps :is(th, td) { word-break: normal; word-break: auto-phrase; } }   /* 狭い幅: 額は折らず、名前の側を折る */
+
+/* --- 英語の頁だけ: 語が長いので、欄の名前を箱の上に置く幅（.is-top）では日付の箱も行の幅いっぱいに。単位と例の印は 2 段 --- */
+/* 欧文の字体を先に: 日本語の字体では Employees’ の ’ が全角の幅になる。計算の頁だけ（使い方の頁は data-field を持たない） */
+html:lang(en)[data-field] { --font-ui: "Segoe UI", "Helvetica Neue", Roboto, Arial, "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif; }
+html:lang(en) .v3-num small { margin: 0 0.08em 0 0; font-size: 0.45em; }
+html:lang(en) :is(.v3-next > span, #next-end, #r-agent) { display: inline; }
+html:lang(en) .v3-lead > .v3-cond { word-break: normal; }
+html:lang(en) .v3-v { align-items: center; }
+html:lang(en) .v3-v i { min-width: 70px; text-align: left; line-height: 1.35; }
+html:lang(en) .v3-sub { text-wrap: pretty; }
+html:lang(en) #r-lead { text-wrap: balance; }   /* 最後の 1 語だけの行を作らない */
+html:lang(en) .v3-v input[type="month"] { font-size: 16px; padding: 0 8px; }   /* September 2026 が欠けない */
+html:lang(en) .v3-ex { display: block; margin-left: 0; }
+@media (max-width: 800px), (min-width: 961px) and (max-width: 1239px) {
+  html:lang(en) .v3-f.is-top .v3-v input:is([type="date"], [type="month"]) { flex: 1; width: 100%; }
+}
+/* 次の 1 文の、請求の期限は 1 行に（日英とも） */
+html .v3-out .v3-next > #next-by:not([hidden]) { display: block; white-space: nowrap; }
+@media screen and (max-width: 359px) { html .v3-out .v3-next b { font-size: 1em; } }   /* 狭い幅: 日付・額と後ろの字を 1 行に */
+html .v3-out .v3-next > #next-by[hidden] { display: none; }

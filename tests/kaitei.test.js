@@ -265,3 +265,28 @@ test('入口の「これからの改定」は、今日（JST）より後の 3 �
   assert.deepEqual(await run(async () => ({ json: async () => ({ items }) })), [[`${y + 1}-01-01`, '../seido-keisan/kaitei/#i-甲', '甲'], [`${y + 2}-01-01`, '../seido-keisan/kaitei/#i-乙', '乙'], [`${y + 2}-07-01`, '../seido-keisan/kaitei/#i-丙', '丙']]);
   assert.deepEqual(await run(async () => { throw new Error('x'); }), []);
 });
+
+test('税制改正大綱の案（Q-2599）: 一覧・.ics・次に変わる日に入らず、別の節に「大綱の案」として出る', () => {
+  const drafts = V.PENDING.filter(p => p.draft);
+  assert.equal(drafts.length, 3);
+  const html = fs.readFileSync(path.join(root, 'kaitei/index.html'), 'utf8');
+  const list = html.split('<!-- kaitei:list -->')[1].split('<!-- /kaitei:list -->')[0];
+  const sec = html.split('id="taiko"')[1].split('</section>')[0];
+  const pend = html.split('<!-- kaitei:pending -->')[1].split('<!-- /kaitei:pending -->')[0];
+  const ics = fs.readFileSync(path.join(root, 'data/kaitei.ics'), 'utf8').replace(/\r\n /g, '');
+  const json = JSON.parse(fs.readFileSync(path.join(root, 'data/kaitei.json'), 'utf8'));
+  assert.match(sec, /法律になるまで、内容や時期が変わることがあります/);
+  assert.match(sec, /2026年12月18日/);
+  assert.doesNotMatch(sec, /<time|kt-add|data-date/);
+  assert.equal((sec.match(/class="kt-status">大綱の案</g) || []).length, 3);
+  for (const p of drafts) {
+    assert.ok(p.when && p.pages && p.src.includes('taiko9') && p.date === undefined, p.title);
+    assert.ok(sec.includes(p.title) && !list.includes(p.title) && !pend.includes(p.title) && !ics.includes(p.title), p.title);
+    const j = json.pending.find(x => x.title === p.title);
+    assert.equal(j.draft, true); assert.equal(j.when, p.when);
+  }
+  assert.ok(!ics.includes('jimin') && !/大綱/.test(ics));
+  assert.equal(json.items.length, 34);
+  assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 34);
+  assert.equal(json.pending.filter(p => !p.draft).length, 2);
+});
