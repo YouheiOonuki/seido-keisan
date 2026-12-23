@@ -152,7 +152,7 @@ test('次の施行日・日数・確認日からの月数・絞り込み', () =>
 
 test('頁の頭: 次に変わる日と、その日の全部の題（12-31・1-1・3-31・4-1 の前後。Q-2294）', () => {
   const on = date => V.ITEMS.filter(i => i.date === date).map(i => i.title);
-  assert.equal(on('2027-01-01').length, 8);
+  assert.equal(on('2027-01-01').length, 11);
   const at = (today, text, date) => {
     const h = K.nextHead(today);
     assert.equal(h.text, text, today);
@@ -244,7 +244,7 @@ test('一覧の畳み方と頭は同じ線（Q-2318）: 施行済みに畳むの
   assert.match(app, /var today = K\.todayJst\(\);/);
   assert.match(app, /return K\.isPast\(li\.getAttribute\('data-date'\), today\)/);
   const open = (today) => V.ITEMS.filter((i) => i.date === '2027-01-01' && !K.isPast(i.date, today)).length;
-  assert.deepEqual(['2026-12-31', '2027-01-01', '2027-01-02'].map(open), [8, 8, 0]);
+  assert.deepEqual(['2026-12-31', '2027-01-01', '2027-01-02'].map(open), [11, 11, 0]);
 });
 
 // 入口の「これからの改定」: 開いた時に hub.js が data/kaitei.json から作る
@@ -286,7 +286,7 @@ test('税制改正大綱の案（Q-2599）: 一覧・.ics・次に変わる日�
     assert.equal(j.draft, true); assert.equal(j.when, p.when);
   }
   assert.ok(!ics.includes('jimin') && !/大綱/.test(ics));
-  assert.equal(json.items.length, 34);
-  assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 34);
+  assert.equal(json.items.length, 37);
+  assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 37);
   assert.equal(json.pending.filter(p => !p.draft).length, 2);
 });

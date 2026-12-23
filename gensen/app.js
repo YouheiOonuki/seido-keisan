@@ -120,7 +120,7 @@
     }
 
     if (r.furusato) {
-      fu.textContent = yen(r.furusato.limit) + ' まで（' + r.furusato.nendo + 'の住民税で計算した目安）';
+      fu.textContent = r.furusato.year + '中の寄附で ' + yen(r.furusato.limit) + ' まで（' + r.furusato.nendo + 'の住民税で計算した目安）';
       fu.classList.remove('is-note');
     } else {
       fu.textContent = r.check.message || '—';
