@@ -256,6 +256,9 @@
   // 区分の名: 「ウ（年収約370万〜約770万円）」は年収の範囲だけ。年収の無い区分（住民税非課税）はその語
   function catText(c) { var m = /（(年収[^）]*)）/.exec(c.name); return m ? m[1] : c.name.replace(/^オ（(.*)）$/, '$1').split('（')[0]; }
   var AGE_LABEL = { u70: '70歳未満', o70: '70〜74歳', kouki: '75歳以上' };
+  // 条件の 1 行に名前の出ない欄のまとまり（ScreenV3.others）: 診療月、窓口の割合、入院か外来か
+  var MORE = [['period'], ['rows.0.rate'], ['rows.0.place']];
+  function untouched(d) { return { period: null, rows: [{ rate: defRate(d.rows[0].age), place: 'in' }] }; }
   function render() {
     var r = C.calc(state, todayYm);
     var d = r.input, p = r.period, c = r.cat;
@@ -308,7 +311,7 @@
     // 面: 使った条件と、数字が何の額か。例のままの欄が在れば頭に「例:」「一部は例:」（D2036）
     var r0 = d.rows[0];
     $('r-cond').textContent = (all ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '') + [AGE_LABEL[ageplan()], catText(c),
-      '窓口で' + yomi(r.paid) + (r.rows.length > 1 ? '（' + r.rows.length + 'か所の合計）' : ''), d.many ? '多数回該当' : ''].filter(Boolean).join('・') + 'なら、';
+      '窓口で' + yomi(r.paid) + (r.rows.length > 1 ? '（' + r.rows.length + 'か所の合計）' : ''), d.many ? '多数回該当' : ''].filter(Boolean).join('・') + V3.others(d, untouched(d), MORE, function (x) { return C.calc(x, todayYm).self; }) + 'なら、';
     $('r-lead').textContent = 'この月の自己負担';
     V3.num('r-big', Math.round(r.self).toLocaleString('ja-JP'), '円');
     if (alt) {

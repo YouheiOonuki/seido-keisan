@@ -245,7 +245,7 @@ const show = (birth, now, given = {}) => {
   el('birth').value = birth;
   for (const [id, d] of Object.entries(given)) el('g-' + id).value = d;
   class D extends Date { constructor(...a) { super(...(a.length ? a : [now + 'T03:00:00Z'])); } static now() { return Date.parse(now + 'T03:00:00Z'); } }
-  const w = { ScreenParts: { fixbar: () => () => {} }, ScreenV3: { num(id, t, u) { el(id).textContent = t + u; }, word(id, t) { el(id).textContent = t; }, example() {} }, Yobosesshu: Y, YobosesshuValues: V };
+  const w = { ScreenParts: { fixbar: () => () => {} }, ScreenV3: { others: require('../screen-v3.js').others, num(id, t, u) { el(id).textContent = t + u; }, word(id, t) { el(id).textContent = t; }, example() {} }, Yobosesshu: Y, YobosesshuValues: V };
   vm.runInNewContext(read('yobosesshu/app.js'), { window: w, document: { getElementById: el, createTextNode: (t) => t, documentElement: el('html') }, Date: D });
   // 折らない印（.nb・.paren）は字の検査では外す
   for (const e of [els['r-late'], els['r-now'], els['r-next-list'], els.sched.tBodies[0]]) if (e) e.innerHTML = e.innerHTML.replace(/<span class="(?:nb|paren)">((?:(?!<\/?span).)*)<\/span>/g, '$1').replace(/<span class="paren">((?:(?!<\/?span).)*)<\/span>/g, '$1');

@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const ScreenV3 = require('../screen-v3.js');
 
 const root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
@@ -69,7 +70,7 @@ function openPage(libs, appFile, saved, opt, hash) {
   libs.forEach(f => vm.runInContext(read(f), sb, { filename: f }));
   sb.ScreenParts = { setText(id, t) { doc.getElementById(id).textContent = t; }, optText() { return ''; }, fixbar() { return t => { bar.text = t; }; } };
   const marks = {};
-  sb.ScreenV3 = { num(id, t) { doc.getElementById(id).textContent = t; }, word(id, t) { doc.getElementById(id).textContent = t; }, example(id, on) { marks[id] = on; }, sync() {} };
+  sb.ScreenV3 = { others: ScreenV3.others, num(id, t) { doc.getElementById(id).textContent = t; }, word(id, t) { doc.getElementById(id).textContent = t; }, example(id, on) { marks[id] = on; }, sync() {} };
   vm.runInContext(read(appFile), sb, { filename: appFile });
   const $ = id => doc.getElementById(id);
   return { sb, $, bar, store, marks };
@@ -534,7 +535,7 @@ test('医療費控除: 1 つ直すと、その印だけ消え、触っていな�
   assert.equal(p.marks.kojo, false);
   assert.equal(p.$('kojo').value, '');
   assert.equal(p.$('r-big').textContent, num(p.sb.Iryohi.calc({ hiyo: 420000, income: 5000000, shakai: 700000 }).total));
-  assert.equal(face(p), '医療費42万円・給与500万円なら、戻る税金の目安');
+  assert.equal(face(p), '医療費42万円・給与500万円・ほか\u00a01\u00a0項目なら、戻る税金の目安');
   // 開き直しても、見積もりのまま（例の所得控除は戻らない）
   assert.equal(openPage(IRYOHI, 'iryohi/app.js', { iryohi_draft: draft(p, 'iryohi') }).$('r-big').textContent, p.$('r-big').textContent);
 });
@@ -578,7 +579,7 @@ test('医療費控除: 2 人目（Q-2187）は、2 人とも答えが出た時�
   assert.equal(p.$('r-big').textContent, '15,072');
   fire(p, { dataset: { k: 'p2.kojo' }, value: '1040000' });
   assert.equal(p.$('futari').hidden, false);
-  assert.equal(face(p), '医療費25万円（補てん5万円）・給与450万円と180万円なら、戻る税金の目安');
+  assert.equal(face(p), '医療費25万円（補てん5万円）・給与450万円と180万円・ほか\u00a02\u00a0項目なら、戻る税金の目安');
   assert.equal(secondLine(p), '2人目の名前なら\u00a0728円 多い。1人目なら\u00a015,072円。');
   assert.equal(p.$('r-big').textContent, '15,800');
   assert.equal(p.bar.text, '戻る税金の目安 15,800円（2人目）');
@@ -629,7 +630,7 @@ test('脱退一時金: 保存した入力は触った値。全部が空の保存
   const np = { np: { months: '12', last: '2026-05' } };
   p = openDattai(np);
   assert.deepEqual(p.marks, none);
-  assert.equal(face(p), '国民年金12か月なら、脱退一時金の目安（振り込まれる額）');
+  assert.equal(face(p), '国民年金12か月・ほか\u00a01\u00a0項目なら、脱退一時金の目安（振り込まれる額）');
   assert.equal(p.$('r-big').textContent, num(p.sb.PensionRefund.calc(np).total));
   // 開いた例の画面で国民年金を入れた時も同じ
   p = openDattai();
@@ -1021,7 +1022,7 @@ test('高額療養費: 70歳以上の外来は、外来の上限の額と名前�
   const out = { age: 'o70', place: 'out', rate: 0.1 };
   let p = openPage(KOGAKU, 'kogaku-ryoyohi/app.js', kouki([{ ...out, paid: 30000 }]));
   assert.deepEqual([p.$('r-big').textContent, nextLine(p)], ['22,000', 'あとから\u00a08,000円戻る。']);
-  assert.match(face(p), /^75歳以上・年収[^・]+・窓口で3万円なら、/);
+  assert.match(face(p), /^75歳以上・年収[^・]+・窓口で3万円・ほか\u00a01\u00a0項目なら、/);
   assert.equal(p.$('dt-gairai').hidden, false);
   assert.equal(p.$('t-gairai').textContent, '22,000円（一般）');
   assert.equal(p.$('row-formula').hidden, true, '効いていない世帯の式は出さない');
@@ -1268,7 +1269,7 @@ test('年末調整: 住民税から来ると、開いた時点で、その給与
   const p = openPage(NENMATSU, 'nenmatsu/app.js', { juminzei_draft: { income: 1200000 } }, undefined, '#juminzei');
   const N = p.sb.Nenmatsu, V = p.sb.TaxValues;
   const r = N.calc(N.normalizeInput({ income: 5000000, withheld: 120000, shakai: 720000, spouse: { has: true, amount: 1200000 } }), V.CURRENT, { chosei: 'auto' });
-  assert.deepEqual(answer(p), ['例:\u00a0給与500万円・源泉徴収12万円・社会保険料72万円なら、戻る見込み', r.diff.toLocaleString('ja-JP')]);
+  assert.deepEqual(answer(p), ['例:\u00a0給与500万円・源泉徴収12万円・社会保険料72万円・ほか\u00a01\u00a0項目なら、戻る見込み', r.diff.toLocaleString('ja-JP')]);
   assert.equal(r.steps.find((s) => s.key === 'haigusha').amount, 380000);
   assert.equal(p.$('r-haigusha').textContent, '配偶者の給与 120万円 → 配偶者控除 380,000円');
   assert.equal(p.$('r-haigusha').hidden, false);
@@ -1448,4 +1449,38 @@ test('支援金の「途中の計算」・住民税の級地の表: 額の途中
   assert.doesNotMatch(css('shienkin/app.js'), / → '/, '→ と後の額は離さない');
   assert.match(css('juminzei/juminzei.css'), /#kyuchi-split :is\(thead th, td\) \{ white-space: normal; word-break: keep-all; \}/);
   assert.match(css('juminzei/app.js'), /\\u200b以下/);
+});
+
+// 条件の 1 行の「・ほか N 項目」（D2119）
+const others = p => (p.$('r-cond').textContent.match(/・ほか\u00a0(\d+)\u00a0項目/) || [0, 0])[1] * 1;
+test('年末調整: 配偶者の給与を足して還付が変わると、条件の行に「・ほか 1 項目」（給与 420 万円: 30,200 円 → 49,600 円）', () => {
+  const p = openPage(NENMATSU, 'nenmatsu/app.js', { nenmatsu_draft: { income: 4200000, withheld: 95000, shakai: 610000 } });
+  assert.deepEqual(answer(p), ['給与420万円・源泉徴収9万5,000円・社会保険料61万円なら、戻る見込み', '30,200']);
+  const q = openPage(NENMATSU, 'nenmatsu/app.js', { nenmatsu_draft: { income: 4200000, withheld: 95000, shakai: 610000, spouse: { has: true, amount: 1300000 } } });
+  assert.deepEqual(answer(q), ['給与420万円・源泉徴収9万5,000円・社会保険料61万円・ほか\u00a01\u00a0項目なら、戻る見込み', '49,600']);
+  const more = o => others(openPage(NENMATSU, 'nenmatsu/app.js', { nenmatsu_draft: Object.assign({ income: 4200000, withheld: 95000, shakai: 610000 }, o) }));
+  assert.equal(more({ spouse: { has: true, amount: 9000000 } }), 0, '入れても還付が変わらない');
+  assert.equal(more({ shokibo: 240000, spouse: { has: true, amount: 1300000 } }), 2);
+});
+
+test('住民税: iDeCo を入れると「・ほか 1 項目」。級地は、選んだ時に面が 1 つの額に決まる分だけ数える', () => {
+  const open = o => openPage(JUMIN, 'juminzei/app.js', { juminzei_draft: Object.assign({ income: 4200000, shakai: 610000 }, o) });
+  assert.equal(others(open({})), 0);
+  assert.equal(others(open({ shokibo: 240000 })), 1);
+  assert.match(face(open({ shokibo: 240000 })), /^給与420万円・社会保険料61万円・ほか\u00a01\u00a0項目なら、/);
+  assert.equal(others(open({ shokibo: 240000, self: { shogai: 'ippan' } })), 2);
+});
+
+test('ほかの計算のページ: 条件の行に名前の出ない欄で答えが変わる時だけ、「・ほか N 項目」', () => {
+  const at = (libs, app, name, base) => (o, mode) => others(openPage(libs, app, { [name + '_draft']: Object.assign({}, base, o) }, mode));
+  const koko = at(KOKO, 'koko-mushoka/app.js', 'koko', { setchi: 'shiritsu', fee: 600000, pref: '大阪府' });
+  assert.deepEqual([koko({}), koko({ nyugaku: 250000 }), koko({ osakaSuishin: false })], [0, 0, 1]);
+  const inv = at(INVOICE, 'invoice/app.js', 'invoice', { uri: 7700000, shiire: 3300000 });
+  assert.equal(inv({}), 0);
+  const kuri = at(KURIAGE, 'nenkin-kuriage/app.js', 'kuriage', { birth: '1965-04-10', kiso: 800000, kosei: 1200000, start: '70-0' });
+  assert.equal(kuri({}), 0);
+  const da = at(DATTAI, 'dattai-ichiji/app.js', 'dattai', { ep: { months: 36, last: '2026-06', salary: 200000 } });
+  assert.deepEqual([da({}, 'ja'), da({ ep: { months: 36, last: '2026-06', salary: 200000, bonus: 400000, bonusCount: 3 } }, 'ja')], [0, 1]);
+  const iryo = at(IRYOHI, 'iryohi/app.js', 'iryohi', IRYO_ONE);
+  assert.deepEqual([iryo({}), iryo({ self: 20000 })], [0, 0], 'セルフメディケーション税制は、医療費控除より少ない間は面を変えない');
 });

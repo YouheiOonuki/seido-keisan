@@ -209,6 +209,8 @@
     s.rows.forEach(function (x) { var tr = row(tb, x.month + '月', yen(x.get)), td = document.createElement('td'); td.textContent = yen(x.lost); tr.appendChild(td); });
   }
 
+  // 条件の 1 行に名前の出ない欄のまとまり（ScreenV3.others）: 都府県の上乗せの条件、国籍・在留資格、入学金・施設費など
+  var MORE = [['osakaSuishin', 'kanagawaIn', 'saitamaIn', 'saitamaKubun', 'aichiIn', 'hyogoIn', 'hyogoHikazei'], ['status', 'gai'], ['shisetsu', 'nyugaku']];
   function render() {
     var r = K.calc(state);
     var d = r.input, keys = Object.keys(EXAMPLE), unit = d.feeMode === 'unit';
@@ -220,7 +222,8 @@
     sum.textContent = ''; yb.textContent = '';
     var note = [];
     $('r-cond').textContent = !r.ready ? '' : (allEx ? '例:\u00a0' : exs.length ? '一部は例:\u00a0' : '')
-      + [K.SETCHI_LABEL[d.setchi] + 'の' + K.TYPE_LABEL[d.type].replace('（全日制）', ''), unit ? '1単位' + yen(d.unitFee) + '×' + d.units + '単位' : '授業料' + man(d.fee), d.pref].filter(Boolean).join('・') + 'なら、';
+      + [K.SETCHI_LABEL[d.setchi] + 'の' + K.TYPE_LABEL[d.type].replace('（全日制）', ''), unit ? '1単位' + yen(d.unitFee) + '×' + d.units + '単位' : '授業料' + man(d.fee), d.pref].filter(Boolean).join('・') +
+      V3.others(d, K.normalizeInput({}), MORE, function (x) { var y = K.calc(x); return y.ready ? y.first.selfFee : null; }) + 'なら、';
     var need = { fee: '授業料', unitFee: '1単位の授業料', units: '1年の単位数' }[r.missing[0]];
     $('r-lead').textContent = r.ready ? '授業料の自己負担、年に' : need ? need + 'を入力すると計算します' : 'この条件は計算しません';
     $('r-why').textContent = r.ready ? '' : r.why || '';
