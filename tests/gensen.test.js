@@ -27,6 +27,7 @@ test('上限の目安は住民税の計算（令和9年度）と同じ値', () =
   const ci = G.toCalcInput(G.normalizeInput(KISAI2));
   assert.equal(r.furusato.limit, J.calc(ci, JV.CURRENT).furusato.limit);
   assert.equal(r.furusato.limit, 56255);
+  assert.equal(r.furusato.year, '令和8年');   // 令和9年度の住民税から引かれるのは令和8年中の寄附
 });
 
 test('内訳が空なら上限の目安を出さず「票の内訳を入れると出ます。」', () => {
