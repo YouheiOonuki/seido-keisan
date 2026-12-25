@@ -100,7 +100,7 @@
           </div>
           <div class="v3-f">
             <label for="dueDate">出産予定日</label>
-            <span class="v3-v is-date"><input type="date" id="dueDate" data-k="dueDate"><i></i></span>
+            <span class="v3-v is-date"><input type="date" id="dueDate" data-k="dueDate" max="2099-12-31"><i></i></span>
           </div>
         </fieldset>
       </section>
@@ -126,7 +126,7 @@
             <summary>出産 <span class="opt-state" id="sum-birth">1人</span></summary>
             <div class="field">
               <label for="birthDate">生まれた日（生まれていれば）</label>
-              <input type="date" id="birthDate" data-k="birthDate">
+              <input type="date" id="birthDate" data-k="birthDate" max="2099-12-31">
               <p class="hint">空なら予定日に生まれたとして計算します。</p>
             </div>
             <div class="grid2">
@@ -152,20 +152,20 @@
               <div class="sub-block" id="papa-block">
                 <p class="small">生まれてから8週間の中で28日まで。育休とは別です。</p>
                 <div class="grid2">
-                  <div class="field"><label for="papa-start">産後パパ育休の開始日</label><input type="date" id="papa-start" data-k="papa.start"></div>
-                  <div class="field"><label for="papa-end">産後パパ育休の終了日</label><input type="date" id="papa-end" data-k="papa.end"></div>
+                  <div class="field"><label for="papa-start">産後パパ育休の開始日</label><input type="date" id="papa-start" data-k="papa.start" max="2099-12-31"></div>
+                  <div class="field"><label for="papa-end">産後パパ育休の終了日</label><input type="date" id="papa-end" data-k="papa.end" max="2099-12-31"></div>
                 </div>
               </div>
             </div>
             <div class="grid2">
               <div class="field father-only">
                 <label for="leaveStart">育休の開始日</label>
-                <input type="date" id="leaveStart" data-k="leaveStart">
+                <input type="date" id="leaveStart" data-k="leaveStart" max="2099-12-31">
                 <p class="hint" id="leaveStart-hint">空なら生まれた日から。</p>
               </div>
               <div class="field">
                 <label for="leaveEnd">育休の終了日</label>
-                <input type="date" id="leaveEnd" data-k="leaveEnd">
+                <input type="date" id="leaveEnd" data-k="leaveEnd" max="2099-12-31">
                 <p class="hint" id="leaveEnd-hint">空なら子が1歳になる前日まで。保育所に入れないときなどは、1歳6か月、2歳まで延ばせます。</p>
               </div>
             </div>

@@ -137,6 +137,7 @@
       V3.others(d, I.normalizeInput({}), MORE, function (x) { var y = I.calc(x); return y.ready && y.best ? [y.best, y.methods[y.best].r.total] : null; }) + 'なら、';
     $('r-lead').textContent = !best ? '仕入れ・経費を入力すると計算します' : refund ? '還付される額' : (r.best === 'honsoku' ? '' : '第' + d.kubun + '種で、') + 'いちばん少ない納付税額';
     V3.num('r-big', best ? Math.abs(best.r.total).toLocaleString('ja-JP') : '—', '円');
+    $('result-main').classList.toggle('is-xl', $('r-big').textContent.length > 12);   // 10 億円以上は字を縮める（style.css）
     $('r-detail').hidden = !best;
     if (best) $('r-detail').textContent = [best].concat(r.ties.map(function (k) { return m[k]; })).map(shortName).join('・') + '（' + r.yearLabel + '）';
     var up = m.niwari.eligible10 && best ? best.r.total - m.niwari.r.total : null;

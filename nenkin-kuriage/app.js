@@ -211,9 +211,13 @@
       V3.others(d, C.normalizeInput({}), [['spouse'], ['wage', 'workTo']], function (x) { var y = C.calc(x, todayYm); return y.ready ? y.total : null; }) + 'なら、';
     $('r-lead').textContent = from + '受け取る年金、年に';
     V3.num('r-big', Math.round(r.total).toLocaleString('ja-JP'), '円');
+    $('result-main').classList.toggle('is-xl', $('r-big').textContent.length > 12);   // 10 億円以上は字を縮める（style.css）
     var be = r.breakEven, turn = be && !be.never ? ageStr(be.age) : '';
     // 選んだ年齢の請求の月が過ぎている人には、追い越される年齢より先に、その事を書く
-    if (r.msgs.indexOf('past') >= 0) nextText('この年齢で請求する月は、', ymStr(r.requestYm), '。もう過ぎています。');
+    // 基礎と厚生を別の年齢にした人には、過ぎた側の年金の名前も
+    var past = KC.pastOf(C, r, todayYm), two = !same && d.kiso && d.kosei;
+    if (past.length === 2 && two) nextText('この年齢で請求する月は、' + past[0].name + 'が', ymStr(past[0].ym), '、' + past[1].name + 'が' + ymStr(past[1].ym) + '。どちらも過ぎています。');
+    else if (past.length) nextText('この年齢で' + (two ? past[0].name + 'を' : '') + '請求する月は、', ymStr(past[0].ym), '。もう過ぎています。');
     else nextText('65歳から受け取る場合' + (late ? 'を、' : 'に、'), turn, late ? 'で追い越す。' : 'で追い越される。');
     $('dt-kiso').textContent = '老齢基礎年金（' + pctStr(r.pct1) + '）';
     $('s-kiso').textContent = d.kiso ? yen(r.kiso) : 'なし';
@@ -245,6 +249,7 @@
     else if (r.kakyu && !r.kakyu.months) msg('あなたが65歳になる月までに配偶者も65歳になるので、加給年金を受け取る月はありません。');
 
     r.msgs.forEach(function (m) {
+      if (m === 'past' && Math.min(r.k1, r.k2) >= 0) return;   // 繰上げ（65歳前）の時だけの文
       if (MSG[m]) msg(MSG[m]);
       else if (m === 'tokubetsu') msg((r.tokubetsu.female ? '女性で厚生年金に1年以上入っていた人は、' + r.tokubetsu.female + '歳から特別支給の老齢厚生年金を受けられ、繰上げの計算が変わります（この計算は当てはまりません）。' : '') + (r.tokubetsu.male ? '男性で厚生年金に1年以上入っていた人は、' + r.tokubetsu.male + '歳から特別支給の老齢厚生年金を受けられます。' : ''));
     });

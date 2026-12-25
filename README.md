@@ -268,7 +268,7 @@ node --test tests/*.test.js
 | 毎年6〜8月（8月診療分から） | 厚生労働省「高額療養費制度を利用される皆さまへ」と e-Gov の健康保険法施行令の新しい施行版（上限額の見直し）。2027年8月からの表（施行済みの政令の値）が変わっていないか | `lib/kogaku-values.js`（`PERIODS`・`CHECKED`）、`tests/kogaku.test.js`、`kogaku-ryoyohi/guide.html` の上限額の表と更新履歴 |
 | 毎年 10 月（実施要領の改正のたび） | 厚生労働省「予防接種・ワクチン情報」の「定期接種実施要領」の改正後全文（2026 年は 3・6・9・10 月に改正）と e-Gov の予防接種法施行令 3 条・施行規則。定期接種の追加・対象年齢・標準的な接種期間の変更。国立健康危機管理研究機構「日本の予防接種スケジュール」の図と突き合わせ | `lib/yobosesshu-values.js`（`VACCINES`・`YOURYOU_REVISION`・`CHECKED`）、`tests/yobosesshu.test.js`、`yobosesshu/guide.html` の根拠と更新履歴 |
 
-値や計算を直したら、そのページの `guide.html` の「更新履歴」に日付と内容を 1 行足す。`lib/kaitei-values.js`・`lib/kuriage*.js`・`lib/loan.js` は**生成物**で、正本は youheioonuki.github.io の `tools/common/calc/`（yorozu-plans D484。道具をまたいで使う計算）。直すときは正本を直して `node tools/sync-common.mjs --calc <このリポジトリ>` で配り、改定カレンダーなら続けて `node tools/build-kaitei.mjs` と `node tools/build-data.mjs` を走らせる（テストが書き出し忘れを落とす）。
+値や計算を直したら、そのページの `guide.html` の「更新履歴」に日付と内容を 1 行足す。`lib/kaitei-values.js`・`lib/kuriage*.js` は**生成物**で、正本は youheioonuki.github.io の `tools/common/calc/`（yorozu-plans D484。道具をまたいで使う計算）。直すときは正本を直して `node tools/sync-common.mjs --calc <このリポジトリ>` で配り、改定カレンダーなら続けて `node tools/build-kaitei.mjs` と `node tools/build-data.mjs` を走らせる（テストが書き出し忘れを落とす）。
 
 ## データの公開と、リンク・引用のしかた（yorozu-plans ROADMAP 7.10.3 d・e）
 
@@ -313,7 +313,6 @@ node --test tests/*.test.js
 | `lib/pension-refund.js` | 脱退一時金・還付の目安・期限の計算（純粋関数）と、入力の正規化・ファイル形式 |
 | `lib/pension-refund-text.js` | 結果に合わせて変わる文言（`en`・`ja`。キーは同じ） |
 | `koko-mushoka/index.html` / `koko-mushoka/app.js` / `koko-mushoka/koko.css` / `koko-mushoka/guide.html` | 高校無償化の計算の画面・制御・画面だけの見た目・使い方ページ |
-| `lib/loan.js` | 住宅ローンの返済の計算。**生成物**: 正本は youheioonuki.github.io の `tools/common/calc/loan.js`（D484。loan-sim の `calc.js` と同じ中身） |
 | `lib/koko-values.js` / `lib/koko.js` | 高校無償化の値の表（支給限度額・単位制・旧制度の水準・都府県の上乗せ。値・出典・確認日）と、自己負担の計算（純粋関数）・入力の正規化・ファイル形式 |
 | `invoice/index.html` / `invoice/app.js` / `invoice/invoice.css` / `invoice/guide.html` | インボイスの消費税（2割特例の後）（3割特例・簡易課税・本則課税の比較）の画面・制御・見た目・使い方ページ |
 | `lib/invoice-values.js` / `lib/invoice.js` | その値の表（みなし仕入率、経過措置の割合、申告期限。値・出典・確認日）と計算（純粋関数。国税庁の2割特例の設例と、飲食料品 1% の計算例をテストで再現。飲食料品の欄は入れた人だけに足す） |

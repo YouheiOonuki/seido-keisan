@@ -1,5 +1,5 @@
 // ===========================
-// 年金の繰上げ・繰下げ — 受け取る額の累計の図（60〜100歳）とつまみの 1 行（純粋関数）
+// 年金の繰上げ・繰下げ — 受け取る額の累計の図（60〜100歳）とつまみの 1 行、請求の月が過ぎている年金（純粋関数）
 // 累計は lib/kuriage.js の cumulativeTo（calc の累計の表と同じ関数）で出す。ここでは足さない。
 // calc と同じ受け取り方（繰上げのときは在職を入れない）を使うので、表の年齢では 図の数 ＝ 表の数（tests/kuriage.test.js）。
 // ブラウザでは window.KuriageChart、Node（テスト）では module.exports で使う
@@ -39,7 +39,16 @@
     return x.age + '歳まで　この受け取り方 ' + man(x.opt) + '・65歳から ' + man(x.base) + '・差 ' + (x.diff >= 0 ? '＋' : '−') + man(Math.abs(x.diff));
   }
 
-  var api = { FROM_AGE: FROM_AGE, TO_AGE: TO_AGE, man: man, series: series, at: at, defaultAge: defaultAge, line: line };
+  // 請求・申出をする月が過ぎている年金（C.calc の msgs に 'past' がある時）。額を入れた年金だけ、基礎と厚生を分けて [{ name, ym }]
+  function pastOf(C, r, todayYm) {
+    if (!r.ready || r.msgs.indexOf('past') < 0) return [];
+    var m65 = C.ymIndex(r.reach65Ym);
+    return [['老齢基礎年金', r.input.kiso, r.k1], ['老齢厚生年金', r.input.kosei, r.k2]]
+      .filter(function (x) { return x[1] && m65 + x[2] < C.ymIndex(todayYm); })
+      .map(function (x) { return { name: x[0], ym: C.indexYm(m65 + x[2]) }; });
+  }
+
+  var api = { FROM_AGE: FROM_AGE, TO_AGE: TO_AGE, man: man, series: series, at: at, defaultAge: defaultAge, line: line, pastOf: pastOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuriageChart = api;
 })(this);

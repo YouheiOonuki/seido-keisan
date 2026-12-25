@@ -103,6 +103,7 @@
       V3.others(d, G.normalizeInput({}), [['juminMonth']], function (x) { return G.calc(x).tedori; }) + 'なら、';
     $('r-lead').textContent = '1年の手取り' + (r.juminYear === null ? '（住民税を引く前）' : '');
     V3.num('r-big', Math.round(r.tedori).toLocaleString('ja-JP'), '円');
+    $('result-main').classList.toggle('is-xl', $('r-big').textContent.length > 12);   // 10 億円以上は字を縮める（style.css）
     $('dt-tax').textContent = d.mitei ? '所得税（④。確定申告で精算）' : '所得税（④）';
     $('g-tax').textContent = d.gensen === null ? '—' : yen(d.gensen);
     $('g-shakai').textContent = d.shakai === null ? '—' : yen(d.shakai);

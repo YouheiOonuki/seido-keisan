@@ -82,7 +82,7 @@
         </div>
         <div class="field" data-need="dueDate">
           <label for="due">Due date</label>
-          <input type="date" id="due" data-k="dueDate">
+          <input type="date" id="due" data-k="dueDate" max="2099-12-31">
         </div>
       </fieldset>
 
@@ -125,19 +125,19 @@
         <div class="field" id="papa-row">
           <p class="hint">Up to 28 days within 8 weeks of the birth. It is separate from childcare leave.</p>
           <label for="papa-start">Paternity leave from</label>
-          <input type="date" id="papa-start" data-k="papa.start">
+          <input type="date" id="papa-start" data-k="papa.start" max="2099-12-31">
           <label for="papa-end">Paternity leave to</label>
-          <input type="date" id="papa-end" data-k="papa.end">
+          <input type="date" id="papa-end" data-k="papa.end" max="2099-12-31">
         </div>
         <div class="field">
           <label for="leave-start">Childcare leave starts</label>
-          <input type="date" id="leave-start" data-k="leaveStart">
+          <input type="date" id="leave-start" data-k="leaveStart" max="2099-12-31">
           <p class="hint" id="leave-start-hint">Leave blank to start on the birth date.</p>
         </div>
       </div>
       <div class="field">
         <label for="leave-end">Childcare leave ends</label>
-        <input type="date" id="leave-end" data-k="leaveEnd">
+        <input type="date" id="leave-end" data-k="leaveEnd" max="2099-12-31">
         <p class="hint" id="leave-end-hint">Leave blank to stay off until the day before the first birthday.</p>
       </div>
     </details>
@@ -160,7 +160,7 @@
       <summary>Birth details: <span class="opt-state" id="st-birth">1 baby, born on the due date</span></summary>
       <div class="field">
         <label for="birth">Birth date, if the baby is born</label>
-        <input type="date" id="birth" data-k="birthDate">
+        <input type="date" id="birth" data-k="birthDate" max="2099-12-31">
       </div>
       <div class="field">
         <label for="babies">Number of babies</label>
