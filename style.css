@@ -206,7 +206,7 @@ details.rels ul { padding-left: 1.2rem; margin-top: var(--sp-2); overflow-wrap: 
 .calc-list .desc { display: block; color: var(--muted); margin-top: var(--sp-1); }
 
 @media print {
-  .app-header, .app-footer, .no-print { display: none !important; }
+  .app-header > :not(h1), .app-footer, .no-print { display: none !important; }
 }
 
 /* ===========================
@@ -339,3 +339,9 @@ details.about-tool ul { padding-left: 1.2rem; margin: var(--sp-1) 0 var(--sp-2);
 /* 1 行に 1 つのリンク（使い方への行・案内のカード・出典の一覧）も押せる高さに（DESIGN の 44px。K192 段 3 の 4 の検収）。
    箱を名指しする（裸の :where(p, li) は文中のリンクにも当たる。Q-560）。同じ型に文中のリンクが混じる行は class link-row（tests/link-row.test.js） */
 :where(html:not([data-skin="base"])) :where(.footer-nav li, .calc-list > li, p.card, p.lang-switch, p.guide-link, .link-row) > a:only-child { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); min-width: var(--tap); }
+
+/* 10 億円以上の答え（字の数で app.js が is-xl を付ける。v3 の頁）: 1 行で面に入る大きさに縮める */
+@media screen {
+  html .v3-out .v3-num.is-xl[data-len] { --k: 0.5; }
+  @media (max-width: 960px) { html .v3-out .v3-num.is-xl[data-len] { font-size: min(36px, 8.6vw); } }
+}

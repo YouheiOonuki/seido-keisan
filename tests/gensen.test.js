@@ -116,3 +116,37 @@ test('画面と使い方: 図（SVG に title）・FAQ の「いつもらえる�
   // 給与所得の表は require では読めても、画面では script で読まないと計算が落ちる（2026-11-03 に一度落とした）
   assert.ok(page.indexOf('../lib/kyuyo-table-2026.js') < page.indexOf('../lib/tax2026.js'));
 });
+
+test('税率は所得税の速算表の 7 段（年末調整の表に無い 1,805 万円超も。給与 2,000 万円を超える票）', () => {
+  const rate = (kyuyoGo, kojoGoukei) => G.calc({ shiharai: 22000000, kyuyoGo, kojoGoukei }).rate;
+  assert.equal(rate(20050000, 1500000), 40);
+  assert.equal(rate(18050000, 0), 40);
+  assert.equal(rate(18051000, 0), 40);
+  assert.equal(rate(39999000, 0), 40);
+  assert.equal(rate(40000000, 0), 45);
+  const r = G.calc({ shiharai: 22000000, kyuyoGo: 20050000, kojoGoukei: 1500000, gensen: 4000000, shakai: 1500000, juminMonth: 100000, blank: true });
+  assert.equal(r.tedori, 22000000 - 4000000 - 1500000 - 1200000);
+  assert.equal(r.check.status, 'error');   // 上限の目安は出さない（年末調整の対象外）
+  // 画面では script で読まないと計算が落ちる
+  const page = fs.readFileSync(path.join(__dirname, '..', 'gensen/index.html'), 'utf8');
+  const at = page.indexOf('<script src="../lib/sokusan.js">');
+  assert.ok(at > 0 && at < page.indexOf('<script src="../lib/gensen.js">'));
+});
+
+test('「その他」の扶養が 16〜18 歳（新生命保険料の控除が 6 万円まで）の票も合う。票は年齢を分けない', () => {
+  const T = { shiharai: 6000000, kyuyoGo: 4360000, kojoGoukei: 2380000, gensen: 102600, shakai: 900000, other: 1, newIppan: 120000 };
+  const r = G.calc(T);
+  assert.equal(r.check.status, 'ok');
+  assert.ok(r.check.rows.every((x) => x.hyo === x.calc));
+  const jumin = (age) => J.calc(Object.assign(G.toCalcInput(G.normalizeInput(T)), { relatives: [{ age, incomeType: 'shotoku', amount: 0, shogai: 'none' }] }), JV.CURRENT).furusato.limit;
+  assert.equal(r.furusato.limit, jumin('16-18'));
+  // 23 歳以上の票は今までどおり。どちらでも合わない票の文は、23 歳以上の計算と比べる
+  const old = G.calc(Object.assign({}, T, { kojoGoukei: 2360000, gensen: 104600 }));
+  assert.equal(old.check.status, 'ok');
+  assert.equal(old.furusato.limit, jumin('23-69'));
+  const ng = G.calc(Object.assign({}, T, { kojoGoukei: 2400000 }));
+  assert.equal(ng.check.status, 'mismatch');
+  assert.equal(ng.check.rows[1].calc, 2360000);
+  // 扶養が居ない票は、計算し直さない
+  assert.equal(G.calc(Object.assign({}, T, { other: 0, kojoGoukei: 2000000 })).check.status, 'mismatch');
+});

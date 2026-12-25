@@ -345,3 +345,19 @@ test('加給年金: 画面は、配偶者の欄が空の間は加給年金の枠
   assert.match(h, /<div id="kakyu-box" hidden>/);
   assert.match(h, /<input type="date" id="spouse" data-k="spouse"/);
 });
+
+test('請求の月が過ぎている年金: 基礎と厚生を分け、過ぎた側の名前と月を出す', () => {
+  const past = (inp, today) => KC.pastOf(C, C.calc(inp, today), today).map((x) => x.name + ' ' + x.ym);
+  const D = { birth: '1959-06-15', kiso: 800000, kosei: 1200000 };
+  assert.deepEqual(past(Object.assign({ age: 70, sep: true, kAge: 65 }, D), '2026-12'), ['老齢厚生年金 2024-06']);
+  assert.deepEqual(past(Object.assign({ age: 65, sep: true, kAge: 70 }, D), '2026-12'), ['老齢基礎年金 2024-06']);
+  assert.deepEqual(past(Object.assign({ age: 66, sep: true, kAge: 67 }, D), '2026-12'), ['老齢基礎年金 2025-06', '老齢厚生年金 2026-06']);
+  assert.deepEqual(past(Object.assign({ age: 70 }, D), '2026-12'), []);
+  assert.deepEqual(past(Object.assign({ age: 65 }, D), '2026-12'), []);   // 65歳からは今までどおり出さない
+  assert.deepEqual(past({ birth: '1959-06-15', kiso: 800000, age: 70, sep: true, kAge: 65 }, '2026-12'), []);   // 額の無い年金は数えない
+});
+
+test('「繰上げは、さかのぼって請求できません。」は、繰上げ（65歳前）の時だけ', () => {
+  const app = fs.readFileSync(path.join(__dirname, '..', 'nenkin-kuriage', 'app.js'), 'utf8');
+  assert.match(app, /m === 'past' && Math\.min\(r\.k1, r\.k2\) >= 0/);
+});

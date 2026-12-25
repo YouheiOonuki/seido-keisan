@@ -244,6 +244,7 @@
     var f = r.first, p = f.pref;
     var osakaAll = p.withShisetsu && p.status === 'ok';
     V3.num('r-big', Math.round(f.selfFee).toLocaleString('ja-JP'), '円');
+    $('result-main').classList.toggle('is-xl', $('r-big').textContent.length > 12);   // 10 億円以上は字を縮める（style.css）
     // 次の 1 文: 入学の春に用意する額。学校の集め方で変わるので、K.spring の形のうちいちばん多い額を出す。入学金が未入力なら「入学金は別」
     var max = K.springMost(r), nyu = d.nyugaku !== null, many = !!max && max.many;
     $('next').hidden = !max;
