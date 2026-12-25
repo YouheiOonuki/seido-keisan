@@ -220,7 +220,7 @@
     var cur = H.toBox(B.load(store).box, own(), year, TODAY).box;
     var name = B.exportFileName();
     download(name, new Blob([JSON.stringify(B.toExportFile(cur), null, 2)], { type: 'application/json' }));
-    fileMsg('書き出しました（' + name + '）。同じ保存データを使うほかの道具（医療費控除の明細書など）の入力も含まれます。');
+    fileMsg('書き出しました（' + name + '）。同じ保存データを使うほかのツール（医療費控除の明細書など）の入力も含まれます。');
   });
   $('import').addEventListener('click', function () { $('import-file').click(); });
   $('import-file').addEventListener('change', function (e) {
