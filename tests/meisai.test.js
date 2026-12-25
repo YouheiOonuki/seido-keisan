@@ -173,7 +173,7 @@ test('知らない区画（後で年末調整などが足す）は、明細書�
   assert.equal(back.years['2025'].meisai.rows[0].amount, 1);
 });
 
-test('JSON の書き出し・読み込み（D31）: 往復で同じ、違うツール・新しい版・中身なしは読まない', () => {
+test('JSON の書き出し・読み込み（D31）: 往復で同じ、違うツール・新しいバージョン・中身なしは読まない', () => {
   const b = B.setSection(B.empty(), 2026, 'meisai', { rows: [{ who: '太郎', payee: 'A', kubun: ['kaigo'], amount: 1000, hoten: 10 }] });
   const f = B.toExportFile(b, new Date('2026-11-05T00:00:00Z'));
   assert.equal(f.tool, 'seido-keisan-box');
