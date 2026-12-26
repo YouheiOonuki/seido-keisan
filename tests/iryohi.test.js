@@ -63,6 +63,13 @@ test('医療費控除の上限 200万円', () => {
 });
 
 // --- セルフメディケーション税制 ---
+test('令和9年分から増える対象は、支払った日の境と一緒に書く。計算は令和8年分のまま（Q-2664）', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'iryohi/index.html'), 'utf8');
+  const p = /<p id="self-r9">([\s\S]*?)<\/p>/.exec(html)[1];
+  for (const s of ['令和9年分から', '新型コロナの検査キット', '排卵日予測検査薬', '薬局製造販売医薬品', '2027年1月1日以後に支払った分から', '令和8年中に支払った分は対象外', '0000124853.html']) assert.ok(p.includes(s), s);
+  const V = require('../lib/iryohi-values.js');
+  assert.deepEqual([V.year, V.label, V.self], [2026, '令和8年分', { floor: 12000, cap: 88000 }]);
+});
 test('セルフメディケーション税制: 1万2千円を超える部分、8万8千円まで', () => {
   assert.equal(V.self.floor, 12000);
   assert.equal(V.self.cap, 88000);
