@@ -308,3 +308,8 @@ test('税制改正大綱の案（Q-2599）: 一覧・.ics・次に変わる日�
   assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 39);
   assert.equal(json.pending.filter(p => !p.draft).length, 2);
 });
+
+test('頁の頭の最終確認日と、配るデータの確認日が同じ日（Q-2672）', () => {
+  const html = fs.readFileSync(path.join(root, 'kaitei/index.html'), 'utf8');
+  assert.equal(html.match(/datetime="([\d-]+)" id="checked"/)[1], JSON.parse(fs.readFileSync(path.join(root, 'data/kaitei.json'), 'utf8')).checked);
+});
