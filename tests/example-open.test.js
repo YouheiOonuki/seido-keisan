@@ -1109,6 +1109,25 @@ test('高額療養費: 上限まで払っていた時の 10 割が 1,000 万円�
   assert.doesNotMatch(read('kogaku-ryoyohi/index.html') + read('kogaku-ryoyohi/app.js'), /r-cap/);
 });
 
+test('英語の高額療養費: 70歳以上の外来は、外来の上限の額と名前が表に出る（75歳以上・一般・1割・医療費 300,000 円 → 22,000 円。Q-2665）', () => {
+  const open = o => openPage(['lib/kogaku-values.js', 'lib/kogaku.js', 'lib/high-cost-medical.js'], 'en/high-cost-medical/app.js',
+    { highcost_draft: { ageplan: 'kouki', period: 'r8', cat: 'e', place: 'out', rate: 0.1, cost: 300000, ...o } });
+  const rows = p => [p.$('row-gairai').hidden, p.$('row-formula').hidden];
+  let p = open({});
+  assert.deepEqual(['r-big', 't-paid', 't-refund', 't-gairai'].map(id => p.$(id).textContent), ['¥22,000', '¥30,000', '¥8,000', '¥22,000 (General)']);
+  assert.deepEqual(rows(p), [false, true], '効いていない世帯の式は出さない');
+  // 額は値ファイルから（ほかの診療月・区分でも同じ）
+  for (const [period, cat] of [['r7', 'e'], ['r9', 'e1'], ['r9', 'o']]) {
+    p = open({ period, cat });
+    const c = p.sb.Kogaku.catById(p.sb.Kogaku.periodById(period), cat);
+    assert.equal(p.$('t-gairai').textContent, '¥' + c.gairai.toLocaleString('en-US') + ' (' + p.sb.HighCostMedical.o70En(c.o70name) + ')');
+  }
+  // 上限に届かない外来も同じ行
+  assert.deepEqual(rows(open({ cost: 100000 })), [false, true]);
+  // 入院・現役並み（外来の上限なし）・70歳未満の外来・入力前は、上限額の式だけ
+  for (const o of [{ place: 'in' }, { cat: 'u', rate: 0.3 }, { ageplan: 'u70', rate: 0.3 }, { cost: 0 }]) assert.deepEqual(rows(open(o)), [true, false], JSON.stringify(o));
+});
+
 test('高額療養費: 70歳以上の外来は、外来の上限の額と名前が内訳に出る（75歳以上・一般・1割・窓口 30,000 円 → 22,000 円。Q-2333）', () => {
   const kouki = rows => ({ kogaku_draft: { plan: 'kouki', period: 'r8', cat: 'e', rows } });
   const out = { age: 'o70', place: 'out', rate: 0.1 };

@@ -117,6 +117,11 @@
     page.querySelector('[data-need=cost]').classList.toggle('is-missing', !d.cost);
     S.setText('st-when', H.periodEn(p) + (d.many ? ', 4th time or more' : ''));
     renderTable();
+    // 外来だけで、外来の上限の後に戻る額が無い時は、効いていない世帯の式を出さない（日本語の画面と同じ。Q-2665）
+    var gairai = r.ready && r.hasGairai;
+    var onlyGairai = gairai && d.place === 'out' && r.steps[r.steps.length - 1].refund === 0;
+    $('row-gairai').hidden = !gairai;
+    $('row-formula').hidden = onlyGairai;
 
     if (!r.ready) {
       S.setText('r-lead', H.periodEn(p));
@@ -136,14 +141,11 @@
     S.setText('t-refund', round(r.refund));
     var outer = d.ageplan === 'u70' ? c.u70 : c.o70;
     S.setText('t-formula', formula(outer, d.many) + (r.limit !== null ? ' = ' + round(r.limit) : ''));
+    if (gairai) S.setText('t-gairai', yen(c.gairai) + ' (' + e.o70 + ')');
     $('row-year').hidden = !r.year;
     if (r.year) S.setText('t-year', yen(r.year.cap) + (r.year.gairaiYear && d.ageplan !== 'u70' ? ' (outpatient, 70 and over: ' + yen(r.year.gairaiYear) + ')' : ''));
 
     if (r.msgs.indexOf('o1u70') >= 0) msg('“Very low income” is a category for age 70 and over. Under 70, the residence-tax-exempt limit is used.');
-    if (r.steps.some(function (s) { return s.kind === 'gairai'; })) {
-      var g = r.steps.filter(function (s) { return s.kind === 'gairai'; })[0];
-      msg('Outpatient limit for age 70 and over: ' + yen(g.limit) + ' a month per person.');
-    }
     if (d.many && d.ageplan !== 'u70' && c.o70.many === null) msg('This category has no lower amount from the 4th time.');
     if (r.year && r.year.cap200) msg('If your income is about ¥2 million or less (remuneration ¥150,000 or less), the yearly cap is ' + yen(r.year.cap200) + ', refunded from August 2027.');
     if (r.year) msg('The yearly cap counts your own costs from August to July. You can claim the amount over it from ' + H.ymEn(V.YEAR_CLAIM_FROM) + '.');
