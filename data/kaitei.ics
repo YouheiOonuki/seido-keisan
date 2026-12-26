@@ -10,7 +10,7 @@ X-WR-CALDESC:制度の改定カレンダー（yorozu-craft）。税・社
  センス: CC0 1.0（パブリック・ドメイン提供） https://creat
  ivecommons.org/publicdomain/zero/1.0/deed.ja\n確認日: 2026-11-12（日
  付と内容は出典の原文で確かめた。制度の判断には原
- 文を確かめること）\n生成日: 2026-12-24（このファイルの
+ 文を確かめること）\n生成日: 2026-12-26（このファイルの
  中身が変わった日）\nページ: https://yorozu-craft.com/seido-kei
  san/kaitei/\n出典（各予定の説明欄にも）:\nhttps://www.nta.go.
  jp/publication/pamph/gensen/0025005-051.pdf\nhttps://www.cfa.go.jp/policie
@@ -370,14 +370,14 @@ DTEND;VALUE=DATE:20270102
 SUMMARY:【税】所得が特に高い人の追加の所得税が広がる
 DESCRIPTION:1年の所得のうち1億6\,500万円を超える分の30%が
  、ふつうに計算した所得税より多いと、その差額を納
- める（令和9年分から。今は3億3\,000万円を超える分の22.
- 5%）。税率15%の株の売却益だけの人なら、追加が出る所
- 得は9億9\,000万円超から3億3\,000万円超に下がる\n対象: 1
- 年の所得が、株や土地の売却益も含めて1億6\,500万円を
- 超える人\n出典: 租税特別措置法（令和9年1月1日施行版
- 。令和8年法律第12号による改正後） https://laws.e-gov.go.jp/
- law/332AC0000000026/20270101_508AC0000000012\n一覧: https://yorozu-craft
- .com/seido-keisan/kaitei/#i-2027-01-okuchoe
+ める（令和9年分から。令和8年分までは3億3\,000万円を
+ 超える分の22.5%）。税率15%の株の売却益だけの人なら、
+ 追加が出る所得は9億9\,000万円超から3億3\,000万円超に下
+ がる\n対象: 1年の所得が、株や土地の売却益も含めて1
+ 億6\,500万円を超える人\n出典: 租税特別措置法（令和9年
+ 1月1日施行版。令和8年法律第12号による改正後） https://
+ laws.e-gov.go.jp/law/332AC0000000026/20270101_508AC0000000012\n一覧: htt
+ ps://yorozu-craft.com/seido-keisan/kaitei/#i-2027-01-okuchoe
 URL:https://yorozu-craft.com/seido-keisan/kaitei/#i-2027-01-okuchoe
 TRANSP:TRANSPARENT
 END:VEVENT

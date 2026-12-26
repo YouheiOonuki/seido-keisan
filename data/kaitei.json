@@ -9,7 +9,7 @@
   "repository": "https://github.com/YouheiOonuki/seido-keisan",
   "generated_from": "lib/kaitei-values.js（tools/build-data.mjs で書き出し）",
   "checked": "2026-11-12",
-  "generated": "2026-12-24",
+  "generated": "2026-12-26",
   "source": [
     "https://www.nta.go.jp/publication/pamph/gensen/0025005-051.pdf",
     "https://www.nta.go.jp/users/gensen/2026kiso/pdf/0026005-024.pdf",
@@ -774,7 +774,7 @@
       "category": "zei",
       "category_label": "税",
       "title": "所得が特に高い人の追加の所得税が広がる",
-      "what": "1年の所得のうち1億6,500万円を超える分の30%が、ふつうに計算した所得税より多いと、その差額を納める（令和9年分から。今は3億3,000万円を超える分の22.5%）。税率15%の株の売却益だけの人なら、追加が出る所得は9億9,000万円超から3億3,000万円超に下がる",
+      "what": "1年の所得のうち1億6,500万円を超える分の30%が、ふつうに計算した所得税より多いと、その差額を納める（令和9年分から。令和8年分までは3億3,000万円を超える分の22.5%）。税率15%の株の売却益だけの人なら、追加が出る所得は9億9,000万円超から3億3,000万円超に下がる",
       "who": "1年の所得が、株や土地の売却益も含めて1億6,500万円を超える人",
       "url": "https://yorozu-craft.com/seido-keisan/kaitei/#i-2027-01-okuchoe",
       "tools": [],

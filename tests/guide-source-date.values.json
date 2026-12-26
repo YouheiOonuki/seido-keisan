@@ -4,7 +4,12 @@
     "hikkoshi/guide.html": { "values": ["lib/hikkoshi-values.js"] },
     "ikukyu/guide.html": { "values": ["lib/ikukyu-values.js"] },
     "invoice/guide.html": { "values": ["lib/invoice-values.js"] },
-    "iryohi/guide.html": { "values": ["lib/iryohi-guide-values.js"] },
+    "iryohi/guide.html": {
+      "values": ["lib/iryohi-guide-values.js"],
+      "under": {
+        "https://laws.e-gov.go.jp/law/325AC0000000226/20270101_508AC0000000002": "https://laws.e-gov.go.jp/law/325AC0000000226/20261124_508AC0000000002"
+      }
+    },
     "juminzei/guide.html": {
       "values": ["lib/juminzei-values.js"],
       "under": {
