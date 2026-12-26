@@ -213,6 +213,24 @@ test('飲食料品の消費税 1%（令和8年法律第102号）: 一覧に在�
   }
 });
 
+test('2027-04-01 の国保の子の均等割と固定資産税の免税点（Q-2657）: 始まる年度と額、出典の条、頁・JSON・ics に在る', () => {
+  const src = V.SOURCES.find(s => s.key === 'chiho202704');
+  assert.equal(src.url, 'https://laws.e-gov.go.jp/law/325AC0000000226/20270401_508AC0000000031');
+  assert.match(src.where, /附則14条2項 令和9年度以後の年度分の固定資産税/);
+  assert.match(src.where, /附則24条1項 令和9年度以後の年度分の国民健康保険税/);
+  const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
+  const json = JSON.parse(read('data/kaitei.json')), html = read('kaitei/index.html'), ics = read('data/kaitei.ics').replace(/\r\n /g, '');
+  for (const [id, cat, re] of [['2027-04-kintowari', 'kosodate', /18歳になった後の3月31日まで.*令和9年度分から/], ['2027-04-menzeiten', 'zei', /家屋が20万円から30万円に、償却資産が150万円から180万円に.*令和9年度分から/]]) {
+    const it = K.byId(id);
+    assert.equal(it.date, '2027-04-01'); assert.equal(it.cat, cat); assert.match(it.what, re);
+    assert.ok(it.src.includes('chiho202704'));
+    const row = json.items.find(i => i.id === id);
+    assert.deepEqual([row.date, row.title, row.what], [it.date, it.title, it.what]);
+    assert.ok(html.includes(`id="i-${id}"`));
+    assert.match(ics.split('BEGIN:VEVENT').find(b => b.includes(`UID:kaitei-${id}@`)), /DTSTART;VALUE=DATE:20270401\r\n/);
+  }
+});
+
 test('飲食料品の消費税が 8% に戻る日（Q-2297）: 2029-04-01 の独立の行が、頁・JSON・ics に在る。始まりの行はそのまま', () => {
   const it = K.byId('2029-04-shokuhin');
   assert.equal(it.date, '2029-04-01');
@@ -286,7 +304,7 @@ test('税制改正大綱の案（Q-2599）: 一覧・.ics・次に変わる日�
     assert.equal(j.draft, true); assert.equal(j.when, p.when);
   }
   assert.ok(!ics.includes('jimin') && !/大綱/.test(ics));
-  assert.equal(json.items.length, 37);
-  assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 37);
+  assert.equal(json.items.length, 39);
+  assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 39);
   assert.equal(json.pending.filter(p => !p.draft).length, 2);
 });

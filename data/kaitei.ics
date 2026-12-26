@@ -33,16 +33,19 @@ X-WR-CALDESC:制度の改定カレンダー（yorozu-craft）。税・社
  012\nhttps://laws.e-gov.go.jp/law/325AC0000000226/20270101_508AC0000000002
  \nhttps://www.soumu.go.jp/main_content/001063704.pdf\nhttps://www.mhlw.go.
  jp/content/001731743.pdf\nhttps://www.moj.go.jp/MINJI/souzokutouki-gimuka/
- index.html\nhttps://laws.e-gov.go.jp/law/508AC0000000102/20270401_00000000
- 0000000\nhttps://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenze
- iritsu/zeiritsuhikisage.htm\nhttps://www.nta.go.jp/taxes/shiraberu/zeimoku
- betsu/shohi/keigenzeiritsu/pdf/0026008-127_leaflet.pdf\nhttps://www.nta.go
- .jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_qa.p
- df\nhttps://laws.e-gov.go.jp/law/215IO0000000243/20270801_508CO0000000240\
- nhttps://laws.e-gov.go.jp/law/329AC0000000115/20270901_507AC0000000074\nht
- tps://laws.e-gov.go.jp/law/329AC0000000115/20271001_507AC0000000074\nhttps
- ://laws.e-gov.go.jp/law/325AC0000000226/20280101_508AC0000000002\nhttps://
- laws.e-gov.go.jp/law/349AC0000000116/20281001_506AC0000000026
+ index.html\nhttps://laws.e-gov.go.jp/law/325AC0000000226/20270401_508AC000
+ 0000031\nhttps://laws.e-gov.go.jp/law/333AC0000000192/20270401_508AC000000
+ 0031\nhttps://www.mhlw.go.jp/content/12400000/001713111.pdf\nhttps://laws.
+ e-gov.go.jp/law/508AC0000000102/20270401_000000000000000\nhttps://www.nta.
+ go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/zeiritsuhikisage.h
+ tm\nhttps://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeirits
+ u/pdf/0026008-127_leaflet.pdf\nhttps://www.nta.go.jp/taxes/shiraberu/zeimo
+ kubetsu/shohi/keigenzeiritsu/pdf/0026008-127_qa.pdf\nhttps://laws.e-gov.go
+ .jp/law/215IO0000000243/20270801_508CO0000000240\nhttps://laws.e-gov.go.jp
+ /law/329AC0000000115/20270901_507AC0000000074\nhttps://laws.e-gov.go.jp/la
+ w/329AC0000000115/20271001_507AC0000000074\nhttps://laws.e-gov.go.jp/law/3
+ 25AC0000000226/20280101_508AC0000000002\nhttps://laws.e-gov.go.jp/law/349A
+ C0000000116/20281001_506AC0000000026
 REFRESH-INTERVAL;VALUE=DURATION:P1W
 X-PUBLISHED-TTL:P1W
 BEGIN:VEVENT
@@ -471,6 +474,51 @@ DESCRIPTION:2024年4月1日より前に相続したと知った不動産の
  //www.moj.go.jp/MINJI/souzokutouki-gimuka/index.html\n一覧: https://yoro
  zu-craft.com/seido-keisan/kaitei/#i-2027-03-souzoku
 URL:https://yorozu-craft.com/seido-keisan/kaitei/#i-2027-03-souzoku
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kaitei-2027-04-kintowari@yorozu-craft.com
+DTSTAMP:20261112T000000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:【子育て・教育】国民健康保険の子どもの均等割
+ の半額が、18歳の年度末までに
+DESCRIPTION:1人ごとにかかる均等割を半額にする対象が、
+ 小学校に入る前の子から、18歳になった後の3月31日まで
+ の子に広がる。国民健康保険税は令和9年度分から。保
+ 険料として集める市町村も、2027年4月1日から対象が広
+ がる\n対象: 国民健康保険に入っていて、小学生から高
+ 校生年代の子がいる世帯\n出典: 地方税法（令和9年4月1
+ 日施行版。令和8年法律第2号・第31号による改正後） htt
+ ps://laws.e-gov.go.jp/law/325AC0000000226/20270401_508AC0000000031\n出典
+ : 国民健康保険法（令和9年4月1日施行版。令和8年法律
+ 第31号による改正後） https://laws.e-gov.go.jp/law/333AC0000000192
+ /20270401_508AC0000000031\n出典: 厚生労働省「健康保険法等の
+ 一部を改正する法律（令和８年法律第31号）の概要」 ht
+ tps://www.mhlw.go.jp/content/12400000/001713111.pdf\n一覧: https://yoroz
+ u-craft.com/seido-keisan/kaitei/#i-2027-04-kintowari
+URL:https://yorozu-craft.com/seido-keisan/kaitei/#i-2027-04-kintowari
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:kaitei-2027-04-menzeiten@yorozu-craft.com
+DTSTAMP:20261112T000000Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:【税】固定資産税の免税点が、家屋30万円・償却
+ 資産180万円に
+DESCRIPTION:同じ市町村の中で持っている物の課税標準額を
+ 、土地・家屋・償却資産ごとに合計して、免税点より
+ 少ないと、原則として固定資産税がかからない。免税
+ 点は、家屋が20万円から30万円に、償却資産が150万円か
+ ら180万円に上がる（土地は30万円のまま）。2027年1月1日
+ に持っている物にかかる令和9年度分から\n対象: 家屋を
+ 持っている人と、事業用の機械や備品（償却資産）を
+ 持っている人・会社\n出典: 地方税法（令和9年4月1日施
+ 行版。令和8年法律第2号・第31号による改正後） https://l
+ aws.e-gov.go.jp/law/325AC0000000226/20270401_508AC0000000031\n一覧: http
+ s://yorozu-craft.com/seido-keisan/kaitei/#i-2027-04-menzeiten
+URL:https://yorozu-craft.com/seido-keisan/kaitei/#i-2027-04-menzeiten
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
